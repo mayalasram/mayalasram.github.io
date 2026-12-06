@@ -278,6 +278,35 @@ p:last-child {
   margin-top: 0.55rem;
 }
 
+.pixel-heart {
+  display: inline-block;
+  width: 2px;
+  height: 2px;
+  margin: 0 12px 1px 0.32em;
+  background: #b7c9a4;
+  box-shadow:
+    2px 0 #b7c9a4,
+    6px 0 #b7c9a4,
+    8px 0 #b7c9a4,
+    -2px 2px #b7c9a4,
+    0 2px #b7c9a4,
+    2px 2px #b7c9a4,
+    4px 2px #b7c9a4,
+    6px 2px #b7c9a4,
+    8px 2px #b7c9a4,
+    10px 2px #b7c9a4,
+    0 4px #b7c9a4,
+    2px 4px #b7c9a4,
+    4px 4px #b7c9a4,
+    6px 4px #b7c9a4,
+    8px 4px #b7c9a4,
+    2px 6px #b7c9a4,
+    4px 6px #b7c9a4,
+    6px 6px #b7c9a4,
+    4px 8px #b7c9a4;
+  vertical-align: baseline;
+}
+
 .hero-portrait {
   margin-top: 1.75rem;
   max-width: 210px;
