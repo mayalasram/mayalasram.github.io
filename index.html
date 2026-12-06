@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=lang1">
+  <link rel="stylesheet" href="style.css?v=lang2">
 </head>
 <body>
   <div class="atmosphere" aria-hidden="true"></div>
@@ -43,8 +43,8 @@
       <h1>Maja Lasram</h1>
       <p class="subtitle">
         <span class="role" data-i18n="role">Sound Technician and Researcher · Multimedia Artist</span>
-        <span data-i18n="lede">I document and question sound. Exploring its material, cultural, and anthropological dimensions through artistic practice, documentation, and fieldwork.</span>
-        <span class="dig" data-i18n="dig">Soundscapes and sonic heritage digger — I record, study and share with love.</span>
+        <span data-i18n="lede">I document and question sound, exploring its material, cultural, and anthropological dimensions through artistic practice, documentation, and fieldwork.</span>
+        <span class="dig" data-i18n="dig">Soundscapes and sonic heritage digger — I record, study and share with love<span class="pixel-heart" aria-hidden="true"></span>.</span>
       </p>
       <figure class="hero-portrait">
         <img src="assets/Sans%20titre.png" alt="Maja Lasram in Belgrade" data-i18n-alt="alt-portrait">
@@ -170,8 +170,8 @@
         "nav-background": "Background",
         "kicker-hero": "Sound · fieldwork · film",
         "role": "Sound Technician and Researcher · Multimedia Artist",
-        "lede": "I document and question sound. Exploring its material, cultural, and anthropological dimensions through artistic practice, documentation, and fieldwork.",
-        "dig": "Soundscapes and sonic heritage digger — I record, study and share with love.",
+        "lede": "I document and question sound, exploring its material, cultural, and anthropological dimensions through artistic practice, documentation, and fieldwork.",
+        "dig": "Soundscapes and sonic heritage digger — I record, study and share with love<span class=\"pixel-heart\" aria-hidden=\"true\"></span>.",
         "kicker-here": "Listen · read · collect",
         "here-title": "What lives here",
         "card-journal-meta": "Journal",
@@ -229,8 +229,8 @@
         "nav-background": "Parcours",
         "kicker-hero": "Son · terrain · cinéma",
         "role": "Technicienne du son et chercheuse · Artiste multimédia",
-        "lede": "Je documente et interroge le son. J’en explore les dimensions matérielle, culturelle et anthropologique par la pratique artistique, la documentation et le travail de terrain.",
-        "dig": "Je fouille les paysages sonores et le patrimoine sonore — j’enregistre, j’étudie et je partage avec amour.",
+        "lede": "Je documente et interroge le son, en explorant ses dimensions matérielle, culturelle et anthropologique par la pratique artistique, la documentation et le travail de terrain.",
+        "dig": "Je fouille les paysages sonores et le patrimoine sonore — j’enregistre, j’étudie et je partage avec amour<span class=\"pixel-heart\" aria-hidden=\"true\"></span>.",
         "kicker-here": "Écouter · lire · collecter",
         "here-title": "Ce que l’on trouve ici",
         "card-journal-meta": "Journal",
@@ -280,7 +280,7 @@
       }
     };
 
-    const htmlKeys = new Set(["now-text", "field-text"]);
+    const htmlKeys = new Set(["now-text", "field-text", "dig"]);
 
     function applyLang(lang) {
       const pack = copy[lang] || copy.en;
