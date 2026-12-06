@@ -140,12 +140,49 @@ nav .logo {
   text-decoration: none;
 }
 
+.nav-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.35rem;
+}
+
 nav ul {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.85rem 1.15rem;
   list-style: none;
+}
+
+.lang {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  font-family: var(--font-nav);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.lang button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.lang button[aria-pressed="true"] {
+  color: var(--ink);
+}
+
+.lang span {
+  color: var(--line);
 }
 
 nav ul a {
@@ -221,12 +258,24 @@ p:last-child {
 .hero .subtitle {
   font-size: 1.06rem;
   color: var(--muted);
-  max-width: 38rem;
+  max-width: 40rem;
   font-weight: 500;
   letter-spacing: 0.01em;
   text-transform: none;
   font-family: var(--font-body);
   line-height: 1.65;
+}
+
+.hero .subtitle .role {
+  display: block;
+  margin-bottom: 0.45rem;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.hero .subtitle .dig {
+  display: block;
+  margin-top: 0.55rem;
 }
 
 .hero-portrait {
@@ -717,6 +766,11 @@ footer a {
     align-items: flex-start;
     padding-top: 0.85rem;
     padding-bottom: 0.85rem;
+  }
+
+  .nav-tools {
+    width: 100%;
+    justify-content: space-between;
   }
 
   h1 {
