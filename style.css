@@ -280,31 +280,15 @@ p:last-child {
 
 .pixel-heart {
   display: inline-block;
-  width: 2px;
-  height: 2px;
-  margin: 0 12px 1px 0.32em;
-  background: #b7c9a4;
-  box-shadow:
-    2px 0 #b7c9a4,
-    6px 0 #b7c9a4,
-    8px 0 #b7c9a4,
-    -2px 2px #b7c9a4,
-    0 2px #b7c9a4,
-    2px 2px #b7c9a4,
-    4px 2px #b7c9a4,
-    6px 2px #b7c9a4,
-    8px 2px #b7c9a4,
-    10px 2px #b7c9a4,
-    0 4px #b7c9a4,
-    2px 4px #b7c9a4,
-    4px 4px #b7c9a4,
-    6px 4px #b7c9a4,
-    8px 4px #b7c9a4,
-    2px 6px #b7c9a4,
-    4px 6px #b7c9a4,
-    6px 6px #b7c9a4,
-    4px 8px #b7c9a4;
-  vertical-align: baseline;
+  width: 98px;
+  height: 84px;
+  margin: 0 0.7em 0 0.85em;
+  vertical-align: middle;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 6' shape-rendering='crispEdges'%3E%3Cpath fill='%238eefbf' d='M1 0h2v1H1zM4 0h2v1H4zM0 1h7v2H0zM2 3h3v1H2zM3 4h1v1H3z'/%3E%3Cpath fill='%23ffffff' d='M1 1h1v1H1z'/%3E%3Cpath fill='%2320df7f' d='M1 3h1v1H1zM5 3h1v1H5zM2 4h1v1H2zM4 4h1v1H4zM3 5h1v1H3z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 98px 84px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 .hero-portrait {
