@@ -245,7 +245,7 @@ p:last-child {
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: color-mix(in srgb, var(--accent) 78%, var(--ink));
   margin-bottom: 0.75rem;
 }
 
