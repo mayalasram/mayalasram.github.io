@@ -295,12 +295,27 @@ p:last-child {
   image-rendering: crisp-edges;
 }
 
-.hero-portrait {
+.hero-media {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1.15rem;
   margin-top: 1.75rem;
+}
+
+.hero-portrait {
+  margin: 0;
   max-width: 210px;
+  flex: 0 1 210px;
   border: 2px solid var(--ink);
   background: var(--band);
   padding: 0.4rem;
+}
+
+.hero-media .featured-sound {
+  flex: 1 1 220px;
+  max-width: 300px;
+  border: 2px solid var(--ink);
 }
 
 .hero-portrait img {
@@ -842,5 +857,10 @@ footer a {
 
   .hero-portrait {
     max-width: 170px;
+  }
+
+  .hero-media .featured-sound {
+    flex: 1 1 100%;
+    max-width: none;
   }
 }

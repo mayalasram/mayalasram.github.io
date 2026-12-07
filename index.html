@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=heart5">
+  <link rel="stylesheet" href="style.css?v=featured2">
 </head>
 <body>
   <div class="atmosphere" aria-hidden="true"></div>
@@ -46,10 +46,20 @@
         <span data-i18n="lede">I document and question sound, exploring its material, cultural, and anthropological dimensions through artistic practice, documentation, and fieldwork.</span>
         <span class="dig" data-i18n="dig">Soundscapes and sonic heritage digger — I record, study and share <span class="love-heart">with love<span class="pixel-heart" aria-hidden="true"></span>.</span></span>
       </p>
-      <figure class="hero-portrait">
-        <img src="assets/Sans%20titre.png" alt="Maja Lasram in Belgrade" data-i18n-alt="alt-portrait">
-        <figcaption>Belgrade</figcaption>
-      </figure>
+      <div class="hero-media">
+        <figure class="hero-portrait">
+          <img src="assets/Sans%20titre.png" alt="Maja Lasram in Belgrade" data-i18n-alt="alt-portrait">
+          <figcaption>Belgrade</figcaption>
+        </figure>
+        <!-- Weekly featured clip: overwrite assets/audio/featured.mp3 (stable path). -->
+        <div class="audio-slot featured-sound">
+          <p class="audio-name" data-i18n="featured-sound">Featured sound</p>
+          <p class="audio-meta">MP3/WAV, 24 bits, 48,000</p>
+          <audio controls preload="metadata" src="assets/audio/featured.mp3">
+            <span data-i18n="audio-fallback">Your browser does not support the audio element.</span>
+          </audio>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -172,6 +182,8 @@
         "role": "Sound researcher and multimedia artist",
         "lede": "I document and question sound, exploring its material, cultural, and anthropological dimensions through artistic practice, documentation, and fieldwork.",
         "dig": "Soundscapes and sonic heritage digger — I record, study and share <span class=\"love-heart\">with love<span class=\"pixel-heart\" aria-hidden=\"true\"></span>.</span>",
+        "featured-sound": "Featured sound",
+        "audio-fallback": "Your browser does not support the audio element.",
         "kicker-here": "Listen · read · collect",
         "here-title": "What lives here",
         "card-journal-meta": "Journal",
@@ -231,6 +243,8 @@
         "role": "Chercheuse en son et artiste multimédia",
         "lede": "Je documente et interroge le son, en explorant ses dimensions matérielle, culturelle et anthropologique par la pratique artistique, la documentation et le travail de terrain.",
         "dig": "Je fouille les paysages sonores et le patrimoine sonore — j’enregistre, j’étudie et je partage <span class=\"love-heart\">avec amour<span class=\"pixel-heart\" aria-hidden=\"true\"></span>.</span>",
+        "featured-sound": "Son en vedette",
+        "audio-fallback": "Votre navigateur ne prend pas en charge l’élément audio.",
         "kicker-here": "Écouter · lire · collecter",
         "here-title": "Ce que l’on trouve ici",
         "card-journal-meta": "Journal",
