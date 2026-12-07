@@ -546,6 +546,83 @@ section:last-of-type {
   color: var(--muted);
 }
 
+.work-gallery--stack {
+  grid-template-columns: 1fr;
+  gap: 2.25rem;
+  background: transparent;
+  border: 0;
+  margin: 1.5rem 0 0.75rem;
+}
+
+.work-gallery--stack figure {
+  border: 2px solid var(--ink);
+}
+
+.work-gallery--stack .audio-slot {
+  border-top: 1px solid var(--line-soft);
+}
+
+.audio-slot {
+  padding: 0.75rem 0.85rem 0.95rem;
+  background: var(--band);
+}
+
+.audio-slot .audio-name {
+  margin: 0;
+  font-family: var(--font-nav);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.audio-slot .audio-meta {
+  margin: 0.3rem 0 0;
+  font-family: var(--font-nav);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.audio-slot audio {
+  display: block;
+  width: 100%;
+  margin-top: 0.65rem;
+}
+
+.media-placeholders {
+  margin: 1.15rem 0 0.35rem;
+}
+
+.media-placeholders--pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.media-placeholder-block {
+  margin: 0;
+  display: grid;
+  gap: 0;
+  border: 2px solid var(--ink);
+  background: var(--band);
+}
+
+.media-placeholder-block .photo-slot {
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.media-placeholder-block .audio-slot {
+  border-top: 0;
+}
+
+.photo-slot--medium {
+  min-height: 220px;
+}
+
 .cv-block {
   margin-bottom: 2.5rem;
 }
@@ -652,7 +729,7 @@ section:last-of-type {
   text-transform: uppercase;
 }
 
-/* Shop */
+/* Library (shop.html) */
 .price {
   margin-top: 0.85rem;
   font-family: var(--font-nav);
@@ -763,7 +840,8 @@ footer a {
 @media (max-width: 800px) {
   .grid-3,
   .grid-2,
-  .work-gallery {
+  .work-gallery,
+  .media-placeholders--pair {
     grid-template-columns: 1fr;
   }
 

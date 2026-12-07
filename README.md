@@ -10,7 +10,10 @@ Sound technician & researcher in sound studies. Exploring soundscapes and the an
 | `index.html` | Home |
 | `demarche.html` | Approach / Artist Statement |
 | `recherche.html` | Research |
-| `works.html` | Works & projects |
+| `works.html` | Projects |
+| `shop.html` | Library |
+| `journal.html` | Journal |
+| `map.html` | Sound Map |
 | `parcours.html` | CV / Background |
 | `style.css` | Styles |
 
