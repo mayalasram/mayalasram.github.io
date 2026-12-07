@@ -638,6 +638,86 @@ section:last-of-type {
   min-height: 220px;
 }
 
+.project-gallery {
+  margin: 1.35rem 0 0.55rem;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.project-shot {
+  margin: 0;
+  border: 2px solid var(--ink);
+  background: var(--band);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.project-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+}
+
+.project-gallery--space {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: start;
+  gap: 1.35rem 1.2rem;
+}
+
+.project-gallery--space .project-shot--board {
+  background: #c5c1b0;
+}
+
+.project-gallery--space .project-shot--portrait {
+  background: var(--ink);
+}
+
+.project-gallery--space .project-shot--portrait img {
+  max-height: min(72vh, 560px);
+  width: auto;
+  max-width: 100%;
+}
+
+.project-gallery--flowers {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+
+.project-gallery--flowers .project-shot--wide {
+  grid-column: 1 / -1;
+  max-width: 78%;
+  justify-self: center;
+  width: 100%;
+}
+
+.project-gallery--neighborhood {
+  gap: 1.35rem;
+}
+
+.project-gallery--neighborhood .project-shot--hero {
+  max-width: 78%;
+  width: 100%;
+  justify-self: center;
+}
+
+.project-gallery__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+
+.project-gallery__pair .project-shot {
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.project-gallery__pair .media-placeholder-block .project-shot {
+  background: var(--band);
+}
+
 .cv-block {
   margin-bottom: 2.5rem;
 }
@@ -820,8 +900,21 @@ footer a {
   .grid-3,
   .grid-2,
   .work-gallery,
-  .media-placeholders--pair {
+  .media-placeholders--pair,
+  .project-gallery--space,
+  .project-gallery--flowers,
+  .project-gallery__pair {
     grid-template-columns: 1fr;
+  }
+
+  .project-gallery--flowers .project-shot--wide,
+  .project-gallery--neighborhood .project-shot--hero {
+    max-width: 100%;
+  }
+
+  .project-gallery--space .project-shot--portrait img {
+    max-height: none;
+    width: 100%;
   }
 
   .entry {
