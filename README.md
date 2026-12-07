@@ -7,7 +7,7 @@ Sound technician & researcher in sound studies. Exploring soundscapes and the an
 
 | File | Content |
 |------|---------|
-| `index.html` | Home |
+| `index.html` | Home (weekly featured sound beside portrait) |
 | `demarche.html` | Approach / Artist Statement |
 | `recherche.html` | Research |
 | `works.html` | Projects |
@@ -16,6 +16,7 @@ Sound technician & researcher in sound studies. Exploring soundscapes and the an
 | `map.html` | Sound Map |
 | `parcours.html` | CV / Background |
 | `style.css` | Styles |
+| `assets/audio/` | Drop MP3/WAV here — `featured.mp3` for the home player |
 
 ## Deployment
 
