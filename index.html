@@ -3,15 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Maja Lasram — Sound researcher and multimedia artist</title>
-  <meta name="description" content="Sound researcher and multimedia artist. I document and question sound — its material, cultural, and anthropological dimensions.">
+  <title>Maja Lasram — Sound researcher, sound designer, multimedia artist</title>
+  <meta name="description" content="Maja Lasram explores sound as a material, cultural, and sensory experience through field recording, artistic research, audiovisual creation, and interactive technologies.">
+  <link rel="canonical" href="https://mayalasram.github.io/">
+  <meta property="og:title" content="Maja Lasram — Sound researcher, sound designer, multimedia artist">
+  <meta property="og:description" content="Maja Lasram explores sound as a material, cultural, and sensory experience through field recording, artistic research, audiovisual creation, and interactive technologies.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mayalasram.github.io/">
+  <meta property="og:image" content="https://mayalasram.github.io/assets/Sans%20titre.png">
+  <meta property="og:locale" content="en_US">
   <meta name="theme-color" content="#C8C4BC">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=nodownload1">
+  <link rel="stylesheet" href="style.css?v=portfolio2">
 </head>
-<body>
+<body data-doc-title="doc-home-title" data-doc-desc="doc-home-desc">
   <div class="atmosphere" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
 
@@ -24,11 +31,11 @@
           <li><a href="recherche.html" data-i18n="nav-research">Research</a></li>
           <li><a href="works.html" data-i18n="nav-works">Projects</a></li>
           <li><a href="journal.html" data-i18n="nav-journal">Journal</a></li>
-          <li><a href="shop.html" data-i18n="nav-shop">Library</a></li>
+          <li><a href="shop.html" data-i18n="nav-shop">Sound Library</a></li>
           <li><a href="map.html" data-i18n="nav-map">Sound Map</a></li>
           <li><a href="parcours.html" data-i18n="nav-background">Background</a></li>
         </ul>
-        <div class="lang" role="group" aria-label="Language">
+        <div class="lang" role="group" data-i18n-aria="lang-label" aria-label="Language">
           <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
           <span aria-hidden="true">/</span>
           <button type="button" data-set-lang="fr" aria-pressed="false">FR</button>
@@ -37,295 +44,165 @@
     </div>
   </nav>
 
-  <header class="hero">
-    <div class="container wide">
-      <p class="kicker" data-i18n="kicker-hero">Sound · fieldwork · film</p>
-      <h1>Maja Lasram</h1>
-      <p class="subtitle">
-        <span class="role" data-i18n="role">Sound researcher and multimedia artist</span>
-        <span data-i18n="lede">I document and question sound, exploring its material, cultural, and anthropological dimensions through artistic practice, documentation, and fieldwork.</span>
-        <span class="dig" data-i18n="dig">Soundscapes and sonic heritage digger — I record, study and share <span class="love-heart">with love<span class="pixel-heart" aria-hidden="true"></span>.</span></span>
-      </p>
-      <div class="hero-media">
-        <figure class="hero-portrait">
-          <img src="assets/Sans%20titre.png" alt="Maja Lasram in Belgrade" data-i18n-alt="alt-portrait">
-          <figcaption>Belgrade</figcaption>
-        </figure>
-        <!-- Weekly featured clip: overwrite assets/audio/featured.mp3 (stable path). Update audio-name + i18n when the clip changes. -->
-        <div class="audio-slot featured-sound">
-          <p class="audio-name" data-i18n="featured-sound">A Walk in La Marsa</p>
-          <p class="audio-meta">MP3/WAV, 24 bits, 48,000</p>
-          <audio controls controlslist="nodownload" preload="metadata" src="assets/audio/featured.mp3">
-            <span data-i18n="audio-fallback">Your browser does not support the audio element.</span>
-          </audio>
+  <main>
+    <header class="hero">
+      <div class="container wide">
+        <p class="kicker" data-i18n="kicker-hero">Sound studies · Field recording · Interactive audio · Creative technology</p>
+        <h1>Maja Lasram</h1>
+        <p class="subtitle">
+          <span class="role" data-i18n="role">Sound researcher · Sound designer · Multimedia artist</span>
+          <span data-i18n="lede">I explore sound as a material, cultural, and sensory experience through field recording, artistic research, audiovisual creation, and interactive technologies.</span>
+          <span data-i18n="lede-2">My practice investigates the relationships between sound, territory, memory, and identity, while extending toward sound design, interactive audio, and experimental digital worlds.</span>
+          <span class="dig" data-i18n-html="dig">I record, study, create, and share <span class="love-heart">with love<span class="pixel-heart" aria-hidden="true"></span>.</span></span>
+        </p>
+        <div class="hero-media">
+          <figure class="hero-portrait">
+            <img src="assets/Sans%20titre.png" alt="Maja Lasram in Belgrade" data-i18n-alt="alt-portrait">
+            <figcaption>Belgrade</figcaption>
+          </figure>
+          <div class="audio-slot featured-sound" data-featured-root>
+            <p class="audio-name" data-featured-title>A Walk in La Marsa</p>
+            <p class="audio-meta" data-featured-specs>La Marsa, Tunisia · 4:12 · Preview: MP3, 48 kHz, stereo, 320 kbps</p>
+            <p class="audio-note" data-featured-note>Date tag in the file: 2025-02-1. Copied as stored in the preview file. The master file format is not published here. © Maja Lasram</p>
+            <p class="audio-note" data-featured-desc>Listening preview of a walk in La Marsa, from the soundscape project La Marsa, un paysage bercé par la côte.</p>
+            <audio controls controlslist="nodownload" preload="metadata" src="assets/audio/featured.mp3">
+              <span data-i18n="audio-fallback">Your browser does not support the audio element.</span>
+            </audio>
+          </div>
         </div>
       </div>
+    </header>
+
+    <div class="container wide">
+      <section>
+        <p class="kicker" data-i18n="kicker-disciplines">Practice</p>
+        <h2 data-i18n="disciplines-title">Three ways of working</h2>
+        <div class="grid-3">
+          <article class="card">
+            <p class="meta" data-i18n="disc-research-meta">Sound research</p>
+            <h3 data-i18n="disc-research-title">Sound research &amp; field recording</h3>
+            <p data-i18n="disc-research-text">Sound studies, acoustic ecology, soundscapes, sonic cultural heritage, field recording, sound ethnography, and the ties between territory and collective memory. Current work listens to the Mediterranean.</p>
+            <div class="link-row">
+              <a class="btn" href="recherche.html" data-i18n="nav-research">Research</a>
+              <a class="btn btn-ghost" href="map.html" data-i18n="nav-map">Sound Map</a>
+            </div>
+          </article>
+          <article class="card">
+            <p class="meta" data-i18n="disc-design-meta">Sound design</p>
+            <h3 data-i18n="disc-design-title">Sound design &amp; interactive audio</h3>
+            <p data-i18n="disc-design-text">Recording, editing, sound design, mixing, and audiovisual post-production, with interactive audio and game-audio experiments kept in their real stage of learning.</p>
+            <div class="link-row">
+              <a class="btn" href="works.html" data-i18n="nav-works">Projects</a>
+              <a class="btn btn-ghost" href="parcours.html" data-i18n="nav-background">Background</a>
+            </div>
+          </article>
+          <article class="card">
+            <p class="meta" data-i18n="disc-code-meta">Creative code</p>
+            <h3 data-i18n="disc-code-title">Creative coding &amp; interactive worlds</h3>
+            <p data-i18n="disc-code-text">Experimental digital experiences and interactive storytelling. The Journal page holds a small browser prototype. Girvinia's Arcades will be linked when its public page is ready.</p>
+            <div class="link-row">
+              <a class="btn" href="journal.html" data-i18n="nav-journal">Journal</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <p class="kicker" data-i18n="kicker-now">Now</p>
+        <h2 data-i18n="now-title">Current research</h2>
+        <div class="panel">
+          <h3 data-i18n="now-heading">Street Callers — disappearing sounds</h3>
+          <p data-i18n-html="now-text">Continuation of <em>La Marsa, un paysage bercé par la côte</em>. Street Callers follows Mediterranean soundscapes through the voices that occupy public space, including street vendors, artisans, and announcers.</p>
+          <div class="tags">
+            <span class="tag" data-i18n="tag-ethno">Sound ethnography</span>
+            <span class="tag">La Marsa</span>
+            <span class="tag" data-i18n="tag-heritage">Intangible heritage</span>
+            <span class="tag" data-i18n="tag-med">Mediterranean</span>
+          </div>
+          <a class="btn btn-ghost" href="recherche.html#street-callers" data-i18n="now-link">Read the research</a>
+        </div>
+      </section>
+
+      <section>
+        <p class="kicker" data-i18n="kicker-works">Projects</p>
+        <h2 data-i18n="works-title">Selected projects</h2>
+        <ul class="project-list">
+          <li>
+            <span class="year">2025</span>
+            <p class="title" data-i18n="work-marsa-title">La Marsa, a Landscape Stirred by the Mediterranean</p>
+            <p class="desc" data-i18n="work-marsa-desc">Sound and photography installation — urban soundscape, La Marsa, Tunisia.</p>
+          </li>
+          <li>
+            <span class="year">2024</span>
+            <p class="title" data-i18n="work-flowers-title">The Flowers</p>
+            <p class="desc" data-i18n="work-flowers-desc">Short film — sound and image, the voice of plants against human silence.</p>
+          </li>
+          <li>
+            <span class="year">2023</span>
+            <p class="title" data-i18n="work-space-title">Space</p>
+            <p class="desc" data-i18n="work-space-desc">Short film — personal space, sensory boundaries, choice and hesitation.</p>
+          </li>
+        </ul>
+        <a class="btn btn-ghost" href="works.html" data-i18n="works-link">All projects</a>
+      </section>
+
+      <section>
+        <p class="kicker" data-i18n="kicker-field">Field</p>
+        <h2 data-i18n="field-title">La Marsa stills</h2>
+        <p data-i18n-html="field-text">From <em>La Marsa, un paysage bercé par la côte</em> — more on the Projects page.</p>
+        <div class="work-gallery">
+          <figure>
+            <img src="assets/Sans%20titre%20(4).png" alt="Coastal football pitch, La Marsa" data-i18n-alt="alt-pitch" loading="lazy">
+          </figure>
+          <figure>
+            <img src="assets/Sans%20titre%20(7).png" alt="White buildings by the sea, La Marsa" data-i18n-alt="alt-buildings" loading="lazy">
+          </figure>
+          <figure>
+            <img src="assets/Sans%20titre%20(3).png" alt="Skatepark by the Mediterranean, La Marsa" data-i18n-alt="alt-skate" loading="lazy">
+          </figure>
+          <figure>
+            <img src="assets/Sans%20titre%20(6).png" alt="Terrace at dusk, La Marsa" data-i18n-alt="alt-terrace" loading="lazy">
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <p class="kicker" data-i18n="kicker-library">Library</p>
+        <h2 data-i18n="library-title">Sound Library</h2>
+        <p data-i18n="library-preview">La Marsa — Sound Library currently publishes one preview: A Walk in La Marsa. Further collections are added only when a recording is uploaded and authorized.</p>
+        <a class="btn btn-ghost" href="shop.html" data-i18n="library-link">Listen in the library</a>
+      </section>
+
+      <section id="contact">
+        <p class="kicker" data-i18n="kicker-contact">Contact</p>
+        <h2 data-i18n="contact-title">Write</h2>
+        <p data-i18n="contact-intro">For a collaboration, a question about the work, or access to a recording, write to lasram.maja@gmail.com.</p>
+        <p><a href="mailto:lasram.maja@gmail.com">lasram.maja@gmail.com</a></p>
+        <p class="kicker" data-i18n="contact-list-label">Useful for</p>
+        <ul class="prose-list">
+          <li data-i18n="contact-1">Artistic collaborations</li>
+          <li data-i18n="contact-2">Sound design projects</li>
+          <li data-i18n="contact-3">Audiovisual projects</li>
+          <li data-i18n="contact-4">Research collaborations</li>
+          <li data-i18n="contact-5">Sound licensing and access to the full collection</li>
+          <li data-i18n="contact-6">Interactive audio projects</li>
+          <li data-i18n="contact-7">Game audio — learning projects and future collaborations</li>
+          <li data-i18n="contact-8">Cultural institutions</li>
+          <li data-i18n="contact-9">Exhibitions and installations</li>
+        </ul>
+      </section>
     </div>
-  </header>
+  </main>
 
-  <div class="container wide">
-    <section>
-      <p class="kicker" data-i18n="kicker-here">Listen · read · collect</p>
-      <h2 data-i18n="here-title">What lives here</h2>
-      <div class="grid-3">
-        <article class="card">
-          <p class="meta" data-i18n="card-journal-meta">Journal</p>
-          <h3 data-i18n="card-journal-title">Research &amp; finds</h3>
-          <p data-i18n="card-journal-text">Notes, YouTube shares, and fieldwork fragments I update often.</p>
-          <a class="btn" href="journal.html" data-i18n="card-journal-link">Open journal</a>
-        </article>
-        <article class="card">
-          <p class="meta" data-i18n="card-shop-meta">Library</p>
-          <h3 data-i18n="card-shop-title">Sound &amp; tools</h3>
-          <p data-i18n="card-shop-text">Soundbanks, services, apps, and plugins — space ready for releases.</p>
-          <a class="btn" href="shop.html" data-i18n="card-shop-link">Browse library</a>
-        </article>
-        <article class="card">
-          <p class="meta" data-i18n="card-map-meta">Map</p>
-          <h3 data-i18n="card-map-title">Shared sound map</h3>
-          <p data-i18n="card-map-text">Upload a place-sound. Every clip is moderated before it appears.</p>
-          <a class="btn" href="map.html" data-i18n="card-map-link">Explore map</a>
-        </article>
-      </div>
-    </section>
-
-    <section>
-      <p class="kicker" data-i18n="kicker-approach">Approach</p>
-      <h2 data-i18n="approach-title">How I work with sound</h2>
-      <p data-i18n="approach-1">
-        My practice sits between sound studies, intangible sonic heritage, and audiovisual making.
-        I follow the sounds that shape territories — and the ones that are disappearing.
-      </p>
-      <p data-i18n="approach-2">
-        Trained in sound and mixing (ESAD Tunis) and shaped by audio-vision theory,
-        I move between fieldwork, recording, analysis, and restitution.
-      </p>
-      <a class="btn btn-ghost" href="demarche.html" data-i18n="approach-link">Read the full approach</a>
-    </section>
-
-    <section>
-      <p class="kicker" data-i18n="kicker-now">Now</p>
-      <h2 data-i18n="now-title">Current research</h2>
-      <div class="panel">
-        <h3 data-i18n="now-heading">Street Callers — disappearing sounds</h3>
-        <p data-i18n="now-text">Continuation of <em>La Marsa, un paysage bercé par la côte</em>: documenting and archiving the cries of street vendors in Tunisia and the Mediterranean.</p>
-        <div class="tags">
-          <span class="tag" data-i18n="tag-ethno">Sound ethnography</span>
-          <span class="tag">La Marsa</span>
-          <span class="tag" data-i18n="tag-heritage">Intangible heritage</span>
-          <span class="tag" data-i18n="tag-med">Mediterranean</span>
-        </div>
-        <a class="btn btn-ghost" href="recherche.html" data-i18n="now-link">Learn more</a>
-      </div>
-    </section>
-
-    <section>
-      <p class="kicker" data-i18n="kicker-works">Projects</p>
-      <h2 data-i18n="works-title">Recent pieces</h2>
-      <ul class="project-list">
-        <li>
-          <span class="year">2025</span>
-          <p class="title" data-i18n="work-marsa-title">La Marsa, a Landscape Stirred by the Mediterranean</p>
-          <p class="desc" data-i18n="work-marsa-desc">Sound &amp; photography installation — urban soundscape, La Marsa, Tunisia.</p>
-        </li>
-        <li>
-          <span class="year">2024</span>
-          <p class="title" data-i18n="work-flowers-title">The Flowers</p>
-          <p class="desc" data-i18n="work-flowers-desc">Short film — sound and image, the voice of plants against human silence.</p>
-        </li>
-        <li>
-          <span class="year">2023</span>
-          <p class="title" data-i18n="work-space-title">Space</p>
-          <p class="desc" data-i18n="work-space-desc">Short film — personal space, sensory boundaries, choice and hesitation.</p>
-        </li>
-      </ul>
-      <a class="btn btn-ghost" href="works.html" data-i18n="works-link">All projects</a>
-    </section>
-
-    <section>
-      <p class="kicker" data-i18n="kicker-field">Field</p>
-      <h2 data-i18n="field-title">La Marsa stills</h2>
-      <p data-i18n="field-text">From <em>La Marsa, un paysage bercé par la côte</em> — more on the Projects page.</p>
-      <div class="work-gallery">
-        <figure>
-          <img src="assets/Sans%20titre%20(4).png" alt="Coastal football pitch, La Marsa" data-i18n-alt="alt-pitch" loading="lazy">
-        </figure>
-        <figure>
-          <img src="assets/Sans%20titre%20(7).png" alt="White buildings by the sea, La Marsa" data-i18n-alt="alt-buildings" loading="lazy">
-        </figure>
-        <figure>
-          <img src="assets/Sans%20titre%20(3).png" alt="Skatepark by the Mediterranean, La Marsa" data-i18n-alt="alt-skate" loading="lazy">
-        </figure>
-        <figure>
-          <img src="assets/Sans%20titre%20(6).png" alt="Terrace at dusk, La Marsa" data-i18n-alt="alt-terrace" loading="lazy">
-        </figure>
-      </div>
-    </section>
-  </div>
-
-  <footer id="contact">
+  <footer>
     <div class="container wide">
-      <p>© 2026 Maja Lasram · lasram.maja@gmail.com</p>
+      <p>© 2026 Maja Lasram · <a href="mailto:lasram.maja@gmail.com">lasram.maja@gmail.com</a></p>
+      <p class="footer-aside"><a href="https://mayalasram.github.io/ai-automation-portfolio/" data-i18n="footer-ai">AI Automation &amp; Workflow Portfolio</a></p>
     </div>
   </footer>
-  <script>
-    const copy = {
-      en: {
-        "nav-approach": "Approach",
-        "nav-research": "Research",
-        "nav-works": "Projects",
-        "nav-journal": "Journal",
-        "nav-shop": "Library",
-        "nav-map": "Sound Map",
-        "nav-background": "Background",
-        "kicker-hero": "Sound · fieldwork · film",
-        "role": "Sound researcher and multimedia artist",
-        "lede": "I document and question sound, exploring its material, cultural, and anthropological dimensions through artistic practice, documentation, and fieldwork.",
-        "dig": "Soundscapes and sonic heritage digger — I record, study and share <span class=\"love-heart\">with love<span class=\"pixel-heart\" aria-hidden=\"true\"></span>.</span>",
-        "featured-sound": "A Walk in La Marsa",
-        "audio-fallback": "Your browser does not support the audio element.",
-        "kicker-here": "Listen · read · collect",
-        "here-title": "What lives here",
-        "card-journal-meta": "Journal",
-        "card-journal-title": "Research & finds",
-        "card-journal-text": "Notes, YouTube shares, and fieldwork fragments I update often.",
-        "card-journal-link": "Open journal",
-        "card-shop-meta": "Library",
-        "card-shop-title": "Sound & tools",
-        "card-shop-text": "Soundbanks, services, apps, and plugins — space ready for releases.",
-        "card-shop-link": "Browse library",
-        "card-map-meta": "Map",
-        "card-map-title": "Shared sound map",
-        "card-map-text": "Upload a place-sound. Every clip is moderated before it appears.",
-        "card-map-link": "Explore map",
-        "kicker-approach": "Approach",
-        "approach-title": "How I work with sound",
-        "approach-1": "My practice sits between sound studies, intangible sonic heritage, and audiovisual making. I follow the sounds that shape territories — and the ones that are disappearing.",
-        "approach-2": "Trained in sound and mixing (ESAD Tunis) and shaped by audio-vision theory, I move between fieldwork, recording, analysis, and restitution.",
-        "approach-link": "Read the full approach",
-        "kicker-now": "Now",
-        "now-title": "Current research",
-        "now-heading": "Street Callers — disappearing sounds",
-        "now-text": "Continuation of <em>La Marsa, un paysage bercé par la côte</em>: documenting and archiving the cries of street vendors in Tunisia and the Mediterranean.",
-        "tag-ethno": "Sound ethnography",
-        "tag-heritage": "Intangible heritage",
-        "tag-med": "Mediterranean",
-        "now-link": "Learn more",
-        "kicker-works": "Projects",
-        "works-title": "Recent pieces",
-        "work-marsa-title": "La Marsa, a Landscape Stirred by the Mediterranean",
-        "work-marsa-desc": "Sound & photography installation — urban soundscape, La Marsa, Tunisia.",
-        "work-flowers-title": "The Flowers",
-        "work-flowers-desc": "Short film — sound and image, the voice of plants against human silence.",
-        "work-space-title": "Space",
-        "work-space-desc": "Short film — personal space, sensory boundaries, choice and hesitation.",
-        "works-link": "All projects",
-        "kicker-field": "Field",
-        "field-title": "La Marsa stills",
-        "field-text": "From <em>La Marsa, un paysage bercé par la côte</em> — more on the Projects page.",
-        "alt-portrait": "Maja Lasram in Belgrade",
-        "alt-pitch": "Coastal football pitch, La Marsa",
-        "alt-buildings": "White buildings by the sea, La Marsa",
-        "alt-skate": "Skatepark by the Mediterranean, La Marsa",
-        "alt-terrace": "Terrace at dusk, La Marsa",
-        "doc-title": "Maja Lasram — Sound researcher and multimedia artist",
-        "doc-desc": "Sound researcher and multimedia artist. I document and question sound — its material, cultural, and anthropological dimensions."
-      },
-      fr: {
-        "nav-approach": "Démarche",
-        "nav-research": "Recherche",
-        "nav-works": "Projets",
-        "nav-journal": "Journal",
-        "nav-shop": "Bibliothèque",
-        "nav-map": "Carte sonore",
-        "nav-background": "Parcours",
-        "kicker-hero": "Son · terrain · cinéma",
-        "role": "Chercheuse en son et artiste multimédia",
-        "lede": "Je documente et interroge le son, en explorant ses dimensions matérielle, culturelle et anthropologique par la pratique artistique, la documentation et le travail de terrain.",
-        "dig": "Je fouille les paysages sonores et le patrimoine sonore — j’enregistre, j’étudie et je partage <span class=\"love-heart\">avec amour<span class=\"pixel-heart\" aria-hidden=\"true\"></span>.</span>",
-        "featured-sound": "A Walk in La Marsa",
-        "audio-fallback": "Votre navigateur ne prend pas en charge l’élément audio.",
-        "kicker-here": "Écouter · lire · collecter",
-        "here-title": "Ce que l’on trouve ici",
-        "card-journal-meta": "Journal",
-        "card-journal-title": "Recherche et trouvailles",
-        "card-journal-text": "Notes, partages YouTube et fragments de terrain, que je mets à jour souvent.",
-        "card-journal-link": "Ouvrir le journal",
-        "card-shop-meta": "Bibliothèque",
-        "card-shop-title": "Son et outils",
-        "card-shop-text": "Banques de sons, services, applications et plugins — l’espace est prêt pour les sorties.",
-        "card-shop-link": "Voir la bibliothèque",
-        "card-map-meta": "Carte",
-        "card-map-title": "Carte sonore partagée",
-        "card-map-text": "Déposez un son lié à un lieu. Chaque extrait est modéré avant d’apparaître.",
-        "card-map-link": "Explorer la carte",
-        "kicker-approach": "Démarche",
-        "approach-title": "Comment je travaille le son",
-        "approach-1": "Ma pratique se tient entre les études sonores, le patrimoine sonore immatériel et la création audiovisuelle. Je suis les sons qui façonnent les territoires — et ceux qui disparaissent.",
-        "approach-2": "Formée au son et au mixage (ESAD Tunis), et marquée par la théorie de l’audio-vision, je passe du terrain à l’enregistrement, à l’analyse et à la restitution.",
-        "approach-link": "Lire la démarche",
-        "kicker-now": "En cours",
-        "now-title": "Recherche actuelle",
-        "now-heading": "Cris de rue — des sons qui disparaissent",
-        "now-text": "Poursuite de <em>La Marsa, un paysage bercé par la côte</em> : documenter et archiver les cris des marchands ambulants en Tunisie et en Méditerranée.",
-        "tag-ethno": "Ethnographie sonore",
-        "tag-heritage": "Patrimoine immatériel",
-        "tag-med": "Méditerranée",
-        "now-link": "En savoir plus",
-        "kicker-works": "Projets",
-        "works-title": "Pièces récentes",
-        "work-marsa-title": "La Marsa, un paysage bercé par la Méditerranée",
-        "work-marsa-desc": "Installation sonore et photographique — paysage sonore urbain, La Marsa, Tunisie.",
-        "work-flowers-title": "Les fleurs",
-        "work-flowers-desc": "Court métrage — son et image, la voix des plantes face au silence humain.",
-        "work-space-title": "Espace",
-        "work-space-desc": "Court métrage — espace intime, limites sensorielles, choix et hésitation.",
-        "works-link": "Tous les projets",
-        "kicker-field": "Terrain",
-        "field-title": "Images de La Marsa",
-        "field-text": "Tiré de <em>La Marsa, un paysage bercé par la côte</em> — la suite est sur la page Projets.",
-        "alt-portrait": "Maja Lasram à Belgrade",
-        "alt-pitch": "Terrain de football en bord de mer, La Marsa",
-        "alt-buildings": "Immeubles blancs face à la mer, La Marsa",
-        "alt-skate": "Skatepark au bord de la Méditerranée, La Marsa",
-        "alt-terrace": "Terrasse au crépuscule, La Marsa",
-        "doc-title": "Maja Lasram — Chercheuse en son et artiste multimédia",
-        "doc-desc": "Chercheuse en son et artiste multimédia. Je documente et interroge le son — ses dimensions matérielle, culturelle et anthropologique."
-      }
-    };
-
-    const htmlKeys = new Set(["now-text", "field-text", "dig"]);
-
-    function applyLang(lang) {
-      const pack = copy[lang] || copy.en;
-      document.documentElement.lang = lang;
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const value = pack[el.dataset.i18n];
-        if (value == null) return;
-        if (htmlKeys.has(el.dataset.i18n)) el.innerHTML = value;
-        else el.textContent = value;
-      });
-      document.querySelectorAll("[data-i18n-alt]").forEach((el) => {
-        const value = pack[el.dataset.i18nAlt];
-        if (value) el.alt = value;
-      });
-      document.title = pack["doc-title"];
-      const desc = document.querySelector('meta[name="description"]');
-      if (desc) desc.setAttribute("content", pack["doc-desc"]);
-      document.querySelectorAll("[data-set-lang]").forEach((btn) => {
-        btn.setAttribute("aria-pressed", btn.dataset.setLang === lang ? "true" : "false");
-      });
-      try { localStorage.setItem("maja-lang", lang); } catch (e) {}
-    }
-
-    document.querySelectorAll("[data-set-lang]").forEach((btn) => {
-      btn.addEventListener("click", () => applyLang(btn.dataset.setLang));
-    });
-
-    let start = "en";
-    try { start = localStorage.getItem("maja-lang") || "en"; } catch (e) {}
-    if (start === "fr") applyLang("fr");
-  </script>
+  <script src="js/translations.js?v=portfolio2"></script>
+  <script src="js/language.js?v=portfolio2"></script>
+  <script src="js/audio.js?v=portfolio2"></script>
+  <script src="js/featured.js?v=portfolio2"></script>
 </body>
 </html>
-

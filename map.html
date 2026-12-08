@@ -4,79 +4,91 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sound Map — Maja Lasram</title>
-  <meta name="description" content="A moderated shared map of sounds. Upload a place-sound; Maja reviews every clip.">
-  <meta name="theme-color" content="#EBE4DB">
+  <meta name="description" content="Locations of Maja Lasram's published field recordings. Only verified recordings are listed. Proposals are reviewed by email.">
+  <link rel="canonical" href="https://mayalasram.github.io/map.html">
+  <meta property="og:title" content="Sound Map — Maja Lasram">
+  <meta property="og:description" content="Locations of Maja Lasram's published field recordings. Only verified recordings are listed. Proposals are reviewed by email.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mayalasram.github.io/map.html">
+  <meta property="og:image" content="https://mayalasram.github.io/assets/Sans%20titre.png">
+  <meta property="og:locale" content="en_US">
+  <meta name="theme-color" content="#C8C4BC">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=film1">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=portfolio2">
 </head>
-<body>
+<body data-doc-title="doc-map-title" data-doc-desc="doc-map-desc">
   <div class="atmosphere" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
 
   <nav>
     <div class="container">
       <a href="index.html" class="logo">Maja Lasram</a>
-      <ul>
-        <li><a href="demarche.html">Approach</a></li>
-        <li><a href="recherche.html">Research</a></li>
-        <li><a href="works.html">Projects</a></li>
-        <li><a href="journal.html">Journal</a></li>
-        <li><a href="shop.html">Library</a></li>
-        <li><a href="map.html" class="active">Sound Map</a></li>
-        <li><a href="parcours.html">Background</a></li>
-      </ul>
+      <div class="nav-tools">
+        <ul>
+          <li><a href="demarche.html" data-i18n="nav-approach">Approach</a></li>
+          <li><a href="recherche.html" data-i18n="nav-research">Research</a></li>
+          <li><a href="works.html" data-i18n="nav-works">Projects</a></li>
+          <li><a href="journal.html" data-i18n="nav-journal">Journal</a></li>
+          <li><a href="shop.html" data-i18n="nav-shop">Sound Library</a></li>
+          <li><a href="map.html" class="active" aria-current="page" data-i18n="nav-map">Sound Map</a></li>
+          <li><a href="parcours.html" data-i18n="nav-background">Background</a></li>
+        </ul>
+        <div class="lang" role="group" data-i18n-aria="lang-label" aria-label="Language">
+          <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+          <span aria-hidden="true">/</span>
+          <button type="button" data-set-lang="fr" aria-pressed="false">FR</button>
+        </div>
+      </div>
     </div>
   </nav>
 
-  <header class="hero">
-    <div class="container">
-      <p class="kicker">Sound map</p>
-      <h1>Shared listening places</h1>
-      <p class="subtitle">
-        A collective map of sounds tied to place. Anyone can propose a clip;
-        every upload is reviewed and approved by me before it appears.
-      </p>
-    </div>
-  </header>
-
-  <div class="container wide">
-    <section>
-      <p class="kicker">Map</p>
-      <h2>Preview surface</h2>
-      <p>
-        Pins below are placeholders. When audio files arrive, we connect a real map
-        and moderated storage so submissions stay curated.
-      </p>
-      <div class="map-shell">
-        <div class="map-canvas" aria-label="Placeholder sound map">
-          <span class="map-pin" style="left:28%;top:42%" data-label="Tunis · soon"></span>
-          <span class="map-pin" style="left:46%;top:58%" data-label="La Marsa · soon"></span>
-          <span class="map-pin" style="left:62%;top:36%" data-label="Field · soon"></span>
-        </div>
-        <p class="map-note">
-          Live map + approved community sounds: coming next, with audio and photo stills per pin.
-        </p>
+  <main>
+    <header class="hero">
+      <div class="container">
+        <p class="kicker" data-i18n="map-kicker">Sound Map</p>
+        <h1 data-i18n="map-h1">Places and recordings</h1>
+        <p class="subtitle" data-i18n="map-intro">Each entry connects a published recording to a place that is already named in the work. Exact coordinates are not shown, because they have not been verified. There is no upload form and no automated moderation.</p>
       </div>
-    </section>
+    </header>
 
-    <section>
-      <p class="kicker">Contribute</p>
-      <h2>Propose a sound</h2>
-      <p>
-        Send a place, a short note, and an audio file. Nothing goes public until I approve it.
-        For now, contact me by email with your proposal — full upload system comes with the next build.
-      </p>
-      <a class="btn" href="index.html#contact">Contact by email</a>
-    </section>
-  </div>
+    <div class="container">
+      <section>
+        <h2 data-i18n="map-list-title">Location list</h2>
+        <p data-i18n="map-scope">The list can hold recordings from La Marsa, Tunisia, Belgrade, Serbia, and later Mediterranean places. A place appears only with a recording and a verified location. Belgrade is part of the photographic and soundscape work, and it is not pinned here until a recording is published with its location checked.</p>
+        <div data-sound-map></div>
+        <noscript>
+          <article>
+            <h3>A Walk in La Marsa</h3>
+            <p>La Marsa · Tunisia · 2025-02-1</p>
+            <p>Related research: La Marsa, un paysage bercé par la côte</p>
+            <audio controls controlslist="nodownload" preload="none" src="assets/audio/featured.mp3">
+              Your browser does not support the audio element.
+            </audio>
+            <p><a href="shop.html">Sound Library</a></p>
+          </article>
+        </noscript>
+      </section>
+
+      <section>
+        <p class="kicker" data-i18n="map-contribute-kicker">Propose a recording</p>
+        <h2 data-i18n="map-contribute-title">Write, don’t upload</h2>
+        <p data-i18n="map-contribute">If you want to propose a recording, send an email with the place, a short note, and how I can hear the file. I review proposals manually before anything is published. Private recordings, sensitive locations, and third-party audio are not published without permission. This site does not store uploads and does not run an automated review system.</p>
+        <a class="btn" href="mailto:lasram.maja@gmail.com" data-i18n="map-mail">Propose a recording by email</a>
+      </section>
+    </div>
+  </main>
 
   <footer>
     <div class="container">
-      <p>© 2026 Maja Lasram · <a href="index.html#contact">Contact</a></p>
+      <p>© 2026 Maja Lasram · <a href="mailto:lasram.maja@gmail.com">lasram.maja@gmail.com</a></p>
+      <p class="footer-aside"><a href="https://mayalasram.github.io/ai-automation-portfolio/" data-i18n="footer-ai">AI Automation &amp; Workflow Portfolio</a></p>
     </div>
   </footer>
+  <script src="js/translations.js?v=portfolio2"></script>
+  <script src="js/language.js?v=portfolio2"></script>
+  <script src="js/audio.js?v=portfolio2"></script>
+  <script src="js/sound-library.js?v=portfolio2"></script>
 </body>
 </html>
-

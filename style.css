@@ -273,6 +273,12 @@ p:last-child {
   font-weight: 600;
 }
 
+.hero .subtitle [data-i18n="lede"],
+.hero .subtitle [data-i18n="lede-2"] {
+  display: block;
+  margin-bottom: 0.45rem;
+}
+
 .hero .subtitle .dig {
   display: block;
   margin-top: 0.55rem;
@@ -1137,5 +1143,98 @@ footer a {
 @media (max-width: 800px), (pointer: coarse) {
   .arcade-pad.is-on {
     display: grid;
+  }
+}
+
+/* Content structure — same palette, type, and borders. */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.prose-list {
+  margin: 0.25rem 0 1rem 1.2rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.prose-list li + li {
+  margin-top: 0.4rem;
+}
+
+.prose-list strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+}
+
+.link-row .btn {
+  margin-top: 1rem;
+}
+
+.audio-slot .audio-note {
+  margin: 0.45rem 0 0;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.card-solo {
+  border: 2px solid var(--ink);
+  max-width: 40rem;
+}
+
+.card-solo + .card-solo {
+  margin-top: 1rem;
+}
+
+.ref-list {
+  list-style: none;
+  margin: 0.5rem 0 1rem;
+}
+
+.ref-list li {
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.ref-list li:last-child {
+  border-bottom: none;
+}
+
+.footer-aside {
+  margin-top: 0.75rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
