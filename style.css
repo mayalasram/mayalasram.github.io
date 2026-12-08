@@ -995,3 +995,147 @@ footer a {
     max-width: none;
   }
 }
+
+/* Journal arcade */
+.arcade-launch {
+  display: flex;
+  justify-content: center;
+}
+
+.arcade-hint {
+  margin: 0.7rem 0 0;
+  text-align: center;
+  font-family: var(--font-nav);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.arcade-page {
+  padding: 1.15rem 0 2.75rem;
+}
+
+.arcade-stage {
+  position: relative;
+  width: 100%;
+  border: 2px solid var(--ink);
+  background: #d7d2ca;
+  line-height: 0;
+}
+
+.arcade-stage canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: #d7d2ca;
+}
+
+.win-btn {
+  appearance: none;
+  cursor: pointer;
+  font-family: Tahoma, "MS Sans Serif", sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #000;
+  background: #c0c0c0;
+  border: 0;
+  border-radius: 0;
+  padding: 5px 18px 6px;
+  line-height: 1.2;
+  box-shadow:
+    inset -1px -1px 0 #0a0a0a,
+    inset 1px 1px 0 #fff,
+    inset -2px -2px 0 #808080,
+    inset 2px 2px 0 #dfdfdf;
+}
+
+.win-btn:active,
+.win-btn.is-down {
+  padding: 6px 17px 5px 19px;
+  box-shadow:
+    inset -1px -1px 0 #fff,
+    inset 1px 1px 0 #0a0a0a,
+    inset -2px -2px 0 #dfdfdf,
+    inset 2px 2px 0 #808080;
+}
+
+.win-btn:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: 3px;
+}
+
+.arcade-dialog {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  width: min(220px, 78%);
+  background: #c0c0c0;
+  padding: 3px;
+  line-height: 1.4;
+  text-align: center;
+  z-index: 2;
+  box-shadow:
+    inset -1px -1px 0 #0a0a0a,
+    inset 1px 1px 0 #fff,
+    inset -2px -2px 0 #808080,
+    inset 2px 2px 0 #dfdfdf;
+}
+
+.arcade-dialog-bar {
+  background: #000080;
+  color: #fff;
+  font-family: Tahoma, "MS Sans Serif", sans-serif;
+  font-size: 12px;
+  text-align: left;
+  padding: 3px 6px;
+  margin-bottom: 14px;
+}
+
+.arcade-dialog-msg {
+  margin: 0 0 14px;
+  font-family: Tahoma, "MS Sans Serif", sans-serif;
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #000;
+}
+
+.arcade-dialog .win-btn {
+  margin-bottom: 12px;
+}
+
+.arcade-pad {
+  display: none;
+  grid-template-columns: repeat(3, 2.75rem);
+  grid-template-areas:
+    ". up ."
+    "left down right";
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.85rem;
+  touch-action: none;
+}
+
+.arcade-pad .win-btn {
+  min-width: 2.75rem;
+  min-height: 2.5rem;
+  padding: 0;
+  font-size: 14px;
+}
+
+.arcade-pad [data-dir="3"] { grid-area: up; }
+.arcade-pad [data-dir="2"] { grid-area: left; }
+.arcade-pad [data-dir="1"] { grid-area: down; }
+.arcade-pad [data-dir="0"] { grid-area: right; }
+
+@media (max-width: 800px), (pointer: coarse) {
+  .arcade-pad.is-on {
+    display: grid;
+  }
+}

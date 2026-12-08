@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Journal — Maja Lasram</title>
-  <meta name="description" content="Research notes, YouTube finds, and fieldwork fragments updated often.">
+  <meta name="description" content="Journal — a small pixel arcade on the page.">
   <meta name="theme-color" content="#EBE4DB">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=film1">
+  <link rel="stylesheet" href="style.css?v=arcade1">
 </head>
 <body>
   <div class="atmosphere" aria-hidden="true"></div>
@@ -33,43 +33,28 @@
   <header class="hero">
     <div class="container">
       <p class="kicker">Journal</p>
+      <div class="arcade-launch">
+        <button type="button" class="win-btn" id="arcade-play">Play</button>
+      </div>
+      <p class="arcade-hint" id="arcade-hint">Arrows or WASD</p>
     </div>
   </header>
 
-  <div class="container">
-    <section>
-      <article class="entry">
-        <p class="entry-date">Watch</p>
-        <div>
-          <div class="video-embed">
-            <iframe
-              src="https://www.youtube.com/embed/hpLZ-LhE7AY"
-              title="YouTube video"
-              loading="lazy"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowfullscreen
-              referrerpolicy="strict-origin-when-cross-origin"
-            ></iframe>
-          </div>
-        </div>
-      </article>
-
-      <article class="entry">
-        <p class="entry-date">Watch</p>
-        <div>
-          <div class="video-embed">
-            <iframe
-              src="https://www.youtube.com/embed/c4ea0sBrw6M"
-              title="YouTube video"
-              loading="lazy"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowfullscreen
-              referrerpolicy="strict-origin-when-cross-origin"
-            ></iframe>
-          </div>
-        </div>
-      </article>
-    </section>
+  <div class="container arcade-page">
+    <div class="arcade-stage" id="arcade-stage" data-state="idle" data-audio="off">
+      <canvas id="journal-arcade" width="640" height="480" role="application" aria-label="Pixel dinosaur arcade. Eat the dots and avoid the chasers. The edges of this board are the walls."></canvas>
+      <div class="arcade-dialog" id="arcade-dialog" hidden>
+        <div class="arcade-dialog-bar">Game over</div>
+        <p class="arcade-dialog-msg">Game over</p>
+        <button type="button" class="win-btn" id="arcade-restart">Restart</button>
+      </div>
+    </div>
+    <div class="arcade-pad" id="arcade-pad">
+      <button type="button" class="win-btn" data-dir="3" aria-label="Up">▲</button>
+      <button type="button" class="win-btn" data-dir="2" aria-label="Left">◀</button>
+      <button type="button" class="win-btn" data-dir="1" aria-label="Down">▼</button>
+      <button type="button" class="win-btn" data-dir="0" aria-label="Right">▶</button>
+    </div>
   </div>
 
   <footer>
@@ -77,6 +62,6 @@
       <p>© 2026 Maja Lasram · <a href="index.html#contact">Contact</a></p>
     </div>
   </footer>
+  <script src="journal-arcade.js?v=arcade2"></script>
 </body>
 </html>
-
