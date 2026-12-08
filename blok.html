@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blok — Maja Lasram</title>
+  <meta name="description" content="A concrete block for interactive sound. Deposit projects made with Wwise, FMOD, and Unreal Engine.">
+  <meta name="theme-color" content="#A39E96">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=blok1">
+</head>
+<body class="page-blok">
+  <div class="atmosphere" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <nav>
+    <div class="container">
+      <a href="index.html" class="logo">Maja Lasram</a>
+      <ul>
+        <li><a href="demarche.html">Approach</a></li>
+        <li><a href="recherche.html">Research</a></li>
+        <li><a href="works.html">Projects</a></li>
+        <li><a href="blok.html" class="active">Blok</a></li>
+        <li><a href="journal.html">Journal</a></li>
+        <li><a href="shop.html">Library</a></li>
+        <li><a href="map.html">Sound Map</a></li>
+        <li><a href="parcours.html">Background</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container wide">
+      <p class="kicker">Novi Beograd · béton brut</p>
+      <h1>Blok</h1>
+      <p class="subtitle blok-intro">
+        A housing block for interactive sound. The same concrete frame,
+        a different piece behind each window — projects made with Wwise, FMOD, and Unreal Engine.
+      </p>
+    </div>
+  </header>
+
+  <div class="container wide">
+    <div class="blok-skyline" aria-hidden="true">
+      <div class="blok-roof">
+        <span class="blok-mast blok-mast--a"></span>
+        <span class="blok-mast blok-mast--b"></span>
+        <span class="blok-mast blok-mast--c"></span>
+        <span class="blok-dish"></span>
+      </div>
+      <div class="blok-mass">
+        <div class="blok-tower">
+          <span class="blok-ac blok-ac--1"></span>
+          <span class="blok-cloth blok-cloth--1"></span>
+        </div>
+        <div class="blok-slab">
+          <span class="blok-ac blok-ac--3"></span>
+          <span class="blok-ac blok-ac--4"></span>
+          <span class="blok-cloth blok-cloth--2"></span>
+        </div>
+        <div class="blok-wing">
+          <span class="blok-ac blok-ac--2"></span>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <p class="kicker">Deposit</p>
+      <h2>Bays</h2>
+      <p class="blok-intro">
+        Novi Beograd stacked identical units and let each one fill differently.
+        This page works the same way. A bay holds a title, the engine, a short note,
+        and the piece — an excerpt, a walkthrough, a render.
+      </p>
+      <p class="blok-note">
+        To deposit a project, add the file under assets/blok/ and replace a vacant bay in blok.html.
+      </p>
+    </section>
+
+    <!--
+      Filled bay:
+      <article class="bay bay--open">
+        <div class="bay-window"></div>
+        <p class="bay-code">W–01</p>
+        <h3>Title</h3>
+        <p>One short note on the piece.</p>
+        <audio controls controlslist="nodownload" preload="metadata" src="assets/blok/example.mp3"></audio>
+      </article>
+    -->
+
+    <section class="sprat" aria-labelledby="floor-wwise">
+      <header class="sprat-mark">
+        <span>Floor 01</span>
+        <h2 id="floor-wwise">Wwise</h2>
+      </header>
+      <div class="sprat-bays">
+        <article class="bay bay--vacant">
+          <div class="bay-window" aria-hidden="true"></div>
+          <p class="bay-code">W–01</p>
+          <h3>Vacant</h3>
+          <p>A Wwise integration — title, note, and a playable excerpt.</p>
+        </article>
+        <article class="bay bay--vacant">
+          <div class="bay-window" aria-hidden="true"></div>
+          <p class="bay-code">W–02</p>
+          <h3>Vacant</h3>
+          <p>Another unit on this floor, ready when the next Wwise project is.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="sprat" aria-labelledby="floor-fmod">
+      <header class="sprat-mark">
+        <span>Floor 02</span>
+        <h2 id="floor-fmod">FMOD</h2>
+      </header>
+      <div class="sprat-bays">
+        <article class="bay bay--vacant">
+          <div class="bay-window" aria-hidden="true"></div>
+          <p class="bay-code">F–01</p>
+          <h3>Vacant</h3>
+          <p>An FMOD studio piece. Drop the title and the sound in this bay.</p>
+        </article>
+        <article class="bay bay--vacant">
+          <div class="bay-window" aria-hidden="true"></div>
+          <p class="bay-code">F–02</p>
+          <h3>Vacant</h3>
+          <p>A second FMOD bay — same frame, another project.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="sprat" aria-labelledby="floor-unreal">
+      <header class="sprat-mark">
+        <span>Floor 03</span>
+        <h2 id="floor-unreal">Unreal Engine</h2>
+      </header>
+      <div class="sprat-bays">
+        <article class="bay bay--vacant">
+          <div class="bay-window" aria-hidden="true"></div>
+          <p class="bay-code">U–01</p>
+          <h3>Vacant</h3>
+          <p>An Unreal scene: a still in the window, a note, and the sound of the level.</p>
+        </article>
+        <article class="bay bay--vacant">
+          <div class="bay-window" aria-hidden="true"></div>
+          <p class="bay-code">U–02</p>
+          <h3>Vacant</h3>
+          <p>A second Unreal bay, waiting for the next build.</p>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="container wide">
+      <p>© 2026 Maja Lasram · <a href="index.html#contact">Contact</a></p>
+    </div>
+  </footer>
+</body>
+</html>
