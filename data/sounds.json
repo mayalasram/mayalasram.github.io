@@ -1,0 +1,34 @@
+[
+  {
+    "id": "walk-la-marsa",
+    "title": {
+      "en": "A Walk in La Marsa",
+      "fr": "A Walk in La Marsa"
+    },
+    "collection": {
+      "en": "La Marsa — Sound Library",
+      "fr": "La Marsa — Bibliothèque sonore"
+    },
+    "location": "La Marsa",
+    "country": "Tunisia",
+    "recordingDate": "2025-02-1",
+    "equipment": null,
+    "microphone": null,
+    "originalFormat": null,
+    "sampleRate": null,
+    "bitDepth": null,
+    "channels": null,
+    "previewFormat": "MP3, 48 kHz, stereo, 320 kbps",
+    "durationSeconds": 251.76,
+    "description": {
+      "en": "Compressed preview of a walk in La Marsa, from the soundscape project La Marsa, un paysage bercé par la côte. Equipment, microphone, and master-file format are not published because they are not verified here. The date is the tag stored in the preview file.",
+      "fr": "Extrait compressé d’une marche à La Marsa, lié au projet La Marsa, un paysage bercé par la côte. Le matériel, le microphone et le format du fichier maître ne sont pas indiqués, faute de vérification. La date est l’étiquette enregistrée dans le fichier d’écoute."
+    },
+    "tags": ["field recording", "soundscape", "La Marsa"],
+    "preview": "assets/audio/featured.mp3",
+    "image": "",
+    "copyright": "Maja Lasram",
+    "availability": "preview-only",
+    "relatedResearch": "La Marsa, un paysage bercé par la côte"
+  }
+]

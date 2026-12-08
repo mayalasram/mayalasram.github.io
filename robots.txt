@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# The Arcades folder is a preparation space, not a public page yet.
+Disallow: /arcades/
+
+Sitemap: https://mayalasram.github.io/sitemap.xml

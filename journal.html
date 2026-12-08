@@ -4,64 +4,84 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Journal — Maja Lasram</title>
-  <meta name="description" content="Journal — a small pixel arcade on the page.">
-  <meta name="theme-color" content="#EBE4DB">
+  <meta name="description" content="A small pixel game on the Journal page. Girvinia's Arcades is not published here yet.">
+  <link rel="canonical" href="https://mayalasram.github.io/journal.html">
+  <meta property="og:title" content="Journal — Maja Lasram">
+  <meta property="og:description" content="A small pixel game on the Journal page. Girvinia's Arcades is not published here yet.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mayalasram.github.io/journal.html">
+  <meta property="og:image" content="https://mayalasram.github.io/assets/Sans%20titre.png">
+  <meta property="og:locale" content="en_US">
+  <meta name="theme-color" content="#C8C4BC">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=arcade1">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=portfolio2">
 </head>
-<body>
+<body data-doc-title="doc-journal-title" data-doc-desc="doc-journal-desc">
   <div class="atmosphere" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
 
   <nav>
     <div class="container">
       <a href="index.html" class="logo">Maja Lasram</a>
-      <ul>
-        <li><a href="demarche.html">Approach</a></li>
-        <li><a href="recherche.html">Research</a></li>
-        <li><a href="works.html">Projects</a></li>
-        <li><a href="journal.html" class="active">Journal</a></li>
-        <li><a href="shop.html">Library</a></li>
-        <li><a href="map.html">Sound Map</a></li>
-        <li><a href="parcours.html">Background</a></li>
-      </ul>
+      <div class="nav-tools">
+        <ul>
+          <li><a href="demarche.html" data-i18n="nav-approach">Approach</a></li>
+          <li><a href="recherche.html" data-i18n="nav-research">Research</a></li>
+          <li><a href="works.html" data-i18n="nav-works">Projects</a></li>
+          <li><a href="journal.html" class="active" aria-current="page" data-i18n="nav-journal">Journal</a></li>
+          <li><a href="shop.html" data-i18n="nav-shop">Sound Library</a></li>
+          <li><a href="map.html" data-i18n="nav-map">Sound Map</a></li>
+          <li><a href="parcours.html" data-i18n="nav-background">Background</a></li>
+        </ul>
+        <div class="lang" role="group" data-i18n-aria="lang-label" aria-label="Language">
+          <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+          <span aria-hidden="true">/</span>
+          <button type="button" data-set-lang="fr" aria-pressed="false">FR</button>
+        </div>
+      </div>
     </div>
   </nav>
 
-  <header class="hero">
-    <div class="container">
-      <p class="kicker">Journal</p>
-      <div class="arcade-launch">
-        <button type="button" class="win-btn" id="arcade-play">Play</button>
+  <main>
+    <header class="hero">
+      <div class="container">
+        <h1 class="visually-hidden" data-i18n="journal-h1">Journal</h1>
+        <p class="kicker">Journal</p>
+        <div class="arcade-launch">
+          <button type="button" class="win-btn" id="arcade-play">Play</button>
+        </div>
+        <p class="arcade-hint" id="arcade-hint">Arrows or WASD</p>
       </div>
-      <p class="arcade-hint" id="arcade-hint">Arrows or WASD</p>
-    </div>
-  </header>
+    </header>
 
-  <div class="container arcade-page">
-    <div class="arcade-stage" id="arcade-stage" data-state="idle" data-audio="off">
-      <canvas id="journal-arcade" width="640" height="480" role="application" aria-label="Pixel dinosaur arcade. Eat the dots and avoid the chasers. The edges of this board are the walls."></canvas>
-      <div class="arcade-dialog" id="arcade-dialog" hidden>
-        <div class="arcade-dialog-bar">Game over</div>
-        <p class="arcade-dialog-msg">Game over</p>
-        <button type="button" class="win-btn" id="arcade-restart">Restart</button>
+    <div class="container arcade-page">
+      <div class="arcade-stage" id="arcade-stage" data-state="idle" data-audio="off">
+        <canvas id="journal-arcade" width="640" height="480" role="application" aria-label="Pixel dinosaur arcade. Eat the dots and avoid the chasers. The edges of this board are the walls."></canvas>
+        <div class="arcade-dialog" id="arcade-dialog" hidden>
+          <div class="arcade-dialog-bar">Game over</div>
+          <p class="arcade-dialog-msg">Game over</p>
+          <button type="button" class="win-btn" id="arcade-restart">Restart</button>
+        </div>
+      </div>
+      <div class="arcade-pad" id="arcade-pad">
+        <button type="button" class="win-btn" data-dir="3" aria-label="Up">▲</button>
+        <button type="button" class="win-btn" data-dir="2" aria-label="Left">◀</button>
+        <button type="button" class="win-btn" data-dir="1" aria-label="Down">▼</button>
+        <button type="button" class="win-btn" data-dir="0" aria-label="Right">▶</button>
       </div>
     </div>
-    <div class="arcade-pad" id="arcade-pad">
-      <button type="button" class="win-btn" data-dir="3" aria-label="Up">▲</button>
-      <button type="button" class="win-btn" data-dir="2" aria-label="Left">◀</button>
-      <button type="button" class="win-btn" data-dir="1" aria-label="Down">▼</button>
-      <button type="button" class="win-btn" data-dir="0" aria-label="Right">▶</button>
-    </div>
-  </div>
+  </main>
 
   <footer>
     <div class="container">
-      <p>© 2026 Maja Lasram · <a href="index.html#contact">Contact</a></p>
+      <p>© 2026 Maja Lasram · <a href="mailto:lasram.maja@gmail.com">lasram.maja@gmail.com</a></p>
+      <p class="footer-aside"><a href="https://mayalasram.github.io/ai-automation-portfolio/" data-i18n="footer-ai">AI Automation &amp; Workflow Portfolio</a></p>
     </div>
   </footer>
+  <script src="js/translations.js?v=portfolio2"></script>
+  <script src="js/language.js?v=portfolio2"></script>
   <script src="journal-arcade.js?v=arcade2"></script>
 </body>
 </html>
