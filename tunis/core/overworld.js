@@ -1,3 +1,4 @@
+import { direction, isConfirm } from '../../assets/controls.js';
 import { districts } from './data.js';
 import { createActor } from '../../shared/characters/sprites.js';
 
@@ -7,24 +8,57 @@ export function mountOverworld(scene, state, hooks) {
   title.textContent = 'TUNIS / FREE ROAM';
   scene.append(title);
   const help = document.createElement('p');
-  help.textContent = 'Explore the streets. Walk to a blue marker and press SPACE to enter that district. Arrows / WASD or the touch pad move you.';
+  help.textContent = 'Walk to a blue marker to enter its district.';
   scene.append(help);
   const canvas = document.createElement('canvas');
   canvas.width = 480; canvas.height = 256; canvas.tabIndex = 0;
   canvas.setAttribute('aria-label', 'Walkable top-down Tunis city map. Use arrows or WASD to explore, Space to enter a district.');
   scene.append(canvas);
   const g = canvas.getContext('2d'); g.imageSmoothingEnabled = false;
-  const status = document.createElement('p'); status.setAttribute('aria-live','polite'); scene.append(status);
-  const back = document.createElement('button'); back.type='button'; back.textContent='Back to district map'; back.addEventListener('click', hooks.showMap); scene.append(back);
-  const pad = document.createElement('div'); pad.className='controls'; pad.setAttribute('aria-label','Movement controls'); scene.append(pad);
-  const held = new Set();
-  const dirs = [['↑',0,-1],['←',-1,0],['↓',0,1],['→',1,0]];
-  for (const [label,x,y] of dirs) {
-    const b=document.createElement('button'); b.type='button'; b.textContent=label;
-    const down=e=>{e.preventDefault();held.add(label);}; const up=()=>held.delete(label);
-    b.addEventListener('pointerdown',down); b.addEventListener('pointerup',up); b.addEventListener('pointerleave',up); b.addEventListener('pointercancel',up);
-    pad.append(b);
+  const status = document.createElement('p');
+  status.setAttribute('role', 'status');
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.textContent = 'Back to district map';
+  back.addEventListener('click', hooks.showMap);
+  const pad = document.createElement('div');
+  pad.className = 'controls';
+  pad.setAttribute('role', 'group');
+  pad.setAttribute('aria-label', 'Movement controls');
+  scene.append(pad, status, back);
+  const held = new Map();
+  for (const [label, name, dx, dy] of [
+    ['↑', 'Up', 0, -1], ['←', 'Left', -1, 0],
+    ['↓', 'Down', 0, 1], ['→', 'Right', 1, 0]
+  ]) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.setAttribute('aria-label', name);
+    button.style.touchAction = 'none';
+    button.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      button.setPointerCapture(event.pointerId);
+      held.set(event.pointerId, [dx, dy]);
+    });
+    const release = (event) => held.delete(event.pointerId);
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      button.addEventListener(type, release);
+    }
+    button.addEventListener('click', (event) => {
+      if (event.detail === 0 && !inputBlocked()) {
+        move(dx, dy, 0.1);
+        draw();
+      }
+    });
+    pad.append(button);
   }
+  const entry = document.createElement('button');
+  entry.type = 'button';
+  entry.disabled = true;
+  entry.textContent = 'Enter district';
+  entry.addEventListener('click', enter);
+  pad.append(entry);
   const places = [
     {id:'T01',x:410,y:34,label:'Gammarth'},
     {id:'LMS',x:350,y:78,label:'La Marsa'},
@@ -44,7 +78,7 @@ export function mountOverworld(scene, state, hooks) {
   const avatar=createActor(state.character||'Zoufri'); avatar.set('walk');
   let raf=0,last=0,disposed=false,near=null;
   function blocked(x,y){return blocks.some(b=>x+5>b.x&&x-5<b.x+b.w&&y+5>b.y&&y-5<b.y+b.h);}
-  function enter(){if(!near)return;state.focus=near.id;state.worldPosition={x:player.x,y:player.y};hooks.save();hooks.enter(districts.find(d=>d.id===near.id));}
+  function enter(){if (!near || inputBlocked()) return;state.focus=near.id;state.worldPosition={x:player.x,y:player.y};hooks.save();hooks.enter(districts.find(d=>d.id===near.id));}
   function draw(){
     g.fillStyle='#D0D2CC';g.fillRect(0,0,480,256);
     g.fillStyle='#477E9B';g.fillRect(0,232,480,24);
@@ -54,14 +88,65 @@ export function mountOverworld(scene, state, hooks) {
     g.fillStyle='#2F6B3A';for(const [x,y] of [[104,76],[242,78],[322,204],[64,158],[430,74]]){g.fillRect(x,y,4,10);g.fillRect(x-5,y-5,14,7);}
     near=null;
     for(const p of places){const d=Math.hypot(player.x-p.x,player.y-p.y);if(d<26&&(!near||d<near.distance))near={...p,distance:d};g.fillStyle='#42A5FF';g.beginPath();g.arc(p.x,p.y,5,0,Math.PI*2);g.fill();g.fillStyle='#102416';g.font='9px monospace';g.fillText(p.label,p.x+8,p.y+3);}
-    avatar.set(Math.hypot(vx,vy)>2?'run':'idle');avatar.draw(g,player.x-7,player.y-12,1);
+    avatar.set(held.size ? 'run' : 'idle');avatar.draw(g,player.x-7,player.y-12,1);
     g.fillStyle='#102416';g.font='10px monospace';g.fillText('YOU',player.x-10,player.y-15);
-    status.textContent=near?'SPACE: enter '+near.label:'Walk around the city to discover a district.';
+    const message = 'Move: arrows, WASD, ZQSD or touch pad. ' +
+      (near ? 'Enter ' + near.label + ': Space, Enter or tap Enter district.' : 'Approach a blue district marker.');
+    if (status.textContent !== message) status.textContent = message;
+    entry.disabled = !near;
   }
-  let vx=0,vy=0;
-  function keydown(e){const k=e.key.toLowerCase();if(['arrowup','w'].includes(k))held.add('↑');else if(['arrowdown','s'].includes(k))held.add('↓');else if(['arrowleft','a'].includes(k))held.add('←');else if(['arrowright','d'].includes(k))held.add('→');else if(e.code==='Space'||e.key==='Enter'){e.preventDefault();enter();}}
-  function keyup(e){const k=e.key.toLowerCase();if(['arrowup','w'].includes(k))held.delete('↑');if(['arrowdown','s'].includes(k))held.delete('↓');if(['arrowleft','a'].includes(k))held.delete('←');if(['arrowright','d'].includes(k))held.delete('→');}
-  function frame(now){if(disposed)return;const dt=Math.min(.04,last?(now-last)/1000:0);last=now;let dx=0,dy=0;if(held.has('←'))dx--;if(held.has('→'))dx++;if(held.has('↑'))dy--;if(held.has('↓'))dy++;const n=Math.hypot(dx,dy)||1;const nx=Math.max(8,Math.min(470,player.x+dx/n*92*dt)),ny=Math.max(8,Math.min(226,player.y+dy/n*92*dt));if(!blocked(nx,player.y))player.x=nx;if(!blocked(player.x,ny))player.y=ny;draw();raf=requestAnimationFrame(frame);}
-  window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);window.addEventListener('blur',()=>held.clear());canvas.focus();draw();raf=requestAnimationFrame(frame);
-  return ()=>{disposed=true;cancelAnimationFrame(raf);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);held.clear();};
+  function inputBlocked() {
+    return document.hidden || document.body.dataset.paused === 'yes' || Boolean(document.querySelector('dialog[open]'));
+  }
+  function move(dx, dy, dt) {
+    const scale = 92 * dt / (Math.hypot(dx, dy) || 1);
+    const x = Math.max(8, Math.min(470, player.x + dx * scale));
+    const y = Math.max(8, Math.min(226, player.y + dy * scale));
+    if (!blocked(x, player.y)) player.x = x;
+    if (!blocked(player.x, y)) player.y = y;
+  }
+  function keydown(event) {
+    if (inputBlocked() || event.target !== canvas) return;
+    const step = direction(event.key);
+    if (step) {
+      event.preventDefault();
+      held.set(event.code, step);
+    } else if (!event.repeat && isConfirm(event.key)) {
+      event.preventDefault();
+      enter();
+    }
+  }
+  function keyup(event) { held.delete(event.code); }
+  function clearInput() { held.clear(); }
+  function frame(now) {
+    if (disposed) return;
+    const dt = Math.min(0.04, last ? (now - last) / 1000 : 0);
+    last = now;
+    if (inputBlocked()) clearInput();
+    let dx = 0, dy = 0;
+    for (const step of held.values()) {
+      dx += step[0];
+      dy += step[1];
+    }
+    move(Math.sign(dx), Math.sign(dy), dt);
+    draw();
+    raf = requestAnimationFrame(frame);
+  }
+  window.addEventListener('keydown', keydown);
+  window.addEventListener('keyup', keyup);
+  window.addEventListener('blur', clearInput);
+  canvas.addEventListener('blur', clearInput);
+  canvas.focus();
+  draw();
+  raf = requestAnimationFrame(frame);
+
+  return () => {
+    disposed = true;
+    cancelAnimationFrame(raf);
+    window.removeEventListener('keydown', keydown);
+    window.removeEventListener('keyup', keyup);
+    window.removeEventListener('blur', clearInput);
+    canvas.removeEventListener('blur', clearInput);
+    clearInput();
+  };
 }

@@ -208,6 +208,93 @@ try {
   await phone.waitForFunction(() => document.body.dataset.view === 'world');
   record('phone space enters the place', (await phone.locator('#screen').isVisible()), '');
   record('phone console', phoneErrors.length === 0, phoneErrors.join(' | '));
+
+  for (const game of [
+    { path: 'tunis', destination: '#scene h2' },
+    { path: 'arcades', destination: '#screen' }
+  ]) {
+    const keys = await browser.newPage();
+    await keys.goto(base + '/' + game.path + '/index.html');
+    await keys.locator('.gsb-boot button').filter({ hasText: /^SOUND ON$/ }).waitFor();
+    await keys.waitForFunction(() => document.activeElement?.textContent === 'SOUND ON');
+    await keys.keyboard.press('ArrowRight');
+    await keys.keyboard.press('Enter');
+    await keys.waitForFunction(() => document.activeElement?.classList.contains('gsb-play'));
+    await keys.keyboard.press('Enter');
+    await keys.locator('.cast-card').first().waitFor();
+    await keys.keyboard.press('ArrowRight');
+    await keys.keyboard.press('Space');
+    await keys.locator('#cast-display-name').waitFor({ state: 'visible' });
+    await keys.keyboard.press('Enter');
+    await keys.locator('.cast-select-overlay').waitFor({ state: 'detached' });
+    await keys.locator(game.destination).waitFor();
+    record(game.path + ' starts with keyboard only', true);
+    await keys.close();
+
+    const touch = await browser.newPage({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
+    if (game.path === 'tunis') {
+      await touch.addInitScript(() => {
+        if (!localStorage.getItem('girvinia.tunis.v1')) {
+          localStorage.setItem('girvinia.tunis.v1', JSON.stringify({ worldPosition: { x: 82, y: 207 } }));
+        }
+      });
+    }
+    await touch.goto(base + '/' + game.path + '/index.html');
+    await touch.getByRole('button', { name: 'SOUND OFF' }).tap();
+    await touch.locator('.gsb-play').tap();
+    const card = touch.locator('.cast-card').nth(1);
+    await card.tap();
+    const field = touch.locator('#cast-display-name');
+    await field.waitFor({ state: 'visible' });
+    record(game.path + ' touch selection leaves the name keyboard closed',
+      await card.getAttribute('aria-pressed') === 'true' && !(await field.evaluate(node => node === document.activeElement)));
+    await field.tap();
+    await field.fill('Tap test');
+    await touch.getByRole('button', { name: 'Confirm character & start' }).tap();
+    await touch.locator('.cast-select-overlay').waitFor({ state: 'detached' });
+    await touch.locator(game.destination).waitFor();
+    record(game.path + ' can start with taps on a mobile viewport', true);
+
+    if (game.path === 'tunis') {
+      await touch.getByRole('button', { name: 'Explore the city on foot' }).tap();
+      const enter = touch.getByRole('button', { name: 'Enter district' });
+      await enter.tap();
+      await touch.getByRole('heading', { name: /Petite Sicile/ }).waitFor();
+      await touch.locator('#world-map-button').tap();
+      await touch.getByRole('heading', { name: 'WORLD MAP' }).waitFor();
+      record('Tunis free roam enters and exits Petite Sicile by touch', true);
+
+      for (const name of ['Gammarth', 'La Marsa', 'Sidi Bou Said', 'Carthage', 'Le Kram', 'Relais']) {
+        await touch.getByRole('button', { name: new RegExp(name === 'Sidi Bou Said' ? 'Sidi B' : name) }).tap();
+        await touch.getByRole('heading', { name: new RegExp(name) }).waitFor();
+        await touch.locator('#world-map-button').tap();
+        await touch.getByRole('heading', { name: 'WORLD MAP' }).waitFor();
+        record('Tunis touch round trip: ' + name, true);
+      }
+    }
+    if (game.path === 'tunis') {
+      await touch.getByRole('button', { name: 'Djerba island' }).tap();
+      await touch.getByRole('button', { name: 'Mainland map' }).tap();
+      await touch.getByRole('heading', { name: 'WORLD MAP' }).waitFor();
+      record('Tunis touch round trip: Djerba', true);
+    }
+    if (game.path === 'arcades') {
+      const map = touch.locator('#btn-map');
+      const panel = touch.locator('#panel');
+      for (const name of ['Trg Republike', 'Zemun', 'DIMM', 'Drugstore', 'Studio', 'Čukarica', 'Gardoš']) {
+        await map.tap();
+        await panel.getByRole('button', { name, exact: true }).tap();
+        const expected = name === 'Gardoš' ? 'Tower Climb' : 'Arrived:';
+        await touch.getByRole('status').filter({ hasText: expected }).waitFor();
+        if (name === 'Gardoš') {
+          await map.tap();
+          await panel.getByRole('button', { name: 'Trg Republike', exact: true }).waitFor();
+        }
+        record('Belgrade touch map: ' + name, true);
+      }
+    }
+    await touch.close();
+  }
 } finally {
   await browser.close();
   server.close();

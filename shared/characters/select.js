@@ -94,7 +94,9 @@ export function mountCharacterSelect(parent, options) {
     const bio = document.createElement('p'); bio.className='cast-bio'; bio.textContent=person.bio;
     card.append(canvas,name,role,copy,traits,bio);
     card.addEventListener('focus',()=>{focusedIndex=index;cards.forEach((item,i)=>item.tabIndex=i===index?0:-1);});
-    card.addEventListener('click',()=>select(index,true));
+    card.addEventListener('click', (event) => {
+      select(index, event.pointerType === 'touch');
+    });
     grid.append(card); cards.push(card); actors[index].canvas=canvas;
   });
 
@@ -126,18 +128,19 @@ export function mountCharacterSelect(parent, options) {
   }
   panel.append(actions);
   const hint=document.createElement('p'); hint.className='cast-select-hint';
-  hint.textContent='CONTROLS: ← / → or ↑ / ↓ to move · SPACE / ENTER to select · TAB to move through controls · Mouse click also works.';
+  hint.textContent='CONTROLS: ← / → or ↑ / ↓ to move · SPACE / ENTER to select · TAB to move through controls · Tap a character, then confirm.';
   panel.append(hint);
   root.append(panel);
   parent.append(root);
 
-  function select(index,focusName=false) {
+  function select(index, touch) {
     selectedIndex=(index+options.cast.length)%options.cast.length;
     cards.forEach((card,i)=>card.setAttribute('aria-pressed',String(i===selectedIndex)));
     const person=options.cast[selectedIndex];
     field.value=(options.names&&options.names[person.id])||person.name;
     form.hidden=false;
-    if(focusName) field.focus();
+    if (touch) play.focus();
+    else field.focus();
   }
   function onKey(event) {
     if(!root.isConnected)return;

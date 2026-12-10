@@ -835,6 +835,12 @@ function travel(id) {
   resume(`Arrived: ${content.scenes[id].name}.`);
 }
 
+function requestMap() {
+  if (mode !== 'world' && mode !== 'tower') return;
+  if (mode === 'tower') cancelMode();
+  openMap();
+}
+
 function openMap() {
   clearMapKeys();
   mode = 'map';
@@ -1261,14 +1267,13 @@ function bind() {
     if (document.querySelector('.gsb-boot') && !document.querySelector('.gsb-boot').hidden) return;
     setAudible(!allowSound, { blip: true });
   });
-  byId('btn-map').addEventListener('click', () => { if (mode === 'world') openMap(); });
+  byId('btn-map').addEventListener('click', requestMap);
   byId('btn-pause').addEventListener('click', () => { if (mode === 'world') openPause(); });
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') return;
     if ((event.key === 'm' || event.key === 'M') && (mode === 'world' || mode === 'tower')) {
       event.preventDefault();
-      if (mode === 'tower') cancelMode();
-      openMap();
+      requestMap();
       return;
     }
     if ((event.key === ' ' || event.key === 'Enter' || event.key === 'k' || event.key === 'K') && (mode === 'shop' || mode === 'freq')) {
