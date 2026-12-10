@@ -18,6 +18,7 @@ export const POSES = [
 ];
 
 function paint(g, id, pose, frame, x, y, scale, direction = 'front') {
+  id = String(id || 'npc:unknown');
   const look = PALETTE[id] || (id.startsWith('npc:') ? npcLook(id) : PALETTE.Zoufri);
   const s = scale;
   const bob = [0,1,0,1][frame % 4];
@@ -58,11 +59,16 @@ function paint(g, id, pose, frame, x, y, scale, direction = 'front') {
     px(6,y0(3),'#102416',1,1);
     px(9,y0(3),'#102416',1,1);
   }
-  if (pose === 'talk') px(7, y0(4), '#C45B78', 2, 1);
-  if (pose === 'hurt') px(6, y0(3), '#FF69B4', 4, 1);
+  if (direction !== 'back' && pose === 'talk') px(7, y0(4), '#C45B78', 2, 1);
+  if (direction !== 'back' && pose === 'hurt') px(6, y0(3), '#FF69B4', 4, 1);
   if (pose === 'win') px(6, y0(0), '#39FF14', 4, 1);
   const crouch = pose === 'crouch' || pose === 'crawl' || pose === 'slide' || pose === 'sit';
+  px(3,y0(6),'#343B37',10,crouch?5:8);
   px(4, y0(6), look.coat, 8, crouch ? 5 : 8);
+  px(5,y0(7),'rgba(255,255,255,0.16)',2,crouch?2:5);
+  px(10,y0(7),'rgba(0,0,0,0.18)',1,crouch?3:6);
+  if(!moving){px(2,y0(7),look.coat,2,5);px(12,y0(7),look.coat,2,5);px(2,y0(12),skin,2,1);px(12,y0(12),skin,2,1);}
+  if(direction!=='back' && !crouch){px(6,y0(13),'#343B37',4,1);px(7,y0(13),look.trim,2,1);}
   px(4, y0(6), look.trim, 8, 1);
   px(4,y0(8),'#454B47',1,crouch?3:5);
   px(11,y0(8),'#454B47',1,crouch?3:5);
@@ -99,13 +105,16 @@ function paint(g, id, pose, frame, x, y, scale, direction = 'front') {
     px(9+stride,y0(shoe+1-leg),'#252B29',3,1);
     px(5-stride,y0(shoe+leg),look.trim,1,1);
   }
+  if (crouch && pose !== 'crawl' && pose !== 'slide') {px(4,y0(11),look.pants,3,3);px(9,y0(11),look.pants,3,3);px(3,y0(14),'#252B29',4,1);px(9,y0(14),'#252B29',4,1);}
   if (pose === 'crawl') px(3, y0(12), look.pants, 10, 2);
   if (pose === 'slide') px(2, y0(12), look.pants, 12, 2);
   if (look.tool === 'radio') {
     px(12, y0(7), '#102416', 3, 4);
+    px(13,y0(8),'#A9DDB0',1,1);px(14,y0(6),'#777D77',1,2);
     if (pose === 'tool') px(13, y0(6), '#39FF14', 1, 1);
   } else if (look.tool === 'camera') {
     px(12, y0(8), '#454B47', 4, 3);
+    px(13,y0(9),'#101418',2,2);px(14,y0(9),'#7796A7',1,1);
     if (pose === 'tool') px(15, y0(8), '#F4F1EA', 1, 1);
   }
   if (pose === 'push') px(12, y0(10), '#8C6239', 3, 4);
