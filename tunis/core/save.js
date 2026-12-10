@@ -6,7 +6,7 @@ import references from '../data/references.json' with { type: 'json' };
 import { readUrban } from '../../shared/encounters/model.js';
 
 const NAMES = characters.map((c) => c.id);
-const ITEM_IDS = new Set([...districts.map((d) => d.item), 'dj-bouquet', 'dj-extra-flower', 'hamma-card']);
+const ITEM_IDS = new Set([...districts.map((d) => d.item), 'dj-bouquet', 'dj-extra-flower', 'hamma-card', 'sea-glass']);
 const DONE_IDS = new Set(playable.map((d) => d.id));
 const PASSPORT = new Set(references.entries.flatMap((entry) => entry.passport || []));
 const BUSES = ['music', 'ambience', 'sfx'];
