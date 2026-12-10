@@ -1,0 +1,213 @@
+/**
+ * T01 Frequency Control.
+ * Signal, when audio is running:
+ * sine oscillators at 100, 1000 and 6000 Hz
+ * -> GainNode 0.035
+ * -> BiquadFilter lowshelf 150 Hz
+ * -> BiquadFilter peaking 1000 Hz (Q left at the Web Audio default, 1)
+ * -> BiquadFilter highshelf 4000 Hz
+ * -> AnalyserNode (fftSize 256, smoothingTimeConstant 0.75) for the meter
+ * -> destination
+ * No field recording is used. Sliders are exact integer dB from -12 to 12.
+ */
+export function eq(root, finish) {
+  let ctx = null;
+  let osc = [];
+  let filters = [];
+  let analyser = null;
+  let meter = 0;
+  let dead = false;
+  let step = 0;
+  const tasks = [
+    { gains: [-6, 0, 0], text: 'Low shelf: the bass is heavy. Set Low (150 Hz) to −6 dB. Leave Mid and High at 0.' },
+    { gains: [0, -6, 0], text: 'Peaking: the middle is crowded. Set Mid (1000 Hz) to −6 dB. Leave Low and High at 0.' },
+    { gains: [0, 0, 6], text: 'High shelf: the ceiling is dull. Set High (4000 Hz) to +6 dB. Leave Low and Mid at 0.' },
+    { gains: [-6, 0, 3], text: 'Together now. Low −6 dB, Mid 0 dB, High +3 dB.' },
+    { gains: [0, -6, -3], text: 'The shout sits in the middle, and the top is a little sharp. Low 0, Mid −6, High −3.' }
+  ];
+
+  const intro = document.createElement('p');
+  intro.textContent = 'Emine: Na77i chwaya mel bass, bech nti7ou el plafond! Three bands. Listen, then move one thing at a time.';
+  root.append(intro);
+
+  const task = document.createElement('p');
+  task.setAttribute('aria-live', 'polite');
+  root.append(task);
+
+  const hearts = document.createElement('div');
+  hearts.className = 'heart-row';
+  hearts.setAttribute('aria-hidden', 'true');
+  root.append(hearts);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 320;
+  canvas.height = 96;
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.draggable = false;
+  root.append(canvas);
+  const gfx = canvas.getContext('2d');
+
+  const play = document.createElement('button');
+  play.type = 'button';
+  play.textContent = 'Start / stop sound';
+  root.append(play);
+
+  const inputs = [];
+  const readouts = [];
+  ['Low 150 Hz', 'Mid 1000 Hz', 'High 4000 Hz'].forEach((name, index) => {
+    const label = document.createElement('label');
+    label.textContent = name + ' · dB ';
+    const slider = document.createElement('input');
+    slider.type = 'range';
+    slider.min = '-12';
+    slider.max = '12';
+    slider.step = '1';
+    slider.value = '0';
+    slider.setAttribute('aria-label', name);
+    const readout = document.createElement('span');
+    readout.textContent = '0';
+    label.append(slider, readout);
+    root.append(label);
+    inputs.push(slider);
+    readouts.push(readout);
+    slider.addEventListener('input', () => {
+      readout.textContent = slider.value;
+      if (filters[index]) filters[index].gain.value = Number(slider.value);
+    });
+  });
+
+  function silence() {
+    for (const node of osc) {
+      try { node.stop(); } catch { /* already stopped */ }
+    }
+    osc = [];
+    filters = [];
+    analyser = null;
+    if (ctx) {
+      ctx.close().catch(() => {});
+      ctx = null;
+    }
+  }
+
+  function bandEnergy(index) {
+    if (!analyser) {
+      const value = Number(inputs[index].value);
+      return 48 + value * 3;
+    }
+    const bins = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteFrequencyData(bins);
+    const width = ctx.sampleRate / analyser.fftSize;
+    const centers = [150, 1000, 4000];
+    const center = Math.round(centers[index] / width);
+    let total = 0;
+    let count = 0;
+    for (let i = Math.max(0, center - 1); i <= Math.min(bins.length - 1, center + 1); i += 1) {
+      total += bins[i];
+      count += 1;
+    }
+    return count ? total / count : 0;
+  }
+
+  function draw() {
+    if (dead) return;
+    gfx.fillStyle = '#b8bdb5';
+    gfx.fillRect(0, 0, 320, 96);
+    const target = tasks[step] ? tasks[step].gains : [0, 0, 0];
+    for (let i = 0; i < 3; i += 1) {
+      const energy = Math.max(4, Math.min(78, bandEnergy(i)));
+      gfx.fillStyle = '#303934';
+      gfx.fillRect(28 + i * 100, 82 - energy, 36, energy);
+      gfx.strokeStyle = '#ff68b5';
+      const mark = 50 - target[i] * 2;
+      gfx.strokeRect(24 + i * 100, mark, 44, 4);
+      gfx.fillStyle = '#303934';
+      gfx.font = '10px monospace';
+      gfx.fillText(['LOW', 'MID', 'HIGH'][i], 30 + i * 100, 92);
+    }
+    meter = requestAnimationFrame(draw);
+  }
+
+  play.addEventListener('click', async () => {
+    if (dead) return;
+    if (ctx) {
+      silence();
+      return;
+    }
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      ctx = new AudioCtx();
+      const gain = ctx.createGain();
+      gain.gain.value = 0.035;
+      let last = gain;
+      filters = inputs.map((slider, index) => {
+        const filter = ctx.createBiquadFilter();
+        filter.type = ['lowshelf', 'peaking', 'highshelf'][index];
+        filter.frequency.value = [150, 1000, 4000][index];
+        filter.gain.value = Number(slider.value);
+        last.connect(filter);
+        last = filter;
+        return filter;
+      });
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.75;
+      last.connect(analyser);
+      analyser.connect(ctx.destination);
+      for (const hz of [100, 1000, 6000]) {
+        const node = ctx.createOscillator();
+        node.frequency.value = hz;
+        node.connect(gain);
+        node.start();
+        osc.push(node);
+      }
+      await ctx.resume();
+    } catch {
+      silence();
+      task.textContent = 'Audio unavailable; visual mode still works. ' + tasks[Math.min(step, tasks.length - 1)].text;
+    }
+  });
+
+  function show() {
+    const current = tasks[Math.min(step, tasks.length - 1)];
+    task.textContent = 'Step ' + Math.min(step + 1, tasks.length) + ' of ' + tasks.length + '. ' + current.text;
+  }
+
+  const check = document.createElement('button');
+  check.type = 'button';
+  check.textContent = 'Check';
+  root.append(check);
+  check.addEventListener('click', () => {
+    if (dead || step >= tasks.length) return;
+    const ok = inputs.every((slider, index) => Number(slider.value) === tasks[step].gains[index]);
+    if (!ok) {
+      task.textContent = 'Not yet. ' + tasks[step].text;
+      return;
+    }
+    const heart = document.createElement('span');
+    heart.className = 'pixel-heart';
+    hearts.append(heart);
+    step += 1;
+    if (step >= tasks.length) {
+      cleanup();
+      finish();
+      return;
+    }
+    inputs.forEach((slider, index) => {
+      slider.value = '0';
+      readouts[index].textContent = '0';
+      if (filters[index]) filters[index].gain.value = 0;
+    });
+    show();
+  });
+
+  function cleanup() {
+    if (dead) return;
+    dead = true;
+    cancelAnimationFrame(meter);
+    silence();
+  }
+
+  show();
+  meter = requestAnimationFrame(draw);
+  return cleanup;
+}

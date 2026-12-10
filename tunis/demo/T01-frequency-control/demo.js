@@ -1,0 +1,22 @@
+import { eq } from '../../games/eq.js';
+
+const root = document.querySelector('#scene');
+let cleanup = () => {};
+
+function stop() {
+  cleanup();
+  cleanup = () => {};
+}
+
+function start() {
+  stop();
+  root.replaceChildren();
+  cleanup = eq(root, () => {
+    stop();
+    root.textContent = 'MISSION COMPLETE — restart to play again.';
+  });
+}
+
+document.querySelector('#reset').addEventListener('click', start);
+window.addEventListener('pagehide', stop);
+start();

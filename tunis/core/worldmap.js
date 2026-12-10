@@ -1,0 +1,142 @@
+import { districts, playable } from './data.js';
+import { color, heart, neon } from './visual.js';
+
+export function mountMap(scene, state, hooks) {
+  const title = document.createElement('h2');
+  title.textContent = 'WORLD MAP';
+  scene.append(title);
+
+  const summary = document.createElement('p');
+  const who = state.character === 'Zoufreya' ? 'Zoufreya carries a radio.' : 'Zoufri carries a camera.';
+  summary.textContent = 'Playing as ' + state.character + '. ' + who + ' ' + state.done.length + '/' + playable.length + ' arcades completed.';
+  scene.append(summary);
+
+  const hearts = document.createElement('div');
+  hearts.className = 'heart-row';
+  hearts.setAttribute('aria-hidden', 'true');
+  const mark = document.createElement('span');
+  mark.className = 'pixel-heart';
+  hearts.append(mark, document.createTextNode(' ' + state.character));
+  scene.append(hearts);
+
+  const picker = document.createElement('div');
+  picker.className = 'controls';
+  picker.setAttribute('role', 'group');
+  picker.setAttribute('aria-label', 'Character');
+  scene.append(picker);
+  for (const id of ['Zoufri', 'Zoufreya']) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = id;
+    button.setAttribute('aria-pressed', state.character === id ? 'true' : 'false');
+    button.addEventListener('click', () => {
+      state.character = id;
+      hooks.save();
+      hooks.audio.blip();
+      hooks.showMap();
+    });
+    picker.append(button);
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 320;
+  canvas.height = 180;
+  canvas.tabIndex = 0;
+  canvas.draggable = false;
+  canvas.setAttribute('aria-label', 'Stylized Tunis coast. Arrows choose a district. Enter walks in. Buttons below do the same.');
+  scene.append(canvas);
+  const gfx = canvas.getContext('2d');
+  let index = Math.max(0, districts.findIndex((d) => d.id === state.focus));
+  if (index < 0) index = 0;
+
+  function draw() {
+    const dark = color('--dark');
+    gfx.fillStyle = color('--concrete');
+    gfx.fillRect(0, 0, 320, 180);
+    gfx.fillStyle = '#9aa79c';
+    gfx.fillRect(176, 0, 144, 180);
+    gfx.fillStyle = dark;
+    gfx.fillRect(168, 0, 4, 180);
+    districts.forEach((district, i) => {
+      const done = state.done.includes(district.id);
+      gfx.fillStyle = done ? color('--mint') : (district.game ? color('--pink') : '#8d978c');
+      gfx.fillRect(district.map.x, district.map.y, 14, 14);
+      gfx.strokeStyle = dark;
+      gfx.strokeRect(district.map.x, district.map.y, 14, 14);
+      if (i === index) neon(gfx, district.map.x - 3, district.map.y - 3, 20, 20);
+      if (done) heart(gfx, district.map.x + 16, district.map.y, 1);
+      gfx.fillStyle = dark;
+      gfx.font = '10px monospace';
+      gfx.fillText(district.short, district.map.x - 4, district.map.y + 26);
+    });
+  }
+
+  function choose(i) {
+    index = (i + districts.length) % districts.length;
+    state.focus = districts[index].id;
+    draw();
+  }
+
+  function enter() {
+    hooks.audio.unlock();
+    hooks.enter(districts[index]);
+  }
+
+  canvas.addEventListener('click', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = (event.clientX - rect.left) * canvas.width / rect.width;
+    const y = (event.clientY - rect.top) * canvas.height / rect.height;
+    const hit = districts.findIndex((d) => Math.hypot(d.map.x + 7 - x, d.map.y + 7 - y) < 22);
+    if (hit >= 0) {
+      choose(hit);
+      enter();
+    }
+  });
+
+  function onKey(event) {
+    const tag = event.target && event.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON' || tag === 'A') return;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown' || event.key === 'd' || event.key === 'D' || event.key === 's' || event.key === 'S') {
+      event.preventDefault();
+      choose(index + 1);
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp' || event.key === 'a' || event.key === 'A' || event.key === 'w' || event.key === 'W') {
+      event.preventDefault();
+      choose(index - 1);
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      enter();
+    }
+  }
+
+  window.addEventListener('keydown', onKey);
+
+  const list = document.createElement('div');
+  list.className = 'controls';
+  scene.append(list);
+  districts.forEach((district, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const markDone = state.done.includes(district.id) ? ' ✓' : '';
+    button.textContent = district.short + markDone;
+    button.addEventListener('click', () => {
+      choose(i);
+      enter();
+    });
+    list.append(button);
+  });
+
+  const bag = document.createElement('p');
+  const names = state.items.map((id) => {
+    const found = districts.find((d) => d.item === id);
+    return found ? found.itemName : id;
+  });
+  bag.textContent = 'Bag: ' + (names.join(', ') || 'empty');
+  scene.append(bag);
+
+  const hint = document.createElement('p');
+  hint.textContent = 'Pink districts have an arcade. Grey-green districts can be walked. Mint means that arcade is complete.';
+  scene.append(hint);
+
+  draw();
+  return () => window.removeEventListener('keydown', onKey);
+}

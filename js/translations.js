@@ -269,7 +269,7 @@ window.MAJA_COPY = {
     "skill-lang-title": "Languages",
     "skill-lang-text": "Arabic — Native. French — Fluent. English — Fluent. Serbian — Intermediate.",
     "doc-journal-title": "Journal — Maja Lasram",
-    "doc-journal-desc": "A small pixel game on the Journal page. Girvinia's Arcades is not published here yet.",
+    "doc-journal-desc": "Girvinia's Arcades — Tunis, a browser prototype, above the Journal game.",
     "journal-h1": "Journal"
   },
   fr: {
@@ -542,7 +542,7 @@ window.MAJA_COPY = {
     "skill-lang-title": "Langues",
     "skill-lang-text": "Arabe — langue maternelle. Français — courant. Anglais — courant. Serbe — intermédiaire.",
     "doc-journal-title": "Journal — Maja Lasram",
-    "doc-journal-desc": "Un petit jeu en pixels sur la page Journal. Girvinia's Arcades n’est pas encore publié ici.",
+    "doc-journal-desc": "Girvinia's Arcades — Tunis, un prototype dans le navigateur, au-dessus du jeu du Journal.",
     "journal-h1": "Journal"
   }
 };

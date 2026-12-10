@@ -1,0 +1,14 @@
+/* Shared visual tokens — edit here, not in gameplay modules. */
+:root{--mint:#a9e5c6;--concrete:#b8bdb5;--dark:#303934;--pink:#ff91bc;--neon-pink:#ff68b5;--neon-green:#83ffc1;--outline:#435249;--panel:#39443d;--glow:0 0 9px #ff68b544;--heart-shape:polygon(0 20%,14% 20%,14% 0,43% 0,43% 20%,57% 20%,57% 0,86% 0,86% 20%,100% 20%,100% 57%,86% 57%,86% 71%,71% 71%,71% 86%,57% 86%,57% 100%,43% 100%,43% 86%,29% 86%,29% 71%,14% 71%,14% 57%,0 57%)}
+header,section{background-color:var(--panel);background-image:repeating-linear-gradient(0deg,transparent 0 3px,#ffffff04 3px 4px),radial-gradient(#ffffff0b 1px,transparent 1px);background-size:auto,5px 5px}
+header{border-top:3px solid var(--neon-pink);box-shadow:var(--glow)}
+h1{text-shadow:2px 2px var(--outline);letter-spacing:.06em;font-weight:900}
+.pixel-heart{display:inline-block;width:16px;height:16px;background:var(--pink);clip-path:var(--heart-shape);vertical-align:middle;margin:0 5px}
+.heart-row{display:flex;gap:4px;margin:8px 0;align-items:center}
+.heart-row .pixel-heart:nth-child(2){background:var(--neon-pink)}
+.heart-row .pixel-heart:nth-child(3){background:var(--neon-green)}
+.mission-heart{animation:heart-pop .45s ease-out 2;transform-origin:center}
+@keyframes heart-pop{50%{transform:scale(1.25)}}
+button:hover:not(:disabled){border-color:var(--neon-pink);box-shadow:var(--glow)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--neon-green);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.mission-heart{animation:none}}

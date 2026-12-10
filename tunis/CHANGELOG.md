@@ -1,0 +1,22 @@
+# Changelog
+
+## 0.1.2 — 2026-12-10
+
+Demo Standard from the supplied archive: catalog, T01 and T08 standalone pages, shared theme, and canonical modules.
+
+Integrated on top of that archive, without replacing `theme.css` or `core/visual.js`:
+
+- Journal embed and demo links, above the existing Journal game.
+- World map, seven districts, camera and radio, inventory, revisit, and the same save key.
+- Coastal ambience derivatives and three volume buses.
+- Frequency Control: the original three filters, plus a meter and two extra steps.
+- Relais Run: cars and cones. The module still has no audio.
+- Browser pass recorded in each demo’s `tests/QA.md`. Not a final label.
+
+## 0.1.1
+
+Pink pixel hearts, neon, grain, shared theme, and canvas helpers. Save key unchanged. That pass had syntax checks only.
+
+## 0.1.0
+
+First foundation: two districts, EQ, driving, dialogue, items, local progress. No browser pass.

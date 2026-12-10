@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
   <title>Journal — Maja Lasram</title>
-  <meta name="description" content="A small pixel game on the Journal page. Girvinia's Arcades is not published here yet.">
+  <meta name="description" content="Girvinia's Arcades — Tunis, a browser prototype, above the Journal game.">
   <link rel="canonical" href="https://mayalasram.github.io/journal.html">
   <meta property="og:title" content="Journal — Maja Lasram">
-  <meta property="og:description" content="A small pixel game on the Journal page. Girvinia's Arcades is not published here yet.">
+  <meta property="og:description" content="Girvinia's Arcades — Tunis, a browser prototype, above the Journal game.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://mayalasram.github.io/journal.html">
   <meta property="og:image" content="https://mayalasram.github.io/assets/Sans%20titre.png">
@@ -17,6 +18,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=portfolio2">
+  <style>
+    .tunis-slot { padding: 1.25rem 0 0.25rem; }
+    .tunis-slot h2 { font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.2; margin: 0 0 0.6rem; }
+    .tunis-frame {
+      width: 100%;
+      height: min(1040px, 100dvh);
+      border: 2px solid #303934;
+      background: #303934;
+      display: block;
+    }
+    .tunis-links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; margin: 0.75rem 0 0; }
+  </style>
 </head>
 <body data-doc-title="doc-journal-title" data-doc-desc="doc-journal-desc">
   <div class="atmosphere" aria-hidden="true"></div>
@@ -45,6 +58,19 @@
   </nav>
 
   <main>
+    <section class="tunis-slot" aria-labelledby="tunis-heading">
+      <div class="container">
+        <h2 id="tunis-heading">Girvinia's Arcades — Tunis</h2>
+        <iframe class="tunis-frame" src="tunis/index.html" title="Girvinia's Arcades — Tunis"></iframe>
+        <p class="tunis-links">
+          <a href="tunis/index.html">Open the Tunis game</a>
+          <a href="tunis/demo/">Arcade demo catalog</a>
+          <a href="tunis/demo/T01-frequency-control/">Frequency Control demo</a>
+          <a href="tunis/demo/T08-relais-run/">Relais Run demo</a>
+        </p>
+      </div>
+    </section>
+
     <header class="hero">
       <div class="container">
         <h1 class="visually-hidden" data-i18n="journal-h1">Journal</h1>
@@ -80,6 +106,7 @@
       <p class="footer-aside"><a href="https://mayalasram.github.io/ai-automation-portfolio/" data-i18n="footer-ai">AI Automation &amp; Workflow Portfolio</a></p>
     </div>
   </footer>
+  <script src="js/protect.js?v=portfolio2"></script>
   <script src="js/translations.js?v=portfolio2"></script>
   <script src="js/language.js?v=portfolio2"></script>
   <script src="journal-arcade.js?v=arcade2"></script>
