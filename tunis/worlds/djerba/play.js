@@ -1,3 +1,4 @@
+import { openWeddingBouquet } from './wedding.js';
 import { openPottery } from './pottery.js';
 import { openMapRun } from '../../../shared/encounters/map-run.js';
 import locations from './locations.json' with { type: 'json' };
@@ -325,6 +326,15 @@ export function mountDjerba(scene, state, hooks) {
         }
         delivery();
       }),
+      button('Wedding bouquet challenge', () => openWeddingBouquet({
+        orderIndex,
+        onFinish(choice) {
+          bag.quests.wedding = choice;
+          remember(state, 'Wedding bouquet · ' + ({ discount: 'repeat customer won', double: 'charged double', free: 'gifted the bouquet' })[choice] + '.');
+          hooks.save();
+        },
+        onClose: () => [...row.querySelectorAll('button')].find((button) => button.textContent === 'Wedding bouquet challenge')?.focus()
+      })),
       maps,
       button('Island map', home)
     );

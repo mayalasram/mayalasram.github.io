@@ -385,6 +385,21 @@ try {
       record('Guellala pottery fails, resets, and saves a finished pot', true);
       await touch.getByRole('button', { name: 'Island map', exact: true }).tap();
       await touch.getByRole('button', { name: 'Hands and Plants' }).tap();
+      const wedding = touch.getByRole('dialog', { name: 'Thirty seconds to the wedding' });
+      for (const [label, choice] of [['Offer a discount', 'discount'], ['Charge double', 'double'], ['Make it free', 'free']]) {
+        await touch.getByRole('button', { name: 'Wedding bouquet challenge' }).tap();
+        await wedding.getByRole('button', { name: 'Start the 30-second timer' }).tap();
+        for (const [part, value] of [['Flower', 'jasmine'], ['Foliage', 'olive'], ['Wrap', 'cloth'], ['Ribbon', 'gold']]) {
+          await wedding.getByRole('combobox', { name: part }).selectOption(value);
+        }
+        await wedding.getByLabel('Bouquet preview: jasmine, olive, cloth, gold').waitFor();
+        await wedding.getByRole('button', { name: 'Present the bouquet' }).tap();
+        await wedding.getByRole('button', { name: label, exact: true }).tap();
+        const saved = await touch.evaluate(() => JSON.parse(localStorage.getItem('girvinia.tunis.v1')).djerba.quests.wedding);
+        record('Wedding bouquet outcome is saved: ' + choice, saved === choice);
+        await wedding.getByRole('button', { name: 'Back to the flower shop' }).tap();
+      }
+
       await touch.getByRole('button', { name: 'Make a bouquet' }).tap();
       const check = touch.getByRole('button', { name: 'Check the bouquet' });
       await check.tap();

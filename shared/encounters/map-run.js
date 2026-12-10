@@ -74,7 +74,7 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
       player: reverse ? [13, 8] : [1, 8], guards: [[13, 1], [7, 5]], gates: checkpoints.slice(), direction: [1, 0],
       decoys: [], charges: 2, lane: null, elapsed: 0, last: 0, moveAt: 0, patrolAt: 1.4,
       laneAt: 5, hitUntil: 0, hits: 0, ended: false, swerve: null,
-      sweepAt: 0, sweepUntil: 0, downUntil: [0, 0]
+      sweepAt: 0, sweepUntil: 0, downUntil: [0, 0], contactAt: null
     };
     held = null;
     keys.clear();
@@ -171,14 +171,17 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
       game.swerve = lane.cells[Math.floor((elapsed - lane.fire) / 0.085)] || null;
       if (!game.swerve) game.lane = null;
     }
-    if (elapsed >= game.hitUntil && (game.guards.some((guard, index) => elapsed >= game.downUntil[index] && same(guard, game.player))
-      || (game.swerve && same(game.swerve, game.player)))) {
+    const touching = game.guards.some((guard, index) => elapsed >= game.downUntil[index] && same(guard, game.player));
+    game.contactAt = touching ? (game.contactAt ?? elapsed) : null;
+    const caught = game.contactAt !== null && elapsed - game.contactAt >= 0.24;
+    if (elapsed >= game.hitUntil && (caught || (game.swerve && same(game.swerve, game.player)))) {
       game.hits += 1;
       game.hitUntil = elapsed + 1.8;
       if (game.hits >= 3) finish(false);
       else {
         game.guards = [[13, 1], [7, 5]];
         game.downUntil = [0, 0];
+        game.contactAt = null;
       }
     }
   }
