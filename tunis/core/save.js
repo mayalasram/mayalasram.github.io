@@ -37,20 +37,20 @@ function readDjerba(raw) {
   if (Array.isArray(raw.journal)) bag.journal = raw.journal.filter((line) => typeof line === 'string').slice(0, 40);
   if (raw.flags && typeof raw.flags === 'object') {
     for (const [key, value] of Object.entries(raw.flags)) {
-      if (typeof key === 'string' && key.length < 40) bag.flags[key] = value === true;
+      if (typeof key === 'string' && key.length < 40 && !['__proto__','prototype','constructor'].includes(key)) bag.flags[key] = value === true;
     }
   }
   if (raw.quests && typeof raw.quests === 'object') {
     for (const [key, value] of Object.entries(raw.quests)) {
-      if (typeof value === 'string' && value.length < 16) bag.quests[key] = value;
+      if (typeof key === 'string' && key.length < 40 && !['__proto__','prototype','constructor'].includes(key) && typeof value === 'string' && value.length < 16) bag.quests[key] = value;
     }
   }
   const bouquet = Number(raw.bouquet);
-  bag.bouquet = Number.isFinite(bouquet) ? Math.max(0, Math.min(9, bouquet)) : 0;
+  bag.bouquet = Number.isFinite(bouquet) ? Math.floor(Math.max(0, Math.min(9, bouquet))) : 0;
   bag.echo = raw.echo === 'kept' || raw.echo === 'offered-nour' ? raw.echo : '';
-  if (Array.isArray(raw.passport)) bag.passport = raw.passport.filter((id) => PASSPORT.has(id));
+  if (Array.isArray(raw.passport)) bag.passport = [...new Set(raw.passport.filter((id) => PASSPORT.has(id)))];
   const orders = Number(raw.orders);
-  bag.orders = Number.isFinite(orders) ? Math.max(0, Math.min(3, orders)) : 0;
+  bag.orders = Number.isFinite(orders) ? Math.floor(Math.max(0, Math.min(3, orders))) : 0;
   return bag;
 }
 

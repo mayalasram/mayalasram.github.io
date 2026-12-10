@@ -71,22 +71,22 @@ export function validate(raw, balance) {
   if (Array.isArray(raw.collected)) next.collected = raw.collected.filter((id) => typeof id === 'string').slice(0, 80);
   if (raw.flags && typeof raw.flags === 'object') {
     for (const [key, value] of Object.entries(raw.flags)) {
-      if (typeof key === 'string' && key.length < 40) next.flags[key] = value === true;
+      if (typeof key === 'string' && key.length < 40 && !['__proto__','prototype','constructor'].includes(key)) next.flags[key] = value === true;
     }
   }
   if (Array.isArray(raw.journal)) next.journal = raw.journal.filter((line) => typeof line === 'string').slice(0, 40);
   if (raw.quests && typeof raw.quests === 'object') {
     for (const [key, value] of Object.entries(raw.quests)) {
-      if (typeof key === 'string' && typeof value === 'string' && value.length < 24) next.quests[key] = value;
+      if (typeof key === 'string' && key.length < 40 && !['__proto__','prototype','constructor'].includes(key) && typeof value === 'string' && value.length < 24) next.quests[key] = value;
     }
   }
-  if (Array.isArray(raw.echoes)) next.echoes = raw.echoes.filter((id) => typeof id === 'string').slice(0, balance.echoGoal);
-  next.fragments = clamp(raw.fragments, 0, balance.heartFragmentGoal, 0);
-  if (Array.isArray(raw.photos)) next.photos = raw.photos.filter((line) => typeof line === 'string').slice(0, 20);
-  if (Array.isArray(raw.passport)) next.passport = raw.passport.filter((id) => typeof id === 'string').slice(0, 20);
-  next.rakijaCycle = clamp(raw.rakijaCycle, 0, balance.rakijaPerLuck - 1, 0);
-  next.rakijaTotal = clamp(raw.rakijaTotal, 0, 99, 0);
-  next.luck = clamp(raw.luck, 0, balance.luckStackMax, 0);
+  if (Array.isArray(raw.echoes)) next.echoes = [...new Set(raw.echoes.filter((id) => typeof id === 'string'))].slice(0, balance.echoGoal);
+  next.fragments = Math.floor(clamp(raw.fragments, 0, balance.heartFragmentGoal, 0));
+  if (Array.isArray(raw.photos)) next.photos = [...new Set(raw.photos.filter((line) => typeof line === 'string'))].slice(0, 20);
+  if (Array.isArray(raw.passport)) next.passport = [...new Set(raw.passport.filter((id) => typeof id === 'string'))].slice(0, 20);
+  next.rakijaCycle = Math.floor(clamp(raw.rakijaCycle, 0, balance.rakijaPerLuck - 1, 0));
+  next.rakijaTotal = Math.floor(clamp(raw.rakijaTotal, 0, 99, 0));
+  next.luck = Math.floor(clamp(raw.luck, 0, balance.luckStackMax, 0));
   if (raw.seenIntro && typeof raw.seenIntro === 'object') {
     next.seenIntro.nika = raw.seenIntro.nika === true;
     next.seenIntro.vuk = raw.seenIntro.vuk === true;
@@ -122,7 +122,7 @@ function fromCore(raw, balance) {
   draft.rakijaCycle = clamp(raw.luck, 0, balance.rakijaPerLuck - 1, 0);
   draft.luck = clamp(raw.tokens, 0, balance.luckStackMax, 0);
   draft.journal = Array.isArray(raw.notes) ? raw.notes.filter((line) => typeof line === 'string').slice(0, 40) : [];
-  draft.echoes = Array.isArray(raw.echoes) ? raw.echoes.filter((id) => typeof id === 'string').slice(0, balance.echoGoal) : [];
+  draft.echoes = Array.isArray(raw.echoes) ? [...new Set(raw.echoes.filter((id) => typeof id === 'string'))].slice(0, balance.echoGoal) : [];
   if (raw.bag && typeof raw.bag === 'object') {
     for (const [id, qty] of Object.entries(raw.bag)) {
       if (typeof id === 'string' && Number.isFinite(Number(qty))) draft.items.push({ id, qty: clamp(qty, 1, 99, 1) });
