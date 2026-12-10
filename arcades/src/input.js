@@ -75,6 +75,7 @@ export function createInput() {
   window.addEventListener('keydown', down, true);
   window.addEventListener('keyup', up);
   window.addEventListener('blur', release);
+  window.addEventListener('focus', release);
   document.addEventListener('visibilitychange', release);
 
   return {
@@ -92,6 +93,7 @@ export function createInput() {
       window.removeEventListener('keydown', down, true);
       window.removeEventListener('keyup', up);
       window.removeEventListener('blur', release);
+      window.removeEventListener('focus', release);
       document.removeEventListener('visibilitychange', release);
       release();
     }

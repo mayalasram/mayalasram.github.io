@@ -20,8 +20,7 @@ export function mountCharacterSelect(parent, options) {
     document.head.append(style);
     styled = true;
   }
-  const seen = {};
-  for (const person of options.cast) seen[person.id] = false;
+  let selectedIndex = Math.max(0, options.cast.findIndex((person) => person.id === options.continueId));
   const actors = options.cast.map((person) => createActor(person.id));
   const root = document.createElement('div');
   root.className = 'cast-select';
@@ -32,11 +31,13 @@ export function mountCharacterSelect(parent, options) {
   root.append(intro, grid);
 
   const plays = [];
+  const cards = [];
   options.cast.forEach((person, index) => {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'cast-card';
     card.setAttribute('aria-pressed', 'false');
+    card.dataset.characterId = person.id;
     const canvas = document.createElement('canvas');
     canvas.width = 96;
     canvas.height = 120;
@@ -53,7 +54,8 @@ export function mountCharacterSelect(parent, options) {
     const bio = document.createElement('p');
     bio.textContent = person.bio;
     card.append(canvas, name, title, copy, traits, bio);
-    card.addEventListener('click', () => open(person.id, card));
+    card.addEventListener('click', () => select(index, true));
+    cards.push(card);
     grid.append(card);
     actors[index].canvas = canvas;
 
@@ -81,20 +83,39 @@ export function mountCharacterSelect(parent, options) {
     });
     playRow.append(field, reset, play);
     root.append(playRow);
-    plays.push({ id: person.id, row: playRow, play });
+    plays.push({ id: person.id, row: playRow, play, field, reset });
   });
 
-  function open(id, card) {
-    seen[id] = true;
-    card.setAttribute('aria-pressed', 'true');
-    const ready = options.cast.every((person) => seen[person.id]);
-    for (const item of plays) {
-      item.row.hidden = !ready;
-      item.play.disabled = !ready;
-    }
-    if (ready) plays[0].play.focus();
+  function select(index, focusPlay = false) {
+    selectedIndex = (index + options.cast.length) % options.cast.length;
+    cards.forEach((card, i) => {
+      card.setAttribute('aria-pressed', String(i === selectedIndex));
+      card.tabIndex = i === selectedIndex ? 0 : -1;
+    });
+    plays.forEach((item, i) => {
+      item.row.hidden = i !== selectedIndex;
+      item.play.disabled = false;
+    });
+    if (focusPlay) plays[selectedIndex].play.focus();
   }
 
+  function onKey(event) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target && event.target.tagName === 'INPUT') return;
+    if (!cards.includes(event.target)) return;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      event.preventDefault(); event.stopPropagation();
+      select(selectedIndex + 1); cards[selectedIndex].focus();
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      event.preventDefault(); event.stopPropagation();
+      select(selectedIndex - 1); cards[selectedIndex].focus();
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault(); event.stopPropagation();
+      select(selectedIndex, true);
+    }
+  }
+  root.addEventListener('keydown', onKey);
+  select(selectedIndex);
   if (options.continueId) {
     const again = document.createElement('button');
     again.type = 'button';
@@ -134,7 +155,7 @@ export function mountCharacterSelect(parent, options) {
     raf = requestAnimationFrame(tick);
   };
   raf = requestAnimationFrame(tick);
-  const first = root.querySelector('button');
+  const first = cards[selectedIndex];
   if (first) first.focus();
-  return () => cancelAnimationFrame(raf);
+  return () => { cancelAnimationFrame(raf); root.removeEventListener('keydown', onKey); };
 }
