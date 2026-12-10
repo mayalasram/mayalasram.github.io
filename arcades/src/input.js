@@ -11,11 +11,13 @@ export function createInput() {
 
   function release() {
     held.clear();
+    interact = tool = jump = crouch = false;
   }
 
   function down(event) {
     if (typingTarget(event)) return;
     if (event.repeat && (isConfirm(event.key) || isTool(event.key))) return;
+    if (mode === 'ui') return;
     const step = direction(event.key);
     if (step) {
       event.preventDefault();
@@ -84,7 +86,7 @@ export function createInput() {
       if (name === 'jump') jump = true;
       if (name === 'tool') tool = true;
     },
-    setMode(next) { mode = next; },
+    setMode(next) { if (mode !== next) release(); mode = next; },
     clear: release,
     destroy() {
       window.removeEventListener('keydown', down, true);

@@ -48,7 +48,7 @@ export function mountDistrict(scene, district, state, hooks) {
   scene.append(controls);
 
   function say(text) {
-    status.textContent = text;
+    if (status.textContent !== text) status.textContent = text;
   }
 
   function canStand(x, y) {
@@ -204,10 +204,28 @@ export function mountDistrict(scene, district, state, hooks) {
     controls.append(node);
   }
 
-  control('←', () => move(-12, 0));
-  control('↑', () => move(0, -12));
-  control('↓', () => move(0, 12));
-  control('→', () => move(12, 0));
+  function movementControl(label, vector) {
+    const node = document.createElement('button');
+    node.type = 'button';
+    node.textContent = label;
+    node.style.touchAction = 'none';
+    node.setAttribute('aria-label', 'Move ' + label);
+    node.addEventListener('pointerdown', event => {
+      event.preventDefault();
+      node.setPointerCapture(event.pointerId);
+      held.set('pointer:' + event.pointerId, vector);
+    });
+    const releasePointer = event => held.delete('pointer:' + event.pointerId);
+    for (const type of ['pointerup','pointercancel','lostpointercapture']) node.addEventListener(type, releasePointer);
+    node.addEventListener('click', event => {
+      if (event.detail === 0 && !disposed) { move(vector[0]*8, vector[1]*8); draw(); }
+    });
+    controls.append(node);
+  }
+  movementControl('←', [-1,0]);
+  movementControl('↑', [0,-1]);
+  movementControl('↓', [0,1]);
+  movementControl('→', [1,0]);
   control('Interact', interact);
   const tool = state.character === 'Zoufreya' ? 'Radio' : 'Camera';
   control(tool, useTool);
