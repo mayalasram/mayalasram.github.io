@@ -3,6 +3,7 @@
   if (!nodes.length) return;
 
   var data = null;
+  var journalFeature = null;
 
   function lang() {
     return document.documentElement.lang === "fr" ? "fr" : "en";
@@ -22,30 +23,70 @@
     return minutes + ":" + (secs < 10 ? "0" : "") + secs;
   }
 
-  function fillLibraryFeature() {
-    var section = document.querySelector('[data-i18n="kicker-library"]');
-    if (!section) return;
-    section = section.closest("section");
-    if (!section) return;
-
-    var kicker = section.querySelector('[data-i18n="kicker-library"]');
-    var heading = section.querySelector('[data-i18n="library-title"]');
-    var description = section.querySelector('[data-i18n="library-preview"]');
-    var link = section.querySelector('[data-i18n="library-link"]');
-    if (!kicker || !heading || !description || !link) return;
-
+  function updateJournalLabels() {
+    if (!journalFeature) return;
     var fr = lang() === "fr";
-    kicker.textContent = fr ? "À découvrir" : "Featured";
-    heading.textContent = fr ? "Ma bibliothèque sonore" : "My library";
-    description.textContent = fr
-      ? "Découvrez des extraits de mes prises de son. La bibliothèque propose actuellement A Walk in La Marsa ; pour toute demande de licence ou d’accès à la collection complète, contactez-moi par e-mail."
-      : "Explore listening previews from my field recordings. The library currently features A Walk in La Marsa; licensing and access to the full collection are available by email.";
-    link.textContent = fr ? "Découvrir la bibliothèque" : "Explore the library";
+    var kicker = journalFeature.querySelector("[data-journal-feature-kicker]");
+    var link = journalFeature.querySelector("[data-journal-feature-link]");
+    if (kicker) kicker.textContent = fr ? "Journal" : "Journal";
+    if (link) link.textContent = fr ? "Découvrir le Journal" : "Explore the Journal";
+  }
 
-    var panel = description.parentElement;
-    if (panel && !panel.classList.contains("panel")) panel.classList.add("panel");
-    link.classList.add("btn");
-    link.classList.add("btn-ghost");
+  function loadJournalFeature() {
+    var practiceTitle = document.querySelector('[data-i18n="disciplines-title"]');
+    var practiceSection = practiceTitle && practiceTitle.closest("section");
+    if (!practiceSection) return;
+
+    journalFeature = document.createElement("section");
+    journalFeature.className = "arcades-slot journal-feature";
+    journalFeature.setAttribute("aria-label", "Journal feature");
+    var kicker = document.createElement("p");
+    kicker.className = "kicker";
+    kicker.setAttribute("data-journal-feature-kicker", "");
+    journalFeature.appendChild(kicker);
+    var content = document.createElement("div");
+    content.setAttribute("data-journal-feature-content", "");
+    journalFeature.appendChild(content);
+    var link = document.createElement("a");
+    link.className = "btn btn-ghost";
+    link.href = "journal.html";
+    link.setAttribute("data-journal-feature-link", "");
+    journalFeature.appendChild(link);
+    practiceSection.insertAdjacentElement("afterend", journalFeature);
+    updateJournalLabels();
+
+    fetch("journal.html", { cache: "no-cache" })
+      .then(function (response) {
+        if (!response.ok) throw new Error("journal");
+        return response.text();
+      })
+      .then(function (html) {
+        var journal = new DOMParser().parseFromString(html, "text/html");
+        var source = journal.querySelector(".arcades-slot");
+        var sourceContainer = source && source.querySelector(":scope > .container");
+        if (!sourceContainer) throw new Error("journal feature not found");
+
+        var sourceStyles = journal.querySelector("style");
+        if (sourceStyles && !document.getElementById("journal-feature-styles")) {
+          var style = document.createElement("style");
+          style.id = "journal-feature-styles";
+          style.textContent = sourceStyles.textContent;
+          document.head.appendChild(style);
+        }
+
+        var target = journalFeature.querySelector("[data-journal-feature-content]");
+        target.innerHTML = sourceContainer.innerHTML;
+      })
+      .catch(function () {
+        var target = journalFeature && journalFeature.querySelector("[data-journal-feature-content]");
+        if (target) {
+          var fallback = document.createElement("p");
+          fallback.textContent = lang() === "fr"
+            ? "Le contenu du Journal n’a pas pu être chargé. Ouvrez la page Journal pour le découvrir."
+            : "The Journal feature could not be loaded. Visit the Journal page to explore it.";
+          target.appendChild(fallback);
+        }
+      });
   }
 
   function fill() {
@@ -83,11 +124,11 @@
   }
 
   document.addEventListener("maja-lang", function () {
-    fillLibraryFeature();
+    updateJournalLabels();
     fill();
   });
 
-  fillLibraryFeature();
+  loadJournalFeature();
   fetch("data/featured.json")
     .then(function (response) {
       if (!response.ok) throw new Error("featured");
