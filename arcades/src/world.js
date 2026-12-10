@@ -95,15 +95,14 @@ export function mountWorld(opts) {
       }else grateHeld=false;
     }else grateHeld=false;
     if (opts.input.take('interact')) {
-      const urban = street.interact(px, py, opts.state.room);
-      if (urban) {
-        opts.onUrban(urban);
-        return;
-      }
       const npc = nearest(scene().npcs.filter((person) => !opts.state.flags[`${person.id}Left`]), 36);
-      const exit = nearest(scene().exits.map((door) => ({ ...door, x: door.x + door.w / 2, y: door.y + door.h / 2 })), 34);
+      const exit = nearest(scene().exits.map((door) => ({ ...door, x: door.x + door.w / 2, y: door.y + door.h / 2 })), 40);
+      const doorway = scene().exits.find((door) => door.action !== 'crouch' && px > door.x - 12 && px < door.x + door.w + 12 && py > door.y - 12 && py < door.y + door.h + 12);
       const pickup = nearest(scene().pickups.filter((item) => !opts.state.collected.includes(item.id)), 36);
-      if (npc) opts.onTalk(npc);
+      const urban = doorway ? null : street.interact(px, py, opts.state.room);
+      if (doorway) opts.onExit(doorway);
+      else if (urban) opts.onUrban(urban);
+      else if (npc) opts.onTalk(npc);
       else if (exit && exit.action === 'crouch') opts.onStatus('Try crouching near the low opening (C or Down).');
       else if (exit) opts.onExit(exit);
       else if (pickup) {
@@ -229,9 +228,10 @@ export function mountWorld(opts) {
     paintFront(g, climate, performance.now());
     const cueNpc = nearest(visibleNpcs(), 64);
     const cueDoor = nearest(scene().exits.map((door) => ({ ...door, x: door.x + door.w / 2, y: door.y + door.h / 2 })), 40);
+    const inDoor = scene().exits.some((door) => door.action !== 'crouch' && px > door.x - 12 && px < door.x + door.w + 12 && py > door.y - 12 && py < door.y + door.h + 12);
     const cueItem = nearest(scene().pickups.filter((item) => !opts.state.collected.includes(item.id)), 40);
-    const urbanHint = street.hint(px, py);
-    const cue = urbanHint || (cueNpc ? 'Space: talk' : cueDoor ? (cueDoor.action === 'crouch' ? 'C / Down: crouch' : 'Space: open') : cueItem ? 'Space: take' : '');
+    const urbanHint = inDoor ? '' : street.hint(px, py);
+    const cue = urbanHint || (inDoor || cueDoor ? (cueDoor && cueDoor.action === 'crouch' && !inDoor ? 'C or Down: crouch' : 'Space or Enter: open') : cueNpc ? 'Space or Enter: talk' : cueItem ? 'Space or Enter: take' : '');
     canvas.dataset.x = String(Math.round(px));
     canvas.dataset.cue = cue;
     if (cue && opts.active()) {

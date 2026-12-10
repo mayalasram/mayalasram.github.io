@@ -1,5 +1,10 @@
 # Changelog
 
+## Map exit — 10 December 2026
+
+- Leaving through a City map door closes the street. The schematic is the view, not a strip under the game.
+- Space and Enter enter the selected place, leave through a door, and talk. A person standing in a doorway no longer blocks the door.
+
 ## Pixel plates and weather — 10 December 2026
 
 - Trg, DIMM, Drugstore, Zemun, and Čukarica use separate concrete plates. Night windows are lit in the plate.

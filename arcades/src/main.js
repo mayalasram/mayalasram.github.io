@@ -99,7 +99,22 @@ let holdQuiet = false;
 let liveRun = null;
 let startupQuiet = Promise.resolve();
 
+let mapKey = null;
+
+function showPlace(view) {
+  document.body.dataset.view = view;
+  const stage = document.querySelector('.stage');
+  if (stage) stage.hidden = view === 'map';
+}
+
+function clearMapKeys() {
+  if (mapKey) window.removeEventListener('keydown', mapKey, true);
+  mapKey = null;
+}
+
 function resume(message) {
+  clearMapKeys();
+  showPlace('world');
   if (input) input.setMode('world');
   if (talkKey) window.removeEventListener('keydown', talkKey);
   talkKey = null;
@@ -470,6 +485,8 @@ function startFrequency() {
 }
 
 function startUnderpass() {
+  clearMapKeys();
+  showPlace('world');
   mode = 'stage';
   input.setMode('ui');
   world?.stop();
@@ -489,6 +506,8 @@ function startUnderpass() {
 }
 
 function startEscape() {
+  clearMapKeys();
+  showPlace('world');
   mode = 'escape';
   input.setMode('platform');
   cancelMode = openEscape({
@@ -553,6 +572,8 @@ function setAudible(on, options = {}) {
 function enterWorld() {
   selectStop();
   selectStop = () => {};
+  clearMapKeys();
+  showPlace('world');
   mode = 'world';
   input.setMode('world');
   clearPanel();
@@ -570,7 +591,7 @@ function enterWorld() {
     state,
     input,
     active: () => mode === 'world',
-    visible: () => mode !== 'escape',
+    visible: () => mode === 'world' || mode === 'talk' || mode === 'panel' || mode === 'shop' || mode === 'freq',
     onPickup,
     onTalk,
     onExit,
@@ -730,6 +751,8 @@ function openStudioCall() {
 }
 
 function startTower() {
+  clearMapKeys();
+  showPlace('world');
   mode = 'tower';
   if (input) input.setMode('ui');
   world?.stop();
@@ -792,7 +815,10 @@ function travel(id) {
 }
 
 function openMap() {
+  clearMapKeys();
   mode = 'map';
+  if (input) input.setMode('ui');
+  showPlace('map');
   const board = document.createElement('canvas');
   board.width = 480;
   board.height = 200;
@@ -876,11 +902,22 @@ function openMap() {
   const buttons = openPlaces.map((loc) => control(loc.name, () => travel(loc.id)));
   const selection=document.createElement('p');
   function selectPlace(){selection.textContent=openPlaces[selected]?'Selected: '+openPlaces[selected].name+' — Space / Enter to enter':'';buttons.forEach((button,i)=>button.setAttribute('aria-current',i===selected?'true':'false'));}
-  board.addEventListener('keydown',event=>{
-    if(event.repeat||document.body.dataset.paused==='yes'||document.querySelector('dialog[open]')||!openPlaces.length)return;
-    if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(event.key)){event.preventDefault();selected=(selected+openPlaces.length+(['ArrowRight','ArrowDown'].includes(event.key)?1:-1))%openPlaces.length;selectPlace();}
-    else if(event.key===' '||event.key==='Enter'||event.code==='Space'){event.preventDefault();event.stopPropagation();travel(openPlaces[selected].id);}
-  });
+  mapKey = (event) => {
+    if (mode !== 'map' || event.repeat || document.body.dataset.paused === 'yes' || document.querySelector('dialog[open]') || !openPlaces.length) return;
+    const tag = event.target && event.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if ((event.key === ' ' || event.key === 'Enter' || event.code === 'Space') && tag === 'BUTTON') return;
+    if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(event.key)) {
+      event.preventDefault();
+      selected = (selected + openPlaces.length + (event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1)) % openPlaces.length;
+      selectPlace();
+    } else if (event.key === ' ' || event.key === 'Enter' || event.code === 'Space') {
+      event.preventDefault();
+      event.stopPropagation();
+      travel(openPlaces[selected].id);
+    }
+  };
+  window.addEventListener('keydown', mapKey, true);
   selectPlace();
   const details = document.createElement('details');
   const summary = document.createElement('summary');
@@ -891,7 +928,7 @@ function openMap() {
     el.disabled = true;
     details.append(el);
   });
-  say('Open districts are on the map. The rest are folded away.');
+  say('You are on the city map. The street is closed. Space or Enter walks into the selected place.');
   byId('panel').replaceChildren(board, selection, ...buttons, details, control('Back', () => resume()));
   board.focus({preventScroll:true});
 }

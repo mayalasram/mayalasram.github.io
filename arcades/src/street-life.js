@@ -194,8 +194,8 @@ export function createBelgradeStreet(state) {
   }
 
   function hint(x, y) {
-    if (miki && Math.hypot(x - miki.x, y - miki.y) < 48) return 'Space: Miki is late. The blue mark is optional.';
-    if (staff && Math.hypot(x - staff.x, y - staff.y) < 48) return 'Space: ' + staff.role.toLowerCase() + '.';
+    if (miki && Math.hypot(x - miki.x, y - miki.y) < 48) return 'Space or Enter: Miki is late. The blue mark is optional.';
+    if (staff && Math.hypot(x - staff.x, y - staff.y) < 48) return 'Space or Enter: ' + staff.role.toLowerCase() + '.';
     return '';
   }
 
