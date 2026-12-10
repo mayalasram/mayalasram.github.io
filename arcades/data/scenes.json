@@ -4,7 +4,10 @@
   "rows": 16,
   "trg": {
     "name": "Trg Republike",
-    "spawn": [48, 168],
+    "spawn": [
+      48,
+      168
+    ],
     "rows": [
       "##############################",
       "##..##..##..##..##..##..##..##",
@@ -24,32 +27,131 @@
       ".............................."
     ],
     "npcs": [
-      { "id": "ana", "name": "Ana", "x": 120, "y": 150, "accent": "#C2A19A", "marker": "main" },
-      { "id": "baka", "name": "Baka Zora", "x": 220, "y": 140, "accent": "#A18BA5", "marker": "side" },
-      { "id": "neda", "name": "Neda", "x": 330, "y": 156, "accent": "#C3A05D", "marker": "talk" },
-      { "id": "luka", "name": "Luka", "x": 400, "y": 140, "accent": "#7EBB89", "marker": "side" }
+      {
+        "id": "ana",
+        "name": "Ana",
+        "x": 120,
+        "y": 150,
+        "accent": "#C2A19A",
+        "marker": "main"
+      },
+      {
+        "id": "baka",
+        "name": "Baka Zora",
+        "x": 220,
+        "y": 140,
+        "accent": "#A18BA5",
+        "marker": "side"
+      },
+      {
+        "id": "neda",
+        "name": "Neda",
+        "x": 330,
+        "y": 156,
+        "accent": "#C3A05D",
+        "marker": "talk"
+      },
+      {
+        "id": "luka",
+        "name": "Luka",
+        "x": 400,
+        "y": 140,
+        "accent": "#7EBB89",
+        "marker": "side"
+      }
     ],
     "pickups": [
-      { "id": "bread", "x": 150, "y": 200 },
-      { "id": "cherries", "x": 250, "y": 210 },
-      { "id": "flower", "x": 360, "y": 190 },
-      { "id": "potion", "x": 90, "y": 210 },
-      { "id": "rakija-a", "item": "rakija-glass", "x": 180, "y": 120 },
-      { "id": "rakija-b", "item": "rakija-glass", "x": 280, "y": 120 },
-      { "id": "rakija-c", "item": "rakija-glass", "x": 400, "y": 130 },
-      { "id": "cigarette", "x": 420, "y": 200 },
-      { "id": "cassette", "x": 300, "y": 188 },
-      { "id": "battery", "x": 70, "y": 120 }
+      {
+        "id": "bread",
+        "x": 150,
+        "y": 200
+      },
+      {
+        "id": "cherries",
+        "x": 250,
+        "y": 210
+      },
+      {
+        "id": "flower",
+        "x": 360,
+        "y": 190
+      },
+      {
+        "id": "potion",
+        "x": 90,
+        "y": 210
+      },
+      {
+        "id": "rakija-a",
+        "item": "rakija-glass",
+        "x": 180,
+        "y": 120
+      },
+      {
+        "id": "rakija-b",
+        "item": "rakija-glass",
+        "x": 280,
+        "y": 120
+      },
+      {
+        "id": "rakija-c",
+        "item": "rakija-glass",
+        "x": 400,
+        "y": 130
+      },
+      {
+        "id": "cigarette",
+        "x": 420,
+        "y": 200
+      },
+      {
+        "id": "cassette",
+        "x": 300,
+        "y": 188
+      },
+      {
+        "id": "battery",
+        "x": 70,
+        "y": 120
+      }
     ],
     "exits": [
-      { "id": "map", "label": "City map", "x": 8, "y": 80, "w": 36, "h": 48, "to": "map" },
-      { "id": "grate", "label": "", "x": 448, "y": 196, "w": 24, "h": 20, "to": "underpass", "action": "crouch" },
-      { "id": "kiosk", "label": "Kiosk", "x": 188, "y": 188, "w": 72, "h": 28, "to": "shop" }
+      {
+        "id": "map",
+        "label": "City map",
+        "x": 8,
+        "y": 80,
+        "w": 36,
+        "h": 48,
+        "to": "map"
+      },
+      {
+        "id": "grate",
+        "label": "",
+        "x": 448,
+        "y": 196,
+        "w": 24,
+        "h": 20,
+        "to": "underpass",
+        "action": "crouch"
+      },
+      {
+        "id": "kiosk",
+        "label": "Kiosk",
+        "x": 188,
+        "y": 188,
+        "w": 72,
+        "h": 28,
+        "to": "shop"
+      }
     ]
   },
   "dimm": {
     "name": "DIMM",
-    "spawn": [48, 180],
+    "spawn": [
+      48,
+      180
+    ],
     "rows": [
       "##############################",
       "##..........................##",
@@ -69,23 +171,75 @@
       "##############################"
     ],
     "npcs": [
-      { "id": "marko", "name": "Marko", "x": 200, "y": 90, "accent": "#8a4a4a", "marker": "main" }
+      {
+        "id": "marko",
+        "name": "Marko",
+        "x": 200,
+        "y": 90,
+        "accent": "#8a4a4a",
+        "marker": "main"
+      }
     ],
     "pickups": [
-      { "id": "vinyl", "x": 120, "y": 160 },
-      { "id": "cable", "x": 150, "y": 180 },
-      { "id": "earplugs", "x": 300, "y": 170 },
-      { "id": "rakija-d", "item": "rakija-glass", "x": 360, "y": 150 }
+      {
+        "id": "vinyl",
+        "x": 120,
+        "y": 160
+      },
+      {
+        "id": "cable",
+        "x": 150,
+        "y": 180
+      },
+      {
+        "id": "earplugs",
+        "x": 300,
+        "y": 170
+      },
+      {
+        "id": "rakija-d",
+        "item": "rakija-glass",
+        "x": 360,
+        "y": 150
+      }
     ],
     "exits": [
-      { "id": "map", "label": "City map", "x": 16, "y": 150, "w": 40, "h": 40, "to": "map" },
-      { "id": "freq", "label": "Frequency Control", "x": 248, "y": 96, "w": 56, "h": 36, "to": "freq" },
-      { "id": "echo", "label": "Quiet booth", "x": 168, "y": 96, "w": 36, "h": 28, "to": "echo", "needs": "freqDone" }
+      {
+        "id": "map",
+        "label": "City map",
+        "x": 16,
+        "y": 150,
+        "w": 40,
+        "h": 40,
+        "to": "map"
+      },
+      {
+        "id": "freq",
+        "label": "Frequency Control",
+        "x": 248,
+        "y": 96,
+        "w": 56,
+        "h": 36,
+        "to": "freq"
+      },
+      {
+        "id": "echo",
+        "label": "Quiet booth",
+        "x": 168,
+        "y": 96,
+        "w": 36,
+        "h": 28,
+        "to": "echo",
+        "needs": "freqDone"
+      }
     ]
   },
   "drugstore": {
     "name": "Drugstore",
-    "spawn": [64, 180],
+    "spawn": [
+      64,
+      180
+    ],
     "rows": [
       "##############################",
       "##..........................##",
@@ -105,21 +259,66 @@
       "##############################"
     ],
     "npcs": [
-      { "id": "mila", "name": "Mila", "x": 140, "y": 150, "accent": "#A18BA5", "marker": "talk" }
+      {
+        "id": "mila",
+        "name": "Mila",
+        "x": 140,
+        "y": 150,
+        "accent": "#A18BA5",
+        "marker": "talk"
+      }
     ],
     "pickups": [
-      { "id": "rakija-e", "item": "rakija-glass", "x": 300, "y": 160 },
-      { "id": "potion-2", "item": "potion", "x": 340, "y": 180 }
+      {
+        "id": "rakija-e",
+        "item": "rakija-glass",
+        "x": 300,
+        "y": 160
+      },
+      {
+        "id": "potion-2",
+        "item": "potion",
+        "x": 340,
+        "y": 180
+      }
     ],
     "exits": [
-      { "id": "map", "label": "City map", "x": 20, "y": 150, "w": 40, "h": 40, "to": "map" },
-      { "id": "escape", "label": "Concrete Escape", "x": 380, "y": 140, "w": 56, "h": 48, "to": "escape" },
-      { "id": "alcove", "label": "Alcove", "x": 96, "y": 96, "w": 32, "h": 28, "to": "alcove", "needs": "has-key" }
+      {
+        "id": "map",
+        "label": "City map",
+        "x": 20,
+        "y": 150,
+        "w": 40,
+        "h": 40,
+        "to": "map"
+      },
+      {
+        "id": "escape",
+        "label": "Concrete Escape",
+        "x": 380,
+        "y": 140,
+        "w": 56,
+        "h": 48,
+        "to": "escape"
+      },
+      {
+        "id": "alcove",
+        "label": "Alcove",
+        "x": 96,
+        "y": 96,
+        "w": 32,
+        "h": 28,
+        "to": "alcove",
+        "needs": "has-key"
+      }
     ]
   },
   "zemun": {
     "name": "Zemun",
-    "spawn": [48, 180],
+    "spawn": [
+      48,
+      180
+    ],
     "rows": [
       "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
       "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
@@ -139,19 +338,47 @@
       ".............................."
     ],
     "npcs": [
-      { "id": "dragan", "name": "Dragan", "x": 220, "y": 160, "accent": "#778D9E", "marker": "talk" }
+      {
+        "id": "dragan",
+        "name": "Dragan",
+        "x": 220,
+        "y": 160,
+        "accent": "#778D9E",
+        "marker": "talk"
+      }
     ],
     "pickups": [
-      { "id": "flower-z", "item": "flower", "x": 300, "y": 180 },
-      { "id": "rakija-z", "item": "rakija-glass", "x": 140, "y": 150 }
+      {
+        "id": "flower-z",
+        "item": "flower",
+        "x": 300,
+        "y": 180
+      },
+      {
+        "id": "rakija-z",
+        "item": "rakija-glass",
+        "x": 140,
+        "y": 150
+      }
     ],
     "exits": [
-      { "id": "map", "label": "City map", "x": 16, "y": 120, "w": 40, "h": 40, "to": "map" }
+      {
+        "id": "map",
+        "label": "City map",
+        "x": 16,
+        "y": 120,
+        "w": 40,
+        "h": 40,
+        "to": "map"
+      }
     ]
   },
   "cukarica": {
     "name": "Čukarica",
-    "spawn": [48, 180],
+    "spawn": [
+      48,
+      180
+    ],
     "rows": [
       "##############################",
       "##..##..##..................##",
@@ -171,14 +398,94 @@
       ".............................."
     ],
     "npcs": [
-      { "id": "petar", "name": "Petar", "x": 200, "y": 150, "accent": "#C3A05D", "marker": "side" }
+      {
+        "id": "petar",
+        "name": "Petar",
+        "x": 200,
+        "y": 150,
+        "accent": "#C3A05D",
+        "marker": "side"
+      }
     ],
     "pickups": [
-      { "id": "battery-c", "item": "battery", "x": 120, "y": 170 },
-      { "id": "rakija-cuka", "item": "rakija-glass", "x": 340, "y": 160 }
+      {
+        "id": "battery-c",
+        "item": "battery",
+        "x": 120,
+        "y": 170
+      },
+      {
+        "id": "rakija-cuka",
+        "item": "rakija-glass",
+        "x": 340,
+        "y": 160
+      }
     ],
     "exits": [
-      { "id": "map", "label": "City map", "x": 16, "y": 140, "w": 40, "h": 40, "to": "map" }
+      {
+        "id": "map",
+        "label": "City map",
+        "x": 16,
+        "y": 140,
+        "w": 40,
+        "h": 40,
+        "to": "map"
+      },
+      {
+        "id": "cuka-service",
+        "label": "Low opening",
+        "x": 390,
+        "y": 190,
+        "w": 32,
+        "h": 20,
+        "to": "cuka-service-room",
+        "action": "crouch"
+      }
+    ]
+  },
+  "cuka-service-room": {
+    "name": "Čukarica — Hidden service room",
+    "spawn": [
+      64,
+      180
+    ],
+    "rows": [
+      "##############################",
+      "#............................#",
+      "#............................#",
+      "#............................#",
+      "#............................#",
+      "#............................#",
+      "#............................#",
+      "#............................#",
+      "#............................#",
+      "#............................#",
+      "#............................#",
+      "#............................#",
+      "#............................#",
+      "#............................#",
+      "#............................#",
+      "##############################"
+    ],
+    "npcs": [],
+    "pickups": [
+      {
+        "id": "cuka-service-battery",
+        "item": "battery",
+        "x": 250,
+        "y": 130
+      }
+    ],
+    "exits": [
+      {
+        "id": "return-cuka",
+        "label": "Return to Čukarica",
+        "x": 20,
+        "y": 150,
+        "w": 32,
+        "h": 40,
+        "to": "cukarica"
+      }
     ]
   }
 }
