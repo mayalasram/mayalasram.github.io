@@ -38,11 +38,29 @@ async function boot(page, path, soundLabel) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(String(error)));
   await page.goto(path, { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: soundLabel }).click();
+  const soundChoice = soundLabel;
+  await page.getByRole('button', { name: soundChoice }).click();
   await page.locator('button.gsb-play').click();
-  await page.locator('.cast-card').nth(0).click();
-  await page.locator('.cast-card').nth(1).click();
   return errors;
+}
+
+async function chooseCharacter(page, index, name, method = 'keyboard') {
+  const cards = page.locator('.cast-card');
+  if (method === 'mouse') {
+    await cards.nth(index).click();
+  } else {
+    await cards.nth(0).focus();
+    for (let i = 0; i < index; i += 1) await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Space');
+  }
+  await page.locator('#cast-display-name').waitFor({ state: 'visible' });
+  if (await cards.nth(index).getAttribute('aria-pressed') !== 'true') {
+    throw new Error('Character was not selected before name entry.');
+  }
+  await page.locator('#cast-display-name').fill(name);
+  if (method === 'mouse') await page.getByRole('button', { name: 'Confirm character & start' }).click();
+  else await page.keyboard.press('Enter');
+  await page.locator('.cast-select-overlay').waitFor({ state: 'detached' });
 }
 
 async function walkToward(page, read) {
@@ -73,7 +91,7 @@ const browser = await chromium.launch({ headless: true });
 try {
   const desktop = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const errors = await boot(desktop, base + '/tunis/index.html', 'SOUND ON');
-  await desktop.getByRole('button', { name: 'Play as Zoufri' }).click();
+  await chooseCharacter(desktop, 0, 'Zoufri');
   await desktop.locator('#world-map-button').click();
   await desktop.screenshot({ path: join(outDir, 'tunis-hamma-map.png') });
   await desktop.getByRole('button', { name: 'La Marsa' }).click();
@@ -121,7 +139,7 @@ try {
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const mobileErrors = await boot(mobile, base + '/tunis/index.html', 'SOUND OFF');
-  await mobile.getByRole('button', { name: 'Play as Zoufri' }).click();
+  await chooseCharacter(mobile, 0, 'Zoufri', 'mouse');
   await mobile.getByRole('button', { name: 'Gammarth' }).click();
   await mobile.waitForFunction(() => window.__girviniaStreet && window.__girviniaStreet().crowd >= 4);
   record('tunis mobile crowd', true, '');
@@ -130,7 +148,7 @@ try {
 
   const tablet = await browser.newPage({ viewport: { width: 768, height: 1024 } });
   const tabletErrors = await boot(tablet, base + '/arcades/index.html', 'SOUND ON');
-  await tablet.getByRole('button', { name: 'Play as Nika' }).click();
+  await chooseCharacter(tablet, 0, 'Nika');
   await tablet.locator('#screen').waitFor();
   await tablet.waitForFunction(() => window.__girviniaStreet && window.__girviniaStreet().miki);
   record('belgrade miki provisional', true, await tablet.evaluate(() => window.__girviniaStreet().staff));
