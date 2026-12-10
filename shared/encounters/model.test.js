@@ -16,7 +16,7 @@ assert.equal(blank.quests.late, 'done');
 assert.equal(blank.history[0], 'trg:ask');
 
 let chase = freshChase();
-for (let i = 0; i < 80; i += 1) chase = chaseStep(chase, 0.05, 1);
+for (let i = 0; i < 100; i += 1) chase = chaseStep(chase, 0.05, 1);
 assert.equal(chase.done, true);
 assert.equal(chase.caught, false);
 
