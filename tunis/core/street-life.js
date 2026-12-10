@@ -1,3 +1,4 @@
+import { tunisCast } from '../../shared/audio/voices.js';
 import { namePlate } from '../../shared/characters/visibility.js';
 import { openChase } from './chase-game.js';
 import { chaseRoute } from './chase-routes.js';
@@ -75,6 +76,7 @@ export function createStreet({ district, state, hooks, scene }) {
   }
 
   function closePanel() {
+    if (panel) hooks.voice?.stop();
     if (panel) panel.remove();
     panel = null;
   }
@@ -93,6 +95,7 @@ export function createStreet({ district, state, hooks, scene }) {
 
   function openPanel(title, text, choices) {
     closePanel();
+    hooks.voice?.play(tunisCast[title] || (title.includes('RAMBO') ? 'rambo' : undefined), text);
     panel = document.createElement('div');
     panel.className = 'lcd-dialogue';
     panel.setAttribute('role', 'dialog');

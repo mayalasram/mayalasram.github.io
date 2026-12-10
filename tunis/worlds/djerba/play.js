@@ -22,7 +22,7 @@ function paragraph(text) {
   return el;
 }
 
-function dialogue(scene, speaker, lines, actions) {
+function dialogue(scene, speaker, lines, actions, voice) {
   const box = document.createElement('div');
   box.className = 'lcd-dialogue';
   box.tabIndex = -1;
@@ -36,6 +36,7 @@ function dialogue(scene, speaker, lines, actions) {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function reveal() {
     const full = lines[index];
+    voice?.play('nour', full);
     if (reduced) {
       body.textContent = full;
       return;
@@ -63,6 +64,7 @@ function dialogue(scene, speaker, lines, actions) {
     }
     clearInterval(timer);
     window.removeEventListener('keydown', onKey);
+    voice?.stop();
     box.remove();
   }
   const next = button('Next', advance);
@@ -328,6 +330,7 @@ export function mountDjerba(scene, state, hooks) {
       }),
       button('Wedding bouquet challenge', () => openWeddingBouquet({
         orderIndex,
+        voice: hooks.voice,
         onFinish(choice) {
           bag.quests.wedding = choice;
           remember(state, 'Wedding bouquet · ' + ({ discount: 'repeat customer won', double: 'charged double', free: 'gifted the bouquet' })[choice] + '.');
@@ -351,7 +354,7 @@ export function mountDjerba(scene, state, hooks) {
       'Ćao. I am Nour. I work this counter in the story.',
       'The real shop is Hands and Plants. I am not a picture of the person who runs it.',
       order.words + ' I wrote it in your journal.'
-    ], []);
+    ], [], hooks.voice);
   }
 
   function petals() {

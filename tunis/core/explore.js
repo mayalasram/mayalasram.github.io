@@ -1,3 +1,4 @@
+import { tunisCast } from '../../shared/audio/voices.js';
 import { namePlate, playerMarker } from '../../shared/characters/visibility.js';
 import { color, heart, neon } from './visual.js';
 import { contour, speechBubble } from '../../assets/speech.js';
@@ -54,6 +55,7 @@ export function mountDistrict(scene, district, state, hooks) {
       say,
       save: () => hooks.save(),
       audio: hooks.audio,
+      voice: hooks.voice,
       allowSound: hooks.allowSound,
       enablePerformanceSound: hooks.enablePerformanceSound
     }
@@ -262,8 +264,9 @@ export function mountDistrict(scene, district, state, hooks) {
       npcActor.set('talk'); npcActor.draw(portrait.getContext('2d'),8,4,3);
       const body = document.createElement('p'); body.textContent = message;
       const next = document.createElement('button'); next.type = 'button'; next.textContent = 'Next';
-      next.addEventListener('click',()=>{panel.remove();held.clear();canvas.focus();});
+      next.addEventListener('click',()=>{hooks.voice?.stop();panel.remove();held.clear();canvas.focus();});
       panel.append(name,portrait,body,next); scene.append(panel); next.focus();
+      hooks.voice?.play(district.id === 'GLT' ? 'rambo' : tunisCast[district.ally], owned ? district.revisit : district.line);
       draw();
       return;
     }

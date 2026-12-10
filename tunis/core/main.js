@@ -1,3 +1,4 @@
+import { createVoicePlayer, tunisTakes } from '../../shared/audio/voices.js';
 import { finishQuest } from '../../shared/encounters/model.js';
 import { openMapRun } from '../../shared/encounters/map-run.js';
 import { guard } from './guard.js';
@@ -37,6 +38,10 @@ let holdQuiet = false;
 let liveRun = null;
 let startupQuiet = Promise.resolve();
 
+const voice = createVoicePlayer(tunisTakes, () => (
+  allowSound && !holdQuiet && !state.audio.mute.sfx ? state.audio.volume.sfx : 0
+));
+
 const audio = createAudio(() => ({ ...state.audio, mute: Object.fromEntries(['music','ambience','sfx'].map(bus => [bus, !allowSound || holdQuiet || state.audio.mute[bus]])) }));
 
 function publishSound(options = {}) {
@@ -56,6 +61,7 @@ function publishSound(options = {}) {
     if (radio && radio.setAudible) radio.setAudible(true);
     if (options.blip) audio.blip();
   } else {
+    voice.stop();
     audio.stopMusic();
     audio.stopAmbience(0.2);
     if (radio && radio.setAudible) radio.setAudible(false);
@@ -76,6 +82,7 @@ function guideControls(text) {
 
 let activeDistrict = null;
 function clearScene() {
+  voice.stop();
   guideControls('');
   activeDistrict = null;
   cleanup();
@@ -143,6 +150,7 @@ function showDjerba() {
   cleanup = mountDjerba(scene, state, {
     save,
     audio,
+    voice,
     showMap,
     allowSound: () => allowSound,
     openRadio: () => radio.toggle()
@@ -163,6 +171,7 @@ function showDistrict(district) {
   cleanup = mountDistrict(scene, district, state, {
     save,
     audio,
+    voice,
     launch: (place) => launch(place),
     launchPlatform: (place) => launchPlatform(place),
     openRadio: () => radio.toggle(),

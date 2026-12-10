@@ -73,13 +73,14 @@ function drawBouquet(canvas, selection) {
   canvas.setAttribute('aria-label', 'Bouquet preview: ' + (Object.values(selection).join(', ') || 'empty workbench'));
 }
 
-export function openWeddingBouquet({ orderIndex, onFinish, onClose }) {
+export function openWeddingBouquet({ orderIndex, voice, onFinish, onClose }) {
   const order = ORDERS[orderIndex % ORDERS.length];
+  const greeting = 'I’m already late. I hope you know what you’re doing.';
   const view = openQuestDialog({
     title: 'Thirty seconds to the wedding',
-    instructions: '“I’m already late. I hope you know what you’re doing.” The bride wants ' + Object.values(order).join(', ') + '.',
+    instructions: '“' + greeting + '” The bride wants ' + Object.values(order).join(', ') + '.',
     color: '#E98CB1',
-    onClose() { clearInterval(timer); onClose(); }
+    onClose() { clearInterval(timer); voice?.stop(); onClose(); }
   });
   view.dialog.style.width = 'min(94vw, 620px)';
   view.leave.textContent = 'Back to the flower shop';
@@ -151,7 +152,9 @@ export function openWeddingBouquet({ orderIndex, onFinish, onClose }) {
     phase = 'price';
     clearInterval(timer);
     form.hidden = true;
-    view.status.textContent = '“Finally. What do I owe you?”';
+    const question = 'Finally. What do I owe you?';
+    view.status.textContent = '“' + question + '”';
+    voice?.play('bride', question);
     const prices = [['discount', 'Offer a discount'], ['double', 'Charge double'], ['free', 'Make it free']];
     for (const [id, label] of prices) {
       view.button(label, () => {
@@ -170,4 +173,5 @@ export function openWeddingBouquet({ orderIndex, onFinish, onClose }) {
   meter.textContent = '30 seconds';
   drawBouquet(canvas, selection);
   start.focus();
+  voice?.play('bride', greeting);
 }

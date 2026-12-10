@@ -1,3 +1,4 @@
+import { belgradeCast, belgradeTakes, createVoicePlayer } from '../../shared/audio/voices.js';
 import { openMapRun } from '../../shared/encounters/map-run.js';
 import { mapViewControls, mountOverview } from '../../shared/map/overview.js';
 import { direction } from '../../assets/controls.js';
@@ -130,6 +131,9 @@ let allowSound = false;
 let holdQuiet = false;
 let liveRun = null;
 let startupQuiet = Promise.resolve();
+const voice = createVoicePlayer(belgradeTakes, () => (
+  allowSound && !holdQuiet && state && !state.settings.mute ? state.settings.sfx : 0
+));
 
 let mapKey = null;
 
@@ -151,6 +155,7 @@ function clearMapKeys() {
 }
 
 function closeDialogue() {
+  voice.stop();
   if (talkKey) window.removeEventListener('keydown', talkKey);
   talkKey = null;
   byId('talk').hidden = true;
@@ -376,7 +381,7 @@ function onTalk(npc) {
   openDialogue(npc.name, lines, actions);
 }
 
-function openDialogue(speaker, lines, actions) {
+function openDialogue(speaker, lines, actions, actor = belgradeCast[speaker]) {
   setMode('talk');
   if (input) input.setMode('ui');
   const box = byId('talk');
@@ -392,6 +397,7 @@ function openDialogue(speaker, lines, actions) {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches || state.settings.reduced;
   function reveal() {
     const full = lines[index];
+    voice.play(actor, full);
     if (reduced) {
       body.textContent = full;
       return;
@@ -622,7 +628,7 @@ function publishSound(options = {}) {
       if (options.blip) audio.blip();
     });
   }
-  if (!live) audio.stopMusic();
+  if (!live) { audio.stopMusic(); voice.stop(); }
   paintSoundButton();
 }
 
@@ -815,6 +821,9 @@ function openStudioCall() {
     return;
   }
   const line = dialogue(state.studio)[state.studio.line];
+  const studioSpeaker = state.studio.line === 1 || state.studio.line === 2
+    ? (line[1] === 'Sound ready.' ? 'nika' : 'vuk')
+    : state.studio.line === 4 ? 'vuk' : state.studio.line === 5 ? 'nika' : belgradeCast[line[0]];
   openDialogue(line[0] || 'Stage', [line[1]], [
     control('Next line', () => {
       const before = state.studio.finished;
@@ -832,7 +841,7 @@ function openStudioCall() {
       persist();
       openStudioCall();
     })
-  ]);
+  ], studioSpeaker);
 }
 
 function startTower() {
@@ -1369,6 +1378,7 @@ window.addEventListener('pagehide', () => {
   selectStop();
   world?.stop();
   input?.destroy();
+  voice.stop();
   audio?.dispose();
 });
 
