@@ -1150,8 +1150,14 @@ function showMenu(message) {
     names: state.names,
     continueId: !demo && state.character ? state.character : '',
     continueLabel: state.character ? shownName(state) : '',
-    onContinue: () => enterWorld(),
+    onContinue: () => {
+      selectStop();
+      clearPanel();
+      enterWorld();
+    },
     onPlay({ id, displayName }) {
+      selectStop();
+      clearPanel();
       begin(id, displayName);
     }
   });
