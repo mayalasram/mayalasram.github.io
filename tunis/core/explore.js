@@ -346,8 +346,8 @@ export function mountDistrict(scene, district, state, hooks) {
     }
     if (event.repeat) return;
     if (isConfirm(event.key)) {
+      if ((event.key === 'Enter' || event.key === ' ') && event.target?.closest?.('button, a, summary, select')) return;
       event.preventDefault();
-      if (event.target && event.target.tagName === 'BUTTON' && event.target.blur) event.target.blur();
       interact();
       return;
     }

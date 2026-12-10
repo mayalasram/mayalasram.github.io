@@ -75,7 +75,6 @@ export function mountCharacterSelect(parent, options) {
   const cards = [];
   let focusedIndex = 0;
   let selectedIndex = -1;
-  let fromPointer = false;
   let lastSelectAt = 0;
   let pointerLockUntil = 0;
 
@@ -97,22 +96,21 @@ export function mountCharacterSelect(parent, options) {
     const bio = document.createElement('p'); bio.className='cast-bio'; bio.textContent=person.bio;
     card.append(canvas,name,role,copy,traits,bio);
     card.addEventListener('focus',()=>{focusedIndex=index;cards.forEach((item,i)=>item.tabIndex=i===index?0:-1);});
-    card.addEventListener('pointerup', (event) => {
-      if (event.pointerType === 'mouse' && event.button !== 0) return;
+    card.addEventListener('click', (event) => {
+      const pointer = event.detail > 0 || Boolean(event.pointerType);
+      if (!pointer) {
+        select(index, false);
+        return;
+      }
       const now = performance.now();
       if (now < pointerLockUntil && index !== selectedIndex) return;
-      fromPointer = true;
       if (index === selectedIndex && now - lastSelectAt > 40 && now - lastSelectAt < 700) {
         form.requestSubmit();
         return;
       }
-      select(index, event.pointerType === 'touch');
+      select(index, event.pointerType === 'touch' || (!event.pointerType && matchMedia('(pointer: coarse)').matches));
       lastSelectAt = now;
       pointerLockUntil = now + 450;
-    });
-    card.addEventListener('click', (event) => {
-      if (fromPointer) { fromPointer = false; return; }
-      select(index, false);
     });
     grid.append(card); cards.push(card); actors[index].canvas=canvas;
   });
