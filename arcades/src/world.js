@@ -161,6 +161,7 @@ export function mountWorld(opts) {
   }
 
   function draw() {
+    g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, 480, 256);
     drawTiles();
     for (const door of scene().exits) {
@@ -188,6 +189,8 @@ export function mountWorld(opts) {
     for (const npc of visibleNpcs()) {
       let nx = npc.x;
       if (depart && depart.id === npc.id) nx += ((performance.now() - depart.at) / 1000) * 36;
+      g.fillStyle = 'rgba(16,36,22,0.18)';
+      g.beginPath(); g.ellipse(nx,npc.y-2,8,3,0,0,Math.PI*2); g.fill();
       const leaving = depart && depart.id === npc.id;
       const close = Math.hypot(px-nx,py-npc.y)<64;
       if (!npcActors.has(npc.id)) npcActors.set(npc.id,createActor('npc:'+npc.id));
