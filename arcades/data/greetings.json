@@ -1,0 +1,50 @@
+{
+  "hi": {
+    "sr-Latn": "Ćao!",
+    "en": "Hi!"
+  },
+  "bye": {
+    "sr-Latn": "Ćao!",
+    "en": "Bye!"
+  },
+  "hello": {
+    "sr-Latn": "Zdravo!",
+    "en": "Hello!"
+  },
+  "hey": {
+    "sr-Latn": "Hej!",
+    "en": "Hey!"
+  },
+  "morning": {
+    "sr-Latn": "Dobro jutro!",
+    "en": "Good morning!"
+  },
+  "day": {
+    "sr-Latn": "Dobar dan!",
+    "en": "Good afternoon!"
+  },
+  "evening": {
+    "sr-Latn": "Dobro veče!",
+    "en": "Good evening!"
+  },
+  "night": {
+    "sr-Latn": "Laku noć!",
+    "en": "Good night!"
+  },
+  "see_you": {
+    "sr-Latn": "Vidimo se!",
+    "en": "See you!"
+  },
+  "goodbye": {
+    "sr-Latn": "Doviđenja!",
+    "en": "Goodbye!"
+  },
+  "neighbor_m": {
+    "sr-Latn": "Zdravo, komšija!",
+    "en": "Hello, neighbor!"
+  },
+  "neighbor_f": {
+    "sr-Latn": "Zdravo, komšinice!",
+    "en": "Hello, neighbor!"
+  }
+}

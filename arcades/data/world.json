@@ -1,0 +1,26 @@
+{
+  "title": "Love Belgrade",
+  "note": "Compressed fictional geography. Distances are not the real city. Locked names are a catalogue, not a path you must walk in order.",
+  "locations": [
+    { "id": "trg", "name": "Trg Republike", "x": 46, "y": 38, "status": "playable" },
+    { "id": "knez", "name": "Knez Mihailova", "x": 40, "y": 30, "status": "locked" },
+    { "id": "dorcol", "name": "Dorćol", "x": 36, "y": 22, "status": "locked" },
+    { "id": "kalemegdan", "name": "Kalemegdan", "x": 28, "y": 16, "status": "locked" },
+    { "id": "cetinjska", "name": "Cetinjska", "x": 58, "y": 28, "status": "locked" },
+    { "id": "skadarlija", "name": "Skadarlija", "x": 62, "y": 34, "status": "locked" },
+    { "id": "terazije", "name": "Terazije", "x": 48, "y": 46, "status": "locked" },
+    { "id": "zeleni", "name": "Zeleni Venac", "x": 42, "y": 52, "status": "locked" },
+    { "id": "savamala", "name": "Savamala", "x": 34, "y": 58, "status": "locked" },
+    { "id": "brankov", "name": "Brankov Bridge", "x": 30, "y": 64, "status": "locked" },
+    { "id": "novi", "name": "Novi Beograd", "x": 18, "y": 62, "status": "locked" },
+    { "id": "blocks", "name": "Brutalist blocks", "x": 14, "y": 50, "status": "locked" },
+    { "id": "zemun", "name": "Zemun", "x": 22, "y": 10, "status": "playable" },
+    { "id": "gardos", "name": "Gardoš", "x": 16, "y": 6, "status": "locked" },
+    { "id": "danube", "name": "Danube riverside", "x": 30, "y": 8, "status": "locked" },
+    { "id": "dimm", "name": "DIMM", "x": 70, "y": 40, "status": "playable" },
+    { "id": "drugstore", "name": "Drugstore", "x": 74, "y": 70, "status": "playable" },
+    { "id": "ada", "name": "Ada Ciganlija", "x": 48, "y": 78, "status": "locked" },
+    { "id": "banovo", "name": "Banovo Brdo", "x": 58, "y": 84, "status": "locked" },
+    { "id": "cukarica", "name": "Čukarica", "x": 66, "y": 90, "status": "playable" }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "note": "Object assignment follows the approved review and the v2.3 instruction: Nika carries the radio, Vuk carries the camera. The concept sheet pairs those objects the other way. That sheet is a reference, not the production assignment.",
+  "playable": [
+    {
+      "id": "nika",
+      "name": "Nika",
+      "title": "The Listener",
+      "tool": "radio",
+      "accent": "#7EBB89",
+      "greeting": "hi",
+      "blurb": "Nika carries a portable radio. She notices frequencies other people walk past. Mint is her accent."
+    },
+    {
+      "id": "vuk",
+      "name": "Vuk",
+      "title": "The Observer",
+      "tool": "camera",
+      "accent": "#778D9E",
+      "greeting": "hello",
+      "blurb": "Vuk carries a camera. He frames what a street would rather leave unnamed. The story does not change, but what he can see does."
+    }
+  ]
+}

@@ -1,19 +1,48 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Girvinia's Arcades — in preparation</title>
-  <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="arcade.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Love Belgrade</title>
+  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/hud.css">
 </head>
 <body>
+  <a class="back" href="../journal.html">Back to Journal</a>
   <main>
-    <h1>Girvinia's Arcades</h1>
-    <p>This project is in preparation. It is not linked from the portfolio, and it is not a finished game.</p>
-    <p>The playable page on the site is still the <a href="../journal.html">Journal</a> prototype.</p>
-    <p><a href="../index.html">Maja Lasram</a></p>
+    <header>
+      <p class="credit">LOVE BELGRADE</p>
+      <p>Created and developed by Girvinia_Floow</p>
+    </header>
+    <div id="hud"></div>
+    <div id="slots" aria-label="Quick slots"></div>
+    <div class="stage">
+      <canvas id="screen" width="480" height="256" tabindex="0" aria-label="Love Belgrade world"></canvas>
+    </div>
+    <p id="status" role="status">Loading</p>
+    <div id="panel"></div>
+    <nav id="pad" aria-label="Movement">
+      <button type="button" data-dir="l">Left</button>
+      <button type="button" data-dir="u">Up</button>
+      <button type="button" data-dir="d">Down</button>
+      <button type="button" data-dir="r">Right</button>
+      <button type="button" id="act-e">Interact</button>
+      <button type="button" id="act-space">Tool</button>
+    </nav>
+    <nav id="menu-bar" aria-label="Game menu">
+      <button type="button" id="btn-bag">Inventory</button>
+      <button type="button" id="btn-journal">Journal</button>
+      <button type="button" id="btn-quests">Quests</button>
+      <button type="button" id="btn-photos">Photos</button>
+      <button type="button" id="btn-echoes">Echoes</button>
+      <button type="button" id="btn-passport">Music Passport</button>
+      <button type="button" id="btn-stats">Stats</button>
+      <button type="button" id="btn-settings">Sound</button>
+      <button type="button" id="btn-map">Map</button>
+      <button type="button" id="btn-pause">Pause</button>
+    </nav>
   </main>
-  <script src="arcade.js"></script>
+  <script type="module" src="src/main.js"></script>
 </body>
 </html>

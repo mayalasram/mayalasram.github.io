@@ -1,0 +1,4643 @@
+[
+  {
+    "id": "GF-001",
+    "title": "THE EMPTY BALCONY",
+    "status": "planned",
+    "region": "Novi Beograd / The Blocks",
+    "npc": "Mila",
+    "genre": "platform",
+    "controls": "Move, jump, interact",
+    "stages": [
+      "Reach three balconies",
+      "restore a bench",
+      "wait for a voluntary signal"
+    ],
+    "archiveObject": "folded note",
+    "puzzle": {
+      "question": "What grows when you give someone time instead of pressure?",
+      "answers": [
+        "patience"
+      ],
+      "hint": "The key idea begins with P.",
+      "moral": "Waiting can be a form of care."
+    },
+    "reward": "MINT-001",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a folded note. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "courtyard wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-002",
+    "title": "LOST KEYS",
+    "status": "planned",
+    "region": "Novi Beograd / The Blocks",
+    "npc": "Mila",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Match key tags",
+      "trace the hall map",
+      "return the correct key"
+    ],
+    "archiveObject": "key tag",
+    "puzzle": {
+      "question": "What do you offer when someone cannot manage alone?",
+      "answers": [
+        "help",
+        "assistance"
+      ],
+      "hint": "The key idea begins with H.",
+      "moral": "Help makes a burden lighter."
+    },
+    "reward": "MINT-002",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a key tag. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "courtyard wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-003",
+    "title": "WINDOW LIGHTS",
+    "status": "planned",
+    "region": "Novi Beograd / The Blocks",
+    "npc": "Mila",
+    "genre": "memory",
+    "controls": "Observe, select, confirm",
+    "stages": [
+      "Observe window patterns",
+      "identify a changed light",
+      "check on its resident"
+    ],
+    "archiveObject": "window sketch",
+    "puzzle": {
+      "question": "What begins when you notice what others overlook?",
+      "answers": [
+        "attention"
+      ],
+      "hint": "The key idea begins with A.",
+      "moral": "Being noticed can make someone feel less alone."
+    },
+    "reward": "MINT-003",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a window sketch. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "courtyard wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-004",
+    "title": "THE LAST BUS",
+    "status": "planned",
+    "region": "Novi Beograd / The Blocks",
+    "npc": "Marko",
+    "genre": "platform",
+    "controls": "Move, jump, interact",
+    "stages": [
+      "Follow bus stops",
+      "clear safe obstacles",
+      "walk with Marko to the stop"
+    ],
+    "archiveObject": "bus ticket",
+    "puzzle": {
+      "question": "What can you give someone on a difficult journey without carrying them?",
+      "answers": [
+        "company",
+        "companionship"
+      ],
+      "hint": "The key idea begins with C.",
+      "moral": "Walking together matters more than arriving first."
+    },
+    "reward": "MINT-004",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a bus ticket. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "courtyard wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-005",
+    "title": "CONCRETE GARDEN",
+    "status": "planned",
+    "region": "Novi Beograd / The Blocks",
+    "npc": "Mila",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Sort seeds",
+      "route water",
+      "tend three planters"
+    ],
+    "archiveObject": "seed packet",
+    "puzzle": {
+      "question": "What keeps a living thing growing through small repeated acts?",
+      "answers": [
+        "care"
+      ],
+      "hint": "The key idea begins with C.",
+      "moral": "Care grows through ordinary gestures."
+    },
+    "reward": "MINT-005",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a seed packet. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "courtyard wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-006",
+    "title": "THE LAUNDRY ROOM",
+    "status": "planned",
+    "region": "Novi Beograd / The Blocks",
+    "npc": "Mila",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Match laundry labels",
+      "schedule shared machines",
+      "divide drying space"
+    ],
+    "archiveObject": "clothespin",
+    "puzzle": {
+      "question": "What makes a limited resource enough for more than one person?",
+      "answers": [
+        "sharing"
+      ],
+      "hint": "The key idea begins with S.",
+      "moral": "Sharing leaves room for others."
+    },
+    "reward": "MINT-006",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a clothespin. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "courtyard wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-007",
+    "title": "BLOCK 23 RADIO",
+    "status": "planned",
+    "region": "Novi Beograd / The Blocks",
+    "npc": "Companion",
+    "genre": "rhythm",
+    "controls": "Tap indicated beat or use untimed visual sequence",
+    "stages": [
+      "Tune three stations",
+      "repeat short pulses",
+      "leave a silent interval"
+    ],
+    "archiveObject": "radio dial",
+    "puzzle": {
+      "question": "What do you do when another voice deserves space?",
+      "answers": [
+        "listen",
+        "listening"
+      ],
+      "hint": "The key idea begins with L.",
+      "moral": "Listening is more than waiting to speak."
+    },
+    "reward": "MINT-007",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a radio dial. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "courtyard wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-008",
+    "title": "THE ELEVATOR",
+    "status": "planned",
+    "region": "Novi Beograd / The Blocks",
+    "npc": "Mila",
+    "genre": "timing",
+    "controls": "Move or confirm at visual cue; untimed assist",
+    "stages": [
+      "Stop at marked floors",
+      "match a calm pulse",
+      "guide Mila out"
+    ],
+    "archiveObject": "floor token",
+    "puzzle": {
+      "question": "What can you offer to someone who feels afraid?",
+      "answers": [
+        "reassurance"
+      ],
+      "hint": "The key idea begins with R.",
+      "moral": "A calm presence can soften fear."
+    },
+    "reward": "MINT-008",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a floor token. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "courtyard wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-009",
+    "title": "THE PAPER PLANE",
+    "status": "planned",
+    "region": "Novi Beograd / The Blocks",
+    "npc": "Marko",
+    "genre": "aim",
+    "controls": "Adjust direction and power; confirm",
+    "stages": [
+      "Fold a note",
+      "aim across three courtyards",
+      "land at the marked balcony"
+    ],
+    "archiveObject": "paper plane",
+    "puzzle": {
+      "question": "What carries your thoughts when your voice cannot reach?",
+      "answers": [
+        "letter"
+      ],
+      "hint": "The key idea begins with L.",
+      "moral": "Words can cross a distance gently."
+    },
+    "reward": "MINT-009",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a paper plane. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "courtyard wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-010",
+    "title": "THE FIRST SIGNAL",
+    "status": "planned",
+    "region": "Novi Beograd / The Blocks",
+    "npc": "Companion",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Rotate antenna tiles",
+      "align a signal",
+      "choose to transmit"
+    ],
+    "archiveObject": "antenna pin",
+    "puzzle": {
+      "question": "What helps you act even when you are afraid?",
+      "answers": [
+        "courage"
+      ],
+      "hint": "The key idea begins with C.",
+      "moral": "A small brave gesture can begin a connection."
+    },
+    "reward": "MINT-010",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a antenna pin. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "courtyard wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-011",
+    "title": "BETWEEN TWO BLOCKS",
+    "status": "planned",
+    "region": "Novi Beograd / The Distance",
+    "npc": "Marko",
+    "genre": "platform",
+    "controls": "Move, jump, interact",
+    "stages": [
+      "Cross low walls",
+      "open a safe gate",
+      "reach a waiting friend"
+    ],
+    "archiveObject": "chalk arrow",
+    "puzzle": {
+      "question": "What do you offer when you make the effort to meet someone?",
+      "answers": [
+        "presence"
+      ],
+      "hint": "The key idea begins with P.",
+      "moral": "Showing up is a gesture of care."
+    },
+    "reward": "MINT-011",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a chalk arrow. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "distant transit",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-012",
+    "title": "THE WRONG ADDRESS",
+    "status": "planned",
+    "region": "Novi Beograd / The Distance",
+    "npc": "Mila",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Compare address clues",
+      "sort envelopes",
+      "deliver to the consenting recipient"
+    ],
+    "archiveObject": "address label",
+    "puzzle": {
+      "question": "What keeps a search going when the first answer is wrong?",
+      "answers": [
+        "persistence"
+      ],
+      "hint": "The key idea begins with P.",
+      "moral": "Care sometimes means trying again."
+    },
+    "reward": "MINT-012",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a address label. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "distant transit",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-013",
+    "title": "THREE MISSED CALLS",
+    "status": "planned",
+    "region": "Novi Beograd / The Distance",
+    "npc": "Lena",
+    "genre": "memory",
+    "controls": "Observe, select, confirm",
+    "stages": [
+      "Recall three call patterns",
+      "select a contact",
+      "return the call"
+    ],
+    "archiveObject": "call slip",
+    "puzzle": {
+      "question": "What do you do when someone has tried to reach you?",
+      "answers": [
+        "call back",
+        "return the call",
+        "callback"
+      ],
+      "hint": "The key idea begins with C.",
+      "moral": "A returned call can reopen a conversation."
+    },
+    "reward": "MINT-013",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a call slip. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "distant transit",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-014",
+    "title": "THE RED SCARF",
+    "status": "planned",
+    "region": "Novi Beograd / The Distance",
+    "npc": "Marko",
+    "genre": "platform",
+    "controls": "Move, jump, interact",
+    "stages": [
+      "Trace scarf clues",
+      "retrieve it from a low ledge",
+      "return it"
+    ],
+    "archiveObject": "red scarf",
+    "puzzle": {
+      "question": "What means giving back what was never yours?",
+      "answers": [
+        "return",
+        "returning"
+      ],
+      "hint": "The key idea begins with R.",
+      "moral": "Respect includes returning what belongs to others."
+    },
+    "reward": "MINT-014",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a red scarf. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "distant transit",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-015",
+    "title": "WINTER STAIRS",
+    "status": "planned",
+    "region": "Novi Beograd / The Distance",
+    "npc": "Mila",
+    "genre": "platform",
+    "controls": "Move, jump, interact",
+    "stages": [
+      "Mark icy steps",
+      "place grit",
+      "guide Mila along a safe route"
+    ],
+    "archiveObject": "grit pouch",
+    "puzzle": {
+      "question": "What do you offer when you make a path safer for another?",
+      "answers": [
+        "protection"
+      ],
+      "hint": "The key idea begins with P.",
+      "moral": "Protection should support freedom, not restrict it."
+    },
+    "reward": "MINT-015",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a grit pouch. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "distant transit",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-016",
+    "title": "THE EMPTY ROOM",
+    "status": "planned",
+    "region": "Novi Beograd / The Distance",
+    "npc": "Mila",
+    "genre": "memory",
+    "controls": "Observe, select, confirm",
+    "stages": [
+      "Inspect a permitted room",
+      "match objects to notes",
+      "pack keepsakes"
+    ],
+    "archiveObject": "empty frame",
+    "puzzle": {
+      "question": "What keeps a memory safe without freezing the present?",
+      "answers": [
+        "preservation"
+      ],
+      "hint": "The key idea begins with P.",
+      "moral": "Keeping a memory need not stop life moving."
+    },
+    "reward": "MINT-016",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a empty frame. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "distant transit",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-017",
+    "title": "NO SIGNAL",
+    "status": "planned",
+    "region": "Novi Beograd / The Distance",
+    "npc": "Companion",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Find dead zones",
+      "place relay tiles",
+      "wait for a reply"
+    ],
+    "archiveObject": "relay chip",
+    "puzzle": {
+      "question": "What lets you accept a delay without demanding an answer?",
+      "answers": [
+        "patience"
+      ],
+      "hint": "The key idea begins with P.",
+      "moral": "Silence is not a debt owed to you."
+    },
+    "reward": "MINT-017",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a relay chip. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "distant transit",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-018",
+    "title": "THE SHARED UMBRELLA Équilibre sous la pluie Abriter",
+    "status": "planned",
+    "region": "Novi Beograd / The Distance",
+    "npc": "Lena",
+    "genre": "timing",
+    "controls": "Move or confirm at visual cue; untimed assist",
+    "stages": [
+      "Balance umbrella coverage",
+      "cross puddles",
+      "adjust pace together"
+    ],
+    "archiveObject": "umbrella patch",
+    "puzzle": {
+      "question": "What can you offer someone caught in a storm?",
+      "answers": [
+        "shelter"
+      ],
+      "hint": "The key idea begins with S.",
+      "moral": "Make room beneath your umbrella."
+    },
+    "reward": "MINT-018",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a umbrella patch. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "distant transit",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-019",
+    "title": "LAST TRAIN HOME",
+    "status": "planned",
+    "region": "Novi Beograd / The Distance",
+    "npc": "Marko",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Read departure board",
+      "choose transfers",
+      "reach the home platform"
+    ],
+    "archiveObject": "train stub",
+    "puzzle": {
+      "question": "What is the act of coming back to a place or person?",
+      "answers": [
+        "return",
+        "returning"
+      ],
+      "hint": "The key idea begins with R.",
+      "moral": "Returning can be a choice to reconnect."
+    },
+    "reward": "MINT-019",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a train stub. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "distant transit",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-020",
+    "title": "THE DISTANCE BETWEEN US",
+    "status": "planned",
+    "region": "Novi Beograd / The Distance",
+    "npc": "Companion",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Guide one avatar",
+      "toggle gates for NPC",
+      "meet at a shared exit"
+    ],
+    "archiveObject": "paired map",
+    "puzzle": {
+      "question": "What grows smaller when both people choose to approach?",
+      "answers": [
+        "distance"
+      ],
+      "hint": "The key idea begins with D.",
+      "moral": "Closeness needs space for both people to move."
+    },
+    "reward": "MINT-020",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a paired map. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "distant transit",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-021",
+    "title": "MEET ME AT THE HORSE",
+    "status": "planned",
+    "region": "Trg Republike / The Meeting Point",
+    "npc": "Lena",
+    "genre": "explore",
+    "controls": "Move, inspect, interact",
+    "stages": [
+      "Read landmark clues",
+      "circle the square",
+      "find the meeting marker"
+    ],
+    "archiveObject": "meeting card",
+    "puzzle": {
+      "question": "What happens when two people find each other again?",
+      "answers": [
+        "reunion"
+      ],
+      "hint": "The key idea begins with R.",
+      "moral": "Finding someone again begins with showing up."
+    },
+    "reward": "MINT-021",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a meeting card. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "square footsteps",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-022",
+    "title": "THE WRONG PERSON",
+    "status": "planned",
+    "region": "Trg Republike / The Meeting Point",
+    "npc": "Marko",
+    "genre": "memory",
+    "controls": "Observe, select, confirm",
+    "stages": [
+      "Compare agreed meeting tokens",
+      "recognize a mismatch",
+      "welcome a new acquaintance"
+    ],
+    "archiveObject": "visitor token",
+    "puzzle": {
+      "question": "What allows someone to be different from what you expected?",
+      "answers": [
+        "acceptance"
+      ],
+      "hint": "The key idea begins with A.",
+      "moral": "People are not the roles we imagine for them."
+    },
+    "reward": "MINT-022",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a visitor token. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "square footsteps",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-023",
+    "title": "17:42",
+    "status": "planned",
+    "region": "Trg Republike / The Meeting Point",
+    "npc": "Lena",
+    "genre": "timing",
+    "controls": "Move or confirm at visual cue; untimed assist",
+    "stages": [
+      "Set three clocks",
+      "plan a route",
+      "arrive within a generous window"
+    ],
+    "archiveObject": "watch face",
+    "puzzle": {
+      "question": "What do you show by honoring another person's time?",
+      "answers": [
+        "respect"
+      ],
+      "hint": "The key idea begins with R.",
+      "moral": "Someone else's time matters as much as yours."
+    },
+    "reward": "MINT-023",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a watch face. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "square footsteps",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-024",
+    "title": "THE FLOWER SELLER",
+    "status": "planned",
+    "region": "Trg Republike / The Meeting Point",
+    "npc": "Mila",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Match flowers to requests",
+      "arrange a bouquet",
+      "offer it without obligation"
+    ],
+    "archiveObject": "flower ribbon",
+    "puzzle": {
+      "question": "What is something freely offered without expecting payment?",
+      "answers": [
+        "gift"
+      ],
+      "hint": "The key idea begins with G.",
+      "moral": "A gift is not a contract."
+    },
+    "reward": "MINT-024",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a flower ribbon. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "square footsteps",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-025",
+    "title": "TWO COFFEES",
+    "status": "planned",
+    "region": "Trg Republike / The Meeting Point",
+    "npc": "Lena",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Prepare two orders",
+      "arrange seating",
+      "offer an invitation with a refusal option"
+    ],
+    "archiveObject": "coffee sleeve",
+    "puzzle": {
+      "question": "What opens a possibility without demanding a yes?",
+      "answers": [
+        "invitation"
+      ],
+      "hint": "The key idea begins with I.",
+      "moral": "An invitation leaves room for no."
+    },
+    "reward": "MINT-025",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a coffee sleeve. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "square footsteps",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-026",
+    "title": "THE LOST PHOTOGRAPH",
+    "status": "planned",
+    "region": "Trg Republike / The Meeting Point",
+    "npc": "Mila",
+    "genre": "memory",
+    "controls": "Observe, select, confirm",
+    "stages": [
+      "Collect photo pieces",
+      "align edges",
+      "match the place to a memory"
+    ],
+    "archiveObject": "photo corner",
+    "puzzle": {
+      "question": "What brings a past moment back to mind?",
+      "answers": [
+        "memory"
+      ],
+      "hint": "The key idea begins with M.",
+      "moral": "Remembering can be a quiet act of love."
+    },
+    "reward": "MINT-026",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a photo corner. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "square footsteps",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-027",
+    "title": "CROSSING PATHS",
+    "status": "planned",
+    "region": "Trg Republike / The Meeting Point",
+    "npc": "Companion",
+    "genre": "timing",
+    "controls": "Move or confirm at visual cue; untimed assist",
+    "stages": [
+      "Read crossing cues",
+      "coordinate safe turns",
+      "meet at the far curb"
+    ],
+    "archiveObject": "crossing token",
+    "puzzle": {
+      "question": "What lets you rely on someone without controlling them?",
+      "answers": [
+        "trust"
+      ],
+      "hint": "The key idea begins with T.",
+      "moral": "Trust is built, not demanded."
+    },
+    "reward": "MINT-027",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a crossing token. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "square footsteps",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-028",
+    "title": "THE BENCH",
+    "status": "planned",
+    "region": "Trg Republike / The Meeting Point",
+    "npc": "Mila",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Move bags",
+      "arrange bench spaces",
+      "leave an accessible seat"
+    ],
+    "archiveObject": "bench slat",
+    "puzzle": {
+      "question": "What do you make when you move aside for another person?",
+      "answers": [
+        "space"
+      ],
+      "hint": "The key idea begins with S.",
+      "moral": "Making room is a small kindness."
+    },
+    "reward": "MINT-028",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a bench slat. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "square footsteps",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-029",
+    "title": "UNFINISHED SENTENCE",
+    "status": "planned",
+    "region": "Trg Republike / The Meeting Point",
+    "npc": "Lena",
+    "genre": "words",
+    "controls": "Select and arrange words; confirm",
+    "stages": [
+      "Match sincere observations",
+      "complete three phrases",
+      "offer a specific compliment"
+    ],
+    "archiveObject": "word card",
+    "puzzle": {
+      "question": "What kind words recognize something good in another person?",
+      "answers": [
+        "compliment"
+      ],
+      "hint": "The key idea begins with C.",
+      "moral": "Kind words should be sincere."
+    },
+    "reward": "MINT-029",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a word card. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "square footsteps",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-030",
+    "title": "THE SECOND MEETING",
+    "status": "planned",
+    "region": "Trg Republike / The Meeting Point",
+    "npc": "Companion",
+    "genre": "story",
+    "controls": "Move, inspect, select dialogue",
+    "stages": [
+      "Read an old misunderstanding",
+      "choose an honest opening",
+      "agree to a fresh meeting"
+    ],
+    "archiveObject": "second ticket",
+    "puzzle": {
+      "question": "What is a new opportunity after a difficult beginning?",
+      "answers": [
+        "second chance",
+        "a second chance"
+      ],
+      "hint": "The key idea begins with S.",
+      "moral": "Starting again is an invitation, not an obligation."
+    },
+    "reward": "MINT-030",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a second ticket. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "square footsteps",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-031",
+    "title": "DIM LIGHTS",
+    "status": "planned",
+    "region": "Cetinjska / The Night",
+    "npc": "Lena",
+    "genre": "rhythm",
+    "controls": "Tap indicated beat or use untimed visual sequence",
+    "stages": [
+      "Follow four light pulses",
+      "identify a quiet signal",
+      "answer with a gentle pattern"
+    ],
+    "archiveObject": "light cue",
+    "puzzle": {
+      "question": "What do you give when you truly notice another person?",
+      "answers": [
+        "attention"
+      ],
+      "hint": "The key idea begins with A.",
+      "moral": "Notice the person beyond the noise."
+    },
+    "reward": "MINT-031",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a light cue. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "muted club pulse",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-032",
+    "title": "THE DANCE FLOOR",
+    "status": "planned",
+    "region": "Cetinjska / The Night",
+    "npc": "Lena",
+    "genre": "rhythm",
+    "controls": "Tap indicated beat or use untimed visual sequence",
+    "stages": [
+      "Learn two patterns",
+      "mirror a dancer",
+      "leave room for their movement"
+    ],
+    "archiveObject": "dance token",
+    "puzzle": {
+      "question": "What is movement shared with music?",
+      "answers": [
+        "dance"
+      ],
+      "hint": "The key idea begins with D.",
+      "moral": "Connection can exist without words."
+    },
+    "reward": "MINT-032",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a dance token. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "muted club pulse",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-033",
+    "title": "ONE LAST SONG",
+    "status": "planned",
+    "region": "Cetinjska / The Night",
+    "npc": "Lena",
+    "genre": "rhythm",
+    "controls": "Tap indicated beat or use untimed visual sequence",
+    "stages": [
+      "Arrange four original motifs",
+      "preview them",
+      "dedicate the chosen sequence"
+    ],
+    "archiveObject": "song sleeve",
+    "puzzle": {
+      "question": "What turns a song into a gesture for someone?",
+      "answers": [
+        "dedication"
+      ],
+      "hint": "The key idea begins with D.",
+      "moral": "A song can say what words cannot."
+    },
+    "reward": "MINT-033",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a song sleeve. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "muted club pulse",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-034",
+    "title": "THE COAT CHECK",
+    "status": "planned",
+    "region": "Cetinjska / The Night",
+    "npc": "Lena",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Match coat tags",
+      "organize racks",
+      "return three coats after checks"
+    ],
+    "archiveObject": "coat tag",
+    "puzzle": {
+      "question": "What means keeping something safe for someone else?",
+      "answers": [
+        "care"
+      ],
+      "hint": "The key idea begins with C.",
+      "moral": "Small responsibilities build trust."
+    },
+    "reward": "MINT-034",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a coat tag. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "muted club pulse",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-035",
+    "title": "BLUE HOUR",
+    "status": "planned",
+    "region": "Cetinjska / The Night",
+    "npc": "Companion",
+    "genre": "explore",
+    "controls": "Move, inspect, interact",
+    "stages": [
+      "Follow pools of light",
+      "reveal three drawings",
+      "share one voluntarily"
+    ],
+    "archiveObject": "blue sketch",
+    "puzzle": {
+      "question": "What lets another person see your real feelings?",
+      "answers": [
+        "vulnerability"
+      ],
+      "hint": "The key idea begins with V.",
+      "moral": "Being seen begins with choosing to open up."
+    },
+    "reward": "MINT-035",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a blue sketch. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "muted club pulse",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-036",
+    "title": "THE SILENT DJ",
+    "status": "planned",
+    "region": "Cetinjska / The Night",
+    "npc": "Lena",
+    "genre": "rhythm",
+    "controls": "Tap indicated beat or use untimed visual sequence",
+    "stages": [
+      "Read visual beats",
+      "match silent cues",
+      "build a shared pattern"
+    ],
+    "archiveObject": "silent beat card",
+    "puzzle": {
+      "question": "What grows when you try to see from another person's view?",
+      "answers": [
+        "understanding"
+      ],
+      "hint": "The key idea begins with U.",
+      "moral": "Understanding does not require identical experiences."
+    },
+    "reward": "MINT-036",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a silent beat card. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "muted club pulse",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-037",
+    "title": "LAST CIGARETTE",
+    "status": "planned",
+    "region": "Cetinjska / The Night",
+    "npc": "Lena",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Sort pocket objects",
+      "set aside an unlit cigarette",
+      "choose a fresh-air break"
+    ],
+    "archiveObject": "mint tin",
+    "puzzle": {
+      "question": "What is choosing to stop holding on to a habit?",
+      "answers": [
+        "letting go",
+        "let go"
+      ],
+      "hint": "The key idea begins with L.",
+      "moral": "You can care for yourself without judging others."
+    },
+    "reward": "MINT-037",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a mint tin. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "muted club pulse",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-038",
+    "title": "THE BACK DOOR",
+    "status": "planned",
+    "region": "Cetinjska / The Night",
+    "npc": "Lena",
+    "genre": "explore",
+    "controls": "Move, inspect, interact",
+    "stages": [
+      "Follow public venue signs",
+      "clear a welcome area",
+      "guide a guest to the entrance"
+    ],
+    "archiveObject": "welcome stamp",
+    "puzzle": {
+      "question": "What makes a newcomer feel invited rather than excluded?",
+      "answers": [
+        "welcome"
+      ],
+      "hint": "The key idea begins with W.",
+      "moral": "Belonging starts with an open welcome."
+    },
+    "reward": "MINT-038",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a welcome stamp. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "muted club pulse",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-039",
+    "title": "AFTER THE PARTY",
+    "status": "planned",
+    "region": "Cetinjska / The Night",
+    "npc": "Lena",
+    "genre": "explore",
+    "controls": "Move, inspect, interact",
+    "stages": [
+      "Collect cups",
+      "restore a quiet corner",
+      "offer company until transport arrives"
+    ],
+    "archiveObject": "night receipt",
+    "puzzle": {
+      "question": "What can you offer after the excitement has ended?",
+      "answers": [
+        "presence"
+      ],
+      "hint": "The key idea begins with P.",
+      "moral": "Care continues after the music stops."
+    },
+    "reward": "MINT-039",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a night receipt. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "muted club pulse",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-040",
+    "title": "DANCE WITH ME",
+    "status": "planned",
+    "region": "Cetinjska / The Night",
+    "npc": "Companion",
+    "genre": "rhythm",
+    "controls": "Tap indicated beat or use untimed visual sequence",
+    "stages": [
+      "Mirror NPC steps",
+      "alternate turns",
+      "finish a duet without controlling the NPC"
+    ],
+    "archiveObject": "dance card",
+    "puzzle": {
+      "question": "What allows you to share feelings you usually hide?",
+      "answers": [
+        "openness"
+      ],
+      "hint": "The key idea begins with O.",
+      "moral": "Closeness grows when both choose to open up."
+    },
+    "reward": "MINT-040",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a dance card. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "muted club pulse",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-041",
+    "title": "FACTORY HEART",
+    "status": "planned",
+    "region": "Drugstore-inspired fictional venue / The Industrial Heart",
+    "npc": "Marko",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Match machine parts",
+      "repair a fictional toy mechanism",
+      "test its pulse"
+    ],
+    "archiveObject": "gear",
+    "puzzle": {
+      "question": "What restores something that has been damaged?",
+      "answers": [
+        "repair"
+      ],
+      "hint": "The key idea begins with R.",
+      "moral": "Repair takes patience and care."
+    },
+    "reward": "MINT-041",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a gear. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "industrial room tone",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-042",
+    "title": "NOISE CONTROL",
+    "status": "planned",
+    "region": "Drugstore-inspired fictional venue / The Industrial Heart",
+    "npc": "Lena",
+    "genre": "rhythm",
+    "controls": "Tap indicated beat or use untimed visual sequence",
+    "stages": [
+      "Match safe volume cues",
+      "balance three channels",
+      "preserve a quiet interval"
+    ],
+    "archiveObject": "volume knob",
+    "puzzle": {
+      "question": "What means honoring another person's limits?",
+      "answers": [
+        "respect"
+      ],
+      "hint": "The key idea begins with R.",
+      "moral": "Not everyone needs the same amount of noise."
+    },
+    "reward": "MINT-042",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a volume knob. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "industrial room tone",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-043",
+    "title": "THE BROKEN LIGHT",
+    "status": "planned",
+    "region": "Drugstore-inspired fictional venue / The Industrial Heart",
+    "npc": "Marko",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Connect fictional lamp tiles",
+      "restore a path",
+      "offer light to a friend"
+    ],
+    "archiveObject": "lamp lens",
+    "puzzle": {
+      "question": "What can you give someone who feels discouraged?",
+      "answers": [
+        "encouragement"
+      ],
+      "hint": "The key idea begins with E.",
+      "moral": "A little light can help someone continue."
+    },
+    "reward": "MINT-043",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a lamp lens. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "industrial room tone",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-044",
+    "title": "RED ROOM",
+    "status": "planned",
+    "region": "Drugstore-inspired fictional venue / The Industrial Heart",
+    "npc": "Companion",
+    "genre": "story",
+    "controls": "Move, inspect, select dialogue",
+    "stages": [
+      "Explore a red-lit lounge",
+      "arrange feeling cards",
+      "choose a truthful statement"
+    ],
+    "archiveObject": "red note",
+    "puzzle": {
+      "question": "What is the act of admitting a feeling you have hidden?",
+      "answers": [
+        "confession"
+      ],
+      "hint": "The key idea begins with C.",
+      "moral": "Honesty can be gentle without being easy."
+    },
+    "reward": "MINT-044",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a red note. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "industrial room tone",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-045",
+    "title": "THE SOUND ENGINEER",
+    "status": "planned",
+    "region": "Drugstore-inspired fictional venue / The Industrial Heart",
+    "npc": "Lena",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Route three sound channels",
+      "compare mixes",
+      "share a motif"
+    ],
+    "archiveObject": "patch cable",
+    "puzzle": {
+      "question": "What grows when you invite someone into something you enjoy?",
+      "answers": [
+        "shared passion",
+        "a shared interest"
+      ],
+      "hint": "The key idea begins with S.",
+      "moral": "Joy can become a bridge."
+    },
+    "reward": "MINT-045",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a patch cable. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "industrial room tone",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-046",
+    "title": "THE EMPTY STAGE",
+    "status": "planned",
+    "region": "Drugstore-inspired fictional venue / The Industrial Heart",
+    "npc": "Marko",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Arrange stage blocks",
+      "test sightlines",
+      "offer the performer a choice"
+    ],
+    "archiveObject": "stage pass",
+    "puzzle": {
+      "question": "What helps someone believe they can try?",
+      "answers": [
+        "encouragement"
+      ],
+      "hint": "The key idea begins with E.",
+      "moral": "Support does not mean taking over."
+    },
+    "reward": "MINT-046",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a stage pass. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "industrial room tone",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-047",
+    "title": "NO MASKS",
+    "status": "planned",
+    "region": "Drugstore-inspired fictional venue / The Industrial Heart",
+    "npc": "Companion",
+    "genre": "story",
+    "controls": "Move, inspect, select dialogue",
+    "stages": [
+      "Match masks to feelings",
+      "choose a truthful card",
+      "respect a private card"
+    ],
+    "archiveObject": "paper mask",
+    "puzzle": {
+      "question": "What means being true to yourself?",
+      "answers": [
+        "authenticity"
+      ],
+      "hint": "The key idea begins with A.",
+      "moral": "You do not have to perform to deserve care."
+    },
+    "reward": "MINT-047",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a paper mask. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "industrial room tone",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-048",
+    "title": "THE LONG CORRIDOR",
+    "status": "planned",
+    "region": "Drugstore-inspired fictional venue / The Industrial Heart",
+    "npc": "Mila",
+    "genre": "platform",
+    "controls": "Move, jump, interact",
+    "stages": [
+      "Cross corridor obstacles",
+      "open accessible routes",
+      "match the NPC pace"
+    ],
+    "archiveObject": "corridor marker",
+    "puzzle": {
+      "question": "What means staying beside someone on their way?",
+      "answers": [
+        "companionship"
+      ],
+      "hint": "The key idea begins with C.",
+      "moral": "Walk at a pace that leaves nobody behind."
+    },
+    "reward": "MINT-048",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a corridor marker. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "industrial room tone",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-049",
+    "title": "THE LAST RECORD",
+    "status": "planned",
+    "region": "Drugstore-inspired fictional venue / The Industrial Heart",
+    "npc": "Lena",
+    "genre": "memory",
+    "controls": "Observe, select, confirm",
+    "stages": [
+      "Sort original record sleeves",
+      "match motifs",
+      "pass a recording onward"
+    ],
+    "archiveObject": "record sleeve",
+    "puzzle": {
+      "question": "What means passing knowledge or memories to someone else?",
+      "answers": [
+        "transmission"
+      ],
+      "hint": "The key idea begins with T.",
+      "moral": "What we share can outlive the moment."
+    },
+    "reward": "MINT-049",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a record sleeve. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "industrial room tone",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-050",
+    "title": "THE HEART FACTORY",
+    "status": "planned",
+    "region": "Drugstore-inspired fictional venue / The Industrial Heart",
+    "npc": "Marko",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Assemble mismatched heart gears",
+      "adapt slots",
+      "accept an uneven but working pulse"
+    ],
+    "archiveObject": "uneven gear",
+    "puzzle": {
+      "question": "What lets something be valued without being perfect?",
+      "answers": [
+        "acceptance"
+      ],
+      "hint": "The key idea begins with A.",
+      "moral": "Imperfection does not cancel worth."
+    },
+    "reward": "MINT-050",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a uneven gear. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "industrial room tone",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-051",
+    "title": "BELOW THE CITY",
+    "status": "planned",
+    "region": "Fictional Mint Network / The Undercity",
+    "npc": "Mira",
+    "genre": "explore",
+    "controls": "Move, inspect, interact",
+    "stages": [
+      "Map three fictional tunnel junctions",
+      "follow signals",
+      "open a safe exit"
+    ],
+    "archiveObject": "mint lantern",
+    "puzzle": {
+      "question": "What begins when you look beyond what someone shows?",
+      "answers": [
+        "understanding"
+      ],
+      "hint": "The key idea begins with U.",
+      "moral": "Look beyond the surface without invading privacy."
+    },
+    "reward": "MINT-051",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a mint lantern. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "water drips",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-052",
+    "title": "THE WATER MEMORY",
+    "status": "planned",
+    "region": "Fictional Mint Network / The Undercity",
+    "npc": "Mira",
+    "genre": "memory",
+    "controls": "Observe, select, confirm",
+    "stages": [
+      "Observe water reflections",
+      "repeat patterns",
+      "restore a memory panel"
+    ],
+    "archiveObject": "water tile",
+    "puzzle": {
+      "question": "What lets you bring a forgotten moment back?",
+      "answers": [
+        "remembering",
+        "remembrance"
+      ],
+      "hint": "The key idea begins with R.",
+      "moral": "Memories deserve care, not ownership."
+    },
+    "reward": "MINT-052",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a water tile. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "water drips",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-053",
+    "title": "100 STEPS DOWN",
+    "status": "planned",
+    "region": "Fictional Mint Network / The Undercity",
+    "npc": "Marko",
+    "genre": "platform",
+    "controls": "Move, jump, interact",
+    "stages": [
+      "Descend marked platforms",
+      "request NPC assistance",
+      "cross a final gap"
+    ],
+    "archiveObject": "chalk rung",
+    "puzzle": {
+      "question": "What allows you to admit you need help?",
+      "answers": [
+        "humility"
+      ],
+      "hint": "The key idea begins with H.",
+      "moral": "Accepting help is a strength."
+    },
+    "reward": "MINT-053",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a chalk rung. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "water drips",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-054",
+    "title": "THE FORGOTTEN VOICE Puzzle audio",
+    "status": "planned",
+    "region": "Fictional Mint Network / The Undercity",
+    "npc": "Mira",
+    "genre": "rhythm",
+    "controls": "Tap indicated beat or use untimed visual sequence",
+    "stages": [
+      "Match waveform cards",
+      "leave pauses",
+      "hear a voluntary message"
+    ],
+    "archiveObject": "voice spool",
+    "puzzle": {
+      "question": "What means hearing someone without deciding their worth?",
+      "answers": [
+        "listening",
+        "listen"
+      ],
+      "hint": "The key idea begins with L.",
+      "moral": "Listen before you judge."
+    },
+    "reward": "MINT-054",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a voice spool. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "water drips",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-055",
+    "title": "THE KEY UNDERGROUND Puzzle de clés",
+    "status": "planned",
+    "region": "Fictional Mint Network / The Undercity",
+    "npc": "Mira",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Match symbolic keys",
+      "open a memory box",
+      "choose to release resentment"
+    ],
+    "archiveObject": "old key",
+    "puzzle": {
+      "question": "What can release resentment without excusing harm?",
+      "answers": [
+        "forgiveness"
+      ],
+      "hint": "The key idea begins with F.",
+      "moral": "Forgiveness is a choice, never a duty."
+    },
+    "reward": "MINT-055",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a old key. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "water drips",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-056",
+    "title": "THE MINT CIRCUIT",
+    "status": "planned",
+    "region": "Fictional Mint Network / The Undercity",
+    "npc": "Companion",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Rotate circuit tiles",
+      "bridge two broken paths",
+      "restore a shared signal"
+    ],
+    "archiveObject": "mint wire",
+    "puzzle": {
+      "question": "What means rebuilding a connection after a break?",
+      "answers": [
+        "reconnection"
+      ],
+      "hint": "The key idea begins with R.",
+      "moral": "A connection can be repaired if both want it."
+    },
+    "reward": "MINT-056",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a mint wire. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "water drips",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-057",
+    "title": "THE WALL OF NAMES",
+    "status": "planned",
+    "region": "Fictional Mint Network / The Undercity",
+    "npc": "Mira",
+    "genre": "memory",
+    "controls": "Observe, select, confirm",
+    "stages": [
+      "Match fictional names to symbols",
+      "restore three plaques",
+      "leave anonymous space"
+    ],
+    "archiveObject": "name tile",
+    "puzzle": {
+      "question": "What means acknowledging that someone matters?",
+      "answers": [
+        "recognition"
+      ],
+      "hint": "The key idea begins with R.",
+      "moral": "Everyone deserves to be seen."
+    },
+    "reward": "MINT-057",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a name tile. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "water drips",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-058",
+    "title": "THE FLOOD OF LETTERS",
+    "status": "planned",
+    "region": "Fictional Mint Network / The Undercity",
+    "npc": "Mira",
+    "genre": "words",
+    "controls": "Select and arrange words; confirm",
+    "stages": [
+      "Sort sealed letters by external marks",
+      "match reply cards",
+      "send an authorized response"
+    ],
+    "archiveObject": "reply envelope",
+    "puzzle": {
+      "question": "What is an answer to a message?",
+      "answers": [
+        "reply",
+        "response"
+      ],
+      "hint": "The key idea begins with R.",
+      "moral": "Responding can show that someone was heard."
+    },
+    "reward": "MINT-058",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a reply envelope. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "water drips",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-059",
+    "title": "THE SECRET ROOM",
+    "status": "planned",
+    "region": "Fictional Mint Network / The Undercity",
+    "npc": "Companion",
+    "genre": "story",
+    "controls": "Move, inspect, select dialogue",
+    "stages": [
+      "Find a fictional quiet room",
+      "select a feeling",
+      "share only what you choose"
+    ],
+    "archiveObject": "room token",
+    "puzzle": {
+      "question": "What grows when you share something private by choice?",
+      "answers": [
+        "trust"
+      ],
+      "hint": "The key idea begins with T.",
+      "moral": "Trust includes the right to keep things private."
+    },
+    "reward": "MINT-059",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a room token. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "water drips",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-060",
+    "title": "THE MISSING PIECE",
+    "status": "planned",
+    "region": "Fictional Mint Network / The Undercity",
+    "npc": "Mira",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Assemble local shapes",
+      "discover an intentional gap",
+      "sit beside the unfinished work"
+    ],
+    "archiveObject": "open puzzle tile",
+    "puzzle": {
+      "question": "What can matter more than finding the perfect solution?",
+      "answers": [
+        "presence"
+      ],
+      "hint": "The key idea begins with P.",
+      "moral": "Sometimes being there is enough."
+    },
+    "reward": "MINT-060",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a open puzzle tile. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "water drips",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-061",
+    "title": "THE LAST BOAT",
+    "status": "planned",
+    "region": "Sava / The River",
+    "npc": "Mila",
+    "genre": "timing",
+    "controls": "Move or confirm at visual cue; untimed assist",
+    "stages": [
+      "Read ferry signals",
+      "wait at safe docks",
+      "board when invited"
+    ],
+    "archiveObject": "ferry token",
+    "puzzle": {
+      "question": "What helps you wait without rushing another person?",
+      "answers": [
+        "patience"
+      ],
+      "hint": "The key idea begins with P.",
+      "moral": "Not every delay needs to be fought."
+    },
+    "reward": "MINT-061",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a ferry token. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "river wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-062",
+    "title": "RIVER LETTERS",
+    "status": "planned",
+    "region": "Sava / The River",
+    "npc": "Lena",
+    "genre": "aim",
+    "controls": "Adjust direction and power; confirm",
+    "stages": [
+      "Collect blank message cards",
+      "aim at marked mailboxes",
+      "deliver a chosen feeling"
+    ],
+    "archiveObject": "river envelope",
+    "puzzle": {
+      "question": "What means putting a feeling into words?",
+      "answers": [
+        "expression"
+      ],
+      "hint": "The key idea begins with E.",
+      "moral": "Feelings can be shared without demanding a reply."
+    },
+    "reward": "MINT-062",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a river envelope. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "river wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-063",
+    "title": "THE OTHER SHORE",
+    "status": "planned",
+    "region": "Sava / The River",
+    "npc": "Companion",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Arrange stepping tiles",
+      "alternate preferred routes",
+      "reach a mutually safe crossing"
+    ],
+    "archiveObject": "bridge tile",
+    "puzzle": {
+      "question": "What is a solution that considers both people's needs?",
+      "answers": [
+        "compromise"
+      ],
+      "hint": "The key idea begins with C.",
+      "moral": "A fair compromise makes room for both."
+    },
+    "reward": "MINT-063",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a bridge tile. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "river wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-064",
+    "title": "THE BRIDGE KEEPER",
+    "status": "planned",
+    "region": "Sava / The River",
+    "npc": "Mila",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Align bridge sections",
+      "match two requests",
+      "reopen a shared path"
+    ],
+    "archiveObject": "bridge pin",
+    "puzzle": {
+      "question": "What means restoring peace after a disagreement?",
+      "answers": [
+        "reconciliation"
+      ],
+      "hint": "The key idea begins with R.",
+      "moral": "Repairing a bond takes willingness on both sides."
+    },
+    "reward": "MINT-064",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a bridge pin. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "river wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-065",
+    "title": "FLOATING MEMORIES",
+    "status": "planned",
+    "region": "Sava / The River",
+    "npc": "Mira",
+    "genre": "memory",
+    "controls": "Observe, select, confirm",
+    "stages": [
+      "Match floating keepsakes",
+      "choose copies for archive",
+      "release symbolic originals"
+    ],
+    "archiveObject": "paper boat",
+    "puzzle": {
+      "question": "What means allowing something to pass without erasing its meaning?",
+      "answers": [
+        "letting go",
+        "let go"
+      ],
+      "hint": "The key idea begins with L.",
+      "moral": "Letting go does not erase love."
+    },
+    "reward": "MINT-065",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a paper boat. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "river wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-066",
+    "title": "THE RAIN CHECK",
+    "status": "planned",
+    "region": "Sava / The River",
+    "npc": "Lena",
+    "genre": "story",
+    "controls": "Move, inspect, select dialogue",
+    "stages": [
+      "Review a missed meeting",
+      "select an accountable apology",
+      "offer a new plan"
+    ],
+    "archiveObject": "rain check card",
+    "puzzle": {
+      "question": "What acknowledges harm without demanding forgiveness?",
+      "answers": [
+        "apology"
+      ],
+      "hint": "The key idea begins with A.",
+      "moral": "An apology is a beginning, not a claim."
+    },
+    "reward": "MINT-066",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a rain check card. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "river wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-067",
+    "title": "NO RETURN TICKET",
+    "status": "planned",
+    "region": "Sava / The River",
+    "npc": "Companion",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Read route cards",
+      "compare destinations",
+      "choose a reversible personal route"
+    ],
+    "archiveObject": "ticket corner",
+    "puzzle": {
+      "question": "What is the ability to decide for yourself?",
+      "answers": [
+        "choice"
+      ],
+      "hint": "The key idea begins with C.",
+      "moral": "A choice belongs to the person making it."
+    },
+    "reward": "MINT-067",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a ticket corner. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "river wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-068",
+    "title": "THE LIGHTHOUSE",
+    "status": "planned",
+    "region": "Sava / The River",
+    "npc": "Mila",
+    "genre": "aim",
+    "controls": "Adjust direction and power; confirm",
+    "stages": [
+      "Rotate mirrors",
+      "illuminate three fictional river markers",
+      "guide a boat to safety"
+    ],
+    "archiveObject": "mirror shard",
+    "puzzle": {
+      "question": "What helps someone find their own way?",
+      "answers": [
+        "guidance"
+      ],
+      "hint": "The key idea begins with G.",
+      "moral": "Guide without deciding another person's destination."
+    },
+    "reward": "MINT-068",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a mirror shard. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "river wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-069",
+    "title": "TWO SHADOWS",
+    "status": "planned",
+    "region": "Sava / The River",
+    "npc": "Companion",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Align two differently shaped shadows",
+      "use separate switches",
+      "finish both paths"
+    ],
+    "archiveObject": "shadow card",
+    "puzzle": {
+      "question": "What allows two people to be unlike each other and still connect?",
+      "answers": [
+        "acceptance"
+      ],
+      "hint": "The key idea begins with A.",
+      "moral": "Difference is not a defect."
+    },
+    "reward": "MINT-069",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a shadow card. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "river wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-070",
+    "title": "THE OTHER SIDE OF GOODBYE",
+    "status": "planned",
+    "region": "Sava / The River",
+    "npc": "Companion",
+    "genre": "story",
+    "controls": "Move, inspect, select dialogue",
+    "stages": [
+      "Read departure cards",
+      "offer a farewell",
+      "leave a clear path"
+    ],
+    "archiveObject": "farewell ribbon",
+    "puzzle": {
+      "question": "What means honoring another person's decision to leave?",
+      "answers": [
+        "respect"
+      ],
+      "hint": "The key idea begins with R.",
+      "moral": "A goodbye can be an act of care."
+    },
+    "reward": "MINT-070",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a farewell ribbon. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "river wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-071",
+    "title": "GRANDMOTHER'S WINDOW",
+    "status": "planned",
+    "region": "Dorćol / The Old City",
+    "npc": "Mila",
+    "genre": "explore",
+    "controls": "Move, inspect, interact",
+    "stages": [
+      "Find requested groceries",
+      "follow courtyard signs",
+      "knock and wait for permission"
+    ],
+    "archiveObject": "window flower",
+    "puzzle": {
+      "question": "What is the act of going to see someone?",
+      "answers": [
+        "visit"
+      ],
+      "hint": "The key idea begins with V.",
+      "moral": "A visit can make an ordinary day warmer."
+    },
+    "reward": "MINT-071",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a window flower. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "courtyard ambience",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-072",
+    "title": "THE OLD RECIPE",
+    "status": "planned",
+    "region": "Dorćol / The Old City",
+    "npc": "Mila",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Match ingredients",
+      "sequence a fictional recipe",
+      "serve according to preferences"
+    ],
+    "archiveObject": "recipe card",
+    "puzzle": {
+      "question": "What do you offer when you prepare food for someone?",
+      "answers": [
+        "nourishment"
+      ],
+      "hint": "The key idea begins with N.",
+      "moral": "Care can be served in a simple meal."
+    },
+    "reward": "MINT-072",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a recipe card. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "courtyard ambience",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-073",
+    "title": "THE BOOKSHOP",
+    "status": "planned",
+    "region": "Dorćol / The Old City",
+    "npc": "Marko",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Sort books by clues",
+      "build a learning sequence",
+      "let the learner try"
+    ],
+    "archiveObject": "bookmark",
+    "puzzle": {
+      "question": "What means helping someone learn?",
+      "answers": [
+        "teaching"
+      ],
+      "hint": "The key idea begins with T.",
+      "moral": "Teach in a way that leaves room to discover."
+    },
+    "reward": "MINT-073",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a bookmark. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "courtyard ambience",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-074",
+    "title": "THE LOCKSMITH",
+    "status": "planned",
+    "region": "Dorćol / The Old City",
+    "npc": "Mila",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Rotate symbolic lock tiles",
+      "open only a permitted box",
+      "offer a personal note"
+    ],
+    "archiveObject": "brass token",
+    "puzzle": {
+      "question": "What lets you share feelings without hiding behind a wall?",
+      "answers": [
+        "openness"
+      ],
+      "hint": "The key idea begins with O.",
+      "moral": "An open heart still has boundaries."
+    },
+    "reward": "MINT-074",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a brass token. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "courtyard ambience",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-075",
+    "title": "THE FLOWER STAIRCASE",
+    "status": "planned",
+    "region": "Dorćol / The Old City",
+    "npc": "Lena",
+    "genre": "platform",
+    "controls": "Move, jump, interact",
+    "stages": [
+      "Collect flowers",
+      "climb safe stairs",
+      "leave a welcome surprise with permission"
+    ],
+    "archiveObject": "flower petal",
+    "puzzle": {
+      "question": "What is an unexpected gesture meant to bring joy?",
+      "answers": [
+        "surprise"
+      ],
+      "hint": "The key idea begins with S.",
+      "moral": "A thoughtful surprise respects the recipient."
+    },
+    "reward": "MINT-075",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a flower petal. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "courtyard ambience",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-076",
+    "title": "THE LETTER ARCHIVE",
+    "status": "planned",
+    "region": "Dorćol / The Old City",
+    "npc": "Mila",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Sort sealed archive cards",
+      "match promised delivery dates",
+      "deliver one"
+    ],
+    "archiveObject": "archive label",
+    "puzzle": {
+      "question": "What is a commitment you give with your word?",
+      "answers": [
+        "promise"
+      ],
+      "hint": "The key idea begins with P.",
+      "moral": "Keep promises you freely make."
+    },
+    "reward": "MINT-076",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a archive label. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "courtyard ambience",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-077",
+    "title": "THE OLD CINEMA",
+    "status": "planned",
+    "region": "Dorćol / The Old City",
+    "npc": "Mila",
+    "genre": "memory",
+    "controls": "Observe, select, confirm",
+    "stages": [
+      "Order fictional film frames",
+      "add captions",
+      "share a short memory"
+    ],
+    "archiveObject": "film frame",
+    "puzzle": {
+      "question": "What means sharing an experience through a sequence of events?",
+      "answers": [
+        "storytelling"
+      ],
+      "hint": "The key idea begins with S.",
+      "moral": "Stories help memories travel."
+    },
+    "reward": "MINT-077",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a film frame. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "courtyard ambience",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-078",
+    "title": "THE NEIGHBOR",
+    "status": "planned",
+    "region": "Dorćol / The Old City",
+    "npc": "Marko",
+    "genre": "explore",
+    "controls": "Move, inspect, interact",
+    "stages": [
+      "Find three requested tools",
+      "complete small errands",
+      "leave without asking for payment"
+    ],
+    "archiveObject": "tool tag",
+    "puzzle": {
+      "question": "What is giving help without expecting a reward?",
+      "answers": [
+        "kindness"
+      ],
+      "hint": "The key idea begins with K.",
+      "moral": "Kindness does not need an audience."
+    },
+    "reward": "MINT-078",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a tool tag. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "courtyard ambience",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-079",
+    "title": "THE BROKEN CLOCK",
+    "status": "planned",
+    "region": "Dorćol / The Old City",
+    "npc": "Mila",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Align clock gears",
+      "restore hands",
+      "spend a quiet moment together"
+    ],
+    "archiveObject": "clock hand",
+    "puzzle": {
+      "question": "What can you give that cannot be bought back?",
+      "answers": [
+        "time"
+      ],
+      "hint": "The key idea begins with T.",
+      "moral": "Time freely given is precious."
+    },
+    "reward": "MINT-079",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a clock hand. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "courtyard ambience",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-080",
+    "title": "THE FAMILY PHOTO",
+    "status": "planned",
+    "region": "Dorćol / The Old City",
+    "npc": "Mila",
+    "genre": "memory",
+    "controls": "Observe, select, confirm",
+    "stages": [
+      "Assemble a fictional family photo",
+      "match captions",
+      "leave space for chosen family"
+    ],
+    "archiveObject": "photo frame",
+    "puzzle": {
+      "question": "What connects us to the people and stories that shaped us?",
+      "answers": [
+        "roots"
+      ],
+      "hint": "The key idea begins with R.",
+      "moral": "Roots can be inherited or chosen."
+    },
+    "reward": "MINT-080",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a photo frame. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "courtyard ambience",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-081",
+    "title": "THE TOWER",
+    "status": "planned",
+    "region": "Zemun / The Other Side",
+    "npc": "Marko",
+    "genre": "platform",
+    "controls": "Move, jump, interact",
+    "stages": [
+      "Climb safe tower platforms",
+      "view three angles",
+      "compare a map"
+    ],
+    "archiveObject": "viewfinder",
+    "puzzle": {
+      "question": "What changes when you look from another point of view?",
+      "answers": [
+        "perspective"
+      ],
+      "hint": "The key idea begins with P.",
+      "moral": "A different view can change understanding."
+    },
+    "reward": "MINT-081",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a viewfinder. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "riverfront birds",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-082",
+    "title": "DANUBE LETTERS",
+    "status": "planned",
+    "region": "Zemun / The Other Side",
+    "npc": "Lena",
+    "genre": "aim",
+    "controls": "Adjust direction and power; confirm",
+    "stages": [
+      "Navigate a symbolic boat",
+      "collect message markers",
+      "deliver a reply"
+    ],
+    "archiveObject": "river stamp",
+    "puzzle": {
+      "question": "What means exchanging thoughts with another person?",
+      "answers": [
+        "communication"
+      ],
+      "hint": "The key idea begins with C.",
+      "moral": "Connection needs room for both voices."
+    },
+    "reward": "MINT-082",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a river stamp. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "riverfront birds",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-083",
+    "title": "THE STRANGER",
+    "status": "planned",
+    "region": "Zemun / The Other Side",
+    "npc": "Mira",
+    "genre": "story",
+    "controls": "Move, inspect, select dialogue",
+    "stages": [
+      "Meet a stranger in a public place",
+      "choose a respectful question",
+      "accept silence"
+    ],
+    "archiveObject": "visitor card",
+    "puzzle": {
+      "question": "What lets you meet the unfamiliar without prejudice?",
+      "answers": [
+        "openness"
+      ],
+      "hint": "The key idea begins with O.",
+      "moral": "Curiosity can be kind when it respects boundaries."
+    },
+    "reward": "MINT-083",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a visitor card. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "riverfront birds",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-084",
+    "title": "THE WRONG BOAT",
+    "status": "planned",
+    "region": "Zemun / The Other Side",
+    "npc": "Marko",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Compare dock signs",
+      "identify a wrong route",
+      "correct it and tell the NPC"
+    ],
+    "archiveObject": "dock token",
+    "puzzle": {
+      "question": "What means acknowledging that you were wrong?",
+      "answers": [
+        "admission",
+        "admitting a mistake"
+      ],
+      "hint": "The key idea begins with A.",
+      "moral": "Admitting a mistake can restore trust."
+    },
+    "reward": "MINT-084",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a dock token. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "riverfront birds",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-085",
+    "title": "THE OLD PROMISE",
+    "status": "planned",
+    "region": "Zemun / The Other Side",
+    "npc": "Mila",
+    "genre": "memory",
+    "controls": "Observe, select, confirm",
+    "stages": [
+      "Recall a promised task",
+      "match its details",
+      "fulfill or renegotiate it"
+    ],
+    "archiveObject": "promise slip",
+    "puzzle": {
+      "question": "What means acting on a commitment you made?",
+      "answers": [
+        "keeping your word",
+        "keeping a promise",
+        "keep your word"
+      ],
+      "hint": "The key idea begins with K.",
+      "moral": "A promise matters through action."
+    },
+    "reward": "MINT-085",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a promise slip. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "riverfront birds",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-086",
+    "title": "THE DISTANT LIGHT",
+    "status": "planned",
+    "region": "Zemun / The Other Side",
+    "npc": "Mira",
+    "genre": "explore",
+    "controls": "Move, inspect, interact",
+    "stages": [
+      "Spot three distant lights",
+      "follow safe markers",
+      "reach a lookout"
+    ],
+    "archiveObject": "light card",
+    "puzzle": {
+      "question": "What helps you believe a better moment is possible?",
+      "answers": [
+        "hope"
+      ],
+      "hint": "The key idea begins with H.",
+      "moral": "Hope can survive uncertainty."
+    },
+    "reward": "MINT-086",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a light card. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "riverfront birds",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-087",
+    "title": "TWO HOMES",
+    "status": "planned",
+    "region": "Zemun / The Other Side",
+    "npc": "Companion",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Arrange two rooms",
+      "preserve personal corners",
+      "build a shared threshold"
+    ],
+    "archiveObject": "door tile",
+    "puzzle": {
+      "question": "What makes another person feel they have a place with you?",
+      "answers": [
+        "welcome"
+      ],
+      "hint": "The key idea begins with W.",
+      "moral": "Sharing a world does not mean surrendering your own."
+    },
+    "reward": "MINT-087",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a door tile. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "riverfront birds",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-088",
+    "title": "THE EMPTY POSTCARD",
+    "status": "planned",
+    "region": "Zemun / The Other Side",
+    "npc": "Lena",
+    "genre": "words",
+    "controls": "Select and arrange words; confirm",
+    "stages": [
+      "Choose postcard motifs",
+      "assemble a sincere message",
+      "send without expecting a reply"
+    ],
+    "archiveObject": "postcard",
+    "puzzle": {
+      "question": "What can you express without asking to be loved back?",
+      "answers": [
+        "love"
+      ],
+      "hint": "The key idea begins with L.",
+      "moral": "Love can be offered without a claim."
+    },
+    "reward": "MINT-088",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a postcard. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "riverfront birds",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-089",
+    "title": "THE RETURN PATH",
+    "status": "planned",
+    "region": "Zemun / The Other Side",
+    "npc": "Companion",
+    "genre": "explore",
+    "controls": "Move, inspect, interact",
+    "stages": [
+      "Follow a safe return route",
+      "check an invitation",
+      "meet only if both agree"
+    ],
+    "archiveObject": "return marker",
+    "puzzle": {
+      "question": "What makes a reunion meaningful when neither person is forced?",
+      "answers": [
+        "choice"
+      ],
+      "hint": "The key idea begins with C.",
+      "moral": "Choose connection without removing freedom."
+    },
+    "reward": "MINT-089",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a return marker. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "riverfront birds",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-090",
+    "title": "THE SAME SKY",
+    "status": "planned",
+    "region": "Zemun / The Other Side",
+    "npc": "Companion",
+    "genre": "memory",
+    "controls": "Observe, select, confirm",
+    "stages": [
+      "Match star patterns",
+      "compare two wishes",
+      "place a shared constellation"
+    ],
+    "archiveObject": "star card",
+    "puzzle": {
+      "question": "What is a hope two people imagine together?",
+      "answers": [
+        "shared dream",
+        "a shared dream"
+      ],
+      "hint": "The key idea begins with S.",
+      "moral": "Shared dreams can coexist with separate paths."
+    },
+    "reward": "MINT-090",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a star card. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "riverfront birds",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-091",
+    "title": "THE LAST FREQUENCY",
+    "status": "planned",
+    "region": "Kalemegdan and city memories / The Last Signal",
+    "npc": "Companion",
+    "genre": "rhythm",
+    "controls": "Tap indicated beat or use untimed visual sequence",
+    "stages": [
+      "Tune three original frequencies",
+      "preserve pauses",
+      "hear the last message"
+    ],
+    "archiveObject": "frequency card",
+    "puzzle": {
+      "question": "What do you offer when you hear someone through to the end?",
+      "answers": [
+        "listening",
+        "listen"
+      ],
+      "hint": "The key idea begins with L.",
+      "moral": "Listening includes the silence after words."
+    },
+    "reward": "MINT-091",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a frequency card. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "dawn wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-092",
+    "title": "MIRA'S ROOM",
+    "status": "planned",
+    "region": "Kalemegdan and city memories / The Last Signal",
+    "npc": "Mira",
+    "genre": "story",
+    "controls": "Move, inspect, select dialogue",
+    "stages": [
+      "Explore an invited memory room",
+      "compare clues",
+      "acknowledge what remains unknown"
+    ],
+    "archiveObject": "blank label",
+    "puzzle": {
+      "question": "What means saying what is real rather than inventing certainty?",
+      "answers": [
+        "truth"
+      ],
+      "hint": "The key idea begins with T.",
+      "moral": "Truth includes admitting what you do not know."
+    },
+    "reward": "MINT-092",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a blank label. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "dawn wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-093",
+    "title": "THE FRAGMENTS",
+    "status": "planned",
+    "region": "Kalemegdan and city memories / The Last Signal",
+    "npc": "Mira",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Collect six local tiles",
+      "assemble a symbolic heart",
+      "leave one seam visible"
+    ],
+    "archiveObject": "local mosaic",
+    "puzzle": {
+      "question": "What means bringing separate pieces together?",
+      "answers": [
+        "unity"
+      ],
+      "hint": "The key idea begins with U.",
+      "moral": "Connection does not erase individuality."
+    },
+    "reward": "MINT-093",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a local mosaic. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "dawn wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-094",
+    "title": "THE CITY MAP",
+    "status": "planned",
+    "region": "Kalemegdan and city memories / The Last Signal",
+    "npc": "Companion",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Match local map symbols",
+      "connect three routes",
+      "find a shared meeting point"
+    ],
+    "archiveObject": "map fold",
+    "puzzle": {
+      "question": "What joins people even when they are apart?",
+      "answers": [
+        "connection"
+      ],
+      "hint": "The key idea begins with C.",
+      "moral": "A bond is more than a place on a map."
+    },
+    "reward": "MINT-094",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a map fold. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "dawn wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-095",
+    "title": "THE LAST ELEVATOR",
+    "status": "planned",
+    "region": "Kalemegdan and city memories / The Last Signal",
+    "npc": "Mila",
+    "genre": "timing",
+    "controls": "Move or confirm at visual cue; untimed assist",
+    "stages": [
+      "Align lift platforms",
+      "hold a safe door",
+      "assist an NPC to the exit"
+    ],
+    "archiveObject": "lift button",
+    "puzzle": {
+      "question": "What helps someone rise without taking away their agency?",
+      "answers": [
+        "support"
+      ],
+      "hint": "The key idea begins with S.",
+      "moral": "Support gives strength without taking control."
+    },
+    "reward": "MINT-095",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a lift button. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "dawn wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-096",
+    "title": "NO MORE SECRETS",
+    "status": "planned",
+    "region": "Kalemegdan and city memories / The Last Signal",
+    "npc": "Companion",
+    "genre": "story",
+    "controls": "Move, inspect, select dialogue",
+    "stages": [
+      "Compare three feeling cards",
+      "choose an honest statement",
+      "respect a withheld detail"
+    ],
+    "archiveObject": "truth card",
+    "puzzle": {
+      "question": "What means speaking sincerely without deception?",
+      "answers": [
+        "honesty"
+      ],
+      "hint": "The key idea begins with H.",
+      "moral": "Honesty does not require surrendering privacy."
+    },
+    "reward": "MINT-096",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a truth card. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "dawn wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-097",
+    "title": "THE EMPTY HEART",
+    "status": "planned",
+    "region": "Kalemegdan and city memories / The Last Signal",
+    "npc": "Mira",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Arrange heart tiles around an open center",
+      "remove a symbolic lock",
+      "leave the exit clear"
+    ],
+    "archiveObject": "open heart tile",
+    "puzzle": {
+      "question": "What allows love to exist without ownership?",
+      "answers": [
+        "freedom",
+        "liberty",
+        "freedom of choice",
+        "the freedom to choose",
+        "the freedom to leave",
+        "the freedom to stay or leave"
+      ],
+      "hint": "The key idea begins with F.",
+      "moral": "Love is not possession."
+    },
+    "reward": "MINT-097",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a open heart tile. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "dawn wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-098",
+    "title": "TWO HEARTS, ONE PLAYER",
+    "status": "planned",
+    "region": "Kalemegdan and city memories / The Last Signal",
+    "npc": "Companion",
+    "genre": "logic",
+    "controls": "Select, rotate or move tiles; interact",
+    "stages": [
+      "Operate one avatar",
+      "coordinate NPC switches",
+      "build a shared path"
+    ],
+    "archiveObject": "paired switch",
+    "puzzle": {
+      "question": "What means working together toward a shared goal?",
+      "answers": [
+        "cooperation"
+      ],
+      "hint": "The key idea begins with C.",
+      "moral": "Together does not mean becoming the same person."
+    },
+    "reward": "MINT-098",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a paired switch. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "dawn wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-099",
+    "title": "BEFORE THE SUNRISE",
+    "status": "planned",
+    "region": "Kalemegdan and city memories / The Last Signal",
+    "npc": "Companion",
+    "genre": "timing",
+    "controls": "Move or confirm at visual cue; untimed assist",
+    "stages": [
+      "Prepare a dawn meeting",
+      "complete three agreed tasks",
+      "arrive without rushing"
+    ],
+    "archiveObject": "sunrise card",
+    "puzzle": {
+      "question": "What means choosing to honor a responsibility over time?",
+      "answers": [
+        "commitment"
+      ],
+      "hint": "The key idea begins with C.",
+      "moral": "Commitment is renewed through choice."
+    },
+    "reward": "MINT-099",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a sunrise card. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "dawn wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    }
+  },
+  {
+    "id": "GF-100",
+    "title": "LOVE, BELGRADE",
+    "status": "planned",
+    "region": "Kalemegdan and city memories / The Last Signal",
+    "npc": "Companion",
+    "genre": "story",
+    "controls": "Move, inspect, select dialogue",
+    "stages": [
+      "Explore a quiet room",
+      "restore a radio",
+      "solve the final riddle and choose a farewell"
+    ],
+    "archiveObject": "open door card",
+    "puzzle": {
+      "question": "You can give it to someone you love. You cannot take it away and still call it love. What is it?",
+      "answers": [
+        "freedom",
+        "liberty",
+        "freedom of choice",
+        "the freedom to choose",
+        "the freedom to leave",
+        "the freedom to stay or leave"
+      ],
+      "hint": "The key idea begins with F.",
+      "moral": "Love is not a locked door."
+    },
+    "reward": "MINT-100",
+    "durationMinutes": [
+      10,
+      20
+    ],
+    "checkpointIds": [
+      "stage-1",
+      "stage-2",
+      "stage-3",
+      "riddle"
+    ],
+    "failure": "Retry current checkpoint; no life loss or reward penalty.",
+    "intro": "“A quiet signal leads to a open door card. Something here is waiting to be understood.”",
+    "audio": {
+      "music": "Original four-note motif, local arrangement",
+      "ambience": "dawn wind",
+      "effects": "Original interaction cue and soft confirmation"
+    },
+    "dialogue": {
+      "start": "Take your time.",
+      "checkpoint": "There is still something to notice.",
+      "finish": "Thank you for being here."
+    },
+    "finale": {
+      "choices": [
+        "ASK THEM TO STAY",
+        "LET THEM GO"
+      ],
+      "outcome": "Companion leaves freely in both cases; player stays.",
+      "dialogue": [
+        "I wish you could stay.",
+        "No promises. No questions. You leave the door open."
+      ],
+      "closing": "The city continues to breathe. Somewhere, a radio is still playing."
+    }
+  }
+]

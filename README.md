@@ -12,7 +12,7 @@ The artistic site and the AI automation portfolio are separate. This repository 
 | `demarche.html` | Approach |
 | `recherche.html` | Research |
 | `works.html` | Projects |
-| `journal.html` | Journal — Tunis prototype above the earlier pixel game |
+| `journal.html` | Journal — links to the Belgrade and Tunis prototypes, then the pixel game |
 | `shop.html` | Sound Library (listening, not a shop) |
 | `map.html` | Sound Map (a location list, not a tiled map) |
 | `parcours.html` | Background |
@@ -20,7 +20,7 @@ The artistic site and the AI automation portfolio are separate. This repository 
 | `js/translations.js` | English and French text |
 | `data/featured.json` | Featured preview metadata |
 | `data/sounds.json` | Sound Library metadata |
-| `arcades/` | Love Belgrade preparation — not in the menu, left unchanged |
+| `arcades/` | Love Belgrade, playable prototype, linked from the Journal |
 | `tunis/` | Girvinia's Arcades — Tunis, prototype 0.1.2 |
 
 How to update the site: `MAINTENANCE.md`.
@@ -31,7 +31,7 @@ GitHub Pages serves the `main` branch, root folder, at `https://mayalasram.githu
 
 Do not change that setting from a development branch. Do not merge into `main` until the work has been reviewed. A branch preview is not the live site.
 
-`tunis/` is the Tunis prototype (0.1.2). It is framed at the top of `journal.html`. The older Journal game stays under that frame. `arcades/` is Love Belgrade and is not part of this prototype.
+`tunis/` is the Tunis prototype (0.1.2). `arcades/` is the Love Belgrade prototype. The Journal page links to Play and Demo for each, and the older pixel game stays on that page. Neither prototype is on `main` until it is merged.
 
 Right-click, dragging images, and copying page text are blocked in the browser. Keyboard focus still works. A file that is in the repository can still be requested by its address. The Tunis coastal files are 80 kb/s excerpts, not the 320 kb/s preview.
 

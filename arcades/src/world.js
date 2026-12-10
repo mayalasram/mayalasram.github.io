@@ -1,0 +1,202 @@
+import { collectPickup } from './save.js';
+import { drawCast, drawProp } from './sprites.js';
+
+const GRAIN = Array.from({ length: 70 }, (_, i) => [(i * 97) % 480, (i * 53) % 256, (i * 17) % 5]);
+
+function solidAt(scene, x, y) {
+  const col = Math.floor(x / 16);
+  const row = Math.floor(y / 16);
+  if (row < 0 || col < 0 || row >= scene.rows.length || col >= scene.rows[0].length) return true;
+  const cell = scene.rows[row][col];
+  return cell === '#' || cell === '~';
+}
+
+function blocked(scene, x, y) {
+  return [[-6, -8], [6, -8], [-6, 0], [6, 0]].some(([dx, dy]) => solidAt(scene, x + dx, y + dy));
+}
+
+export function mountWorld(opts) {
+  const canvas = opts.canvas;
+  const g = canvas.getContext('2d');
+  const scene = () => opts.content.scenes[opts.state.room];
+  let px = opts.state.px >= 0 ? opts.state.px : scene().spawn[0];
+  let py = opts.state.py >= 0 ? opts.state.py : scene().spawn[1];
+  let walk = 0;
+  let last = 0;
+  let flash = 0;
+  let depart = null;
+  let raf = 0;
+
+  function place(room) {
+    opts.state.room = room;
+    const next = opts.content.scenes[room];
+    px = next.spawn[0];
+    py = next.spawn[1];
+    opts.state.px = px;
+    opts.state.py = py;
+  }
+
+  function step(dt) {
+    const intent = opts.input.intent();
+    const speed = opts.content.balance.moveSpeed;
+    const nx = Math.max(12, Math.min(468, px + intent.x * speed * dt));
+    const ny = Math.max(20, Math.min(246, py + intent.y * speed * dt));
+    if (!blocked(scene(), nx, py)) px = nx;
+    if (!blocked(scene(), px, ny)) py = ny;
+    walk = intent.x || intent.y ? walk + dt : 0;
+    opts.state.px = px;
+    opts.state.py = py;
+    for (const pickup of scene().pickups) {
+      if (opts.state.collected.includes(pickup.id)) continue;
+      if (Math.hypot(px - pickup.x, py - pickup.y) > 24) continue;
+      const itemId = pickup.item || pickup.id;
+      const result = collectPickup(opts.state, pickup.id, itemId, opts.content.balance);
+      if (!result) continue;
+      if (result === 'lucky' || result === 'full-luck') flash = performance.now() + (opts.state.settings.reduced ? 400 : 1600);
+      opts.onPickup(result, itemId);
+    }
+    if (opts.input.take('interact')) {
+      const npc = nearest(scene().npcs.filter((person) => !opts.state.flags[`${person.id}Left`]), 36);
+      const exit = nearest(scene().exits.map((door) => ({ ...door, x: door.x + door.w / 2, y: door.y + door.h / 2 })), 34);
+      if (npc) opts.onTalk(npc);
+      else if (exit) opts.onExit(exit);
+      else opts.onStatus('Walk closer to a person or a door.');
+    }
+    if (opts.input.take('tool')) opts.onTool();
+    opts.input.take('jump');
+  }
+
+  function visibleNpcs() {
+    return scene().npcs.filter((npc) => {
+      if (!opts.state.flags[`${npc.id}Left`]) return true;
+      return depart && depart.id === npc.id && performance.now() - depart.at < 2600;
+    });
+  }
+
+  function nearest(list, range) {
+    let best = null;
+    let dist = range;
+    for (const item of list) {
+      const gap = Math.hypot(px - item.x, py - item.y);
+      if (gap < dist) {
+        dist = gap;
+        best = item;
+      }
+    }
+    return best;
+  }
+
+  function drawTiles() {
+    const rows = scene().rows;
+    for (let row = 0; row < rows.length; row += 1) {
+      for (let col = 0; col < rows[row].length; col += 1) {
+        const cell = rows[row][col];
+        const x = col * 16;
+        const y = row * 16;
+        if (cell === '#') {
+          if (!drawProp(g, row < 3 ? 'window' : 'wall', x, y)) {
+            g.fillStyle = '#B7B9B3';
+            g.fillRect(x, y, 16, 16);
+          }
+        } else if (cell === '~') {
+          if (!drawProp(g, 'water', x, y)) {
+            g.fillStyle = '#778D9E';
+            g.fillRect(x, y, 16, 16);
+          }
+        } else {
+          g.fillStyle = opts.state.room === 'dimm' || opts.state.room === 'drugstore' ? '#9BA19A' : '#CDD0C7';
+          g.fillRect(x, y, 16, 16);
+        }
+      }
+    }
+  }
+
+  function marker(x, y, kind) {
+    g.font = 'bold 16px monospace';
+    if (kind === 'main') {
+      g.fillStyle = '#C2A19A';
+      g.fillText('!', x - 4, y - 46);
+    } else if (kind === 'side') {
+      g.font = 'bold 11px monospace';
+      g.fillStyle = '#778D9E';
+      g.fillText('!', x - 3, y - 46);
+      g.fillRect(x - 5, y - 42, 10, 2);
+    } else if (kind === 'talk') {
+      g.fillStyle = '#F2F2EE';
+      g.fillRect(x - 7, y - 52, 14, 8);
+      g.strokeStyle = '#454B47';
+      g.strokeRect(x - 7, y - 52, 14, 8);
+    }
+  }
+
+  function draw() {
+    g.clearRect(0, 0, 480, 256);
+    drawTiles();
+    for (const door of scene().exits) {
+      drawProp(g, 'door', door.x, door.y, 16, 16);
+      g.fillStyle = '#454B47';
+      g.font = '10px monospace';
+      g.fillText(door.label, door.x, door.y - 2);
+    }
+    [[40, 90], [430, 100]].forEach(([x, y]) => drawProp(g, 'lamp', x, y));
+    for (const pickup of scene().pickups) {
+      if (opts.state.collected.includes(pickup.id)) continue;
+      const itemId = pickup.item || pickup.id;
+      const drawn = itemId === 'rakija-glass' ? drawProp(g, 'glass', pickup.x - 8, pickup.y - 14) : drawProp(g, 'heart', pickup.x - 8, pickup.y - 14);
+      if (!drawn) {
+        g.fillStyle = '#C6BA9E';
+        g.fillRect(pickup.x - 4, pickup.y - 4, 8, 8);
+      }
+    }
+    const frame = Math.floor(walk * 6) % 2;
+    for (const npc of visibleNpcs()) {
+      let nx = npc.x;
+      if (depart && depart.id === npc.id) nx += ((performance.now() - depart.at) / 1000) * 36;
+      if (!drawCast(g, npc.id, 0, nx, npc.y)) {
+        g.fillStyle = npc.accent;
+        g.fillRect(nx - 6, npc.y - 20, 12, 20);
+      }
+      g.fillStyle = '#454B47';
+      g.font = '10px monospace';
+      g.fillText(npc.name, nx - npc.name.length * 3, npc.y + 12);
+      marker(nx, npc.y, npc.marker);
+      if (depart && depart.id === npc.id) {
+        g.fillStyle = '#454B47';
+        g.fillText('o-o', nx - 8, npc.y + 22);
+      }
+    }
+    const hero = opts.state.character === 'vuk' ? 'vuk' : 'nika';
+    if (!drawCast(g, hero, frame, px, py)) {
+      g.fillStyle = hero === 'nika' ? '#7EBB89' : '#778D9E';
+      g.fillRect(px - 6, py - 22, 12, 22);
+    }
+    if (!opts.state.settings.reduced) {
+      g.fillStyle = 'rgba(69,75,71,0.18)';
+      for (const [x, y] of GRAIN) g.fillRect(x, y, 1, 1);
+    }
+    if (performance.now() < flash) {
+      g.fillStyle = '#C6BA9E';
+      g.font = 'bold 16px monospace';
+      g.fillText('Živeli!', 188, 120);
+    }
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000 || 0);
+    last = now;
+    if (opts.visible()) {
+      if (opts.active()) step(dt);
+      draw();
+      canvas.dataset.x = String(Math.round(px));
+      canvas.dataset.y = String(Math.round(py));
+      canvas.dataset.room = opts.state.room;
+    }
+    raf = requestAnimationFrame(loop);
+  }
+  raf = requestAnimationFrame(loop);
+  return {
+    stop() { cancelAnimationFrame(raf); },
+    place,
+    depart(id) { depart = { id, at: performance.now() }; }
+  };
+}

@@ -1,0 +1,64 @@
+{
+  "ana": {
+    "greeting": "hi",
+    "lines": [
+      "The square is the easy part.",
+      "DIMM is the small door with the red lamp. Drugstore is the tall concrete room.",
+      "Neither door is a real address. They are rooms in this story."
+    ],
+    "quest": "main-clubs"
+  },
+  "neda": {
+    "greeting": "hey",
+    "lines": [
+      "I keep things people drop and then miss.",
+      "If you are carrying a cigarette, I will trade a photograph for it. You can also just say hello."
+    ]
+  },
+  "baka": {
+    "greeting": "day",
+    "lines": [
+      "Bread, cherries, and a flower. That is the whole list.",
+      "I wrote it in your journal. The kiosk will test you, and I have a bicycle to catch."
+    ],
+    "clue": "Baka Zora's list: bread, then cherries, then a flower. The kiosk on the square asks in that order."
+  },
+  "marko": {
+    "greeting": "hello",
+    "lines": [
+      "Marko works the booth. The skater on the old drawing is someone else.",
+      "The mix is harsh. Frequency Control is the panel beside me.",
+      "When the music stops, listen once more."
+    ]
+  },
+  "luka": {
+    "greeting": "hey",
+    "lines": [
+      "The river road is a story, not a shortcut through a real tunnel.",
+      "Look for a key where the concrete gets quiet."
+    ],
+    "clue": "Luka's clue: a key waits in a quiet concrete room. This is fiction, not a route."
+  },
+  "dragan": {
+    "greeting": "day",
+    "lines": [
+      "The river keeps what people say and then forget.",
+      "I have no quest. The water is enough today."
+    ]
+  },
+  "petar": {
+    "greeting": "hello",
+    "lines": [
+      "A battery can wake a sleeping radio.",
+      "Bring me one if you find it. Or don't. The square still works."
+    ]
+  },
+  "mila": {
+    "greeting": "evening",
+    "lines": [
+      "You look as if you arrived one sentence early.",
+      "This key opens the alcove. It will not open the ending.",
+      "Concrete Escape is through the service door. If you fall, the story does not."
+    ]
+  }
+}

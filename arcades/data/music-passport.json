@@ -1,0 +1,30 @@
+{
+  "note": "Short checked facts. No copyrighted audio. These rooms are not official histories of real clubs.",
+  "entries": [
+    {
+      "id": "detroit",
+      "title": "Detroit techno",
+      "fact": "Detroit techno took shape in the 1980s around producers including Juan Atkins, Derrick May, and Kevin Saunderson, often called the Belleville Three."
+    },
+    {
+      "id": "chicago",
+      "title": "Chicago house",
+      "fact": "Chicago house grew in the early 1980s from the Warehouse, where Frankie Knuckles played and edited dance records."
+    },
+    {
+      "id": "french",
+      "title": "French Touch",
+      "fact": "French Touch is a mid-1990s French strain of filter-heavy house. Daft Punk, from Paris, released Homework in 1997."
+    },
+    {
+      "id": "machines",
+      "title": "Drum machines",
+      "fact": "Roland released the TR-808 in 1980 and the TR-909 in 1983. Both became common sources of electronic rhythm."
+    },
+    {
+      "id": "belgrade",
+      "title": "Belgrade, in this game",
+      "fact": "DIMM and Drugstore in this game are fictional rooms inspired by Belgrade club culture. They are not official venue guides and they do not use those clubs' music."
+    }
+  ]
+}

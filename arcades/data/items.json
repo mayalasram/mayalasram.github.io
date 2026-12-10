@@ -1,0 +1,16 @@
+{
+  "bread": { "name": "Bread", "kind": "quest", "protected": true, "use": "none", "note": "On Baka Zora's list." },
+  "cherries": { "name": "Cherries", "kind": "quest", "protected": true, "use": "none", "note": "On Baka Zora's list." },
+  "flower": { "name": "Flower", "kind": "gift", "protected": false, "use": "none", "note": "A small street flower. It can open a softer conversation." },
+  "potion": { "name": "Potion", "kind": "consumable", "protected": false, "use": "heal", "note": "Restores one heart in a game that uses health." },
+  "battery": { "name": "Battery", "kind": "key", "protected": true, "use": "none", "note": "Powers a quiet electronic lock. Not required to finish this slice." },
+  "cigarette": { "name": "Cigarette", "kind": "trade", "protected": false, "use": "trade", "note": "A fictional trade item. Neda may accept it." },
+  "vinyl": { "name": "Rare vinyl", "kind": "music", "protected": true, "use": "none", "note": "A blank label. It marks a music challenge, not a commercial record." },
+  "cable": { "name": "Audio cable", "kind": "tool", "protected": false, "use": "none", "note": "Found at DIMM." },
+  "earplugs": { "name": "Earplugs", "kind": "tool", "protected": false, "use": "none", "note": "A small kindness in a loud room." },
+  "rakija-glass": { "name": "Rakija glass", "kind": "luck", "protected": false, "stack": true, "use": "none", "note": "A stylized glass. Three of them make a luck token. This is not a drinking simulation." },
+  "key": { "name": "Mila's key", "kind": "key", "protected": true, "use": "none", "note": "Opens the Drugstore alcove. It cannot be dropped." },
+  "photograph": { "name": "Neda's photograph", "kind": "clue", "protected": true, "use": "none", "note": "A corner of a wall, and a frequency written in pencil." },
+  "candle": { "name": "Candle", "kind": "tool", "protected": false, "use": "none", "note": "From the Drugstore alcove." },
+  "cassette": { "name": "Cassette", "kind": "music", "protected": false, "use": "none", "note": "A blank cassette. It holds a note, not a commercial song." }
+}

@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="data:,">
   <title>Journal — Maja Lasram</title>
-  <meta name="description" content="Girvinia's Arcades — Tunis, a browser prototype, above the Journal game.">
+  <meta name="description" content="Journal — the pixel game, plus Girvinia's Arcades prototypes for Belgrade and Tunis.">
   <link rel="canonical" href="https://mayalasram.github.io/journal.html">
   <meta property="og:title" content="Journal — Maja Lasram">
-  <meta property="og:description" content="Girvinia's Arcades — Tunis, a browser prototype, above the Journal game.">
+  <meta property="og:description" content="Journal — the pixel game, plus Girvinia's Arcades prototypes for Belgrade and Tunis.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://mayalasram.github.io/journal.html">
   <meta property="og:image" content="https://mayalasram.github.io/assets/Sans%20titre.png">
@@ -19,16 +19,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=portfolio2">
   <style>
-    .tunis-slot { padding: 1.25rem 0 0.25rem; }
-    .tunis-slot h2 { font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.2; margin: 0 0 0.6rem; }
-    .tunis-frame {
-      width: 100%;
-      height: min(1040px, 100dvh);
-      border: 2px solid #303934;
-      background: #303934;
-      display: block;
-    }
-    .tunis-links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; margin: 0.75rem 0 0; }
+    .arcades-slot { padding: 1.25rem 0 0.25rem; }
+    .arcades-slot h2 { font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.2; margin: 0 0 0.35rem; }
+    .arcade-card { margin: 0.8rem 0 1rem; }
+    .arcade-card p { margin: 0.25rem 0 0.55rem; }
+    .tunis-links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; margin: 0.35rem 0 0; }
+    .arcade-card .tunis-links a { min-height: 44px; display: inline-flex; align-items: center; }
   </style>
 </head>
 <body data-doc-title="doc-journal-title" data-doc-desc="doc-journal-desc">
@@ -58,16 +54,25 @@
   </nav>
 
   <main>
-    <section class="tunis-slot" aria-labelledby="tunis-heading">
+    <section class="arcades-slot" aria-labelledby="arcades-heading">
       <div class="container">
-        <h2 id="tunis-heading">Girvinia's Arcades — Tunis</h2>
-        <iframe class="tunis-frame" src="tunis/index.html" title="Girvinia's Arcades — Tunis"></iframe>
-        <p class="tunis-links">
-          <a href="tunis/index.html">Open the Tunis game</a>
-          <a href="tunis/demo/">Arcade demo catalog</a>
-          <a href="tunis/demo/T01-frequency-control/">Frequency Control demo</a>
-          <a href="tunis/demo/T08-relais-run/">Relais Run demo</a>
-        </p>
+        <h2 id="arcades-heading">Girvinia's Arcades</h2>
+        <div class="arcade-card">
+          <h3>Love Belgrade</h3>
+          <p>A playable prototype. Nika listens. Vuk watches. The story save stays on this browser.</p>
+          <p class="tunis-links">
+            <a href="arcades/index.html">Play Belgrade</a>
+            <a href="arcades/demo/">Belgrade demo</a>
+          </p>
+        </div>
+        <div class="arcade-card">
+          <h3>Love Tunis</h3>
+          <p>Zoufri or Zoufreya, two arcades, and a demo catalog that does not write the Tunis story save.</p>
+          <p class="tunis-links">
+            <a href="tunis/index.html">Play Tunis</a>
+            <a href="tunis/demo/">Tunis demo</a>
+          </p>
+        </div>
       </div>
     </section>
 

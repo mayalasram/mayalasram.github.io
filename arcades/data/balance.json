@@ -1,0 +1,10 @@
+{
+  "maxHearts": 5,
+  "inventorySlots": 20,
+  "quickSlots": 4,
+  "heartFragmentGoal": 20,
+  "echoGoal": 20,
+  "rakijaPerLuck": 3,
+  "luckStackMax": 1,
+  "moveSpeed": 88
+}

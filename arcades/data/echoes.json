@@ -1,0 +1,11 @@
+{
+  "items": [
+    {
+      "id": "E-DIMM-01",
+      "name": "The tone that stays",
+      "location": "dimm",
+      "status": "implemented",
+      "text": "When the booth goes quiet, a thin tone remains. It does not ask you to rewrite the night. It asks you to live with having heard it."
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "note": "Three games are implemented for the v2.3 slice. The other seventeen primary slots are reserved. The legacy 100-game file is docs/legacy/games.json and is not loaded.",
+  "items": [
+    {
+      "id": "BL-SHOP",
+      "title": "Grandma's Shopping List",
+      "location": "trg",
+      "status": "implemented",
+      "origin": "reconstructed",
+      "narrative": "Baka Zora leaves a list and rides off. The list is the side quest.",
+      "mechanic": "Pick the listed item from four choices, three rounds.",
+      "controls": "Four buttons, or keys 1 to 4 in that button order.",
+      "difficulty": "Fixed three rounds. The order is bread, cherries, flower.",
+      "health": "A wrong pick costs one heart unless a luck token is spent.",
+      "items": ["bread", "cherries", "flower"],
+      "reward": "One heart fragment and a journal entry.",
+      "failure": "Retry the current round. Story flags already earned stay.",
+      "echo": null,
+      "audio": "A short confirmation blip. No recording.",
+      "accessibility": "Number keys and buttons. No timer."
+    },
+    {
+      "id": "BL-FREQ",
+      "title": "Frequency Control",
+      "location": "dimm",
+      "status": "implemented",
+      "origin": "new",
+      "narrative": "Marko asks you to quiet a harsh booth mix.",
+      "mechanic": "Three exact EQ targets on generated tones.",
+      "controls": "Sliders and Check.",
+      "difficulty": "All three bands at once. Exact targets: bass −6, mid −6, treble +6.",
+      "health": "None.",
+      "items": ["vinyl"],
+      "reward": "Echo E-DIMM-01 and one heart fragment.",
+      "failure": "Check again. No narrative loss.",
+      "echo": "E-DIMM-01",
+      "audio": "Sine oscillators, one gain, three biquad filters. See AUDIO note in MASTER.",
+      "accessibility": "Native sliders. No flashing. Visual meter if audio fails."
+    },
+    {
+      "id": "BL-ESCAPE",
+      "title": "Concrete Escape",
+      "location": "drugstore",
+      "status": "implemented",
+      "origin": "new",
+      "narrative": "A short fictional backstage run. Not a real building plan.",
+      "mechanic": "Run and jump a gap and two low blocks. A dust mote crosses the screen and does not collide.",
+      "controls": "Left and right, Space to jump. The on-screen Tool button also jumps.",
+      "difficulty": "One gap and two blocks. A checkpoint sits after the gap.",
+      "health": "Inside the challenge, a fall or a block costs one local heart. Luck can cancel one hit. Leaving or failing does not change story hearts. Finishing copies the remaining challenge hearts into the story.",
+      "items": ["potion"],
+      "reward": "One heart fragment.",
+      "failure": "Return to the room. Story quests and hearts stay as they were. There is no separate retry screen in this build.",
+      "echo": null,
+      "audio": "A short low tone on a hit. No footstep samples.",
+      "accessibility": "On-screen buttons. No flashing. Reduced motion does not change this challenge."
+    }
+  ]
+}

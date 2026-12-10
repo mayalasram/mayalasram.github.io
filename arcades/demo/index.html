@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Love Belgrade — demo</title>
+  <link rel="stylesheet" href="../css/game.css">
+  <link rel="stylesheet" href="../css/hud.css">
+</head>
+<body>
+  <a class="back" href="../../journal.html">Back to Journal</a>
+  <main>
+    <header>
+      <p class="credit">LOVE BELGRADE · DEMO</p>
+      <p>Created and developed by Girvinia_Floow. This demo does not write the story save.</p>
+    </header>
+    <div id="hud"></div>
+    <div id="slots" aria-label="Quick slots"></div>
+    <div class="stage">
+      <canvas id="screen" width="480" height="256" tabindex="0" aria-label="Love Belgrade demo world"></canvas>
+    </div>
+    <p id="status" role="status">Loading</p>
+    <div id="panel"></div>
+    <nav id="pad" aria-label="Movement">
+      <button type="button" data-dir="l">Left</button>
+      <button type="button" data-dir="u">Up</button>
+      <button type="button" data-dir="d">Down</button>
+      <button type="button" data-dir="r">Right</button>
+      <button type="button" id="act-e">Interact</button>
+      <button type="button" id="act-space">Tool</button>
+    </nav>
+    <nav id="menu-bar" aria-label="Game menu">
+      <button type="button" id="btn-bag">Inventory</button>
+      <button type="button" id="btn-journal">Journal</button>
+      <button type="button" id="btn-quests">Quests</button>
+      <button type="button" id="btn-photos">Photos</button>
+      <button type="button" id="btn-echoes">Echoes</button>
+      <button type="button" id="btn-passport">Music Passport</button>
+      <button type="button" id="btn-stats">Stats</button>
+      <button type="button" id="btn-settings">Sound</button>
+      <button type="button" id="btn-map">Map</button>
+      <button type="button" id="btn-pause">Pause</button>
+    </nav>
+  </main>
+  <script type="module" src="../src/main.js"></script>
+</body>
+</html>

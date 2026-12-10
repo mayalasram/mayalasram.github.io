@@ -1,0 +1,4 @@
+export const fresh=hero=>({version:1,hero,room:'trg',hp:5,luck:0,tokens:0,bag:{},picked:[],done:[],notes:[],echoes:[]});
+export function load(){try{let s=JSON.parse(localStorage.getItem('girvinia.belgrade.core.v1'));return s?.version===1&&['Nika','Vuk'].includes(s.hero)&&['trg','dimm','drug','zemun','cuk'].includes(s.room)&&Number.isFinite(s.hp)&&Array.isArray(s.picked)&&Array.isArray(s.done)&&Array.isArray(s.notes)&&Array.isArray(s.echoes)&&s.bag?s:null}catch{return null}}
+export function save(s,demo){if(!demo)try{localStorage.setItem('girvinia.belgrade.core.v1',JSON.stringify(s));return true}catch{return false}return true}
+export function collect(s,id,item){if(s.picked.includes(id))return false;if(item!=='rakija'&&!s.bag[item]&&Object.keys(s.bag).length>=20)return false;s.picked.push(id);if(item==='rakija'){s.luck++;if(s.luck===3){s.luck=0;s.tokens++;return 'lucky'}}else s.bag[item]=(s.bag[item]||0)+1;return true}
