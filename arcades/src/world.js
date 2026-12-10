@@ -30,9 +30,11 @@ export function mountWorld(opts) {
   let grateHeld = false;
   let raf = 0;
   let posed = 'idle';
+  let vx = 0, vy = 0, facing = 1;
   const actor = createActor(opts.state.character === 'vuk' ? 'vuk' : 'nika');
 
   function place(room) {
+    vx = vy = 0;
     opts.state.room = room;
     const next = opts.content.scenes[room];
     px = next.spawn[0];
@@ -44,12 +46,17 @@ export function mountWorld(opts) {
   function step(dt) {
     const intent = opts.input.intent();
     const speed = opts.content.balance.moveSpeed;
-    const nx = Math.max(12, Math.min(468, px + intent.x * speed * dt));
-    const ny = Math.max(20, Math.min(246, py + intent.y * speed * dt));
-    if (!blocked(scene(), nx, py)) px = nx;
-    if (!blocked(scene(), px, ny)) py = ny;
+    const blend = 1 - Math.exp(-20 * dt);
+    const norm = Math.hypot(intent.x,intent.y) || 1;
+    vx += (intent.x / norm * speed - vx) * blend;
+    vy += (intent.y / norm * speed - vy) * blend;
+    if (intent.x) facing = Math.sign(intent.x);
+    const nx = Math.max(12, Math.min(468, px + vx * dt));
+    const ny = Math.max(20, Math.min(246, py + vy * dt));
+    if (!blocked(scene(), nx, py)) px = nx; else vx = 0;
+    if (!blocked(scene(), px, ny)) py = ny; else vy = 0;
     walk = intent.x || intent.y ? walk + dt : 0;
-    posed = intent.x || intent.y ? 'walk' : 'idle';
+    posed = Math.hypot(vx,vy) > 1 ? 'walk' : 'idle';
     actor.set(posed);
     actor.step(dt);
     opts.state.px = px;
@@ -191,9 +198,13 @@ export function mountWorld(opts) {
         g.fillText('o-o', nx - 8, npc.y + 22);
       }
     }
-    actor.draw(g, px - 8, py - 24, 1);
-    g.strokeStyle = '#39FF14';
-    g.strokeRect(px - 9, py - 25, 18, 26);
+    g.save();
+    g.fillStyle = 'rgba(16,36,22,0.22)';
+    g.beginPath(); g.ellipse(px,py-2,8,3,0,0,Math.PI*2); g.fill();
+    g.translate(Math.round(px),Math.round(py-24));
+    g.scale(facing,1);
+    actor.draw(g,-8,0,1);
+    g.restore();
     const cueNpc = nearest(visibleNpcs(), 64);
     const cueDoor = nearest(scene().exits.map((door) => ({ ...door, x: door.x + door.w / 2, y: door.y + door.h / 2 })), 40);
     const cueItem = nearest(scene().pickups.filter((item) => !opts.state.collected.includes(item.id)), 40);
