@@ -95,21 +95,28 @@ export function mountWorld(opts) {
       }else grateHeld=false;
     }else grateHeld=false;
     if (opts.input.take('interact')) {
+      const doorway = scene().exits.find((door) => door.action !== 'crouch'
+        && px > door.x - 16 && px < door.x + door.w + 16
+        && py > door.y - 16 && py < door.y + door.h + 16);
+      const exit = nearest(scene().exits.filter((door) => door.action !== 'crouch')
+        .map((door) => ({ ...door, x: door.x + door.w / 2, y: door.y + door.h / 2 })), 48);
+      const lowExit = nearest(scene().exits.filter((door) => door.action === 'crouch')
+        .map((door) => ({ ...door, x: door.x + door.w / 2, y: door.y + door.h / 2 })), 40);
       const npc = nearest(scene().npcs.filter((person) => !opts.state.flags[`${person.id}Left`]), 36);
-      const exit = nearest(scene().exits.map((door) => ({ ...door, x: door.x + door.w / 2, y: door.y + door.h / 2 })), 40);
-      const doorway = scene().exits.find((door) => door.action !== 'crouch' && px > door.x - 12 && px < door.x + door.w + 12 && py > door.y - 12 && py < door.y + door.h + 12);
       const pickup = nearest(scene().pickups.filter((item) => !opts.state.collected.includes(item.id)), 36);
-      const urban = doorway ? null : street.interact(px, py, opts.state.room);
-      if (doorway) opts.onExit(doorway);
-      else if (urban) opts.onUrban(urban);
-      else if (npc) opts.onTalk(npc);
-      else if (exit && exit.action === 'crouch') opts.onStatus('Try crouching near the low opening (C or Down).');
-      else if (exit) opts.onExit(exit);
-      else if (pickup) {
+      // Doorways take priority over nearby NPCs and street interactions.
+      if (doorway || exit) opts.onExit(doorway || exit);
+      else if (lowExit) opts.onStatus('Try crouching near the low opening (C or Down).');
+      else {
+        const urban = street.interact(px, py, opts.state.room);
+        if (urban) opts.onUrban(urban);
+        else if (npc) opts.onTalk(npc);
+        else if (pickup) {
         const itemId = pickup.item || pickup.id;
         const result = collectPickup(opts.state, pickup.id, itemId, opts.content.balance);
         if (result) opts.onPickup(result, itemId);
-      } else opts.onStatus('Walk closer to a person, a door, or an object.');
+        } else opts.onStatus('Walk closer to a person, a door, or an object.');
+      }
     }
     if (opts.input.take('tool')) opts.onTool();
     opts.input.take('jump');
