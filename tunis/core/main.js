@@ -5,7 +5,7 @@ import { mountMap } from './worldmap.js';
 import { mountDistrict } from './explore.js';
 import { eq } from '../games/eq.js';
 import { drive } from '../games/drive.js';
-import { playable, districts } from './data.js';
+import { playable, districts, clips } from './data.js';
 import { mountDjerba } from '../worlds/djerba/play.js';
 import { ensureDjerba } from '../worlds/djerba/logic.js';
 import { mountRadio } from './radio.js';
@@ -33,7 +33,9 @@ function save() {
   writeState(state);
 }
 
+let activeDistrict = null;
 function clearScene() {
+  activeDistrict = null;
   cleanup();
   cleanup = () => {};
   scene.replaceChildren();
@@ -78,6 +80,7 @@ function showDistrict(district) {
   audio.stopAmbience(0.25);
   audio.unlock();
   clearScene();
+  activeDistrict = district;
   cleanup = mountDistrict(scene, district, state, {
     save,
     audio,
@@ -237,7 +240,14 @@ const soundButton = el('button', 'Sound: off', nav);
 soundButton.type = 'button';
 soundButton.addEventListener('click', () => {
   allowSound = !allowSound;
-  if (allowSound) audio.unlock();
+  if (allowSound) {
+    audio.unlock();
+    if (activeDistrict?.clip && clips[activeDistrict.clip]) audio.playClip(clips[activeDistrict.clip].src);
+    audio.blip();
+  } else {
+    audio.stopAmbience(0.1);
+    radio.close();
+  }
   audio.applyMix();
   soundButton.textContent = allowSound ? 'Sound: on' : 'Sound: off';
   soundButton.setAttribute('aria-pressed', String(allowSound));
