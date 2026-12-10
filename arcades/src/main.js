@@ -237,13 +237,25 @@ function onTalk(npc) {
   const actions = [];
   if (npc.id === 'neda' && qty(state, 'cigarette') > 0 && !state.flags.nedaTrade) {
     actions.push(control('Trade the cigarette', () => {
-      if (take(state, 'cigarette')) {
+      if (!state.flags.nedaTrade && document.body.dataset.paused!=='yes' && take(state, 'cigarette')) {
         state.flags.nedaTrade = true;
         state.photos.push('Neda’s photograph: a wall, a bicycle, and a light left on.');
         note(state, 'Neda traded a photograph for the cigarette.');
         persist();
         resume('The photograph is saved under Photos.');
       }
+    }));
+  }
+  const gifts=[
+    {npc:'ana',item:'flower',flag:'anaFlower',label:'Offer a flower',line:'Ana accepts the flower. A small kindness, without a debt.'},
+    {npc:'marko',item:'earplugs',flag:'markoEarplugs',label:'Offer earplugs',line:'Marko thanks you for thinking about hearing protection.'}
+  ];
+  for(const gift of gifts){
+    if(npc.id!==gift.npc||state.flags[gift.flag]||qty(state,gift.item)<1)continue;
+    if(gift.item==='flower'&&!state.flags['BL-SHOP'])continue;
+    actions.push(control(gift.label,()=>{
+      if(state.flags[gift.flag]||document.body.dataset.paused==='yes'||!take(state,gift.item))return;
+      state.flags[gift.flag]=true;note(state,gift.line);persist();hud();resume(gift.line);
     }));
   }
   if (npc.id === 'marko') actions.push(control('Open Frequency Control', () => startFrequency()));
