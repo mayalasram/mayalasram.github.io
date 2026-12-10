@@ -689,29 +689,30 @@ function openMap() {
   const board = document.createElement('canvas');
   board.width = 480;
   board.height = 200;
-  board.setAttribute('aria-hidden', 'true');
+  board.setAttribute('aria-label', 'Illustrated schematic Belgrade map. Choose a destination or use the buttons below.');
+  board.style.cssText = 'width:100%;height:auto;image-rendering:pixelated;cursor:pointer;display:block';
   const g = board.getContext('2d');
-  g.fillStyle = '#CDD0C7';
-  g.fillRect(0, 0, 480, 200);
-  g.fillStyle = '#778D9E';
-  g.fillRect(0, 0, 480, 26);
-  g.fillStyle = '#00C853';
-  g.fillRect(12, 8, 10, 10);
-  g.fillStyle = '#454B47';
-  g.font = '11px monospace';
-  g.fillText('open', 26, 17);
-  g.fillStyle = '#9BA19A';
-  g.fillRect(70, 8, 10, 10);
-  g.fillStyle = '#454B47';
-  g.fillText('under development', 84, 17);
-  for (const loc of content.world.locations) {
-    const x = (loc.x / 100) * 440 + 16;
-    const y = (loc.y / 100) * 150 + 36;
-    g.fillStyle = loc.status === 'playable' ? '#7EBB89' : '#9BA19A';
-    g.fillRect(x, y, 8, 8);
-    g.fillStyle = '#454B47';
-    g.fillText(loc.status === 'playable' ? loc.name : '', x + 12, y + 8);
+  g.imageSmoothingEnabled = false;
+  g.fillStyle = '#CDD0C7'; g.fillRect(0,0,480,200);
+  // Original schematic cartography, not a geographic survey.
+  g.fillStyle='#A8B99A';
+  for(const [x,y,w,h] of [[8,42,78,40],[118,50,32,22],[195,145,62,40],[365,32,85,30]]) g.fillRect(x,y,w,h);
+  g.strokeStyle='#7796A7'; g.lineWidth=19; g.lineJoin='round';
+  g.beginPath(); g.moveTo(0,29); g.lineTo(90,46); g.lineTo(155,29); g.lineTo(240,42); g.lineTo(480,24); g.stroke();
+  g.beginPath(); g.moveTo(155,29); g.lineTo(115,91); g.lineTo(145,133); g.lineTo(100,200); g.stroke();
+  g.strokeStyle='#F0EEE5'; g.lineWidth=4;
+  for(const [x,y,x2,y2] of [[22,105,440,105],[160,45,310,190],[230,65,455,165],[45,145,120,145],[135,92,210,92]]) {g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();}
+  g.lineWidth=1;
+  for(let y=55;y<185;y+=17) for(let x=170;x<460;x+=21) {
+    if((x+y)%5===0 || Math.abs(y-105)<9) continue;
+    g.fillStyle='#A4AAA2';g.fillRect(x,y,12,9);
+    g.fillStyle='#E1E2D9';g.fillRect(x,y,12,2);
+    g.fillStyle='#777D77';g.fillRect(x+3,y+4,2,3);g.fillRect(x+8,y+4,2,3);
   }
+  g.fillStyle='#354F5D';g.font='10px monospace';g.fillText('DANUBE',310,37);g.fillText('SAVA',75,110);
+  g.fillStyle='#454B47';g.fillText('NOVI BEOGRAD',8,166);g.fillText('BELGRADE',240,185);
+  g.fillStyle='#102416';g.fillRect(0,0,480,25);
+  g.fillStyle='#D9F3D5';g.font='11px monospace';g.fillText('WORLD MAP / SCHEMATIC',12,16);
   const gameDone = {
     trg: state.quests.shopping === 'done',
     dimm: state.flags['BL-FREQ'] === true,
@@ -745,11 +746,18 @@ function openMap() {
     const name = environmentState({ locked, mandatory, done, sideOpen });
     g.fillStyle = markerColor(name);
     g.fillRect(x, y, 8, 8);
+    if(loc.id===state.room){g.strokeStyle='#39FF14';g.lineWidth=2;g.strokeRect(x-3,y-3,14,14);g.lineWidth=1;}
     const badge = markerLabel(name, done, mandatory);
     g.fillStyle = '#454B47';
-    g.fillText(locked ? '' : `${loc.name} ${badge}`, x + 12, y + 8);
+    if(!locked){const label=loc.name+' '+badge;const tx=Math.min(x+12,478-g.measureText(label).width);g.fillStyle='#F0EEE5';g.fillRect(tx-1,y-2,g.measureText(label).width+2,12);g.fillStyle='#454B47';g.fillText(label,tx,y+8);}
   }
   const openPlaces = content.world.locations.filter((loc) => loc.status === 'playable');
+  board.addEventListener('click',event=>{
+    const rect=board.getBoundingClientRect();
+    const x=(event.clientX-rect.left)*board.width/rect.width,y=(event.clientY-rect.top)*board.height/rect.height;
+    const hit=openPlaces.map(loc=>({loc,d:Math.hypot(loc.x*4.4+20-x,loc.y*1.5+40-y)})).sort((a,b)=>a.d-b.d)[0];
+    if(hit && hit.d<18) travel(hit.loc.id);
+  });
   const later = content.world.locations.filter((loc) => loc.status !== 'playable');
   const buttons = openPlaces.map((loc) => control(loc.name, () => travel(loc.id)));
   const details = document.createElement('details');
