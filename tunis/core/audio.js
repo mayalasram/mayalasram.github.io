@@ -264,13 +264,14 @@ export function createAudio(getMix) {
       osc.start(now);
       osc.stop(now + profile.beat * 0.9);
       osc.onended = () => { osc.disconnect(); filter.disconnect(); amp.disconnect(); };
-      if (place === 'CHASE') {
+      if (place === 'CHASE' || place === 'GLT') {
+        const isChase = place === 'CHASE';
         const kick = ctx.createOscillator();
         const kickAmp = ctx.createGain();
         kick.type = 'sine';
-        kick.frequency.setValueAtTime(musicStep % 4 === 0 ? 105 : 72, now);
+        kick.frequency.setValueAtTime(musicStep % (isChase ? 4 : 2) === 0 ? 105 : 72, now);
         kick.frequency.exponentialRampToValueAtTime(42, now + 0.11);
-        kickAmp.gain.setValueAtTime(0.075, now);
+        kickAmp.gain.setValueAtTime(isChase ? 0.075 : 0.045, now);
         kickAmp.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
         kick.connect(kickAmp); kickAmp.connect(buses.music); kick.start(now); kick.stop(now + 0.14);
         if (musicStep % 4 === 2) {
@@ -279,7 +280,7 @@ export function createAudio(getMix) {
           for (let i = 0; i < samples.length; i += 1) samples[i] = (Math.random() * 2 - 1) * (1 - i / samples.length);
           const snare = ctx.createBufferSource(); snare.buffer = noise;
           const high = ctx.createBiquadFilter(); high.type = 'highpass'; high.frequency.value = 1400;
-          const snareAmp = ctx.createGain(); snareAmp.gain.setValueAtTime(0.035, now); snareAmp.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+          const snareAmp = ctx.createGain(); snareAmp.gain.setValueAtTime(isChase ? 0.035 : 0.024, now); snareAmp.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
           snare.connect(high); high.connect(snareAmp); snareAmp.connect(buses.music); snare.start(now); snare.stop(now + 0.06);
         }
       }
