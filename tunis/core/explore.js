@@ -188,6 +188,7 @@ export function mountDistrict(scene, district, state, hooks) {
   }
 
   function interact() {
+    if(scene.querySelector('.lcd-dialogue')) return;
     if (music && near(music, 42)) {
       say('A music note. The public page can open here. The street recording stays on the ambience bus.');
       if (hooks.openRadio) hooks.openRadio();
@@ -236,6 +237,7 @@ export function mountDistrict(scene, district, state, hooks) {
   }
 
   function useTool() {
+    if(scene.querySelector('.lcd-dialogue')) return;
     const character = state.character;
     if (character === 'Zoufri') {
       hooks.audio.shutter();
@@ -295,6 +297,7 @@ export function mountDistrict(scene, district, state, hooks) {
       line.click();
       return;
     }
+    if(line) return;
     const step = direction(event.key);
     if (step) {
       event.preventDefault();
