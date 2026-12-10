@@ -11,6 +11,7 @@ import { mountWorld } from './world.js';
 import { mountBoot } from '../../assets/gsb-boot.js';
 import { mountStage } from '../../shared/gameplay/stage.js';
 import { belgradeLevels } from '../../shared/gameplay/levels.js';
+import { openCommunity } from '../../shared/shell/community.js';
 import { bindPauseKey, configurePause, openPause as openShellPause } from '../../shared/shell/pause.js';
 import { BELGRADE_CAST } from '../../shared/characters/cast.js';
 import { mountCharacterSelect } from '../../shared/characters/select.js';
@@ -638,7 +639,7 @@ function enterWorld() {
     content,
     state,
     input,
-    active: () => mode === 'world',
+    active: () => mode === 'world' && !document.querySelector('dialog:modal'),
     visible: () => mode === 'world' || mode === 'talk' || mode === 'panel' || mode === 'shop' || mode === 'freq',
     onPickup,
     onTalk,
@@ -1243,6 +1244,10 @@ function begin(character, displayName) {
 }
 
 function bind() {
+  byId('leave-your-trace')?.addEventListener('click', () => {
+    input.clear();
+    openCommunity();
+  });
   input = createInput();
   audio = createAudio(() => {
     if (!state) {

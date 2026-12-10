@@ -52,8 +52,6 @@ async function boot(page, path, soundLabel) {
   await page.getByRole('button', { name: soundLabel }).click();
   await page.locator('button.gsb-play').waitFor({ state: 'visible', timeout: 8000 });
   await page.locator('button.gsb-play').click();
-  await page.locator('.cast-card').nth(0).click();
-  await page.locator('.cast-card').nth(1).click();
   return errors;
 }
 
