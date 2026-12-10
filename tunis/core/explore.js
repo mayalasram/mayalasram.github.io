@@ -211,6 +211,20 @@ export function mountDistrict(scene, district, state, hooks) {
       else say('Explore the cellar or return through the exit.');
       return;
     }
+    // An arcade doorway must remain usable even when street NPCs or props overlap it.
+    if (near(district.door, 48)) {
+      if (!district.game && !district.platform) {
+        say('The cabinet is covered. Another day.');
+        return;
+      }
+      if (talked || state.items.includes(district.item)) {
+        if (district.platform && hooks.launchPlatform) hooks.launchPlatform(district);
+        else hooks.launch(district);
+        return;
+      }
+      say(district.ally + ' is waiting.');
+      return;
+    }
     if (street.interact(player)) return;
     if (music && near(music, 42)) {
       say('A music note. The public page can open here. The street recording stays on the ambience bus.');
@@ -241,19 +255,6 @@ export function mountDistrict(scene, district, state, hooks) {
       next.addEventListener('click',()=>{panel.remove();held.clear();canvas.focus();});
       panel.append(name,portrait,body,next); scene.append(panel); next.focus();
       draw();
-      return;
-    }
-    if (near(district.door, 40)) {
-      if (!district.game && !district.platform) {
-        say('The cabinet is covered. Another day.');
-        return;
-      }
-      if (talked || state.items.includes(district.item)) {
-        if (district.platform && hooks.launchPlatform) hooks.launchPlatform(district);
-        else hooks.launch(district);
-        return;
-      }
-      say(district.ally + ' is waiting.');
       return;
     }
     say('Move closer to ' + district.ally + ' or the arcade door.');
