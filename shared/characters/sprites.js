@@ -5,21 +5,30 @@ const PALETTE = {
   vuk: { hair: '#101418', coat: '#778D9E', trim: '#D0D2CC', pants: '#2A3138', tool: 'camera' }
 };
 
+function npcLook(id) {
+  let hash = 0;
+  for (const c of id) hash = (Math.imul(hash,31)+c.charCodeAt(0))>>>0;
+  const coats = ['#A88964','#687F92','#92788A','#75866B','#B0A18B','#8A6255'];
+  return {hair:['#332720','#554237','#77736B'][hash%3],coat:coats[hash%coats.length],trim:'#D0D2CC',pants:'#454B47',tool:null};
+}
+
 export const POSES = [
   'idle', 'walk', 'run', 'jump', 'crouch', 'crawl', 'slide', 'climb',
   'fall', 'land', 'swim', 'cycle', 'push', 'pull', 'tool', 'hurt', 'win', 'talk', 'sit', 'dance'
 ];
 
-function paint(g, id, pose, frame, x, y, scale) {
-  const look = PALETTE[id] || PALETTE.Zoufri;
+function paint(g, id, pose, frame, x, y, scale, direction = 'front') {
+  const look = PALETTE[id] || (id.startsWith('npc:') ? npcLook(id) : PALETTE.Zoufri);
   const s = scale;
-  const bob = frame % 2;
+  const bob = [0,1,0,1][frame % 4];
+  const moving = pose === 'walk' || pose === 'run';
+  const swing = [0,1,0,-1][frame % 4];
   const fast = frame % 4;
   const px = (col, row, color, w = 1, h = 1) => {
     g.fillStyle = color;
     g.fillRect(Math.round(x + col * s), Math.round(y + row * s), Math.max(1, w * s), Math.max(1, h * s));
   };
-  let lift = 0;
+  let lift = moving ? -bob : 0;
   if (pose === 'jump' || pose === 'fall') lift = -2;
   if (pose === 'land') lift = 1;
   if (pose === 'sit') lift = 4;
@@ -33,15 +42,45 @@ function paint(g, id, pose, frame, x, y, scale) {
   } else {
     px(4, y0(1), look.hair, 8, 1);
   }
-  px(5, y0(2), '#F4F1EA', 6, 4);
-  px(6, y0(3), '#102416', 1, 1);
-  px(9, y0(3), '#102416', 1, 1);
+  const skin = id === 'Zoufri' ? '#C58D65' : id === 'Zoufreya' ? '#D5A27E' : '#E4BA99';
+  px(5, y0(2), skin, 6, 4);
+  px(5, y0(5), '#A97759', 6, 1);
+  if (id === 'nika') { px(3,y0(1),look.hair,2,5); px(10,y0(0),look.hair,3,4); px(4,y0(5),'#D0D2CC',1,1); }
+  if (id === 'vuk') { px(5,y0(0),look.hair,7,1); px(5,y0(5),'#58463B',6,1); }
+  if (id === 'Zoufreya') { px(3,y0(7),look.hair,2,3); px(11,y0(7),look.hair,2,3); px(11,y0(4),look.trim,1,1); }
+  if (id === 'Zoufri') { px(3,y0(1),look.hair,10,2); px(5,y0(0),look.hair,6,1); }
+  if (direction === 'back') {
+    px(5,y0(2),look.hair,6,4);
+  } else if (direction === 'side') {
+    px(9,y0(3),'#102416',1,1);
+    px(11,y0(4),skin,1,1);
+  } else {
+    px(6,y0(3),'#102416',1,1);
+    px(9,y0(3),'#102416',1,1);
+  }
   if (pose === 'talk') px(7, y0(4), '#C45B78', 2, 1);
   if (pose === 'hurt') px(6, y0(3), '#FF69B4', 4, 1);
   if (pose === 'win') px(6, y0(0), '#39FF14', 4, 1);
   const crouch = pose === 'crouch' || pose === 'crawl' || pose === 'slide' || pose === 'sit';
   px(4, y0(6), look.coat, 8, crouch ? 5 : 8);
   px(4, y0(6), look.trim, 8, 1);
+  px(4,y0(8),'#454B47',1,crouch?3:5);
+  px(11,y0(8),'#454B47',1,crouch?3:5);
+  px(7,y0(7),look.trim,1,crouch?3:6);
+  if (id === 'nika') { px(5,y0(9),'#527D5D',2,3); px(9,y0(9),'#527D5D',2,3); }
+  if (id === 'vuk') { px(5,y0(7),'#2A3138',1,5); px(9,y0(8),'#D0D2CC',2,1); }
+  if (id === 'Zoufreya') px(5,y0(7),look.trim,6,2);
+  if (id === 'Zoufri') { px(5,y0(9),'#60402C',2,3); px(9,y0(9),'#60402C',2,3); }
+  if (moving) {
+    px(2,y0(7+swing),look.coat,2,5);
+    px(2,y0(12+swing),skin,2,1);
+    px(12,y0(7-swing),look.coat,2,4);
+  }
+  if (direction === 'back') {
+    px(5,y0(7),look.coat,6,6);
+    px(6,y0(8),'#454B47',4,4);
+    px(7,y0(8),look.trim,2,1);
+  }
   if (pose === 'dance') px(2 + fast, y0(7), look.coat, 2, 4);
   if (pose === 'climb') px(3, y0(8), look.coat, 2, 4);
   if (pose === 'swim') px(2, y0(10), '#3D7A8C', 12, 2);
@@ -55,13 +94,17 @@ function paint(g, id, pose, frame, x, y, scale) {
   if (!crouch && pose !== 'cycle' && pose !== 'swim') {
     px(5 - stride, y0(14 + leg), look.pants, 2, pose === 'jump' ? 4 : 6);
     px(9 + stride, y0(14 + (1 - leg)), look.pants, 2, pose === 'jump' ? 4 : 6);
+    const shoe = pose === 'jump' ? 18 : 20;
+    px(4-stride,y0(shoe+leg),'#252B29',3,1);
+    px(9+stride,y0(shoe+1-leg),'#252B29',3,1);
+    px(5-stride,y0(shoe+leg),look.trim,1,1);
   }
   if (pose === 'crawl') px(3, y0(12), look.pants, 10, 2);
   if (pose === 'slide') px(2, y0(12), look.pants, 12, 2);
   if (look.tool === 'radio') {
     px(12, y0(7), '#102416', 3, 4);
     if (pose === 'tool') px(13, y0(6), '#39FF14', 1, 1);
-  } else {
+  } else if (look.tool === 'camera') {
     px(12, y0(8), '#454B47', 4, 3);
     if (pose === 'tool') px(15, y0(8), '#F4F1EA', 1, 1);
   }
@@ -73,6 +116,7 @@ export function createActor(id) {
   let pose = 'idle';
   let frame = 0;
   let time = 0;
+  let direction = 'front';
   return {
     id,
     set(next) {
@@ -82,16 +126,18 @@ export function createActor(id) {
       time = 0;
     },
     pose() { return pose; },
+    face(x,y) { if (Math.abs(x)>Math.abs(y)) direction='side'; else if (y) direction=y<0?'back':'front'; },
     step(dt) {
-      time += dt;
+      if (!Number.isFinite(dt) || dt <= 0) return;
+      time += Math.min(dt,0.25);
       const rate = pose === 'run' || pose === 'dance' ? 0.09 : 0.16;
-      if (time >= rate) {
-        time = 0;
+      while (time >= rate) {
+        time -= rate;
         frame = (frame + 1) % 4;
       }
     },
     draw(g, x, y, scale = 1) {
-      paint(g, id, pose, frame, x, y, scale);
+      paint(g, id, pose, frame, x, y, scale, direction);
     }
   };
 }
