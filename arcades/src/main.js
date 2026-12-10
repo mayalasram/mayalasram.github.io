@@ -845,6 +845,8 @@ function openSettings() {
   }
   host.append(control(state.settings.mute ? 'Unmute' : 'Mute', () => {
     state.settings.mute = !state.settings.mute;
+    allowSound = !state.settings.mute;
+    if (allowSound) audio.unlock();
     audio.apply();
     persist();
     openSettings();
@@ -968,9 +970,9 @@ function bind() {
         sfx: state.settings.sfx
       },
       mute: {
-        music: state.settings.mute,
-        ambience: state.settings.mute,
-        sfx: state.settings.mute
+        music: !allowSound || state.settings.mute,
+        ambience: !allowSound || state.settings.mute,
+        sfx: !allowSound || state.settings.mute
       }
     };
   });
@@ -1035,7 +1037,11 @@ async function boot() {
       state.maxHearts = content.balance.maxHearts;
       return Boolean(content.scenes && Object.keys(content.scenes).length > 0 && state.maxHearts > 0);
     },
-    onPlay() {
+    onPlay({ sound }) {
+      allowSound = Boolean(sound);
+      state.settings.mute = !allowSound;
+      audio.apply();
+      if (allowSound) audio.unlock();
       showMenu();
     }
   });

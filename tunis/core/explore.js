@@ -35,6 +35,10 @@ export function mountDistrict(scene, district, state, hooks) {
   const player = { x: district.spawn.x, y: district.spawn.y };
   let facing = 1;
   let steps = 0;
+  const held = new Map();
+  let raf = 0, last = 0, disposed = false;
+  let vx = 0, vy = 0;
+  const npcActor = createActor(state.character === 'Zoufri' ? 'Zoufreya' : 'Zoufri');
   let posed = 'idle';
   const actor = createActor(state.character);
   const music = district.id === 'T01' ? { x: 168, y: 128 } : null;
@@ -85,8 +89,7 @@ export function mountDistrict(scene, district, state, hooks) {
       gfx.strokeStyle = dark;
       gfx.strokeRect(district.kiosk.x, district.kiosk.y, district.kiosk.w, district.kiosk.h);
     }
-    gfx.fillStyle = '#697b70';
-    gfx.fillRect(district.npc.x, district.npc.y, 12, 16);
+    npcActor.draw(gfx, district.npc.x - 2, district.npc.y - 6, 1);
     gfx.fillStyle = dark;
     gfx.font = '10px monospace';
     gfx.fillText(district.ally, district.npc.x - 8, district.npc.y - 4);
@@ -97,10 +100,11 @@ export function mountDistrict(scene, district, state, hooks) {
     if (district.game) neon(gfx, district.door.x - 2, district.door.y - 2, 22, 28);
     else contour(gfx, district.door.x - 2, district.door.y - 2, 22, 28);
     actor.set(posed);
-    actor.draw(gfx, player.x - 2, player.y - 6, 1);
-    gfx.strokeStyle = '#39FF14';
-    gfx.strokeRect(player.x - 3, player.y - 7, 18, 26);
-    posed = 'idle';
+    gfx.save();
+    gfx.translate(Math.round(player.x + 6), Math.round(player.y - 6));
+    gfx.scale(facing, 1);
+    actor.draw(gfx, -8, 0, 1);
+    gfx.restore();
     if (talked) heart(gfx, district.npc.x + 14, district.npc.y - 2, 1);
     if (near(district.npc, 52)) speechBubble(gfx, district.npc.x - 8, district.npc.y - 28, '…');
     if (music) {
@@ -133,8 +137,6 @@ export function mountDistrict(scene, district, state, hooks) {
     if (canStand(player.x, player.y + dy)) player.y += dy;
     steps += 1;
     posed = 'walk';
-    actor.step(0.2);
-    draw();
     hint();
   }
 
@@ -221,7 +223,7 @@ export function mountDistrict(scene, district, state, hooks) {
     const step = direction(event.key);
     if (step) {
       event.preventDefault();
-      move(step[0] * 12, step[1] * 12);
+      held.set(event.code || event.key, step);
       return;
     }
     if (event.repeat) return;
@@ -242,7 +244,29 @@ export function mountDistrict(scene, district, state, hooks) {
     }
   }
 
+  function release(event) { held.delete(event.code || event.key); }
+  function clearHeld() { held.clear(); vx = vy = 0; }
+  function frame(now) {
+    if (disposed) return;
+    const dt = Math.min(0.033, last ? (now-last)/1000 : 0); last = now;
+    let x = 0, y = 0;
+    for (const d of held.values()) { x += d[0]; y += d[1]; }
+    const length = Math.hypot(x,y) || 1;
+    const blocked = document.hidden || !!scene.querySelector('.lcd-dialogue') || typingTarget({target:document.activeElement});
+    if (blocked) clearHeld();
+    const blend = 1-Math.exp(-18*dt);
+    vx += ((blocked ? 0 : x/length*85)-vx)*blend;
+    vy += ((blocked ? 0 : y/length*85)-vy)*blend;
+    posed = 'idle';
+    if (Math.hypot(vx,vy)>0.5) move(vx*dt,vy*dt);
+    actor.set(posed); actor.step(dt); npcActor.step(dt); draw();
+    raf = requestAnimationFrame(frame);
+  }
   window.addEventListener('keydown', onKey, true);
+  window.addEventListener('keyup', release, true);
+  window.addEventListener('blur', clearHeld);
+  document.addEventListener('visibilitychange', clearHeld);
+  raf = requestAnimationFrame(frame);
   draw();
   hint();
   canvas.focus();
@@ -253,5 +277,5 @@ export function mountDistrict(scene, district, state, hooks) {
     });
   }
 
-  return () => window.removeEventListener('keydown', onKey, true);
+  return () => { disposed = true; cancelAnimationFrame(raf); clearHeld(); window.removeEventListener('keydown', onKey, true); window.removeEventListener('keyup', release, true); window.removeEventListener('blur', clearHeld); document.removeEventListener('visibilitychange', clearHeld); };
 }

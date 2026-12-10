@@ -27,7 +27,7 @@ let cleanup = () => {};
 let armedReset = false;
 let allowSound = false;
 
-const audio = createAudio(() => state.audio);
+const audio = createAudio(() => ({ ...state.audio, mute: Object.fromEntries(['music','ambience','sfx'].map(bus => [bus, !allowSound || state.audio.mute[bus]])) }));
 
 function save() {
   writeState(state);
@@ -233,15 +233,14 @@ function bindMix() {
   }
 }
 
-const soundButton = el('button', 'Sound: on', nav);
+const soundButton = el('button', 'Sound: off', nav);
 soundButton.type = 'button';
 soundButton.addEventListener('click', () => {
-  const silent = state.audio.mute.music && state.audio.mute.ambience && state.audio.mute.sfx;
-  for (const bus of ['music', 'ambience', 'sfx']) state.audio.mute[bus] = !silent;
-  save();
+  allowSound = !allowSound;
+  if (allowSound) audio.unlock();
   audio.applyMix();
-  bindMix();
-  soundButton.textContent = silent ? 'Sound: on' : 'Sound: off';
+  soundButton.textContent = allowSound ? 'Sound: on' : 'Sound: off';
+  soundButton.setAttribute('aria-pressed', String(allowSound));
 });
 
 const mapButton = el('button', 'World map', nav);
@@ -319,6 +318,10 @@ function showWelcome() {
     },
     onPlay({ sound }) {
       allowSound = Boolean(sound);
+      soundButton.textContent = allowSound ? 'Sound: on' : 'Sound: off';
+      soundButton.setAttribute('aria-pressed', String(allowSound));
+      if (allowSound) audio.unlock();
+      audio.applyMix();
       host.remove();
       showSelect();
     }
