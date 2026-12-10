@@ -1,12 +1,19 @@
 import { publishClimate, sampleClimate } from '../../shared/render/climate.js';
 import { blitPlate, paintFront, paintWeather } from '../../shared/render/plates.js';
 import { paintTunisPlate } from '../../shared/render/tunis-art.js';
+import { paintMarsaFront, paintMarsaPlate } from '../../shared/render/pilots.js';
 
 publishClimate();
 
 /** Cached district plate, then cheap sky, weather, and wind. Gameplay blocks are drawn by explore.js. */
 export function paintDistrict(g, district, time) {
   const climate = sampleClimate(time, district.id, 'tunis');
+  if (district.id === 'LMS') {
+    blitPlate(g, 'tunis:LMS:pilot-afternoon', (pg) => paintMarsaPlate(pg));
+    g.canvas.dataset.climate = 'afternoon:clear';
+    g.canvas.dataset.pilot = 'la-marsa';
+    return;
+  }
   blitPlate(g, `tunis:${district.id}:${climate.time}`, (pg) => paintTunisPlate(pg, district.id, climate.time));
   const sway = climate.reduced ? 0 : Math.round(Math.sin(time / 500) * (climate.weather === 'wind' ? 3 : 1));
   if (district.id === 'LMS' || district.id === 'SBS') {
@@ -31,6 +38,10 @@ export function paintDistrict(g, district, time) {
 }
 
 export function paintDistrictFront(g, district, time) {
+  if (district.id === 'LMS') {
+    paintMarsaFront(g, time, sampleClimate(time, district.id, 'tunis').reduced);
+    return;
+  }
   const climate = sampleClimate(time, district.id, 'tunis');
   paintWeather(g, climate, time);
   paintFront(g, climate, time);

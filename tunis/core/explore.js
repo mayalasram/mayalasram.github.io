@@ -192,6 +192,7 @@ export function mountDistrict(scene, district, state, hooks) {
     if (canStand(player.x, player.y + dy)) player.y += dy;
     steps += 1;
     posed = 'walk';
+    if (district.id === 'LMS' && hooks.audio && hooks.audio.step && Math.hypot(dx, dy) > 0.4) hooks.audio.step();
     hint();
   }
 
@@ -379,7 +380,7 @@ export function mountDistrict(scene, district, state, hooks) {
     npcActor.set(near(district.npc,36) ? 'talk' : 'idle');
     npcActor.step(dt); draw();
     paintDistrictFront(gfx, district, now);
-    if (hooks.audio) syncWeatherBed(hooks.audio, sampleClimate(now, district.id, 'tunis'), !hooks.allowSound || hooks.allowSound());
+    if (hooks.audio && district.id !== 'LMS') syncWeatherBed(hooks.audio, sampleClimate(now, district.id, 'tunis'), !hooks.allowSound || hooks.allowSound());
     raf = requestAnimationFrame(frame);
   }
   window.addEventListener('keydown', onKey, true);

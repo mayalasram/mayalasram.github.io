@@ -6,6 +6,7 @@ import { createBelgradeStreet } from './street-life.js';
 import { publishClimate, sampleClimate } from '../../shared/render/climate.js';
 import { blitPlate, paintFront, paintWeather } from '../../shared/render/plates.js';
 import { paintBelgradePlate } from '../../shared/render/belgrade-art.js';
+import { paintNoviFront, paintNoviPlate } from '../../shared/render/pilots.js';
 import { syncWeatherBed } from '../../shared/render/weather-bed.js';
 
 const GRAIN = Array.from({ length: 70 }, (_, i) => [(i * 97) % 480, (i * 53) % 256, (i * 17) % 5]);
@@ -63,6 +64,7 @@ export function mountWorld(opts) {
     vx += (intent.x / norm * speed - vx) * blend;
     vy += (intent.y / norm * speed - vy) * blend;
     if (intent.x || intent.y) { actor.face(intent.x,intent.y); facing = intent.x < 0 ? -1 : 1; }
+    if (opts.state.room === 'novi' && opts.audio && opts.audio.splash && Math.hypot(vx, vy) > 28) opts.audio.splash();
     const nx = Math.max(12, Math.min(468, px + vx * dt));
     const ny = Math.max(20, Math.min(246, py + vy * dt));
     if (!blocked(scene(), nx, py)) px = nx; else vx = 0;
@@ -147,10 +149,14 @@ export function mountWorld(opts) {
   function drawTiles() {
     const rows = scene().rows;
     const room = opts.state.room;
-    const climate = sampleClimate(performance.now(), room, 'belgrade');
-    blitPlate(g, `belgrade:${room}:${climate.time}:${rows.length}`, (pg) => paintBelgradePlate(pg, room, rows, climate.time));
+    const climate = room === 'novi'
+      ? { time: 'night', next: 'night', blend: 0, weather: 'rain', reduced: sampleClimate(performance.now(), room, 'belgrade').reduced, seed: 1, place: room, world: 'belgrade' }
+      : sampleClimate(performance.now(), room, 'belgrade');
+    if (room === 'novi') blitPlate(g, 'belgrade:novi:night-rain', (pg) => paintNoviPlate(pg));
+    else blitPlate(g, `belgrade:${room}:${climate.time}:${rows.length}`, (pg) => paintBelgradePlate(pg, room, rows, climate.time));
     canvas.dataset.climate = climate.time + ':' + climate.weather;
-    if (opts.audio) syncWeatherBed(opts.audio, climate, !opts.allowSound || opts.allowSound());
+    canvas.dataset.pilot = room === 'novi' ? 'novi-beograd' : '';
+    if (opts.audio && room !== 'novi') syncWeatherBed(opts.audio, climate, !opts.allowSound || opts.allowSound());
   }
 
   function marker(x, y, kind) {
@@ -231,8 +237,14 @@ export function mountWorld(opts) {
     actor.draw(g,-12,0,1.5);
     g.restore();
     const climate = sampleClimate(performance.now(), opts.state.room, 'belgrade');
-    paintWeather(g, climate, performance.now());
-    paintFront(g, climate, performance.now());
+    if (opts.state.room === 'novi') {
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      paintNoviFront(g, performance.now(), reduced);
+    }
+    else {
+      paintWeather(g, climate, performance.now());
+      paintFront(g, climate, performance.now());
+    }
     const cueNpc = nearest(visibleNpcs(), 64);
     const cueDoor = nearest(scene().exits.map((door) => ({ ...door, x: door.x + door.w / 2, y: door.y + door.h / 2 })), 40);
     const inDoor = scene().exits.some((door) => door.action !== 'crouch' && px > door.x - 12 && px < door.x + door.w + 12 && py > door.y - 12 && py < door.y + door.h + 12);
