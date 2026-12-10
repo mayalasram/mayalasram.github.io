@@ -27,6 +27,9 @@ export function createStreet({ district, state, hooks, scene }) {
   ].map((body) => ({ ...body, actor: actor(body.id), talk: 0 }));
   const bus = { x: (rand % 80), y: 108 };
   const here = HAMMA_STREETS.has(district.id);
+  const petiteSicile = district.id === 'GLT';
+  const rambo = petiteSicile ? { x: 112, y: 146, actor: actor('npc:rambo') } : null;
+  const borhen = petiteSicile ? { x: 142, y: 146, actor: actor('npc:borhen') } : null;
   const hamma = here ? { x: 168, y: 150, vx: 18, mode: 'wander', laps: 0, actor: actor('npc:hamma') } : null;
   const officer = here ? { x: 24, y: 118, vx: 22, actor: actor('npc:officer') } : null;
   const bike = { x: district.kiosk ? district.kiosk.x + 28 : 110, y: 158, shown: false };
@@ -38,6 +41,7 @@ export function createStreet({ district, state, hooks, scene }) {
       district: district.id,
       hamma: hamma ? { x: Math.round(hamma.x), y: hamma.y, pose: hamma.actor.pose(), mode: hamma.mode } : null,
       officer: officer ? { x: Math.round(officer.x), y: officer.y, pose: officer.actor.pose() } : null,
+      duo: petiteSicile ? { rambo: [rambo.x, rambo.y], borhen: [borhen.x, borhen.y] } : null,
       crowd: crowd.length,
       quests: { ...bag.quests },
       met: bag.met,
@@ -108,21 +112,23 @@ export function createStreet({ district, state, hooks, scene }) {
     panel.querySelector('button').focus();
   }
 
-  function startChase() {
+  function startChase(kind = 'hamma') {
     chase = freshChase();
+    const duoRun = kind === 'duo';
     bag.helped += 1;
-    openQuest(bag, 'run');
-    remember(bag, district.id + ':help');
+    openQuest(bag, duoRun ? 'duo-run' : 'run');
+    remember(bag, district.id + (duoRun ? ':duo-help' : ':help'));
+    if (hooks.audio && hooks.audio.startMusic) hooks.audio.startMusic('CHASE');
     save();
     panel = document.createElement('div');
     panel.className = 'lcd-dialogue street-hold';
     panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-label', 'Run, Hamma, Run');
+    panel.setAttribute('aria-label', duoRun ? 'Save the Drums' : 'Run, Hamma, Run');
     const name = document.createElement('p');
     name.className = 'lcd-name';
-    name.textContent = 'Run, Hamma, Run!';
+    name.textContent = duoRun ? 'SAVE THE DRUMS!' : 'RUN, HAMMA, RUN!';
     const body = document.createElement('p');
-    body.textContent = 'A paper permit icon follows. Reach the green kiosk. This is a cartoon street, not a real chase.';
+    body.textContent = duoRun ? 'Keep RAMBO and BORHEN ahead of the patrol and get their snare and darbuka to the safe courtyard. Hold RIGHT to sprint; LEFT to pace yourself. This is a playful arcade chase.' : 'Keep Hamma ahead of the cartoon patrol and reach the green kiosk. Hold RIGHT to sprint; LEFT to pace yourself. This is a playful arcade chase.';
     const lane = document.createElement('canvas');
     lane.width = 320;
     lane.height = 96;
@@ -161,9 +167,10 @@ export function createStreet({ district, state, hooks, scene }) {
       const runner = createActor(state.character || 'Zoufri');
       runner.set('run');
       runner.draw(g, chase.playerX, 36, 1);
-      const lead = createActor('npc:hamma');
+      const lead = createActor(duoRun ? 'npc:rambo' : 'npc:hamma');
       lead.set('run');
       lead.draw(g, chase.hammaX, 28, 1);
+      if (duoRun) { const friend = createActor('npc:borhen'); friend.set('run'); friend.draw(g, chase.hammaX - 12, 42, 1); g.fillStyle='#C45B78'; g.fillRect(chase.hammaX+3,58,7,5); g.fillStyle='#D0D2CC'; g.fillRect(chase.hammaX-13,61,8,3); }
       const paper = createActor('npc:officer');
       paper.set('walk');
       paper.draw(g, chase.officerX, 40, 1);
@@ -176,20 +183,22 @@ export function createStreet({ district, state, hooks, scene }) {
   }
 
   function finishChase(won) {
+    const duoRun = district.id === 'GLT' && bag.quests['duo-run'] === 'open';
     closePanel();
+    if (hooks.audio && hooks.audio.startMusic) hooks.audio.startMusic(district.id);
     if (won) {
-      finishQuest(bag, 'run');
+      finishQuest(bag, duoRun ? 'duo-run' : 'run');
       if (bag.met >= 1) finishQuest(bag, 'again');
       openQuest(bag, 'bike');
       bike.shown = true;
       remember(bag, district.id + ':chase-win');
       save();
       if (hooks.audio && hooks.audio.blip) hooks.audio.blip();
-      say('The kiosk bell rings. The paper icon was a cafe card. Hamma bows.');
+      say(duoRun ? 'The drums are safe! RAMBO and BORHEN set down the kit, then play a victory rhythm for the whole street.' : 'The kiosk bell rings. The paper icon was a cafe card. Hamma bows.');
     } else {
       remember(bag, district.id + ':chase-card');
       save();
-      say('The paper icon catches up. It was a loyalty card. Everyone laughs. Nobody is in trouble.');
+      say(duoRun ? 'The patrol catches up with the drum cases. Nothing is confiscated in this cartoon world; try the route again and keep the duo together.' : 'The paper icon catches up. It was a loyalty card. Everyone laughs. Nobody is in trouble.');
     }
   }
 
@@ -373,6 +382,15 @@ export function createStreet({ district, state, hooks, scene }) {
       gfx.font = 'bold 11px monospace';
       gfx.fillText('!', bike.x + 12, bike.y - 16);
     }
+    if (petiteSicile) {
+      rambo.actor.set('idle'); borhen.actor.set('idle');
+      rambo.actor.draw(gfx, rambo.x, rambo.y - 8, 1);
+      borhen.actor.draw(gfx, borhen.x, borhen.y - 8, 1);
+      gfx.fillStyle='#D0D2CC'; gfx.fillRect(rambo.x+3, rambo.y+10, 13, 4);
+      gfx.fillStyle='#C45B78'; gfx.fillRect(borhen.x+2, borhen.y+9, 12, 5);
+      gfx.fillStyle='#102416'; gfx.font='9px monospace'; gfx.fillText('RAMBO', rambo.x-3, rambo.y-12); gfx.fillText('BORHEN', borhen.x-5, borhen.y-12);
+      gfx.fillStyle='#42A5FF'; gfx.font='bold 12px monospace'; gfx.fillText('!', borhen.x+14, borhen.y-18);
+    }
     if (hamma) {
       gfx.fillStyle = 'rgba(16,36,22,0.18)';
       gfx.fillRect(hamma.x, hamma.y + 14, 14, 3);
@@ -394,6 +412,7 @@ export function createStreet({ district, state, hooks, scene }) {
 
   function hint(player) {
     if (chase) return 'Left and Right reach the green kiosk.';
+    if (petiteSicile && (near(player, rambo, 38) || near(player, borhen, 38))) return 'Blue !: Space to help RAMBO & BORHEN save their drums.';
     if (hamma && near(player, hamma, 36)) {
       return bag.hint ? 'Space: talk to Hamma. The blue mark is optional.' : 'Blue ! is optional. Space talks to Hamma.';
     }
@@ -405,6 +424,14 @@ export function createStreet({ district, state, hooks, scene }) {
 
   function interact(player) {
     if (scene.querySelector('.lcd-dialogue')) return true;
+    if (petiteSicile && (near(player, rambo, 38) || near(player, borhen, 38))) {
+      openPanel('RAMBO & BORHEN', 'The patrol says their street performance is blocking the pavement. RAMBO plays the darbuka; BORHEN carries the snare. They need help getting the instruments safely to the courtyard before the patrol reaches them.', [
+        { label: 'Help them escape with the drums', run: () => startChase('duo') },
+        { label: 'Ask them to play first', run() { if (hooks.audio && hooks.audio.blip) hooks.audio.blip(); say('Dum tek tek — RAMBO and BORHEN trade a quick rhythm.'); } },
+        { label: 'Keep exploring', run() { say('The rhythm follows you down Petite Sicile.'); } }
+      ]);
+      return true;
+    }
     if (hamma && near(player, hamma, 36)) {
       hamma.mode = 'talk';
       hammaTalk();
