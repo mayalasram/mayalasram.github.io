@@ -124,10 +124,16 @@ try {
   record('reached Ana', person.dist < 36, JSON.stringify(person));
   await page.keyboard.press('Enter');
   await page.locator('#talk').waitFor({ state: 'visible' });
-  const beforeOutsideClick = await page.locator('#talk p:not(.lcd-name)').textContent();
-  await page.locator('#screen').click({ position: { x: 20, y: 20 } });
-  const afterOutsideClick = await page.locator('#talk p:not(.lcd-name)').textContent();
-  record('click outside dialogue cannot control the street', await page.locator('#talk').isVisible() && beforeOutsideClick === afterOutsideClick, afterOutsideClick.slice(0, 100));
+  const screen = page.locator('#screen');
+  await screen.evaluate((canvas) => {
+    canvas.addEventListener('pointerdown', () => {
+      canvas.dataset.auditOutsidePointer = 'received';
+    }, { once: true });
+  });
+  await screen.click({ position: { x: 20, y: 20 } });
+  record('click outside dialogue cannot control the street',
+    await page.locator('#talk').isVisible() && await screen.getAttribute('data-audit-outside-pointer') === null,
+    'dialogue stays open and the street receives no pointerdown');
   await page.waitForFunction(() => /Hi!/.test(document.querySelector('#talk p:not(.lcd-name)')?.textContent || ''));
   const talk = await page.locator('#talk').textContent();
   record('enter talks to Ana', /Ana/i.test(talk) && /Hi!/.test(talk), talk.slice(0, 160));

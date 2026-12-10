@@ -66,12 +66,12 @@ async function chooseCharacter(page, index, name, method = 'keyboard') {
 async function walkToward(page, read) {
   for (let i = 0; i < 50; i += 1) {
     const gap = await page.evaluate(read);
-    if (gap.dist < 30) return gap;
+    if (gap.dist < 20) return gap;
     const key = Math.abs(gap.dx) > Math.abs(gap.dy)
       ? (gap.dx > 0 ? 'ArrowRight' : 'ArrowLeft')
       : (gap.dy > 0 ? 'ArrowDown' : 'ArrowUp');
     await page.keyboard.down(key);
-    await page.waitForTimeout(180);
+    await page.waitForTimeout(120);
     await page.keyboard.up(key);
   }
   return page.evaluate(read);
@@ -110,8 +110,18 @@ try {
   });
   record('tunis reached hamma', reached.dist < 36, JSON.stringify(reached));
   await desktop.keyboard.press('Space');
-  await desktop.locator('#scene canvas').click({ position: { x: 12, y: 12 } });
-  record('Tunis click outside Hamma dialogue is blocked', await desktop.locator('#scene .lcd-dialogue').isVisible(), 'dialogue remains open');
+  const dialogue = desktop.locator('#scene .lcd-dialogue');
+  await dialogue.waitFor({ state: 'visible' });
+  const streetCanvas = desktop.locator('#scene canvas[data-x]');
+  await streetCanvas.evaluate((canvas) => {
+    canvas.addEventListener('pointerdown', () => {
+      canvas.dataset.auditOutsidePointer = 'received';
+    }, { once: true });
+  });
+  await streetCanvas.click({ position: { x: 12, y: 12 } });
+  record('Tunis click outside Hamma dialogue is blocked',
+    await dialogue.isVisible() && await streetCanvas.getAttribute('data-audit-outside-pointer') === null,
+    'dialogue stays open and the street receives no pointerdown');
   await desktop.getByRole('button', { name: 'Ask what happened' }).click();
   const asked = await desktop.evaluate(() => document.querySelector('#scene p').textContent);
   record('tunis ask dialogue', /cafe card/i.test(asked), asked);
@@ -165,7 +175,10 @@ try {
   });
   record('belgrade reached miki', miki.dist < 40, JSON.stringify(miki));
   await tablet.keyboard.press('Space');
-  await tablet.locator('#talk').getByText(/not yet approved/i).waitFor();
+  await tablet.locator('#talk').getByText(/not yet approved/i).waitFor({ timeout: 5000 }).catch(async (error) => {
+    console.error(await tablet.locator('#status').textContent(), await tablet.locator('#talk').textContent());
+    throw error;
+  });
   const provisional = await tablet.locator('#talk').textContent();
   record('miki dialogue is provisional', /not yet approved/i.test(provisional), provisional.slice(0, 180));
   await tablet.getByRole('button', { name: 'Keep walking' }).click();

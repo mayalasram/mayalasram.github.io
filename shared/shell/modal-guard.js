@@ -1,11 +1,12 @@
 const MODAL_SELECTORS = [
+  'dialog:modal',
+  '#shell-pause:not([hidden])',
   '.gsb-boot:not([hidden])',
   '.cast-select-overlay',
   '#talk:not([hidden])',
   '.lcd-dialogue:not([hidden])',
   '#panel:not(:empty)',
-  '#mix[open]',
-  '#shell-pause:not([hidden])'
+  '#mix[open]'
 ];
 
 function activeModal() {
