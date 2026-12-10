@@ -439,6 +439,32 @@ try {
   const flags = await frequency.evaluate(() => JSON.parse(localStorage.getItem('girvinia.belgrade.v1')).flags);
   record('Frequency Control keyboard victory is saved', flags['BL-FREQ'] === true);
   await frequency.close();
+
+  for (const [id, done] of [
+    ['nika', ['equipment', 'microphones', 'room-tone', 'noise-check']],
+    ['vuk', ['equipment', 'camera', 'exposure', 'focus']]
+  ]) {
+    const studio = await browser.newPage({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    await studio.addInitScript(({ id, done }) => {
+      localStorage.setItem('girvinia.belgrade.v1', JSON.stringify({
+        schema: 1, character: id, room: 'studio-reception', px: 240, py: 153,
+        studio: { version: 1, id, done, line: 0, finished: false }
+      }));
+    }, { id, done });
+    await studio.goto(base + '/arcades/index.html');
+    await studio.getByRole('button', { name: 'SOUND OFF', exact: true }).tap();
+    await studio.locator('.gsb-play').tap();
+    await studio.getByRole('button', { name: /Continue as/ }).tap();
+    await studio.getByRole('button', { name: 'Interact', exact: true }).tap();
+    const next = studio.getByRole('button', { name: 'Next line', exact: true });
+    await next.waitFor();
+    for (let line = 0; line < 22 && await next.isVisible(); line += 1) await next.tap();
+    await studio.getByRole('button', { name: 'Stay professional', exact: true }).tap();
+    const saved = await studio.evaluate(() => JSON.parse(localStorage.getItem('girvinia.belgrade.v1')));
+    record('studio call ending accepts and saves a touch choice for ' + id,
+      saved.studio.choice === 'professional' && saved.quests.studio === 'done');
+    await studio.close();
+  }
 } finally {
   await browser.close();
   server.close();
