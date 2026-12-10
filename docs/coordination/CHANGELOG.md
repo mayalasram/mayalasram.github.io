@@ -1,5 +1,9 @@
 # Coordination changelog
 
+## 10 December 2026 — shared onboarding and modal input safety
+
+Both Love Tunis and Love Belgrade now use the same full-screen character selector with explicit character selection followed by display-name confirmation. Arrow keys move between characters; Space/Enter selects the focused card; mouse clicks select cards; the name is entered and separately confirmed. The welcome screen always requires an explicit SOUND ON or SOUND OFF choice; the old Skip button no longer silently selected sound on. The shared boot adds the same full-screen welcome class to both games so their intro layout is consistent. A shared modal pointer guard blocks clicks outside the active welcome, character selector, dialogue, pause, settings, or menu panel. Both game entry points install and clean up the guard. Browser audit scripts were updated to exercise keyboard and mouse selection and outside-click shielding. Automated browser execution is pending; do not treat these source changes as browser-verified until the new audit run passes.
+
 ## 10 December 2026 — map exit
 
 Love Belgrade drew the city map in the panel under the still-visible street. Opening the map now hides the street canvas and listens for Space and Enter on the window, so the selected place opens even when the game canvas had focus. Standing in a doorway uses the door before a nearby conversation. Headless Chromium: Space at the Trg city-map door showed only the schematic, Enter returned to Trg Republike, Enter opened Ana’s line, and Space continued it. In Love Tunis, Space entered Gammarth, Space opened a conversation, and M returned to the world map with a single canvas. `shared/gameplay/platform.js` and `arcades/src/save.js` were not edited.
