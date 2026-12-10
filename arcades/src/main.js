@@ -74,7 +74,7 @@ function hud() {
   const slots = byId('slots');
   slots.replaceChildren();
   state.items.slice(0, content.balance.quickSlots).forEach((item) => {
-    const slot=control(itemName(item.id)+' ×'+item.qty,()=>useItem(item.id));
+    const slot=control(itemName(item.id)+' ×'+item.qty,()=>{if(mode==='world')useItem(item.id);});
     slot.prepend(itemIcon(item.id));slots.append(slot);
   });
   const tool = person ? person.tool : 'tool';
@@ -149,7 +149,8 @@ function paragraphs(lines) {
 
 function useItem(id) {
   const def = content.items[id];
-  if (!def) return;
+  if (!def || qty(state,id)<1) return;
+  if(document.body.dataset.paused==='yes') return;
   if (def.use === 'heal') {
     if (state.hearts >= state.maxHearts) {
       say('Hearts are already full.');
@@ -851,6 +852,8 @@ function openInventory() {
     const desc=document.createElement('small');desc.textContent=content.items[item.id]?.note||'';
     card.append(itemIcon(item.id),label,desc);
     if(index<content.balance.quickSlots){const quick=document.createElement('small');quick.textContent='QUICK '+(index+1);card.append(quick);}
+    const action=control(content.items[item.id]?.use==='heal'?'Use':'Inspect',()=>{useItem(item.id);if(content.items[item.id]?.use==='heal')openInventory();});
+    card.append(action);
     grid.append(card);
   });
   panel('Inventory',state.items.length?[grid]:paragraphs(lines),[...potion,...drops]);
