@@ -40,7 +40,7 @@ export function mountOverview(canvas, { theme, places, landmarks = [], startId, 
       const forward = x * dx + y * dy;
       if (forward <= 0) return;
       const sideways = Math.abs(x * dy - y * dx);
-      const cost = Math.hypot(x, y) + sideways * 1.8;
+      const cost = Math.hypot(x, y) + sideways * 0.8;
       if (cost < score) { best = index; score = cost; }
     });
     if (best === selected) return;
