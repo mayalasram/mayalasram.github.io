@@ -1,5 +1,9 @@
 # Coordination changelog
 
+## 10 December 2026 — walkable Tunis coast
+
+The world map is a road you walk, with gates into the existing districts. Relais and Djerba, which have no field excerpt, get a procedural ambience bed. District music from PRs #79 and #80 is unchanged. Headless results are in `docs/coordination/OVERWORLD.md`.
+
 ## 10 December 2026 — map exit
 
 Love Belgrade drew the city map in the panel under the still-visible street. Opening the map now hides the street canvas and listens for Space and Enter on the window, so the selected place opens even when the game canvas had focus. Standing in a doorway uses the door before a nearby conversation. Headless Chromium: Space at the Trg city-map door showed only the schematic, Enter returned to Trg Republike, Enter opened Ana’s line, and Space continued it. In Love Tunis, Space entered Gammarth, Space opened a conversation, and M returned to the world map with a single canvas. `shared/gameplay/platform.js` and `arcades/src/save.js` were not edited.

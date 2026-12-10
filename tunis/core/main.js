@@ -43,8 +43,7 @@ function publishSound(options = {}) {
     const place = activeDistrict;
     startupQuiet.then(() => {
       if (!allowSound || holdQuiet || activeDistrict !== place || liveRun) return;
-      if (place) audio.startMusic(place.id);
-      if (place && place.clip && clips[place.clip]) audio.playClip(clips[place.clip].src);
+      beginLandscape();
     });
     if (radio && radio.setAudible) radio.setAudible(true);
     if (options.blip) audio.blip();
@@ -62,6 +61,30 @@ function save() {
 }
 
 let activeDistrict = null;
+let view = 'select';
+
+function beginLandscape() {
+  if (!allowSound || holdQuiet || liveRun) return;
+  if (view === 'district' && activeDistrict) {
+    audio.startMusic(activeDistrict.id);
+    if (activeDistrict.clip && clips[activeDistrict.clip]) audio.playClip(clips[activeDistrict.clip].src);
+    else audio.playToneBed('road');
+    return;
+  }
+  if (view === 'djerba') {
+    audio.startMusic('DJB');
+    audio.playToneBed('island');
+    return;
+  }
+  if (view === 'game') {
+    audio.startMusic('ARCADE');
+    return;
+  }
+  if (view === 'map') {
+    audio.startMusic('COAST');
+    audio.playToneBed('sea');
+  }
+}
 function clearScene() {
   activeDistrict = null;
   cleanup();
@@ -77,6 +100,7 @@ function el(tag, text, parent) {
 }
 
 function showMap() {
+  view = 'map';
   audio.stopMusic();
   audio.stopAmbience();
   const nameInput = document.querySelector('#display-name');
@@ -90,9 +114,11 @@ function showMap() {
     openDjerba: () => showDjerba(),
     openRadio: () => radio.toggle()
   });
+  if (allowSound && !holdQuiet) beginLandscape();
 }
 
 function showDjerba() {
+  view = 'djerba';
   audio.stopMusic();
   audio.stopAmbience(0.2);
   if (allowSound && !holdQuiet) audio.prime();
@@ -104,18 +130,17 @@ function showDjerba() {
     showMap,
     openRadio: () => radio.toggle()
   });
+  if (allowSound && !holdQuiet) beginLandscape();
 }
 
 function showDistrict(district) {
+  view = 'district';
   audio.stopMusic();
   audio.stopAmbience(0.05);
   if (allowSound && !holdQuiet) audio.prime();
   clearScene();
   activeDistrict = district;
-  if (allowSound && !holdQuiet) {
-    audio.startMusic(district.id);
-    if (district.clip && clips[district.clip]) audio.playClip(clips[district.clip].src);
-  }
+  if (allowSound && !holdQuiet) beginLandscape();
   cleanup = mountDistrict(scene, district, state, {
     save,
     audio,
@@ -153,6 +178,8 @@ function enterPassage() {
 }
 
 function launchPlatform(district) {
+  view = 'game';
+  audio.stopMusic();
   audio.stopAmbience();
   clearScene();
   el('h2', 'HARBOUR HOPPER', scene);
@@ -208,10 +235,15 @@ function launchPlatform(district) {
 function launch(district) {
   const engine = engines[district.game];
   if (!engine) return;
+  view = 'game';
+  audio.stopMusic();
   audio.stopAmbience();
   clearScene();
+  if (allowSound && !holdQuiet) audio.startMusic('ARCADE');
   el('h2', district.name + ' / ARCADE', scene);
   const finish = () => {
+    audio.stopMusic();
+    view = 'select';
     clearScene();
     if (!state.done.includes(district.id)) state.done.push(district.id);
     state.focus = district.id;
