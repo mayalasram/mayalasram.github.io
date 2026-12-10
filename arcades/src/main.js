@@ -452,6 +452,7 @@ function startEscape() {
 }
 
 function bed() {
+  if (!allowSound || state.settings.mute) { audio.stopBed(0.1); return; }
   audio.ambience(state.room === 'dimm' || state.room === 'drugstore' ? 'club' : 'street');
 }
 
@@ -854,7 +855,8 @@ function openSettings() {
   host.append(control(state.settings.mute ? 'Unmute' : 'Mute', () => {
     state.settings.mute = !state.settings.mute;
     allowSound = !state.settings.mute;
-    if (allowSound) audio.unlock();
+    if (allowSound) { audio.unlock(); if (world) bed(); audio.blip(); }
+    else audio.stopBed(0.1);
     audio.apply();
     persist();
     openSettings();
