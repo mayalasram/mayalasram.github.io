@@ -274,6 +274,20 @@ try {
     }
     if (game.path === 'tunis') {
       await touch.getByRole('button', { name: 'Djerba island' }).tap();
+      await touch.getByRole('button', { name: 'Hands and Plants' }).tap();
+      await touch.getByRole('button', { name: 'Make a bouquet' }).tap();
+      const check = touch.getByRole('button', { name: 'Check the bouquet' });
+      await check.tap();
+      await touch.getByText(/Not this one/).waitFor();
+      for (const ingredient of ['jasmine', 'olive', 'paper', 'mint']) {
+        await touch.getByRole('button', { name: ingredient, exact: true }).tap();
+      }
+      await check.tap();
+      await touch.getByText(/The bouquet is in the bag/).waitFor();
+      record('Djerba bouquet can be completed only once per order', await check.isDisabled());
+      await touch.getByRole('button', { name: 'Back to the shop' }).tap();
+      await touch.getByRole('button', { name: 'Deliver by bicycle' }).waitFor();
+      await touch.getByRole('button', { name: 'Island map' }).tap();
       await touch.getByRole('button', { name: 'Mainland map' }).tap();
       await touch.getByRole('heading', { name: 'WORLD MAP' }).waitFor();
       record('Tunis touch round trip: Djerba', true);
