@@ -4,7 +4,7 @@ const BUSES = ['music', 'ambience', 'sfx'];
 
 /**
  * Three buses: music, ambience, sound effects.
- * Music has a gain and no buffer in this version.
+ * District themes are synthesized on the music bus.
  * Coastal ambience is a decoded excerpt, faded and crossfaded in this graph.
  * Sound effects are short oscillators. They do not use the field recording.
  * One AudioContext per page. Master mute is a bus gain, so the same bed can return.
@@ -256,7 +256,7 @@ export function createAudio(getMix) {
       filter.type = 'lowpass';
       filter.frequency.value = 900 + (musicStep % 4) * 220;
       amp.gain.setValueAtTime(0.0001, now);
-      amp.gain.linearRampToValueAtTime(0.022, now + 0.035);
+      amp.gain.linearRampToValueAtTime(place === 'GLT' ? 0.060 : 0.039, now + 0.035);
       amp.gain.exponentialRampToValueAtTime(0.0001, now + profile.beat * 0.82);
       osc.connect(filter);
       filter.connect(amp);
@@ -274,6 +274,7 @@ export function createAudio(getMix) {
         kickAmp.gain.setValueAtTime(isChase ? 0.075 : 0.045, now);
         kickAmp.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
         kick.connect(kickAmp); kickAmp.connect(buses.music); kick.start(now); kick.stop(now + 0.14);
+        kick.onended = () => { kick.disconnect(); kickAmp.disconnect(); };
         if (musicStep % 4 === 2) {
           const noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.055), ctx.sampleRate);
           const samples = noise.getChannelData(0);
@@ -282,6 +283,7 @@ export function createAudio(getMix) {
           const high = ctx.createBiquadFilter(); high.type = 'highpass'; high.frequency.value = 1400;
           const snareAmp = ctx.createGain(); snareAmp.gain.setValueAtTime(isChase ? 0.035 : 0.024, now); snareAmp.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
           snare.connect(high); high.connect(snareAmp); snareAmp.connect(buses.music); snare.start(now); snare.stop(now + 0.06);
+          snare.onended = () => { snare.disconnect(); high.disconnect(); snareAmp.disconnect(); };
         }
       }
       musicStep += 1;
@@ -297,6 +299,7 @@ export function createAudio(getMix) {
       state: ctx ? ctx.state : 'none',
       channels: ctx ? ctx.destination.channelCount : 0,
       bed: Boolean(bed && bed.alive),
+      musicTheme: musicProfile,
       url: bed && bed.alive ? bed.url : '',
       sources: bed && bed.alive ? bed.sources.length : 0,
       gains: buses ? {

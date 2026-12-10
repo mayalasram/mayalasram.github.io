@@ -1,3 +1,4 @@
+import { openMapRun } from '../../../shared/encounters/map-run.js';
 import locations from './locations.json' with { type: 'json' };
 import references from '../../data/references.json' with { type: 'json' };
 import { speechBubble } from '../../../assets/speech.js';
@@ -174,6 +175,19 @@ function drawShop(canvas, frame) {
   speechBubble(g, 300, 36, 'Ćao');
 }
 
+const ISLAND_RUNS = {
+  airport: { title: 'Arrival tags', token: 'luggage tags', color: '#6B99BE', seconds: 45 },
+  mellita: { title: 'Orchard baskets', token: 'olives', color: '#80A866', seconds: 42, reverse: true },
+  houmt: { title: 'Market courier', token: 'market orders', color: '#BF743D', seconds: 36 },
+  midoun: { title: 'The spice round', token: 'spice parcels', color: '#B46959', seconds: 34, reverse: true },
+  temlel: { title: 'The village post', token: 'postcards', color: '#D482A9', seconds: 41 },
+  tezdaine: { title: 'Garden water round', token: 'water jars', color: '#46AEB1', seconds: 40, reverse: true },
+  aghir: { title: 'Boardwalk flags', token: 'beach flags', color: '#6F96CC', seconds: 33 },
+  guellala: { title: 'Pottery workshop', token: 'clay stamps', color: '#BA7659', seconds: 44, reverse: true },
+  ajim: { title: 'Ferry dispatch', token: 'boarding passes', color: '#529BB0', seconds: 38 },
+  kantara: { title: 'Causeway signals', token: 'signal lamps', color: '#AF785E', seconds: 36, reverse: true }
+};
+
 export function mountDjerba(scene, state, hooks) {
   const bag = ensureDjerba(state);
   let orderIndex = bag.orders || 0;
@@ -187,35 +201,74 @@ export function mountDjerba(scene, state, hooks) {
     const canvas = document.createElement('canvas');
     canvas.width = 480;
     canvas.height = 270;
-    canvas.setAttribute('aria-label', 'Djerba. Choose a place from the buttons.');
+    canvas.setAttribute('aria-label', 'Djerba island map. Tap a marker or use the destination buttons.');
     scene.append(title, note, canvas);
     drawIsland(canvas, state);
     const row = document.createElement('div');
     row.className = 'controls';
     scene.append(row);
+    function terrace() {
+      if (!bag.flags.terrace) {
+        remember(state, 'The terrace opens after the bouquet is delivered.');
+        hooks.save();
+        const feedback = scene.querySelector('[role="status"]');
+        feedback.textContent = 'Deliver the bouquet to open the terrace.';
+        return;
+      }
+      sunset();
+    }
+
+    const actions = { bourgo: shop, erriadh: murals, 'sidi-mahrez': terrace };
+    for (const place of locations.places) {
+      const label = place.id === 'bourgo' ? 'Hands and Plants'
+        : place.id === 'sidi-mahrez' ? (bag.flags.terrace ? 'Tourist terrace' : 'Tourist terrace (locked)')
+          : place.id === 'ajim' ? 'Ajim ferry' : place.name;
+      row.append(button(label, actions[place.id] || (() => visit(place))));
+    }
+    canvas.addEventListener('click', (event) => {
+      const bounds = canvas.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) * canvas.width / bounds.width;
+      const y = (event.clientY - bounds.top) * canvas.height / bounds.height;
+      let nearest = null;
+      let distance = 16;
+      for (const place of locations.places) {
+        const spot = project(place.lat, place.lon, locations.bounds, canvas.width, canvas.height);
+        const gap = Math.hypot(x - spot.x, y - spot.y);
+        if (gap < distance) { distance = gap; nearest = place; }
+      }
+      if (nearest) (actions[nearest.id] || (() => visit(nearest)))();
+    });
+
+    const feedback = paragraph('');
+    feedback.setAttribute('role', 'status');
+    scene.append(feedback);
     row.append(
-      button('Hands and Plants', shop),
-      button('Houmt Souk', () => visit('Houmt Souk is the north town. The market sound is the game’s own noise, not a recording.')),
-      button('Erriadh', murals),
-      button('Guellala', () => visit('Guellala is the pottery town. The workshop in this scene is fictional.')),
-      button('Ajim ferry', () => visit('The ferry is a story door back toward the mainland. It is not a timetable.')),
-      button('El Kantara', () => visit('The causeway is the old road off the southeast shore. The walk here is short on purpose.')),
-      button(bag.flags.terrace ? 'Tourist terrace' : 'Tourist terrace (locked)', () => {
-        if (!bag.flags.terrace) {
-          remember(state, 'The terrace opens after the bouquet is delivered.');
-          hooks.save();
-          visit('The terrace is still closed. Deliver the bouquet first.');
-          return;
-        }
-        sunset();
-      }),
       button('Journal', journal),
       button('Mainland map', hooks.showMap)
     );
   }
 
-  function visit(text) {
-    scene.append(paragraph(text));
+  function visit(place) {
+    scene.replaceChildren();
+    const title = document.createElement('h2');
+    title.textContent = place.name;
+    const run = ISLAND_RUNS[place.id];
+    const cleared = paragraph(bag.quests[place.id] === 'done' ? 'Route stamped in your journal.' : '');
+    const play = button(run.title, () => openMapRun({
+      ...run, character: state.character, patrol: false, sound: () => {
+        if (hooks.allowSound?.()) hooks.audio.blip();
+      },
+      onWin() {
+        bag.quests[place.id] = 'done';
+        remember(state, place.name + ' · ' + run.title + ' completed.');
+        hooks.save();
+        cleared.textContent = 'Route stamped in your journal.';
+      },
+      onClose: () => play.focus()
+    }));
+    scene.append(title, paragraph(place.note), cleared, play, button('Island map', home));
+    if (place.kind === 'gate') scene.append(button('Mainland map', hooks.showMap));
+    play.focus();
   }
 
   function shop() {

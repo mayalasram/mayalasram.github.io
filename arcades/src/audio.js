@@ -1,6 +1,12 @@
 import { resumeInGesture } from '../../shared/audio/resume.js';
 
-/** Stereo buses. Music is a four-note synthesized motif. No samples. */
+const THEMES = {
+  street: { beat: 350, root: 130.81, notes: [0, 3, 7, 10, 7, 3, 5, -1, 2, 5, 8, 12, 8, 5, 3, -1] },
+  club: { beat: 235, root: 110, notes: [0, 0, 7, 3, 10, 7, 3, -1, 0, 0, 7, 3, 12, 10, 7, -1] },
+  map: { beat: 495, root: 146.83, notes: [0, 7, 12, -1, 10, 7, 5, -1, 3, 5, 7, -1, 2, 5, 3, -1] }
+};
+
+/** One context with separate stereo buses for music, ambience and effects. */
 export function createAudio(getMix) {
   let ctx = null;
   let buses = null;
@@ -113,6 +119,32 @@ export function createAudio(getMix) {
     });
   }
 
+  let theme = '';
+  let musicTimer = 0;
+
+  function stopMusic() {
+    clearTimeout(musicTimer);
+    theme = '';
+  }
+
+  function startMusic(kind) {
+    if (theme === kind || !ensure()) return;
+    stopMusic();
+    theme = kind;
+    const { notes, root, beat } = THEMES[kind];
+    let index = 0;
+    function tick() {
+      if (ctx.state === 'running') {
+        const note = notes[index % notes.length];
+        if (note !== -1) tone('music', { type: 'triangle', freq: root * 2 ** (1 + note / 12), dur: beat / 1150, gain: 0.064 });
+        if (index % 4 === 0) tone('music', { freq: index % 16 < 8 ? root : root * 0.75, dur: beat / 700, gain: 0.054 });
+        index += 1;
+      }
+      musicTimer = setTimeout(tick, beat);
+    }
+    tick();
+  }
+
   let bed = null;
   let bedKind = '';
   function ambience(kind) {
@@ -169,6 +201,7 @@ export function createAudio(getMix) {
       state: ctx ? ctx.state : 'none',
       channels: ctx ? ctx.destination.channelCount : 0,
       bed: Boolean(bed),
+      musicTheme: theme,
       url: bedKind,
       sources: bed ? 1 : 0,
       gains: buses ? {
@@ -187,6 +220,7 @@ export function createAudio(getMix) {
   }
 
   function dispose() {
+    stopMusic();
     stopBed(0.15);
     if (ctx && ctx.state !== 'closed') ctx.close().catch(() => {});
     ctx = null;
@@ -245,5 +279,5 @@ export function createAudio(getMix) {
     };
   }
 
-  return { unlock, prime, adopt, output, apply, blip, glass, chime, motif, ambience, stopBed, dispose, tone, eqChain, snapshot };
+  return { unlock, prime, adopt, output, apply, blip, glass, chime, motif, startMusic, stopMusic, ambience, stopBed, dispose, tone, eqChain, snapshot };
 }

@@ -147,9 +147,11 @@ export function createStreet({ district, state, hooks, scene }) {
   }
 
   function playDuo() {
-    const audible = Boolean(hooks.allowSound?.());
+    const audible = Boolean(hooks.allowSound?.() && hooks.audio.snapshot().targets.sfx > 0);
     if (audible) hooks.audio.stopMusic();
-    activity = playGouletteDuo({ audio: hooks.audio, audible, onClose: returnFromActivity });
+    activity = playGouletteDuo({
+      audio: hooks.audio, audible, onClose: returnFromActivity, enableSound: hooks.enablePerformanceSound
+    });
   }
 
   function finishChase(won, duoRun) {

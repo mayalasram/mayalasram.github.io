@@ -52,7 +52,9 @@ export function mountDistrict(scene, district, state, hooks) {
     hooks: {
       say,
       save: () => hooks.save(),
-      audio: hooks.audio
+      audio: hooks.audio,
+      allowSound: hooks.allowSound,
+      enablePerformanceSound: hooks.enablePerformanceSound
     }
   });
   const music = district.id === 'T01' ? { x: 168, y: 128 } : null;

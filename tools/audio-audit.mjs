@@ -218,7 +218,7 @@ try {
   const belgradeErrors = await enterBelgrade(belgrade, 'SOUND ON');
   await belgrade.waitForFunction(() => {
     const snap = window.__girviniaAudio();
-    return snap.bed && snap.url === 'street' && snap.targets.ambience > 0.2 && snap.state === 'running';
+    return snap.bed && snap.url === 'street' && snap.musicTheme === 'street' && snap.targets.ambience > 0.2 && snap.state === 'running';
   });
   record('belgrade console', belgradeErrors.length === 0, belgradeErrors.join(' | '));
   record('belgrade one context', (await countContexts(belgrade)) === 1, String(await countContexts(belgrade)));
@@ -234,7 +234,7 @@ try {
   await belgrade.locator('#btn-sound').click();
   await belgrade.waitForFunction(() => {
     const snap = window.__girviniaAudio();
-    return snap.allowSound && snap.url === 'club' && snap.targets.ambience > 0.2;
+    return snap.allowSound && snap.url === 'club' && snap.musicTheme === 'club' && snap.targets.ambience > 0.2;
   });
   record('belgrade scene change then ON', true, await belgrade.evaluate(() => window.__girviniaAudio().url));
   await belgrade.screenshot({ path: join(outDir, 'belgrade-dimm.png') });

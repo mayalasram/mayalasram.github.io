@@ -1,3 +1,4 @@
+import { openMapRun } from '../../shared/encounters/map-run.js';
 import { mapViewControls, mountOverview } from '../../shared/map/overview.js';
 import { direction } from '../../assets/controls.js';
 import { finishQuest, remember } from '../../shared/encounters/model.js';
@@ -594,7 +595,9 @@ function startEscape() {
 function bed() {
   if (!allowSound || state.settings.mute || holdQuiet) return;
   audio.prime();
-  audio.ambience(state.room === 'dimm' || state.room === 'drugstore' ? 'club' : 'street');
+  const club = state.room === 'dimm' || state.room === 'drugstore';
+  audio.ambience(club ? 'club' : 'street');
+  audio.startMusic(club ? 'club' : 'street');
 }
 
 function paintSoundButton() {
@@ -614,10 +617,12 @@ function publishSound(options = {}) {
   if (live) {
     startupQuiet.then(() => {
       if (!allowSound || holdQuiet || (state && state.settings.mute)) return;
-      if (mode === 'world' || mode === 'tower') bed();
+      if (mode === 'world') bed();
+      if (mode === 'map') audio.startMusic('map');
       if (options.blip) audio.blip();
     });
   }
+  if (!live) audio.stopMusic();
   paintSoundButton();
 }
 
@@ -640,8 +645,7 @@ function enterWorld() {
   const beginAudio = () => {
     if (!allowSound || holdQuiet || state.settings.mute) return;
     audio.prime();
-    audio.motif();
-    bed();
+    if (mode === 'world') { audio.motif(); bed(); }
   };
   startupQuiet.then(beginAudio);
   world = mountWorld({
@@ -890,6 +894,7 @@ function openMap(view = 'overview', preferredId, resumeSaved = false) {
   setMode('map', view);
   if (input) input.setMode('ui');
   showPlace('map');
+  if (allowSound && !holdQuiet && !state.settings.mute) audio.startMusic('map');
   const board = document.createElement('canvas');
   board.width = 480;
   board.height = 200;
@@ -908,7 +913,10 @@ function openMap(view = 'overview', preferredId, resumeSaved = false) {
   const startId = preferredId || mapReturnPlace || state.room;
   mapReturnPlace = '';
   function visit(id) {
-    if (resumeSaved && id === state.room) resume('Arrived: ' + content.scenes[id].name + '.');
+    if (resumeSaved && id === state.room) {
+      bed();
+      resume('Arrived: ' + content.scenes[id].name + '.');
+    }
     else travel(id);
   }
   const buttons = openPlaces.map((loc) => control(loc.name, () => visit(loc.id)));
@@ -970,8 +978,15 @@ function openMap(view = 'overview', preferredId, resumeSaved = false) {
   });
   say(side ? 'You are on the city map. Walk to an entrance or choose a destination below.'
     : 'You are on the city map. Choose a district on the map or from the buttons below.');
-  const back = control(resumeSaved && !openPlaces.some((place) => place.id === state.room) ? 'Resume saved location' : 'Back', () => resume());
-  byId('panel').replaceChildren(views, board, selection, ...mapControls, ...buttons, details, back);
+  const patrol = control('Sava Patrol', () => openMapRun({
+    title: 'Sava Patrol', character: state.character, color: '#729DDD', token: 'tram passes',
+    reverse: true, walls: '#514B62', seconds: 50,
+    sound: () => allowSound && !state.settings.mute && audio.blip(),
+    onWin() { finishQuest(state.urban, 'sava-patrol'); persist(); },
+    onClose: () => board.focus()
+  }));
+  const back = control(resumeSaved && !openPlaces.some((place) => place.id === state.room) ? 'Resume saved location' : 'Back', () => { bed(); resume(); });
+  byId('panel').replaceChildren(views, board, selection, ...mapControls, patrol, ...buttons, details, back);
   board.focus({preventScroll:true});
 }
 
@@ -1178,6 +1193,7 @@ function showMenu(message) {
   world?.stop();
   world = null;
   audio.stopBed(0.2);
+  audio.stopMusic();
   clearPanel();
   hud();
   say(message || 'Meet Nika and meet Vuk before you choose. The story underneath is the same.');

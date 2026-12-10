@@ -1,3 +1,5 @@
+import { finishQuest } from '../../shared/encounters/model.js';
+import { openMapRun } from '../../shared/encounters/map-run.js';
 import { guard } from './guard.js';
 import { createAudio } from './audio.js';
 import { loadState, writeState, clearState } from './save.js';
@@ -46,7 +48,7 @@ function publishSound(options = {}) {
   if (liveRun && liveRun.armAudio) liveRun.armAudio(live);
   if (live) {
     const place = activeDistrict;
-    startupQuiet.then(() => {
+    if (!options.performance) startupQuiet.then(() => {
       if (!allowSound || holdQuiet || activeDistrict !== place || liveRun) return;
       if (place) audio.startMusic(place.id);
       if (place && place.clip && clips[place.clip]) audio.playClip(clips[place.clip].src);
@@ -107,6 +109,8 @@ function showMap(view = 'overview', startId = state.focus) {
   const nameInput = document.querySelector('#display-name');
   if (nameInput) nameInput.value = shownName(state);
   clearScene();
+  activeDistrict = { id: 'T08' };
+  if (allowSound && !holdQuiet) audio.startMusic('T08');
   guideControls(view === 'side' ? 'Walk with the arrows or pad. Space enters a nearby door.'
     : 'Tap a district or select it with the arrows, then press Enter.');
   cleanup = mountMap(scene, state, {
@@ -116,6 +120,11 @@ function showMap(view = 'overview', startId = state.focus) {
     changeView: showMap,
     enter: (district) => showDistrict(district),
     openDjerba: () => showDjerba(),
+    openPatrol: () => openMapRun({
+      title: 'Petite Sicile Patrol', character: state.character, color: '#E4659C', sound: () => allowSound && audio.blip(),
+      onWin() { finishQuest(state.urban, 'coastal-patrol'); save(); },
+      onClose: () => scene.querySelector('canvas')?.focus()
+    }),
     openRadio: () => radio.toggle(),
     openOverworld: () => showOverworld()
   }, view, startId);
@@ -126,12 +135,15 @@ function showDjerba() {
   audio.stopAmbience(0.2);
   if (allowSound && !holdQuiet) audio.prime();
   clearScene();
+  activeDistrict = { id: 'DJB' };
+  if (allowSound && !holdQuiet) audio.startMusic('DJB');
   guideControls('Choose an action: tap a button, or Tab then Enter · Mainland map: return to Tunis.');
   ensureDjerba(state);
   cleanup = mountDjerba(scene, state, {
     save,
     audio,
     showMap,
+    allowSound: () => allowSound,
     openRadio: () => radio.toggle()
   });
 }
@@ -154,7 +166,13 @@ function showDistrict(district) {
     launchPlatform: (place) => launchPlatform(place),
     openRadio: () => radio.toggle(),
     showMap,
-    allowSound: () => allowSound
+    allowSound: () => allowSound,
+    enablePerformanceSound() {
+      allowSound = true;
+      restoreBus('sfx', 0.8);
+      publishSound({ performance: true });
+      save();
+    }
   });
 }
 
@@ -277,6 +295,14 @@ function launch(district) {
   leave.addEventListener('click', showMap);
 }
 
+function restoreBus(bus, fallback) {
+  state.audio.mute[bus] = false;
+  if (!state.audio.volume[bus]) state.audio.volume[bus] = fallback;
+  document.querySelector('#mute-' + bus)?.setAttribute('aria-pressed', 'false');
+  const slider = document.querySelector('#vol-' + bus);
+  if (slider) slider.value = String(state.audio.volume[bus]);
+}
+
 function bindMix() {
   const buses = ['music', 'ambience', 'sfx'];
   for (const bus of buses) {
@@ -334,6 +360,10 @@ soundButton.id = 'sound-toggle';
 soundButton.addEventListener('click', () => {
   if (document.querySelector('.gsb-boot') && !document.querySelector('.gsb-boot').hidden) return;
   allowSound = !allowSound;
+  if (allowSound && ['music', 'ambience', 'sfx'].every((bus) => state.audio.mute[bus] || !state.audio.volume[bus])) {
+    restoreBus('music', 0.8);
+    save();
+  }
   publishSound({ blip: true });
 });
 

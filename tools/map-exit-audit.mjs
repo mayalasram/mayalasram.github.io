@@ -265,6 +265,18 @@ try {
     await keys.keyboard.press('Space');
     await keys.locator(game.destination).waitFor();
     record(game.path + ' starts on the overview and switches maps by keyboard', true);
+    await keys.getByRole('button', { name: game.path === 'tunis' ? 'Coastal Patrol' : 'Sava Patrol', exact: true }).click();
+    const patrol = keys.getByRole('dialog');
+    const patrolMeter = patrol.getByText(/3 hearts · 2 decoys/);
+    await patrolMeter.waitFor();
+    await keys.keyboard.press('Space');
+    await patrol.getByText(/3 hearts · 1 decoys/).waitFor();
+    await keys.keyboard.press(game.path === 'tunis' ? 'ArrowUp' : 'ArrowLeft');
+    await patrol.locator(game.path === 'tunis' ? 'canvas[data-y="7"]' : 'canvas[data-x="12"]').waitFor();
+    await keys.keyboard.press('Escape');
+    await patrol.waitFor({ state: 'detached' });
+    await keys.locator(game.destination).waitFor();
+    record(game.path + ' patrol opens from the map, accepts a decoy and movement, and closes by keyboard', true);
     await keys.close();
 
     const touch = await browser.newPage({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
@@ -318,6 +330,29 @@ try {
     }
     if (game.path === 'tunis') {
       await touch.getByRole('button', { name: 'Djerba island' }).tap();
+      await touch.getByRole('button', { name: 'Houmt Souk', exact: true }).tap();
+      await touch.getByRole('button', { name: 'Market courier', exact: true }).tap();
+      const market = touch.getByRole('dialog', { name: 'Market courier' });
+      const marketBoard = market.locator('canvas');
+      await marketBoard.waitFor();
+      let x = 1;
+      let y = 8;
+      for (const move of 'UURRUULLUUURRRRRRRRRRRLLLDDLLRRDDDDDRRRR') {
+        const [key, dx, dy] = { R: ['ArrowRight', 1, 0], L: ['ArrowLeft', -1, 0], D: ['ArrowDown', 0, 1], U: ['ArrowUp', 0, -1] }[move];
+        x += dx;
+        y += dy;
+        await touch.keyboard.down(key);
+        try {
+          await market.locator(`canvas[data-x="${x}"][data-y="${y}"]`).waitFor({ timeout: 2000 });
+        } finally {
+          await touch.keyboard.up(key);
+        }
+      }
+      await market.getByText('Exit reached! Your result was saved.').waitFor();
+      await market.getByRole('button', { name: 'Back to the map' }).tap();
+      await touch.getByText('Route stamped in your journal.').waitFor();
+      record('Djerba market route can be entered by touch, won by keyboard and saved', true);
+      await touch.getByRole('button', { name: 'Island map', exact: true }).tap();
       await touch.getByRole('button', { name: 'Hands and Plants' }).tap();
       await touch.getByRole('button', { name: 'Make a bouquet' }).tap();
       const check = touch.getByRole('button', { name: 'Check the bouquet' });

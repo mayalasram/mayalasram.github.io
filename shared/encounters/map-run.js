@@ -1,0 +1,227 @@
+import { direction } from '../../assets/controls.js';
+import { createActor } from '../characters/sprites.js';
+import { openQuestDialog } from './quest-dialog.js';
+
+const MAP = [
+  '###############',
+  '#             #',
+  '# ### ### ### #',
+  '# #         # #',
+  '#   ## ##    ##',
+  '###         # #',
+  '#   ## ##     #',
+  '# #       ### #',
+  '#             #',
+  '###############'
+];
+const CELL = 20;
+const GATES = [[2, 1], [12, 1], [7, 3], [2, 6], [11, 8]];
+const REVERSE_GATES = [[3, 3], [7, 5], [3, 7], [10, 6], [12, 1]];
+const EXIT = [13, 8];
+const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+const walkable = ([x, y]) => MAP[y]?.[x] === ' ';
+const advance = ([x, y], [dx, dy]) => [x + dx, y + dy];
+
+function nextStep(start, target) {
+  const queue = [{ at: start, step: start }];
+  const seen = new Set([start.join()]);
+  for (const { at, step } of queue) {
+    if (same(at, target)) return step;
+    for (const direction of STEPS) {
+      const next = advance(at, direction);
+      const key = next.join();
+      if (!walkable(next) || seen.has(key)) continue;
+      seen.add(key);
+      queue.push({ at: next, step: same(at, start) ? next : step });
+    }
+  }
+  return start;
+}
+
+export function openMapRun({ title, character, color, token = 'tickets', patrol = true, seconds = 45, reverse = false, walls = '#36535C', onWin, onClose, sound }) {
+  const view = openQuestDialog({
+    title, color,
+    instructions: `Collect five ${token} and reach the marked exit before time runs out. Arrows or touch to move.`
+      + (patrol ? ' Space or Throw drops a foam decoy behind you. Dodge the foam batons when a lane flashes.' : ''),
+    onClose() {
+      cancelAnimationFrame(frame);
+      onClose?.();
+    }
+  });
+  view.dialog.style.width = 'min(94vw, 690px)';
+  view.leave.textContent = 'Back to the map';
+  const canvas = document.createElement('canvas');
+  canvas.width = MAP[0].length * CELL;
+  canvas.height = MAP.length * CELL;
+  canvas.tabIndex = 0;
+  canvas.style.cssText = 'display:block;width:100%;height:auto;image-rendering:pixelated';
+  canvas.setAttribute('aria-label', title + ' playfield');
+  const meter = document.createElement('p');
+  view.board.append(canvas, meter);
+  const g = canvas.getContext('2d');
+  const hero = createActor(character);
+  const cops = [createActor('npc:officer'), createActor('npc:officer')];
+  let frame = 0;
+  let held = null;
+  const keys = new Map();
+  let game;
+  const checkpoints = reverse ? REVERSE_GATES : GATES;
+  const destination = reverse ? [1, 1] : EXIT;
+
+  function start() {
+    game = {
+      player: reverse ? [13, 8] : [1, 8], guards: [[13, 1], [7, 5]], gates: checkpoints.slice(), direction: [1, 0],
+      decoys: [], charges: 2, lane: null, elapsed: 0, last: 0, moveAt: 0, patrolAt: 1.4,
+      laneAt: 5, hitUntil: 0, hits: 0, ended: false, swerve: null
+    };
+    held = null;
+    keys.clear();
+    retry.hidden = true;
+    view.status.textContent = 'Go! The green exit opens after the last pickup.';
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(draw);
+    canvas.focus({ preventScroll: true });
+  }
+
+  function finish(won) {
+    game.ended = true;
+    held = null;
+    view.status.textContent = won ? 'Exit reached! Your result was saved.'
+      : game.hits >= 3 ? 'The patrol caught up. Try again.' : 'Time is up. Try again.';
+    if (won) onWin?.(Math.ceil(seconds - game.elapsed));
+    retry.hidden = false;
+  }
+
+  function move(step) {
+    if (game.ended || game.elapsed < game.moveAt) return;
+    game.moveAt = game.elapsed + 0.115;
+    const next = advance(game.player, step);
+    if (!walkable(next)) return;
+    game.direction = step;
+    game.player = next;
+    hero.face(...step);
+    const gate = game.gates.findIndex((spot) => same(spot, next));
+    if (gate !== -1) {
+      game.gates.splice(gate, 1);
+      if (patrol && game.gates.length % 2 === 1) game.charges = Math.min(3, game.charges + 1);
+      sound?.();
+    }
+    if (!game.gates.length && same(next, destination)) finish(true);
+  }
+
+  function throwDecoy() {
+    if (game.ended || !game.charges) return;
+    game.charges -= 1;
+    const behind = advance(game.player, game.direction.map((value) => -value));
+    const at = walkable(behind) ? behind : game.player;
+    game.decoys.push({ at, until: game.elapsed + 2.8 });
+    sound?.();
+  }
+
+  function update() {
+    const { elapsed } = game;
+    if (game.ended) return;
+    if (elapsed >= seconds) { finish(false); return; }
+    const movement = held || [...keys.values()].at(-1);
+    if (movement) move(movement);
+    if (!patrol || game.ended) return;
+    game.decoys = game.decoys.filter(({ until }) => until > elapsed);
+    if (elapsed >= game.patrolAt) {
+      game.patrolAt = elapsed + 0.33;
+      const bait = game.decoys.at(-1);
+      game.guards = game.guards.map((guard, index) => nextStep(guard, bait?.at
+        || (index && game.gates.length ? game.gates[Math.floor(elapsed / 4) % game.gates.length] : game.player)));
+    }
+    if (elapsed >= game.laneAt) {
+      const guard = game.guards[0];
+      const axis = guard[1] === game.player[1] ? 1 : guard[0] === game.player[0] ? 0 : -1;
+      if (axis !== -1 && !same(guard, game.player)) {
+        const step = game.player.map((value, index) => index === axis ? 0 : Math.sign(value - guard[index]));
+        const cells = [];
+        for (let cell = advance(guard, step); walkable(cell); cell = advance(cell, step)) cells.push(cell);
+        game.lane = { cells, fire: elapsed + 0.68 };
+      }
+      game.laneAt = elapsed + 2.8;
+    }
+    const lane = game.lane;
+    game.swerve = null;
+    if (lane && elapsed >= lane.fire) {
+      game.swerve = lane.cells[Math.floor((elapsed - lane.fire) / 0.085)] || null;
+      if (!game.swerve) game.lane = null;
+    }
+    if (elapsed >= game.hitUntil && (game.guards.some((guard) => same(guard, game.player))
+      || (game.swerve && same(game.swerve, game.player)))) {
+      game.hits += 1;
+      game.hitUntil = elapsed + 1.8;
+      if (game.hits >= 3) finish(false);
+      else game.guards = [[13, 1], [7, 5]];
+    }
+  }
+
+  function draw(now) {
+    if (game.last && !document.hidden) game.elapsed += Math.min(0.05, (now - game.last) / 1000);
+    game.last = now;
+    update();
+    MAP.forEach((row, y) => [...row].forEach((tile, x) => {
+      g.fillStyle = tile === '#' ? walls : (x + y) % 2 ? '#DFCFA7' : '#D8C59E';
+      g.fillRect(x * CELL, y * CELL, CELL, CELL);
+    }));
+    function mark([x, y], fill, size) {
+      g.fillStyle = fill;
+      g.fillRect(x * CELL + (CELL - size) / 2, y * CELL + (CELL - size) / 2, size, size);
+    }
+    game.gates.forEach((gate) => mark(gate, color, 9));
+    mark(destination, game.gates.length ? '#777D77' : '#39FF14', 16);
+    game.decoys.forEach(({ at }) => mark(at, '#ECECF0', 8));
+    if (game.swerve) mark(game.swerve, '#9C4130', 13);
+    else game.lane?.cells.forEach((cell) => mark(cell, '#FF9554', 6));
+    function actor(sprite, [x, y]) {
+      sprite.set('walk'); sprite.step(0.016);
+      sprite.draw(g, x * CELL + 3, y * CELL + 1, 1);
+    }
+    if (patrol) game.guards.forEach((at, index) => {
+      mark(at, '#426CAC', 18);
+      actor(cops[index], at);
+    });
+    if (game.elapsed >= game.hitUntil || Math.floor(game.elapsed * 12) % 2 === 0) actor(hero, game.player);
+    canvas.dataset.x = String(game.player[0]);
+    canvas.dataset.y = String(game.player[1]);
+    const label = `${Math.max(0, Math.ceil(seconds - game.elapsed))}s · ${5 - game.gates.length}/5 ${token}`
+      + (patrol ? ` · ${3 - game.hits} hearts · ${game.charges} decoys` : '');
+    if (meter.textContent !== label) meter.textContent = label;
+    if (!game.ended) frame = requestAnimationFrame(draw);
+  }
+
+  const labels = ['Right', 'Left', 'Down', 'Up'];
+  STEPS.forEach((step, index) => {
+    const button = view.button(labels[index], () => move(step));
+    button.style.cssText = 'min-height:44px;touch-action:none';
+    button.onpointerdown = (event) => {
+      button.setPointerCapture(event.pointerId);
+      held = step;
+      move(step);
+    };
+    button.onlostpointercapture = () => { if (held === step) held = null; };
+  });
+  if (patrol) view.button('Throw decoy', throwDecoy).style.minHeight = '44px';
+  const retry = view.button('Play again', start);
+  view.dialog.addEventListener('keydown', (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const step = direction(event.key);
+    if (step) {
+      event.preventDefault();
+      keys.set(event.code, step);
+      move(step);
+    } else if (patrol && event.code === 'Space' && event.target !== retry && event.target !== view.leave) {
+      event.preventDefault();
+      if (!event.repeat) throwDecoy();
+    }
+  });
+  view.dialog.addEventListener('keyup', (event) => keys.delete(event.code));
+  view.dialog.addEventListener('focusout', (event) => {
+    if (!view.dialog.contains(event.relatedTarget)) { held = null; keys.clear(); }
+  });
+  start();
+  return view.dialog;
+}

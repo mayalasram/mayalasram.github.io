@@ -13,6 +13,12 @@ export function mountMap(scene, state, hooks, view = 'overview', startId = state
     ? 'Walk from the inland road to La Goulette, then follow the coast north to Gammarth.'
     : 'Tap a marker or choose a district below. On the keyboard, use arrows and Enter.'; scene.append(mapHelp);
 
+  const patrol = document.createElement('button');
+  patrol.type = 'button';
+  patrol.textContent = 'Coastal Patrol';
+  patrol.addEventListener('click', hooks.openPatrol);
+  scene.append(patrol);
+
   const summary = document.createElement('p');
   const who = state.character === 'Zoufreya' ? 'The radio is out.' : 'The camera is out.';
   summary.textContent = 'Playing as ' + shownName(state) + '. ' + who + ' ' + state.done.length + '/' + playable.length + ' arcades completed.';
