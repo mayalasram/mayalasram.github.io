@@ -124,6 +124,10 @@ try {
   record('reached Ana', person.dist < 36, JSON.stringify(person));
   await page.keyboard.press('Enter');
   await page.locator('#talk').waitFor({ state: 'visible' });
+  const beforeOutsideClick = await page.locator('#talk p:not(.lcd-name)').textContent();
+  await page.locator('#screen').click({ position: { x: 20, y: 20 } });
+  const afterOutsideClick = await page.locator('#talk p:not(.lcd-name)').textContent();
+  record('click outside dialogue cannot control the street', await page.locator('#talk').isVisible() && beforeOutsideClick === afterOutsideClick, afterOutsideClick.slice(0, 100));
   await page.waitForFunction(() => /Hi!/.test(document.querySelector('#talk p:not(.lcd-name)')?.textContent || ''));
   const talk = await page.locator('#talk').textContent();
   record('enter talks to Ana', /Ana/i.test(talk) && /Hi!/.test(talk), talk.slice(0, 160));
@@ -164,6 +168,8 @@ try {
   await tunis.keyboard.press('Space');
   await tunis.locator('#scene .lcd-dialogue').waitFor({ state: 'visible' });
   const line = await tunis.locator('#scene .lcd-dialogue').textContent();
+  await tunis.locator('#scene canvas').click({ position: { x: 18, y: 18 } });
+  record('Tunis click outside dialogue cannot control the street', await tunis.locator('#scene .lcd-dialogue').isVisible(), 'dialogue remains modal');
   record('space talks in Tunis', line.length > 8, line.slice(0, 140));
   for (let i = 0; i < 4; i += 1) {
     if ((await tunis.locator('#scene .lcd-dialogue').count()) === 0) break;
