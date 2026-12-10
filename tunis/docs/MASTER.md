@@ -36,7 +36,8 @@ Headless Chrome on a local server:
 
 - Skip, meet both characters, open Djerba, talk to Nour, finish one bouquet, ride the lower lane, keep the spare flower.
 - The save kept echo `kept`, DJ02 done, the terrace flag, the bouquet items, and order count 1.
-- The radio created the official player only after Play, with `auto_play=false`, and named Emine.
+- The radio stayed closed until Interact on the Gammarth mint note. Play then loaded the official player with `auto_play=false`. A title appeared only after the widget reported one.
+- The terrace bar was completed on its clock. DJ03 was saved as done.
 - Visit in real life uses the supplied Maps URL, `target=_blank`, and `rel=noopener noreferrer`.
 - Journal cards stack on a 390px width without sideways overflow. Belgrade dialogue stayed inside the stage.
 - No page errors on those runs.
@@ -51,7 +52,7 @@ Headless Chrome, local server, 10 December 2026. Both arcades were completed. Sa
 
 Branch work, not merged. See `data/references.json`, `worlds/djerba/README.md`, and `docs/MUSIC_PASSPORT.md`.
 
-- Emine’s public SoundCloud profile is embedded only after Play. The oEmbed title is Emine. The description is Tunis Based DJ. No track list was copied.
+- Emine’s public SoundCloud profile is read from `data/references.json`. Another artist entry with the same fields can be added there. The player loads after Play, and a title is shown only if the official widget reports one.
 - Hands and Plants is a public florist at Bourgo Mall. The in-game florist is named Nour and is fictional. The name Sarra is not used.
 - Djerba quests DJ01, DJ02, DJ03, and the optional Erriadh notes live on `state.djerba`. They are not mainland arcade completions.
 - The welcome line is the supplied recording. It plays only after Start.

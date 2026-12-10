@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { ORDERS, orderMatches, project, ensureDjerba, remember } from './logic.js';
+import { ORDERS, orderMatches, project, ensureDjerba, remember, terraceBeat, judgeTap } from './logic.js';
 
 const first = ORDERS[0];
 assert.equal(orderMatches(first, { flower: 'jasmine', foliage: 'olive', wrap: 'paper', ribbon: 'mint' }), true);
@@ -12,4 +12,11 @@ remember(state, 'A white jasmine order.');
 assert.equal(state.djerba.journal.length, 1);
 ensureDjerba(state).bouquet = 1;
 assert.equal(ensureDjerba(state).bouquet, 1);
-console.log('PASS: bouquet match, island projection, journal dedupe');
+assert.equal(terraceBeat(10, 480).index, 0);
+assert.equal(terraceBeat(10, 480).accent, true);
+assert.equal(terraceBeat(500, 480).accent, false);
+assert.equal(terraceBeat(480 * 8, 480).done, true);
+assert.equal(judgeTap(0, []), 'good');
+assert.equal(judgeTap(1, []), 'rest');
+assert.equal(judgeTap(0, [0]), 'repeat');
+console.log('PASS: bouquet match, island projection, journal dedupe, terrace beat');

@@ -10,7 +10,8 @@ Registry: `data/references.json`. The radio reads the Emine entry. Another Sound
 - Description: Tunis Based DJ.
 - Author URL: the profile above.
 - No track titles, artwork files, or biography were copied from that response.
-- Player: official widget, `auto_play=false`. The iframe and `api.js` load after Play.
+- Player: official widget. The iframe and `api.js` load after Play. Playback starts in the widget READY handler, not before it.
+- A track title is shown only when `getCurrentSound` returns one. No titles are stored in the game.
 - If the widget fails, the profile link remains.
 - Playback ducks the music bus only. Coastal ambience and effects stay.
 - Discovering the radio writes passport id `emine`. The journal can open the radio again.

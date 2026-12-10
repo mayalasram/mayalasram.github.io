@@ -52,6 +52,22 @@ export function ensureDjerba(state) {
   return bag;
 }
 
+export const TERRACE_BEATS = [1, 0, 1, 0, 1, 1, 0, 1];
+
+export function terraceBeat(elapsed, beatMs = 480) {
+  if (elapsed < 0) return { index: -1, accent: false, done: false };
+  const index = Math.floor(elapsed / beatMs);
+  if (index >= TERRACE_BEATS.length) return { index, accent: false, done: true };
+  return { index, accent: TERRACE_BEATS[index] === 1, done: false };
+}
+
+export function judgeTap(index, hits) {
+  if (index < 0 || index >= TERRACE_BEATS.length) return 'late';
+  if (hits.includes(index)) return 'repeat';
+  if (TERRACE_BEATS[index] !== 1) return 'rest';
+  return 'good';
+}
+
 export function remember(state, line) {
   const bag = ensureDjerba(state);
   if (!bag.journal.includes(line)) bag.journal.push(line);

@@ -15,6 +15,8 @@ body.reduced .welcome-heart{animation:none}
 .radio-panel{pointer-events:auto;border:2px solid #a9e5c6;padding:10px;background:#303934;color:#F2F2EE}
 .radio-panel[hidden]{display:none}
 .radio-art{image-rendering:pixelated;width:96px;height:64px}
+.artist-card{border:2px solid #a9e5c6;padding:8px;margin:8px 0}
+.real-label{color:#a9e5c6;font-size:0.8rem;margin:0 0 4px}
 .radio-frame iframe{border:0;max-width:100%}
 summary{cursor:pointer;min-height:44px}
 #mix label{display:block;margin:10px 0 0}

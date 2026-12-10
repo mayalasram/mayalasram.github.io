@@ -10,7 +10,7 @@ Coordinates in `locations.json` come from OpenStreetMap Nominatim on 10 December
 
 - DJ01 Hands & Petals. Match the journal request. The bouquet is an inventory item.
 - DJ02 Bloom Delivery. Two lanes, rocks, one collectible, a bouquet gauge, a checkpoint, and an untimed slower road. No clock. Success opens the terrace.
-- DJ03 Sunset Sessions. A short hit/rest pattern on a fictional terrace. The DJ there is not a real person.
+- DJ03 Sunset Sessions. A timed eight-beat bar on a fictional terrace. Mint cells are taps. The person at the decks is not a real artist. The radio on that terrace is optional.
 - Erriadh notes. Three invented walls. Either character can record them. They are not copies of Djerbahood paintings.
 - Echo Flowers Without a Name. Keep the spare flower or offer it to Nour. The choice is saved. It does not lock an ending.
 

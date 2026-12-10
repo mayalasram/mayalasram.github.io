@@ -1,5 +1,4 @@
-const PROFILE = 'https://soundcloud.com/emineusource';
-const EMBED = 'https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Femineusource&auto_play=false&hide_related=true&show_comments=false&show_user=true&visual=false';
+import references from '../data/references.json' with { type: 'json' };
 
 function button(label, action) {
   const el = document.createElement('button');
@@ -21,8 +20,39 @@ function loadWidgetApi() {
   });
 }
 
+export function artistEntries(source = references) {
+  return (source.entries || []).filter((entry) => entry.referenceType === 'artist');
+}
+
+function drawRadio(canvas) {
+  const pen = canvas.getContext('2d');
+  pen.imageSmoothingEnabled = false;
+  pen.clearRect(0, 0, 96, 64);
+  pen.fillStyle = '#454B47';
+  pen.fillRect(8, 18, 80, 38);
+  pen.strokeStyle = '#A9E5C6';
+  pen.strokeRect(8.5, 18.5, 79, 37);
+  pen.fillStyle = '#A9E5C6';
+  pen.fillRect(16, 26, 30, 16);
+  pen.fillStyle = '#303934';
+  pen.fillRect(20, 30, 8, 8);
+  pen.fillRect(32, 30, 8, 8);
+  pen.fillStyle = '#F49BC2';
+  pen.beginPath();
+  pen.arc(66, 38, 9, 0, Math.PI * 2);
+  pen.fill();
+  pen.fillStyle = '#303934';
+  pen.fillRect(64, 30, 4, 8);
+  pen.fillStyle = '#CDD0C7';
+  pen.fillRect(28, 48, 40, 4);
+}
+
 export function mountRadio(host, hooks) {
+  const artists = artistEntries();
+  let current = artists[0] || null;
   let widget = null;
+  let ready = false;
+  let pending = false;
   let open = false;
   let minimized = false;
   const panel = document.createElement('section');
@@ -30,8 +60,14 @@ export function mountRadio(host, hooks) {
   panel.hidden = true;
   const title = document.createElement('h2');
   title.textContent = 'Radio';
+  const card = document.createElement('article');
+  card.className = 'artist-card';
+  const kicker = document.createElement('p');
+  kicker.className = 'real-label';
+  kicker.textContent = 'Public profile. Not a partnership.';
   const who = document.createElement('p');
-  who.textContent = 'Emine. Tunis Based DJ. Public SoundCloud profile. This is not a partnership.';
+  const track = document.createElement('p');
+  track.textContent = 'Track titles appear here when the official player reports one.';
   const status = document.createElement('p');
   status.setAttribute('aria-live', 'polite');
   const frameWrap = document.createElement('div');
@@ -43,45 +79,90 @@ export function mountRadio(host, hooks) {
   volume.value = '70';
   volume.setAttribute('aria-label', 'Radio volume');
   volume.addEventListener('input', () => {
-    if (widget) widget.setVolume(Number(volume.value));
+    if (widget && ready) widget.setVolume(Number(volume.value));
   });
   const link = document.createElement('a');
-  link.href = PROFILE;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   link.textContent = 'Open the SoundCloud profile';
+
+  function showArtist(artist) {
+    current = artist;
+    who.textContent = artist
+      ? `${artist.displayName}. ${artist.card || ''}`.trim()
+      : 'No artist is listed yet.';
+    link.href = artist && artist.officialUrl ? artist.officialUrl : '#';
+    link.hidden = !artist || !artist.officialUrl;
+    stamp();
+  }
+
   function stamp() {
     const bag = hooks.passport();
-    status.textContent = bag.includes('emine')
-      ? 'Music Passport: Emine is discovered. Track titles stay inside the official player.'
+    if (!current) {
+      status.textContent = 'Music Passport: no artist yet.';
+      return;
+    }
+    status.textContent = bag.includes(current.id)
+      ? `Music Passport: ${current.displayName} is discovered.`
       : 'Music Passport: not discovered yet.';
   }
-  async function play() {
-    hooks.onDiscover('emine');
-    stamp();
-    if (!frameWrap.querySelector('iframe')) {
-      const iframe = document.createElement('iframe');
-      iframe.title = 'Emine on SoundCloud';
-      iframe.allow = 'autoplay';
-      iframe.src = EMBED;
-      iframe.width = '100%';
-      iframe.height = '140';
-      frameWrap.append(iframe);
-      try {
-        await loadWidgetApi();
-        widget = window.SC.Widget(iframe);
-        widget.bind(window.SC.Widget.Events.READY, () => widget.setVolume(Number(volume.value)));
-      } catch {
-        status.textContent = 'The embedded player did not load. The profile link still opens SoundCloud.';
-      }
+
+  function paintTrack(sound) {
+    if (sound && typeof sound.title === 'string' && sound.title.trim()) {
+      track.textContent = sound.title.trim();
     }
-    if (widget) widget.play();
-    hooks.duckMusic(true);
   }
+
+  async function ensurePlayer() {
+    if (!current || !current.embedUrl) {
+      status.textContent = 'This profile has no embed. The official link still opens it.';
+      return;
+    }
+    if (frameWrap.querySelector('iframe')) return;
+    const iframe = document.createElement('iframe');
+    iframe.title = current.displayName + ' on SoundCloud';
+    iframe.width = '100%';
+    iframe.height = '140';
+    iframe.src = current.embedUrl;
+    frameWrap.append(iframe);
+    try {
+      await loadWidgetApi();
+      widget = window.SC.Widget(iframe);
+      widget.bind(window.SC.Widget.Events.READY, () => {
+        ready = true;
+        widget.setVolume(Number(volume.value));
+        if (pending) {
+          widget.play();
+          hooks.duckMusic(true);
+        }
+      });
+      widget.bind(window.SC.Widget.Events.PLAY, () => {
+        widget.getCurrentSound((sound) => paintTrack(sound));
+      });
+    } catch {
+      ready = false;
+      status.textContent = 'The embedded player did not load. The profile link still opens SoundCloud.';
+    }
+  }
+
+  async function play() {
+    if (!current) return;
+    hooks.onDiscover(current);
+    stamp();
+    pending = true;
+    await ensurePlayer();
+    if (ready && widget) {
+      widget.play();
+      hooks.duckMusic(true);
+    }
+  }
+
   function pause() {
-    if (widget) widget.pause();
+    pending = false;
+    if (widget && ready) widget.pause();
     hooks.duckMusic(false);
   }
+
   function hide(full) {
     pause();
     panel.hidden = true;
@@ -89,31 +170,38 @@ export function mountRadio(host, hooks) {
     if (full) {
       frameWrap.replaceChildren();
       widget = null;
+      ready = false;
       minimized = false;
+      track.textContent = 'Track titles appear here when the official player reports one.';
     }
   }
+
   const art = document.createElement('canvas');
   art.className = 'radio-art';
   art.width = 96;
   art.height = 64;
   art.setAttribute('aria-hidden', 'true');
-  const pen = art.getContext('2d');
-  pen.imageSmoothingEnabled = false;
-  pen.fillStyle = '#454B47';
-  pen.fillRect(8, 18, 80, 38);
-  pen.fillStyle = '#A9E5C6';
-  pen.fillRect(16, 26, 30, 16);
-  pen.fillStyle = '#303934';
-  pen.fillRect(20, 30, 8, 8);
-  pen.fillStyle = '#F49BC2';
-  pen.fillRect(56, 30, 18, 18);
-  pen.fillStyle = '#CDD0C7';
-  pen.fillRect(28, 48, 40, 4);
+  drawRadio(art);
+  const picker = document.createElement('div');
+  picker.className = 'controls';
+  if (artists.length > 1) {
+    artists.forEach((artist) => {
+      picker.append(button(artist.displayName, () => {
+        pause();
+        frameWrap.replaceChildren();
+        widget = null;
+        ready = false;
+        showArtist(artist);
+      }));
+    });
+  }
+  card.append(kicker, who, track);
   panel.append(
     art,
     title,
-    who,
+    card,
     status,
+    picker,
     frameWrap,
     volume,
     button('Play', play),
@@ -126,12 +214,23 @@ export function mountRadio(host, hooks) {
     link
   );
   host.append(panel);
+  showArtist(current);
   return {
-    toggle() {
+    toggle(id) {
+      if (id) {
+        const next = artists.find((artist) => artist.id === id);
+        if (next && next !== current) {
+          pause();
+          frameWrap.replaceChildren();
+          widget = null;
+          ready = false;
+          showArtist(next);
+        }
+      }
       open = !open;
       panel.hidden = !open;
-      if (open) {
-        hooks.onDiscover('emine');
+      if (open && current) {
+        hooks.onDiscover(current);
         stamp();
       } else pause();
     },

@@ -163,15 +163,14 @@ guard(document.querySelector('#arcade'));
 bindMix();
 const radio = mountRadio(document.querySelector('#radio-host'), {
   passport: () => ensureDjerba(state).passport,
-  onDiscover: (id) => {
+  onDiscover: (artist) => {
     const bag = ensureDjerba(state);
-    if (!bag.passport.includes(id)) {
-      bag.passport.push(id);
-      if (!bag.journal.includes('Music Passport: Emine, Tunis Based DJ.')) {
-        bag.journal.push('Music Passport: Emine, Tunis Based DJ.');
-      }
-      save();
-    }
+    const id = artist && artist.id;
+    if (!id || bag.passport.includes(id)) return;
+    bag.passport.push(id);
+    const line = 'Music Passport: ' + artist.displayName + '. ' + (artist.card || '');
+    if (!bag.journal.includes(line)) bag.journal.push(line.trim());
+    save();
   },
   duckMusic: (on) => {
     if (on) {

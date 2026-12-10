@@ -1,5 +1,6 @@
 import locations from './locations.json' with { type: 'json' };
-import { ORDERS, ensureDjerba, orderMatches, project, remember } from './logic.js';
+import references from '../../data/references.json' with { type: 'json' };
+import { ORDERS, TERRACE_BEATS, ensureDjerba, judgeTap, orderMatches, project, remember, terraceBeat } from './logic.js';
 
 const MAPS = 'https://www.google.com/maps/search/?api=1&query=Hands%20and%20Plants%20Djerba&query_place_id=ChIJ-4hTdciXqhMRLswgWSGWrNo';
 
@@ -440,29 +441,115 @@ export function mountDjerba(scene, state, hooks) {
     scene.replaceChildren();
     const title = document.createElement('h2');
     title.textContent = 'DJ03 — Sunset Sessions';
-    const say = paragraph('A fictional terrace near Sidi Mahrez. The bouquet is on a table. The DJ here is not a real person, and this is not a real concert.');
-    let step = 0;
-    const beats = [1, 0, 1, 0, 1, 1, 0, 1];
+    const say = paragraph('A fictional terrace near Sidi Mahrez. The bouquet is on a table. The person at the decks is not a real artist, and this is not a real concert.');
+    const canvas = document.createElement('canvas');
+    canvas.width = 480;
+    canvas.height = 140;
+    canvas.dataset.beat = '-1';
+    canvas.dataset.accent = '0';
+    const BEAT = 480;
+    let started = false;
+    let t0 = 0;
+    let hits = [];
+    let missed = false;
+    let lastBeat = -1;
+    let raf = 0;
+    function drawBar(index) {
+      const g = canvas.getContext('2d');
+      g.imageSmoothingEnabled = false;
+      g.fillStyle = '#303934';
+      g.fillRect(0, 0, 480, 140);
+      g.fillStyle = '#7f9c98';
+      g.fillRect(0, 96, 480, 44);
+      g.fillStyle = '#C6BA9E';
+      g.fillRect(300, 70, 36, 28);
+      g.fillStyle = '#454B47';
+      g.fillRect(308, 48, 16, 24);
+      g.fillStyle = '#A9DDB0';
+      g.fillRect(360, 78, 28, 18);
+      TERRACE_BEATS.forEach((accent, i) => {
+        const x = 24 + i * 52;
+        g.fillStyle = accent ? '#A9DDB0' : '#626862';
+        g.fillRect(x, 24, 36, 28);
+        if (i === index) {
+          g.strokeStyle = '#F49BC2';
+          g.strokeRect(x - 2, 22, 40, 32);
+        }
+      });
+    }
+    function finishBar() {
+      cancelAnimationFrame(raf);
+      started = false;
+      const needed = TERRACE_BEATS.filter((beat) => beat === 1).length;
+      if (!missed && hits.length >= needed) {
+        bag.flags.dj03 = true;
+        bag.quests.DJ03 = 'done';
+        remember(state, 'Sunset Sessions: the bar was played. The terrace DJ is fictional.');
+        hooks.save();
+        say.textContent = 'The set is ready. The radio can open a real artist. She did not play this terrace.';
+        return;
+      }
+      hits = [];
+      missed = false;
+      lastBeat = -1;
+      canvas.dataset.beat = '-1';
+      say.textContent = 'The bar starts again. Tap on the mint cells. Leave the grey ones.';
+      drawBar(-1);
+    }
+    function frame(now) {
+      const beat = terraceBeat(now - t0, BEAT);
+      canvas.dataset.beat = String(beat.index);
+      canvas.dataset.accent = beat.accent ? '1' : '0';
+      if (beat.index !== lastBeat) {
+        lastBeat = beat.index;
+        if (beat.accent) hooks.audio.blip();
+        if (!beat.done && beat.accent === false && beat.index >= 0 && !hits.includes(beat.index) && TERRACE_BEATS[beat.index] === 1) {
+          /* accent still open */
+        }
+      }
+      drawBar(beat.done ? -1 : beat.index);
+      if (beat.done) {
+        const needed = TERRACE_BEATS.filter((mark) => mark === 1).length;
+        const missedAccent = TERRACE_BEATS.some((mark, i) => mark === 1 && !hits.includes(i));
+        if (missedAccent) missed = true;
+        finishBar();
+        return;
+      }
+      raf = requestAnimationFrame(frame);
+    }
     const row = document.createElement('div');
     row.className = 'controls';
     row.append(
-      button('Tap the pattern', () => {
-        const want = beats[step];
-        say.textContent = want ? 'Hit.' : 'Rest.';
-        step += 1;
-        hooks.audio.blip();
-        if (step >= beats.length) {
-          bag.flags.dj03 = true;
-          bag.quests.DJ03 = 'done';
-          remember(state, 'Sunset Sessions: the pattern was finished. The terrace DJ is fictional.');
-          hooks.save();
-          say.textContent = 'The set is ready. The radio can open a real artist without saying she played here.';
+      button('Start the set', () => {
+        if (started) return;
+        hooks.audio.unlock();
+        started = true;
+        missed = false;
+        hits = [];
+        lastBeat = -1;
+        t0 = performance.now();
+        say.textContent = 'Tap while the playhead is on a mint cell.';
+        raf = requestAnimationFrame(frame);
+      }),
+      button('Hit', () => {
+        if (!started) {
+          say.textContent = 'Start the set first. The clock does not run until you do.';
+          return;
         }
+        const beat = terraceBeat(performance.now() - t0, BEAT);
+        const result = judgeTap(beat.index, hits);
+        if (result === 'good') hits.push(beat.index);
+        else if (result === 'rest') missed = true;
       }),
       button('Open the radio', () => hooks.openRadio()),
-      button('Island map', home)
+      button('Island map', () => {
+        cancelAnimationFrame(raf);
+        home();
+      })
     );
-    scene.append(title, say, paragraph('Pattern: hit, rest, hit, rest, hit, hit, rest, hit. The button advances one step.'), row);
+    scene.append(title, say, canvas, row);
+    drawBar(-1);
+    cleanups.push(() => cancelAnimationFrame(raf));
   }
 
   function murals() {
@@ -498,9 +585,20 @@ export function mountDjerba(scene, state, hooks) {
     scene.append(title);
     const lines = bag.journal.length ? bag.journal : ['No notes yet.'];
     lines.forEach((line) => scene.append(paragraph(line)));
-    const found = bag.passport.includes('emine');
-    scene.append(paragraph(found ? 'Music Passport: Emine, Tunis Based DJ. Reopen the radio any time.' : 'Music Passport: no artist discovered on the island yet.'));
-    if (found) scene.append(button('Open the radio', () => hooks.openRadio()));
+    const found = references.entries.filter((entry) => bag.passport.includes(entry.id));
+    if (!found.length) scene.append(paragraph('Music Passport: no artist discovered yet.'));
+    found.forEach((entry) => {
+      const card = document.createElement('article');
+      card.className = 'artist-card';
+      const label = document.createElement('p');
+      label.className = 'real-label';
+      label.textContent = 'Public profile. Not a partnership.';
+      const name = document.createElement('p');
+      name.textContent = entry.displayName + '. ' + (entry.card || '');
+      card.append(label, name);
+      if (entry.referenceType === 'artist') card.append(button('Open the radio', () => hooks.openRadio()));
+      scene.append(card);
+    });
     scene.append(button('Island map', home));
   }
 

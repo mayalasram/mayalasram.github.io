@@ -29,6 +29,7 @@ export function mountDistrict(scene, district, state, hooks) {
   scene.append(status);
 
   const player = { x: district.spawn.x, y: district.spawn.y };
+  const music = district.id === 'T01' ? { x: 168, y: 128 } : null;
   let talked = state.items.includes(district.item);
   const controls = document.createElement('div');
   controls.className = 'controls';
@@ -99,6 +100,18 @@ export function mountDistrict(scene, district, state, hooks) {
       gfx.fillRect(player.x + 5, player.y - 4, 2, 5);
     }
     if (talked) heart(gfx, district.npc.x + 14, district.npc.y - 2, 1);
+    if (music) {
+      gfx.fillStyle = mint;
+      gfx.font = '14px monospace';
+      gfx.fillText('♪', music.x, music.y);
+      gfx.strokeStyle = mint;
+      gfx.strokeRect(music.x - 4, music.y - 12, 16, 16);
+      if (near(music, 42)) {
+        gfx.fillStyle = dark;
+        gfx.font = '10px monospace';
+        gfx.fillText('Interact', music.x - 8, music.y - 16);
+      }
+    }
     gfx.fillStyle = dark;
     gfx.fillText('ARCADE', district.door.x - 16, district.door.y - 4);
   }
@@ -107,6 +120,7 @@ export function mountDistrict(scene, district, state, hooks) {
     if (canStand(player.x + dx, player.y)) player.x += dx;
     if (canStand(player.x, player.y + dy)) player.y += dy;
     draw();
+    if (music && near(music, 42)) say('Mint note. Interact to open the radio. Leaving the game is optional.');
   }
 
   function near(point, reach) {
@@ -114,6 +128,11 @@ export function mountDistrict(scene, district, state, hooks) {
   }
 
   function interact() {
+    if (music && near(music, 42)) {
+      say('A mint note. The public page can open here. The street recording stays on the ambience bus.');
+      if (hooks.openRadio) hooks.openRadio();
+      return;
+    }
     if (near(district.npc, 36)) {
       talked = true;
       const owned = state.items.includes(district.item);
@@ -172,13 +191,6 @@ export function mountDistrict(scene, district, state, hooks) {
   control('Interact', interact);
   const tool = state.character === 'Zoufreya' ? 'Radio' : 'Camera';
   control(tool, useTool);
-  if (district.id === 'T01') {
-    control('Open radio', () => {
-      say('A mint note. Emine’s public page can open here. The street recording stays on the ambience bus.');
-      if (hooks.openRadio) hooks.openRadio();
-    });
-  }
-
   function onKey(event) {
     const tag = event.target && event.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON' || tag === 'A') return;
