@@ -68,9 +68,9 @@ export function chaseStep(body, dt, input) {
   const next = { ...body };
   if (next.done || next.caught) return next;
   const dir = input < 0 ? -1 : input > 0 ? 1 : 0;
-  next.playerX = Math.max(8, Math.min(300, next.playerX + (24 + dir * 54) * dt));
+  next.playerX = Math.max(8, Math.min(300, next.playerX + (10 + dir * 54) * dt));
   next.hammaX = Math.min(308, next.hammaX + 18 * dt);
-  next.officerX = Math.min(300, next.officerX + 7 * dt);
+  next.officerX = Math.min(300, next.officerX + 3 * dt);
   next.time += dt;
   if (next.playerX >= 286) next.done = true;
   else if (next.officerX >= next.playerX - 6) next.caught = true;
@@ -79,5 +79,5 @@ export function chaseStep(body, dt, input) {
 }
 
 export function freshChase() {
-  return { playerX: 24, hammaX: 70, officerX: 4, time: 0, done: false, caught: false };
+  return { playerX: 24, hammaX: 70, officerX: -96, time: 0, done: false, caught: false };
 }
