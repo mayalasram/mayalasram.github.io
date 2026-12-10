@@ -186,6 +186,12 @@ function collect(session, pickup) {
     session.journal.push(pickup.journal);
     session.events.push('hint');
   }
+  const powers=[];
+  if(pickup.heal)powers.push('Potion: +1 heart (max 5)');
+  if(pickup.speed)powers.push('Sneakers: +12% speed');
+  if(pickup.float)powers.push('Umbrella: slower descent');
+  if(pickup.lamp)powers.push('Lamp: illuminate dark rooms');
+  if(powers.length){session.powerNotice={text:powers.join(' / '),until:session.time+3};for(const line of powers)if(!session.journal.includes(line)){session.journal.push(line);session.events.push('hint');}}
   if (pickup.heal) session.body.hp = Math.min(5, session.body.hp + 1);
   if (pickup.speed) session.body.sneakers = true;
   if (pickup.float) session.body.umbrella = true;
@@ -874,6 +880,11 @@ export function drawSession(g, session, width, height) {
   const air = session.inWater ? ` air ${Math.ceil(body.oxygen)}` : '';
   const line = session.hint || `${session.level.title}  hearts ${body.hp}${air}  ${CONTROL_LINE}`;
   g.fillText(line.slice(0, 92), 8, height - 16);
+  const active=[body.sneakers?'SHOES':'',body.umbrella?'GLIDE':'',body.lamp?'LIGHT':''].filter(Boolean);
+  if(active.length){g.font='8px monospace';g.fillStyle='#102416';g.fillRect(4,22,active.join(' | ').length*5+10,12);g.fillStyle='#39FF14';g.fillText(active.join(' | '),8,31);}
+  if(session.powerNotice&&session.time<session.powerNotice.until){
+    const msg=session.powerNotice.text;g.font='9px monospace';const w=Math.min(width-12,g.measureText(msg).width+12);g.fillStyle='#102416';g.fillRect((width-w)/2,42,w,15);g.fillStyle='#39FF14';g.fillText(msg,(width-w)/2+6,53,w-12);
+  }
 }
 
 function startBed(levelId, sharedOutput) {
