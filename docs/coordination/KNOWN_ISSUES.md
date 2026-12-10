@@ -5,5 +5,6 @@
 - Character drawing is still procedural. Faces, clothes, and the walk cycle are clearer. There is no separate cel sheet for every expression.
 - La Marsa and the other districts still use the authored rectangular blocks for collision. The backdrop is painted behind them.
 - Frequency Control's standalone demo still creates a short-lived context. The story mode does not.
-- This branch is not merged and GitHub Pages is still `main` at the previous release.
+- Leave Your Trace exports a JSON file on the device. `shared/community/receiver.json` has an empty endpoint, so nothing is sent. Google Apps Script deployment needs Girvinia_Floow's account. See `shared/community/README.md`.
+- Miki's name, look, and lines are provisional.
 - No Google Drive client was available, so the recovery archive is only in the repository: `docs/recovery/grok-audio-visual-2026-12-10.zip`.

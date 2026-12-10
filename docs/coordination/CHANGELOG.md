@@ -1,5 +1,9 @@
 # Coordination changelog
 
+## 10 December 2026 — urban encounters
+
+Fetched `main` at `d905ed8` (pull request 44, the Hamma registry). Pull requests 40–43 were already in that history: the contribution form, the platform runner, enemy silhouettes, and checkpoint flags. `tunis/core/explore.js` had no conflict markers. The new street module is called from the existing district loop so the cellar and the ally dialogue stay in place. `shared/gameplay/platform.js` was left to ChatGPT.
+
 ## 10 December 2026 — Grok audio and map lot
 
 Inspected `main` at `8d50799` (merge of ChatGPT visual fluidity, including the coast map and the ambience restart). No open pull requests. ChatGPT's branch pointed at the same parent as that merge.

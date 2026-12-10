@@ -81,6 +81,13 @@ export function mountMap(scene, state, hooks) {
       };
     });
     paintTunisMap(gfx, nodes, state.character);
+    const side = state.urban && state.urban.quests && state.urban.quests.run !== 'done';
+    if (side) {
+      const marsa = districts.find((place) => place.id === 'LMS');
+      gfx.fillStyle = '#42A5FF';
+      gfx.font = 'bold 12px monospace';
+      gfx.fillText('!', marsa.map.x + 16, marsa.map.y + 6);
+    }
   }
 
   function choose(i) {
@@ -156,7 +163,7 @@ export function mountMap(scene, state, hooks) {
   scene.append(bag);
 
   const hint = document.createElement('p');
-  hint.textContent = 'Pink with an exclamation mark has an arcade still to finish. Sand means it can be walked again. The green ring is only the selection.';
+  hint.textContent = 'Pink marks an arcade still to finish. A blue exclamation mark on La Marsa is Hamma Guediri, and it is optional. The green ring is only the selection.';
   scene.append(hint);
 
   draw();

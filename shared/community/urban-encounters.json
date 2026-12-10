@@ -4,7 +4,7 @@
     "name": "Hamma Guediri",
     "status": "approved concept",
     "marker": "blue",
-    "encounter": "Police request papers; Hamma runs away.",
+    "encounter": "An arcade officer asks for a street-permit stamp. Hamma runs toward the cafe. The paper icon is a loyalty card.",
     "choices": [
       "Help Hamma",
       "Ask what happened",
@@ -13,12 +13,29 @@
     "quests": [
       "Run, Hamma, Run!",
       "The Missing ID",
-      "Not Again!"
-    ]
+      "Not Again!",
+      "Wrong Place, Wrong Time",
+      "Hamma's Bicycle",
+      "One More Favor"
+    ],
+    "notes": "Fictional arcade character. No biography and no real-world procedure."
   },
   "belgrade": {
     "name": "Miki",
     "status": "proposed",
-    "encounter": "Late DJ, lost ticket or records, club and tram encounters"
+    "marker": "blue",
+    "encounter": "A provisional DJ is late, a record is under a bench, and a tram loop or a club organizer is nearby.",
+    "choices": [
+      "Help carry the crate",
+      "Ask what happened",
+      "Keep walking"
+    ],
+    "quests": [
+      "Late Again",
+      "The Lost Record",
+      "Missed the Tram",
+      "One More Soundcheck"
+    ],
+    "notes": "Provisional until Girvinia_Floow approves the character. Not a copy of the Tunis permit scene."
   }
 }

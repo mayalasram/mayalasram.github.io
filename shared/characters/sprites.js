@@ -2,7 +2,11 @@ const PALETTE = {
   Zoufreya: { hair: '#3A2418', coat: '#C6BA9E', trim: '#FF69B4', pants: '#454B47', tool: 'radio' },
   Zoufri: { hair: '#1A120E', coat: '#8A5A3A', trim: '#F4F1EA', pants: '#2C3330', tool: 'camera' },
   nika: { hair: '#241816', coat: '#7EBB89', trim: '#F4F1EA', pants: '#2C3330', tool: 'radio' },
-  vuk: { hair: '#101418', coat: '#778D9E', trim: '#D0D2CC', pants: '#2A3138', tool: 'camera' }
+  vuk: { hair: '#101418', coat: '#778D9E', trim: '#D0D2CC', pants: '#2A3138', tool: 'camera' },
+  'npc:hamma': { hair: '#3A2418', coat: '#C45B3A', trim: '#F4F1EA', pants: '#2C3330', skin: '#C58D65', style: 0 },
+  'npc:officer': { hair: '#1A1A1A', coat: '#2F4A6E', trim: '#D0D2CC', pants: '#1E2A33', skin: '#D5A27E', style: 2 },
+  'npc:miki': { hair: '#241816', coat: '#3A3048', trim: '#FF69B4', pants: '#22262B', skin: '#E4BA99', style: 1 },
+  'npc:organizer': { hair: '#332720', coat: '#B7B9B3', trim: '#39FF14', pants: '#454B47', skin: '#C58D65', style: 0 }
 };
 
 function npcLook(id) {

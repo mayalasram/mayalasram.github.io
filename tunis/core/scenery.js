@@ -18,6 +18,25 @@ function pine(g, x, y) {
   g.fillRect(x + 4, y + 6, 4, 3);
 }
 
+function laundry(g, t) {
+  const sway = Math.round(Math.sin(t / 500) * 2);
+  g.strokeStyle = '#777D77';
+  g.beginPath();
+  g.moveTo(120, 42);
+  g.lineTo(190, 42);
+  g.stroke();
+  g.fillStyle = '#FF69B4';
+  g.fillRect(128 + sway, 43, 8, 6);
+  g.fillStyle = '#F4F1EA';
+  g.fillRect(148 - sway, 43, 8, 6);
+  g.fillStyle = '#42A5FF';
+  g.fillRect(168 + sway, 43, 8, 6);
+  const bird = Math.round((t / 40) % 320);
+  g.fillStyle = '#102416';
+  g.fillRect(bird, 18, 6, 2);
+  g.fillRect((bird + 40) % 320, 26, 5, 2);
+}
+
 function wave(g, y, t) {
   g.fillStyle = 'rgba(255,255,255,0.35)';
   const shift = Math.round(Math.sin(t / 400) * 4);
@@ -62,6 +81,7 @@ export function paintDistrict(g, district, time) {
     g.fillStyle = '#C45B78';
     g.fillRect(210, 70, 22, 4);
     wave(g, 20, time);
+    laundry(g, time);
   } else if (id === 'GLT' || id === 'KRM') {
     sky(g, '#8AAFC4', '#C8D0C4', 70);
     g.fillStyle = '#3D7A8C';

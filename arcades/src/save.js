@@ -1,6 +1,7 @@
 import { readNames } from '../../shared/characters/names.js';
 import { readStudio } from './studio-reunion.js';
 import { readPlatform } from '../../shared/gameplay/records.js';
+import { readUrban } from '../../shared/encounters/model.js';
 
 const STORY_KEY = 'girvinia.belgrade.v1';
 const CORE_KEY = 'girvinia.belgrade.core.v1';
@@ -32,7 +33,8 @@ export function emptyState() {
     framework: { version: 1, passages: [], tutorials: {}, quests: {}, items: [], best: {}, assist: 'normal' },
     names: {},
     studio: null,
-    platform: {}
+    platform: {},
+    urban: readUrban(null, 'belgrade')
   };
 }
 
@@ -98,6 +100,7 @@ export function validate(raw, balance) {
   next.names = readNames(raw.names, ['nika', 'vuk']);
   next.studio = readStudio(raw.studio);
   next.platform = readPlatform(raw.platform);
+  next.urban = readUrban(raw.urban, 'belgrade');
   if (next.studio && next.character && next.studio.id !== next.character) next.studio = null;
   return next;
 }
@@ -162,6 +165,7 @@ export function writeStory(state) {
     names: readNames(state.names, ['nika', 'vuk']),
     studio: readStudio(state.studio),
     platform: readPlatform(state.platform),
+    urban: readUrban(state.urban, 'belgrade'),
     settings: state.settings,
     framework: state.framework && state.framework.version === 1 ? state.framework : emptyState().framework
   }));

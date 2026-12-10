@@ -5,6 +5,7 @@ import { clips } from './data.js';
 import { createActor } from '../../shared/characters/sprites.js';
 import { paintDistrict } from './scenery.js';
 import { shownName } from '../../shared/characters/names.js';
+import { createStreet } from './street-life.js';
 
 function overlaps(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -43,6 +44,16 @@ export function mountDistrict(scene, district, state, hooks) {
   const npcActor = createActor('npc:' + district.ally);
   let posed = 'idle';
   const actor = createActor(state.character);
+  const street = createStreet({
+    district,
+    state,
+    scene,
+    hooks: {
+      say,
+      save: () => hooks.save(),
+      audio: hooks.audio
+    }
+  });
   const music = district.id === 'T01' ? { x: 168, y: 128 } : null;
   let talked = state.items.includes(district.item);
   let hiddenRoom=false, surface=null;
@@ -155,6 +166,7 @@ export function mountDistrict(scene, district, state, hooks) {
         gfx.fillText('Interact', music.x - 8, music.y - 16);
       }
     }
+    street.draw(gfx, performance.now());
     gfx.fillStyle = dark;
     gfx.fillText('ARCADE', district.door.x - 16, district.door.y - 4);
     if(secret){gfx.fillStyle='#454B47';gfx.fillRect(secret.x,secret.y,18,8);gfx.fillStyle='#A4AAA2';for(let x=2;x<18;x+=4)gfx.fillRect(secret.x+x,secret.y,1,8);}
@@ -164,6 +176,8 @@ export function mountDistrict(scene, district, state, hooks) {
 
   function hint() {
     if(hiddenRoom){if(near({x:248,y:74},28)&&!state.items.includes('sea-glass'))say('Space: examine the glass.');else if(near({x:20,y:136},30))say('Space: return to the street.');return;}
+    const streetHint = street.hint(player);
+    if (streetHint) { say(streetHint); return; }
     if(secret&&near(secret,26)){say('A low opening beneath the pavement. C: crouch.');return;}
     if (music && near(music, 42)) say('Space: open the radio.');
     else if (near(district.npc, 36)) say('Space: talk to ' + district.ally + '.');
@@ -195,6 +209,7 @@ export function mountDistrict(scene, district, state, hooks) {
       else say('Explore the cellar or return through the exit.');
       return;
     }
+    if (street.interact(player)) return;
     if (music && near(music, 42)) {
       say('A music note. The public page can open here. The street recording stays on the ambience bus.');
       if (hooks.openRadio) hooks.openRadio();
@@ -208,7 +223,7 @@ export function mountDistrict(scene, district, state, hooks) {
         hooks.save();
         hooks.audio.blip();
       }
-      const message = owned ? district.revisit : district.line + ' You take the ' + district.itemName + '.';
+      const message = (owned ? district.revisit : district.line + ' You take the ' + district.itemName + '.') + street.onAlly();
       if (scene.querySelector('.lcd-dialogue')) return;
       held.clear(); vx = 0; vy = 0;
       const panel = document.createElement('div');
@@ -297,11 +312,21 @@ export function mountDistrict(scene, district, state, hooks) {
   control(tool, useTool);
   function onKey(event) {
     if (typingTarget(event)) return;
+    if (scene.querySelector('.street-hold')) {
+      const chaseStepKey = direction(event.key);
+      if (chaseStepKey) {
+        event.preventDefault();
+        street.chaseInput(chaseStepKey[0]);
+      }
+      return;
+    }
     const line = scene.querySelector('.lcd-dialogue button');
     if (line && isConfirm(event.key)) {
       if (event.repeat) return;
       event.preventDefault();
-      line.click();
+      const focused = document.activeElement;
+      const choice = focused && focused.tagName === 'BUTTON' && scene.contains(focused) ? focused : line;
+      choice.click();
       return;
     }
     if(line) return;
@@ -338,6 +363,7 @@ export function mountDistrict(scene, district, state, hooks) {
     let x = 0, y = 0;
     for (const d of held.values()) { x += d[0]; y += d[1]; }
     const length = Math.hypot(x,y) || 1;
+    street.step(dt);
     const blocked = document.hidden || !!scene.querySelector('.lcd-dialogue') || typingTarget({target:document.activeElement});
     if (blocked) clearHeld();
     const blend = 1-Math.exp(-18*dt);
@@ -365,5 +391,5 @@ export function mountDistrict(scene, district, state, hooks) {
     });
   }
 
-  return () => { disposed = true; cancelAnimationFrame(raf); clearHeld(); window.removeEventListener('keydown', onKey, true); window.removeEventListener('keyup', release, true); window.removeEventListener('blur', clearHeld); document.removeEventListener('visibilitychange', clearHeld); };
+  return () => { disposed = true; street.dispose(); cancelAnimationFrame(raf); clearHeld(); window.removeEventListener('keydown', onKey, true); window.removeEventListener('keyup', release, true); window.removeEventListener('blur', clearHeld); document.removeEventListener('visibilitychange', clearHeld); };
 }

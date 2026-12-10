@@ -1,0 +1,162 @@
+const playwright = await import(process.env.PLAYWRIGHT_PATH || 'playwright');
+const { chromium } = playwright.chromium ? playwright : playwright.default;
+import { mkdir } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const outDir = join(root, 'docs/coordination/screenshots');
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+
+function serve() {
+  return new Promise((resolve) => {
+    const server = createServer(async (req, res) => {
+      const url = new URL(req.url, 'http://127.0.0.1');
+      const rel = decodeURIComponent(url.pathname).replace(/^\/+/, '') || 'index.html';
+      const path = normalize(join(root, rel));
+      if (!path.startsWith(root)) {
+        res.writeHead(403);
+        res.end();
+        return;
+      }
+      try {
+        const body = await readFile(path.endsWith('/') ? join(path, 'index.html') : path);
+        res.writeHead(200, { 'content-type': types[extname(path)] || 'application/octet-stream' });
+        res.end(body);
+      } catch {
+        res.writeHead(404);
+        res.end('missing');
+      }
+    });
+    server.listen(0, '127.0.0.1', () => resolve(server));
+  });
+}
+
+async function boot(page, path, soundLabel) {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(String(error)));
+  await page.goto(path, { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: soundLabel }).click();
+  await page.locator('button.gsb-play').click();
+  await page.locator('.cast-card').nth(0).click();
+  await page.locator('.cast-card').nth(1).click();
+  return errors;
+}
+
+async function walkToward(page, read) {
+  for (let i = 0; i < 50; i += 1) {
+    const gap = await page.evaluate(read);
+    if (gap.dist < 30) return gap;
+    const key = Math.abs(gap.dx) > Math.abs(gap.dy)
+      ? (gap.dx > 0 ? 'ArrowRight' : 'ArrowLeft')
+      : (gap.dy > 0 ? 'ArrowDown' : 'ArrowUp');
+    await page.keyboard.down(key);
+    await page.waitForTimeout(180);
+    await page.keyboard.up(key);
+  }
+  return page.evaluate(read);
+}
+
+const results = [];
+function record(name, ok, detail) {
+  results.push({ name, ok, detail });
+  console.log(ok ? 'PASS' : 'FAIL', name, detail || '');
+}
+
+const server = await serve();
+const base = `http://127.0.0.1:${server.address().port}`;
+await mkdir(outDir, { recursive: true });
+const browser = await chromium.launch({ headless: true });
+
+try {
+  const desktop = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const errors = await boot(desktop, base + '/tunis/index.html', 'SOUND ON');
+  await desktop.getByRole('button', { name: 'Play as Zoufri' }).click();
+  await desktop.locator('#world-map-button').click();
+  await desktop.screenshot({ path: join(outDir, 'tunis-hamma-map.png') });
+  await desktop.getByRole('button', { name: 'La Marsa' }).click();
+  await desktop.locator('#scene canvas').waitFor();
+  await desktop.waitForFunction(() => window.__girviniaStreet && window.__girviniaStreet().hamma);
+  const street = await desktop.evaluate(() => window.__girviniaStreet());
+  record('tunis hamma present', !!street.hamma && street.crowd >= 4, JSON.stringify(street.hamma));
+  record('tunis console', errors.length === 0, errors.join(' | '));
+  await desktop.locator('#scene canvas').click();
+  const reached = await walkToward(desktop, () => {
+    const snap = window.__girviniaStreet();
+    const canvas = document.querySelector('#scene canvas');
+    const px = Number(canvas.dataset.x);
+    const py = Number(canvas.dataset.y);
+    return { dx: snap.hamma.x - px, dy: snap.hamma.y - py, dist: Math.hypot(snap.hamma.x - px, snap.hamma.y - py) };
+  });
+  record('tunis reached hamma', reached.dist < 36, JSON.stringify(reached));
+  await desktop.keyboard.press('Space');
+  await desktop.getByRole('button', { name: 'Ask what happened' }).click();
+  const asked = await desktop.evaluate(() => document.querySelector('#scene p').textContent);
+  record('tunis ask dialogue', /cafe card/i.test(asked), asked);
+  const saved = await desktop.evaluate(() => JSON.parse(localStorage.getItem('girvinia.tunis.v1')).urban);
+  record('tunis save remembers the ask', saved.asked >= 1 && saved.quests.id === 'open', JSON.stringify(saved.quests));
+  await desktop.keyboard.press('Escape');
+  const paused = await desktop.locator('#shell-pause').isVisible();
+  await desktop.getByRole('button', { name: 'Leave your trace' }).click();
+  await desktop.getByRole('button', { name: 'Export proposal' }).click();
+  await desktop.locator('dialog [role="status"]').filter({ hasText: /name/i }).waitFor();
+  const formStatus = await desktop.locator('dialog [role="status"]').textContent();
+  record('trace rejects an empty proposal', /name/i.test(formStatus), formStatus);
+  await desktop.locator('dialog input[name="name"]').fill('Cafe violin');
+  await desktop.locator('dialog textarea[name="description"]').fill('A street player between two cafes.');
+  await desktop.locator('dialog input[name="consent"]').check();
+  await desktop.getByRole('button', { name: 'Export proposal' }).click();
+  const exported = await desktop.locator('dialog [role="status"]').textContent();
+  record('trace exports locally and does not claim publication', /not configured/i.test(exported) && !/published successfully/i.test(exported), exported);
+  await desktop.locator('dialog button', { hasText: 'Back' }).click();
+  await desktop.locator('#shell-pause button', { hasText: 'Play' }).click();
+  record('pause closed', await desktop.locator('#shell-pause').isHidden(), String(paused));
+  await desktop.locator('#sound-toggle').click();
+  await desktop.locator('#sound-toggle').click();
+  const sound = await desktop.locator('#sound-toggle').textContent();
+  record('sound off then on', sound === 'Sound: on', sound);
+  await desktop.screenshot({ path: join(outDir, 'tunis-hamma.png') });
+
+  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const mobileErrors = await boot(mobile, base + '/tunis/index.html', 'SOUND OFF');
+  await mobile.getByRole('button', { name: 'Play as Zoufri' }).click();
+  await mobile.getByRole('button', { name: 'Gammarth' }).click();
+  await mobile.waitForFunction(() => window.__girviniaStreet && window.__girviniaStreet().crowd >= 4);
+  record('tunis mobile crowd', true, '');
+  record('tunis mobile console', mobileErrors.length === 0, mobileErrors.join(' | '));
+  await mobile.screenshot({ path: join(outDir, 'tunis-hamma-mobile.png') });
+
+  const tablet = await browser.newPage({ viewport: { width: 768, height: 1024 } });
+  const tabletErrors = await boot(tablet, base + '/arcades/index.html', 'SOUND ON');
+  await tablet.getByRole('button', { name: 'Play as Nika' }).click();
+  await tablet.locator('#screen').waitFor();
+  await tablet.waitForFunction(() => window.__girviniaStreet && window.__girviniaStreet().miki);
+  record('belgrade miki provisional', true, await tablet.evaluate(() => window.__girviniaStreet().staff));
+  record('belgrade tablet console', tabletErrors.length === 0, tabletErrors.join(' | '));
+  await tablet.locator('#screen').click();
+  const miki = await walkToward(tablet, () => {
+    const snap = window.__girviniaStreet();
+    const canvas = document.querySelector('#screen');
+    const px = Number(canvas.dataset.x);
+    const py = Number(canvas.dataset.y);
+    return { dx: snap.miki.x - px, dy: snap.miki.y - py, dist: Math.hypot(snap.miki.x - px, snap.miki.y - py) };
+  });
+  record('belgrade reached miki', miki.dist < 40, JSON.stringify(miki));
+  await tablet.keyboard.press('Space');
+  await tablet.locator('#talk').getByText(/not yet approved/i).waitFor();
+  const provisional = await tablet.locator('#talk').textContent();
+  record('miki dialogue is provisional', /not yet approved/i.test(provisional), provisional.slice(0, 180));
+  await tablet.getByRole('button', { name: 'Keep walking' }).click();
+  const memory = await tablet.evaluate(() => JSON.parse(localStorage.getItem('girvinia.belgrade.v1')).urban);
+  record('belgrade save remembers the decline', memory.declined >= 1, JSON.stringify(memory));
+  await tablet.screenshot({ path: join(outDir, 'belgrade-miki.png') });
+} finally {
+  await browser.close();
+  server.close();
+}
+
+const failed = results.filter((item) => !item.ok);
+console.log(JSON.stringify({ passed: results.length - failed.length, failed: failed.length, results }, null, 2));
+if (failed.length) process.exit(1);

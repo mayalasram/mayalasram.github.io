@@ -21,7 +21,7 @@ The artistic site and the AI automation portfolio are separate. This repository 
 | `data/featured.json` | Featured preview metadata |
 | `data/sounds.json` | Sound Library metadata |
 | `arcades/` | Love Belgrade, playable prototype, linked from the Journal |
-| `tunis/` | Girvinia's Arcades — Tunis, prototype 0.1.2 |
+| `tunis/` | Girvinia's Arcades — Tunis, prototype 0.1.2. Optional street encounters with Hamma Guediri. |
 
 How to update the site: `MAINTENANCE.md`.
 

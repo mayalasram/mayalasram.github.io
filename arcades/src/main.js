@@ -201,6 +201,37 @@ function onPickup(result, itemId) {
   hud();
 }
 
+function onUrban(spec) {
+  mode = 'talk';
+  if (input) input.setMode('ui');
+  audio.blip();
+  const box = byId('talk');
+  box.hidden = false;
+  box.replaceChildren();
+  const name = document.createElement('p');
+  name.className = 'lcd-name';
+  name.textContent = spec.title + ' — provisional';
+  const body = document.createElement('p');
+  body.textContent = spec.text;
+  const portrait = document.createElement('canvas');
+  portrait.width = 64;
+  portrait.height = 80;
+  portrait.style.cssText = 'float:left;width:48px;height:60px;image-rendering:pixelated;margin:0 12px 8px 0;background:#263D2B';
+  const face = createActor(spec.id);
+  face.set('talk');
+  face.draw(portrait.getContext('2d'), 8, 4, 3);
+  const choices = spec.choices.map((choice) => control(choice.label, () => {
+    const line = choice.apply();
+    if (state.quests) {
+      for (const [id, value] of Object.entries(state.urban.quests)) state.quests['miki-' + id] = value;
+    }
+    note(state, line);
+    persist();
+    resume(line);
+  }));
+  box.append(name, portrait, body, ...choices);
+}
+
 function onTalk(npc) {
   if (npc.id === 'director') {
     openStudioCall();
@@ -519,7 +550,8 @@ function enterWorld() {
     onTalk,
     onExit,
     onTool,
-    onStatus: say
+    onStatus: say,
+    onUrban
   });
   if (!state.passport.includes('belgrade') && (state.room === 'dimm' || state.room === 'drugstore')) {
     state.passport.push('belgrade');
@@ -761,6 +793,11 @@ function openMap() {
   g.fillStyle='#454B47';g.fillText('NOVI BEOGRAD',8,166);g.fillText('BELGRADE',240,185);
   g.fillStyle='#102416';g.fillRect(0,0,480,25);
   g.fillStyle='#D9F3D5';g.font='11px monospace';g.fillText('WORLD MAP / SCHEMATIC',12,16);
+  if (!state.urban.quests.late) {
+    g.fillStyle = '#42A5FF';
+    g.font = 'bold 12px monospace';
+    g.fillText('!', 46 * 4.4 + 24, 38 * 1.5 + 28);
+  }
   const gameDone = {
     trg: state.quests.shopping === 'done',
     dimm: state.flags['BL-FREQ'] === true,

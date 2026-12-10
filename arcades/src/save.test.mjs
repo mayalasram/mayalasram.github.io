@@ -23,9 +23,13 @@ assert.equal(collectPickup(state, 'f', 'rakija-glass', balance), true);
 assert.equal(collectPickup(state, 'g', 'rakija-glass', balance), 'full-luck');
 assert.equal(state.luck, 1);
 
+state.urban.met = 3;
+state.urban.quests.late = 'done';
 writeStory(state);
 const loaded = loadStory(balance);
 assert.equal(loaded.luck, 1);
+assert.equal(loaded.urban.met, 3);
+assert.equal(loaded.urban.quests.late, 'done');
 assert.equal(loaded.items.find((item) => item.id === 'bread').qty, 1);
 clearStory();
 store.set(CORE_KEY, JSON.stringify({ version: 1, hero: 'Vuk', room: 'cuk', hp: 4, luck: 2, tokens: 1, bag: { vinyl: 1 }, picked: [], done: [], notes: ['River clue'], echoes: [] }));

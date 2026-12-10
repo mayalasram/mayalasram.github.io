@@ -2,6 +2,7 @@ import { collectPickup } from './save.js';
 import { createActor } from '../../shared/characters/sprites.js';
 import { drawCast, drawItem, drawProp } from './sprites.js';
 import { contour, speechBubble } from '../../assets/speech.js';
+import { createBelgradeStreet } from './street-life.js';
 
 const GRAIN = Array.from({ length: 70 }, (_, i) => [(i * 97) % 480, (i * 53) % 256, (i * 17) % 5]);
 
@@ -34,6 +35,7 @@ export function mountWorld(opts) {
   let vx = 0, vy = 0, facing = 1;
   const npcActors = new Map();
   const actor = createActor(opts.state.character === 'vuk' ? 'vuk' : 'nika');
+  const street = createBelgradeStreet(opts.state);
 
   function place(room) {
     vx = vy = 0;
@@ -85,6 +87,11 @@ export function mountWorld(opts) {
       }else grateHeld=false;
     }else grateHeld=false;
     if (opts.input.take('interact')) {
+      const urban = street.interact(px, py, opts.state.room);
+      if (urban) {
+        opts.onUrban(urban);
+        return;
+      }
       const npc = nearest(scene().npcs.filter((person) => !opts.state.flags[`${person.id}Left`]), 36);
       const exit = nearest(scene().exits.map((door) => ({ ...door, x: door.x + door.w / 2, y: door.y + door.h / 2 })), 34);
       const pickup = nearest(scene().pickups.filter((item) => !opts.state.collected.includes(item.id)), 36);
@@ -205,6 +212,7 @@ export function mountWorld(opts) {
     g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, 480, 256);
     drawTiles();
+    street.draw(g, performance.now());
     for (const door of scene().exits) {
       if(door.action==='crouch'){
         g.fillStyle='#454B47';g.fillRect(door.x,door.y+6,door.w,Math.max(4,door.h-6));
@@ -262,7 +270,8 @@ export function mountWorld(opts) {
     const cueNpc = nearest(visibleNpcs(), 64);
     const cueDoor = nearest(scene().exits.map((door) => ({ ...door, x: door.x + door.w / 2, y: door.y + door.h / 2 })), 40);
     const cueItem = nearest(scene().pickups.filter((item) => !opts.state.collected.includes(item.id)), 40);
-    const cue = cueNpc ? 'Space: talk' : cueDoor ? (cueDoor.action === 'crouch' ? 'C / Down: crouch' : 'Space: open') : cueItem ? 'Space: take' : '';
+    const urbanHint = street.hint(px, py);
+    const cue = urbanHint || (cueNpc ? 'Space: talk' : cueDoor ? (cueDoor.action === 'crouch' ? 'C / Down: crouch' : 'Space: open') : cueItem ? 'Space: take' : '');
     canvas.dataset.x = String(Math.round(px));
     canvas.dataset.cue = cue;
     if (cue && opts.active()) {
@@ -287,8 +296,14 @@ export function mountWorld(opts) {
     const dt = Math.min(0.05, (now - last) / 1000 || 0);
     last = now;
     if (opts.visible()) {
-      if (opts.active()) { step(dt); for (const person of npcActors.values()) person.step(dt); }
-      else { vx = vy = 0; }
+      if (opts.active()) {
+        street.step(dt, opts.state.room);
+        step(dt);
+        for (const person of npcActors.values()) person.step(dt);
+      } else {
+        street.step(0, opts.state.room);
+        vx = vy = 0;
+      }
       draw();
       canvas.dataset.x = String(Math.round(px));
       canvas.dataset.y = String(Math.round(py));

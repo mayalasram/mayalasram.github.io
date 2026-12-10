@@ -1,5 +1,11 @@
 # Changelog
 
+## Urban encounters — 10 December 2026
+
+- Provisional Miki, not yet approved, is late at Trg and DIMM. The blue mark is optional.
+- Help, ask, or keep walking. The save remembers the meeting. A tram loop, cyclist, and street musician keep the square moving.
+- This is not the Tunis permit scene.
+
 ## Grok audio and map lot — 10 December 2026
 
 - A Sound on / Sound off button sits beside the mixer. It does not rewrite the volume sliders.

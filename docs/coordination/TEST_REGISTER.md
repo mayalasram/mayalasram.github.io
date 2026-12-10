@@ -1,5 +1,19 @@
 # Test register
 
+## 10 December 2026 — urban encounters
+
+`node shared/encounters/model.test.js`
+
+`node shared/community/validate.test.js`
+
+`node tunis/core/urban-save.test.mjs`
+
+`node arcades/src/save.test.mjs`
+
+`PLAYWRIGHT_PATH=/tmp/pw/node_modules/playwright/index.mjs node tools/urban-audit.mjs`
+
+Headless Chromium 131. Result: 16 passed, 0 failed. La Marsa Hamma dialogue, Tunis save, pause, sound off/on, local trace export, phone-sized Tunis crowd, and provisional Miki on a tablet. Screenshots: `tunis-hamma.png`, `tunis-hamma-map.png`, `tunis-hamma-mobile.png`, `belgrade-miki.png`.
+
 ## 10 December 2026 — headless Chromium
 
 Command, from the repo root, with Playwright installed locally:

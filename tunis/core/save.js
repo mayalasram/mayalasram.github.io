@@ -3,9 +3,10 @@ import { readNames } from '../../shared/characters/names.js';
 import { readPlatform } from '../../shared/gameplay/records.js';
 // framework is an optional version 1 bag. Older saves load without it.
 import references from '../data/references.json' with { type: 'json' };
+import { readUrban } from '../../shared/encounters/model.js';
 
 const NAMES = characters.map((c) => c.id);
-const ITEM_IDS = new Set([...districts.map((d) => d.item), 'dj-bouquet', 'dj-extra-flower']);
+const ITEM_IDS = new Set([...districts.map((d) => d.item), 'dj-bouquet', 'dj-extra-flower', 'hamma-card']);
 const DONE_IDS = new Set(playable.map((d) => d.id));
 const PASSPORT = new Set(references.entries.flatMap((entry) => entry.passport || []));
 const BUSES = ['music', 'ambience', 'sfx'];
@@ -57,6 +58,7 @@ export function loadState() {
   const state = defaultState();
   state.introSeen = false;
   state.djerba = readDjerba(null);
+  state.urban = readUrban(null, 'tunis');
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return state;
@@ -75,8 +77,11 @@ export function loadState() {
     if (parsed.framework && parsed.framework.version === 1) state.framework = parsed.framework;
     state.names = readNames(parsed.names, NAMES);
     state.platform = readPlatform(parsed.platform);
+    state.urban = readUrban(parsed.urban, 'tunis');
   } catch {
-    return defaultState();
+    const fresh = defaultState();
+    fresh.urban = readUrban(null, 'tunis');
+    return fresh;
   }
   return state;
 }
@@ -91,7 +96,8 @@ export function writeState(state) {
     names: readNames(state.names, NAMES),
     framework: state.framework && state.framework.version === 1 ? state.framework : defaultState().framework,
     djerba: readDjerba(state.djerba),
-    platform: readPlatform(state.platform)
+    platform: readPlatform(state.platform),
+    urban: readUrban(state.urban, 'tunis')
   };
   state.character = clean.character;
   state.items = clean.items;

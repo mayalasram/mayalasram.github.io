@@ -1,5 +1,12 @@
 # Changelog
 
+## Urban encounters — 2026-12-10
+
+- Hamma Guediri walks La Marsa, Gammarth, Carthage, and La Goulette. A blue exclamation mark is optional.
+- The arcade permit check, the cafe-card chase, and six side quests stay in the Tunis save.
+- Pedestrians, a cyclist, a vendor, a musician, and a looping bus keep moving when you stand still.
+- Miki is not in this world.
+
 ## Grok audio and map lot — 2026-12-10
 
 - Sound on and sound off share one context. Mute keeps the bed alive. Pause ducks it. Harbour Hopper uses the same context.
