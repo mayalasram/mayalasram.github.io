@@ -110,6 +110,8 @@ try {
   });
   record('tunis reached hamma', reached.dist < 36, JSON.stringify(reached));
   await desktop.keyboard.press('Space');
+  await desktop.locator('#scene canvas').click({ position: { x: 12, y: 12 } });
+  record('Tunis click outside Hamma dialogue is blocked', await desktop.locator('#scene .lcd-dialogue').isVisible(), 'dialogue remains open');
   await desktop.getByRole('button', { name: 'Ask what happened' }).click();
   const asked = await desktop.evaluate(() => document.querySelector('#scene p').textContent);
   record('tunis ask dialogue', /cafe card/i.test(asked), asked);
