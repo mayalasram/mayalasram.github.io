@@ -767,11 +767,21 @@ export function drawSession(g, session, width, height) {
     g.fillStyle = '#C6BA9E';
     g.fillRect(pendulum.x - camX, pendulum.y - camY, pendulum.w || 14, pendulum.h || 14);
   }
-  for (const crate of room.crates) drawRect(crate, '#8C6239');
+  for (const crate of room.crates) {
+    drawRect(crate,'#8C6239');g.strokeStyle='#6E5344';g.strokeRect(crate.x-camX,crate.y-camY,crate.w,crate.h);
+    g.beginPath();g.moveTo(crate.x-camX+2,crate.y-camY+2);g.lineTo(crate.x-camX+crate.w-2,crate.y-camY+crate.h-2);g.stroke();
+  }
+  for(const flag of room.checkpoints){
+    const x=flag.x-camX,y=flag.y-camY;
+    g.fillStyle='#777D77';g.fillRect(x,y,2,flag.h);
+    const active=body.checkpoint?.room===session.roomId&&body.checkpoint?.x===flag.spawn.x&&body.checkpoint?.y===flag.spawn.y;
+    g.fillStyle=active?'#39FF14':'#D0D2CC';g.fillRect(x+2,y,Math.min(12,flag.w),7);
+  }
   for (const rope of room.ropes) drawRect(rope, '#C6BA9E');
   for (const ladder of room.ladders) {
     g.strokeStyle = '#454B47';
     g.strokeRect(ladder.x - camX, ladder.y - camY, ladder.w, ladder.h);
+    for(let y=5;y<ladder.h;y+=8)g.fillRect(ladder.x-camX,ladder.y-camY+y,ladder.w,2);
   }
   for (const zone of room.winds) {
     g.fillStyle = '#39FF14';
