@@ -3,6 +3,8 @@ const MODAL_SELECTORS = [
   '.cast-select-overlay',
   '#talk:not([hidden])',
   '.lcd-dialogue:not([hidden])',
+  '#panel:not(:empty)',
+  '#mix[open]',
   '#shell-pause:not([hidden])'
 ];
 
