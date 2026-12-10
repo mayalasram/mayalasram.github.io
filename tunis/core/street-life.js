@@ -1,3 +1,4 @@
+import { rideBicycle } from './bicycle.js';
 import { createActor } from '../../shared/characters/sprites.js';
 import { chaseStep, finishQuest, freshChase, openQuest, remember } from '../../shared/encounters/model.js';
 import { sampleClimate } from '../../shared/render/climate.js';
@@ -341,7 +342,7 @@ export function createStreet({ district, state, hooks, scene }) {
       officer.actor.face(officer.vx, 0);
       officer.actor.step(reduced ? 0 : dt);
     }
-    bike.shown = bag.quests.bike === 'open';
+    bike.shown = here && bag.quests.bike === 'open';
   }
 
   function draw(gfx, time) {
@@ -412,18 +413,31 @@ export function createStreet({ district, state, hooks, scene }) {
 
   function hint(player) {
     if (chase) return 'Left and Right reach the green kiosk.';
+    if (bike.shown && near(player, bike, 28)) return "Space: Hamma's bicycle.";
     if (petiteSicile && (near(player, rambo, 38) || near(player, borhen, 38))) return 'Blue !: Space to help RAMBO & BORHEN save their drums.';
     if (hamma && near(player, hamma, 36)) {
       return bag.hint ? 'Space: talk to Hamma. The blue mark is optional.' : 'Blue ! is optional. Space talks to Hamma.';
     }
     if (officer && near(player, officer, 34)) return 'Space: the officer asks for the arcade permit.';
-    if (bike.shown && near(player, bike, 28)) return "Space: Hamma's bicycle.";
     if (bag.quests.id === 'open' && district.kiosk && near(player, district.kiosk, 30)) return 'Space: look under the stall.';
     return '';
   }
 
   function interact(player) {
     if (scene.querySelector('.lcd-dialogue')) return true;
+    if (bike.shown && near(player, bike, 28)) {
+      rideBicycle({
+        onWin() {
+          finishQuest(bag, 'bike');
+          bike.shown = false;
+          remember(bag, district.id + ':bike');
+          save();
+          say("You returned Hamma's bicycle to the café.");
+        },
+        onClose: () => scene.querySelector('canvas')?.focus()
+      });
+      return true;
+    }
     if (petiteSicile && (near(player, rambo, 38) || near(player, borhen, 38))) {
       openPanel('RAMBO & BORHEN', 'The patrol says their street performance is blocking the pavement. RAMBO plays the darbuka; BORHEN carries the snare. They need help getting the instruments safely to the courtyard before the patrol reaches them.', [
         { label: 'Help them escape with the drums', run: () => startChase('duo') },
@@ -439,15 +453,6 @@ export function createStreet({ district, state, hooks, scene }) {
     }
     if (officer && near(player, officer, 34)) {
       officerTalk();
-      return true;
-    }
-    if (bike.shown && near(player, bike, 28)) {
-      finishQuest(bag, 'bike');
-      bike.shown = false;
-      remember(bag, district.id + ':bike');
-      save();
-      if (hamma) hamma.actor.set('cycle');
-      say("You wheel Hamma's bicycle back to the cafe. He rings the bell once.");
       return true;
     }
     if (bag.quests.id === 'open' && district.kiosk && near(player, district.kiosk, 30)) {
