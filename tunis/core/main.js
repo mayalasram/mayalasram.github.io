@@ -16,6 +16,7 @@ import { tunisLevels } from '../../shared/gameplay/levels.js';
 import { bindPauseKey, configurePause } from '../../shared/shell/pause.js';
 import { TUNIS_CAST } from '../../shared/characters/cast.js';
 import { mountCharacterSelect } from '../../shared/characters/select.js';
+import { installModalGuard } from '../../shared/shell/modal-guard.js';
 import { cleanName, shownName } from '../../shared/characters/names.js';
 import { mountPlatform } from '../../shared/gameplay/platform.js';
 import { harbourLevel } from '../../shared/gameplay/lots-01c.js';
@@ -24,6 +25,7 @@ const scene = document.querySelector('#scene');
 const nav = document.querySelector('#nav');
 const engines = { eq, drive };
 const state = loadState();
+const removeModalGuard = installModalGuard();
 let cleanup = () => {};
 let armedReset = false;
 let allowSound = false;
@@ -415,6 +417,7 @@ function showSelect() {
   heading.textContent = 'Choose a perspective';
   scene.append(heading);
   cleanup = mountCharacterSelect(scene, {
+    title: 'LOVE TUNIS — CHOOSE YOUR PERSPECTIVE',
     cast: TUNIS_CAST,
     names: state.names,
     continueId: state.introSeen ? state.character : '',
