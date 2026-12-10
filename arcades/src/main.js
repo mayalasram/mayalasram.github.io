@@ -421,11 +421,11 @@ function showEcho() {
 }
 
 function startShopping() {
-  if (input) input.setMode('ui');
   if (!state.flags.bakaLeft) {
     say('Baka Zora has the list. Talk to her before the kiosk.');
     return;
   }
+  if (input) input.setMode('ui');
   mode = 'shop';
   cancelMode = openShopping({
     state,
