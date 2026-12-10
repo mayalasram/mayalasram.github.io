@@ -6,7 +6,7 @@ Review of the tree that starts at `28b6de20` (PR 86, which includes PR 84). This
 |---|---|
 | Public site | https://mayalasram.github.io/ and https://mayalasram.github.io/tunis/ and https://mayalasram.github.io/arcades/ |
 | Public commit | `19f34e5` on `main` ("Start original district ambience automatically on entry", PR 82) |
-| Tree under test | `28b6de20` on `feature/chatgpt-playable-side-quests`, plus the fixes in this branch |
+| Tree under test | `b34f2ab` on `cursor/player-audit-4c4d`, parent `28b6de20` (PR 86, which includes PR 84) |
 | Browser | Chromium headless, Playwright 1.49.1 |
 | Touch device | Emulated 390×640, `hasTouch`, `isMobile`, Android Chrome user agent (Pixel-like). Taps, and pointer down/up for a held direction |
 | Keyboard device | Desktop 1280×800. Belgrade quest flow also uses a 768×1024 page |
