@@ -95,7 +95,8 @@ export function createStreet({ district, state, hooks, scene }) {
     name.textContent = title;
     const body = document.createElement('p');
     body.textContent = text;
-    panel.append(name, portrait(title.startsWith('Officer') ? 'npc:officer' : 'npc:hamma', 'talk'), body);
+    const portraitId = title.startsWith('Officer') ? 'npc:officer' : title.includes('RAMBO') ? 'npc:rambo' : 'npc:hamma';
+    panel.append(name, portrait(portraitId, 'talk'), body);
     for (const choice of choices) {
       const button = document.createElement('button');
       button.type = 'button';
