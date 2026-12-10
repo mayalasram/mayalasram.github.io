@@ -179,18 +179,17 @@ export function createStreet({ district, state, hooks, scene }) {
       g.fillText('PERMIT?', chase.officerX, 36);
     };
     panel.hold = hold;
+    panel.duoRun = duoRun;
     panel.drawLane();
   }
 
-  function finishChase(won) {
-    const duoRun = district.id === 'GLT' && bag.quests['duo-run'] === 'open';
+  function finishChase(won, duoRun = Boolean(panel && panel.duoRun)) {
     closePanel();
     if (hooks.audio && hooks.audio.startMusic) hooks.audio.startMusic(district.id);
     if (won) {
       finishQuest(bag, duoRun ? 'duo-run' : 'run');
       if (bag.met >= 1) finishQuest(bag, 'again');
-      openQuest(bag, 'bike');
-      bike.shown = true;
+      if (!duoRun) { openQuest(bag, 'bike'); bike.shown = true; }
       remember(bag, district.id + ':chase-win');
       save();
       if (hooks.audio && hooks.audio.blip) hooks.audio.blip();
@@ -280,8 +279,8 @@ export function createStreet({ district, state, hooks, scene }) {
       const key = held || 0;
       chase = chaseStep(chase, dt, input || key);
       panel.drawLane();
-      if (chase.done) finishChase(true);
-      else if (chase.caught) finishChase(false);
+      if (chase.done) finishChase(true, panel.duoRun);
+      else if (chase.caught) finishChase(false, panel.duoRun);
       return;
     }
     if (document.hidden || document.body.dataset.paused === 'yes' || scene.querySelector('.lcd-dialogue')) return;
@@ -465,8 +464,8 @@ export function createStreet({ district, state, hooks, scene }) {
     if (!chase || !panel) return false;
     chase = chaseStep(chase, 0.16, dir);
     if (panel.drawLane) panel.drawLane();
-    if (chase.done) finishChase(true);
-    else if (chase.caught) finishChase(false);
+    if (chase.done) finishChase(true, panel.duoRun);
+    else if (chase.caught) finishChase(false, panel.duoRun);
     return true;
   }
 
