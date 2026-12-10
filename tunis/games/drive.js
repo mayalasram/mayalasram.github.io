@@ -1,140 +1,206 @@
+import { direction } from '../../assets/controls.js';
 import { color, heart } from '../core/visual.js';
 
-/**
- * T08 Relais Run. Canvas 2D only. This module creates no audio nodes.
- * Lanes at x 85, 160 and 235. Hazards scroll at 125 px/s.
- * A car is 26×40. A cone is 16×18. Goal: t reaches 25, shown as distance t×20 = 500.
- */
+const FINISH = 660;
+const SPEED = 29;
+const LANES = [85, 160, 235];
+const STAGES = [
+  { start: 0, name: 'L’Aouina · avenue', shoulder: '#A5B79A', roadside: '#54785F' },
+  { start: 220, name: 'Roadworks · merge ahead', shoulder: '#BAA17B', roadside: '#92704D' },
+  { start: 440, name: 'Carrefour · last approach', shoulder: '#B4A8A0', roadside: '#7F6C77' }
+];
+const ROAD = [
+  [78, 1, 'cone'], [111, 2, 'ticket'], [136, 0, 'car'], [177, 2, 'car'], [198, 2, 'cone'],
+  [264, 1, 'cone'], [264, 2, 'cone'], [287, 0, 'ticket'], [327, 0, 'car'], [366, 1, 'cone'],
+  [399, 0, 'cone'], [399, 2, 'cone'], [419, 1, 'ticket'],
+  [484, 1, 'car'], [510, 2, 'ticket'], [542, 1, 'cone'], [542, 2, 'cone'],
+  [587, 0, 'car'], [618, 0, 'cone'], [618, 1, 'cone'], [640, 2, 'ticket']
+].map(([at, lane, kind]) => ({ at, lane, kind }));
+
+/** The story and standalone demo share the same route. The caller owns completion and saving. */
 export function drive(root, finish) {
   const canvas = document.createElement('canvas');
   canvas.width = 320;
   canvas.height = 320;
   canvas.draggable = false;
-  canvas.setAttribute('aria-label', 'Top-down road. Steer left or right. Avoid cars and cones.');
-  root.append(canvas);
-  const gfx = canvas.getContext('2d');
+  canvas.setAttribute('aria-label', 'Three-lane road from L’Aouina to Carrefour. Avoid cars and cones and collect blue tickets.');
+  const buttons = document.createElement('div');
+  buttons.className = 'controls';
+  const status = document.createElement('p');
+  status.setAttribute('role', 'status');
+  root.append(canvas, status, buttons);
+  const g = canvas.getContext('2d');
+  let distance = 0;
+  let checkpoint = 0;
   let lane = 1;
-  let t = 0;
-  let obs = [];
+  let hearts = 3;
+  let tickets = 0;
   let frame = 0;
   let last = 0;
   let active = false;
-  const lanes = [85, 160, 235];
-  const status = document.createElement('p');
-  root.append(status);
+  let won = false;
+  const seen = new Set();
+  const collected = new Set();
+
+  function drawCar(x, y, body, windscreen) {
+    g.fillStyle = '#2A3030';
+    g.fillRect(x - 15, y + 5, 30, 28);
+    g.fillStyle = body;
+    g.fillRect(x - 12, y, 24, 39);
+    g.fillStyle = windscreen;
+    g.fillRect(x - 9, y + 8, 18, 9);
+    g.fillStyle = '#FFE4AA';
+    g.fillRect(x - 10, y + 2, 4, 3);
+    g.fillRect(x + 6, y + 2, 4, 3);
+  }
 
   function draw() {
-    gfx.fillStyle = '#aab5a9';
-    gfx.fillRect(0, 0, 320, 320);
-    gfx.fillStyle = '#626e65';
-    gfx.fillRect(45, 0, 230, 320);
-    gfx.fillStyle = '#c9d1c5';
-    for (let y = -40; y < 320; y += 40) {
-      for (const x of [122, 197]) gfx.fillRect(x, (y + t * 100) % 360, 2, 20);
+    const stage = STAGES.findLast((entry) => entry.start <= distance);
+    g.fillStyle = stage.shoulder;
+    g.fillRect(0, 0, 320, 320);
+    g.fillStyle = stage.roadside;
+    for (let y = -45 + (distance * 2.6) % 45; y < 320; y += 45) {
+      g.fillRect(12, y, 20, 18);
+      g.fillRect(287, y + 19, 20, 18);
     }
-    for (const item of obs) {
-      if (item.kind === 'cone') {
-        gfx.fillStyle = '#c4a574';
-        gfx.fillRect(lanes[item.l] - 8, item.y, 16, 18);
-        gfx.strokeStyle = '#435249';
-        gfx.strokeRect(lanes[item.l] - 8, item.y, 16, 18);
+    g.fillStyle = '#535B59';
+    g.fillRect(45, 0, 230, 320);
+    g.fillStyle = '#D0D2CC';
+    for (let y = -40 + (distance * 2.6) % 40; y < 320; y += 40) {
+      for (const x of [122, 197]) g.fillRect(x, y, 2, 19);
+    }
+    for (const marker of [...STAGES.slice(1).map(stage => stage.start), FINISH]) {
+      const y = 280 + (distance - marker) * 2.6;
+      if (y < -12 || y > 320) continue;
+      g.fillStyle = marker === FINISH ? '#F1E6CB' : '#42A5FF';
+      for (let x = 46; x < 265; x += 20) g.fillRect(x, y, 10, 7);
+    }
+    for (const [id, item] of ROAD.entries()) {
+      if (seen.has(id)) continue;
+      const x = LANES[item.lane];
+      const y = 280 + (distance - item.at) * 2.6;
+      if (y < -45 || y > 330) continue;
+      if (item.kind === 'car') drawCar(x, y - 18, '#9F736E', '#C9D6CA');
+      else if (item.kind === 'ticket') {
+        g.fillStyle = '#42A5FF'; g.fillRect(x - 7, y - 8, 14, 11);
+        g.fillStyle = '#ECF5F6'; g.fillRect(x - 4, y - 5, 8, 2);
       } else {
-        gfx.fillStyle = '#b9a99a';
-        gfx.fillRect(lanes[item.l] - 13, item.y, 26, 40);
-        gfx.strokeStyle = '#435249';
-        gfx.strokeRect(lanes[item.l] - 13, item.y, 26, 40);
+        g.fillStyle = '#DB8C4E';
+        g.beginPath();
+        g.moveTo(x, y - 11); g.lineTo(x - 8, y + 8); g.lineTo(x + 8, y + 8);
+        g.fill();
+        g.fillStyle = '#F1E6CB'; g.fillRect(x - 4, y, 8, 2);
       }
     }
-    gfx.fillStyle = '#C6BA9E';
-    gfx.fillRect(lanes[lane] - 13, 260, 26, 40);
-    gfx.strokeStyle = color('--electric');
-    gfx.strokeRect(lanes[lane] - 13, 260, 26, 40);
-    heart(gfx, 8, 8, 2);
-    status.textContent = 'Distance ' + Math.floor(t * 20) + ' / 500';
+    drawCar(LANES[lane], 260, '#AEC183', '#263C36');
+    g.strokeStyle = color('--electric');
+    g.strokeRect(LANES[lane] - 12, 260, 24, 39);
+    g.fillStyle = '#102416';
+    g.fillRect(0, 0, 320, 35);
+    for (let index = 0; index < hearts; index += 1) heart(g, 8 + index * 17, 7, 2);
+    g.fillStyle = '#F0EEE5'; g.font = '11px monospace';
+    g.fillText(stage.name, 76, 15);
+    g.fillText(Math.floor(distance) + ' / ' + FINISH + ' m · Tickets ' + tickets, 76, 29);
+    canvas.dataset.distance = String(distance);
   }
 
-  function crashBox(item) {
-    if (item.l !== lane) return false;
-    if (item.kind === 'cone') return item.y < 300 && item.y + 18 > 272;
-    return item.y + 40 > 260 && item.y < 300;
-  }
+  function message(text) { status.textContent = text; }
 
   function tick(now) {
     if (!active) return;
-    if (document.body.dataset.paused === 'yes') {
-      last = now;
+    const dt = Math.min(0.045, (now - last) / 1000);
+    last = now;
+    if (document.hidden || document.body.dataset.paused === 'yes' || document.querySelector('dialog:modal')) {
       frame = requestAnimationFrame(tick);
       return;
     }
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    const before = Math.floor(t);
-    t += dt;
-    if (Math.floor(t) > before) {
-      obs.push({
-        l: Math.floor(Math.random() * 3),
-        y: -40,
-        kind: Math.random() < 0.35 ? 'cone' : 'car'
-      });
-    }
-    for (const item of obs) {
-      item.y += dt * 125;
-      if (crashBox(item)) {
-        active = false;
-        status.textContent = 'Oups! Try again.';
-        draw();
-        return;
+    const previous = distance;
+    distance = Math.min(FINISH, distance + dt * SPEED);
+    for (const stage of STAGES.slice(1)) {
+      if (previous < stage.start && distance >= stage.start) {
+        checkpoint = stage.start;
+        message('Checkpoint saved. ' + stage.name + '.');
       }
     }
-    obs = obs.filter((item) => item.y < 320);
+    for (const [index, item] of ROAD.entries()) {
+      if (seen.has(index)) continue;
+      const gap = item.at - distance;
+      if (gap < -8) seen.add(index);
+      if (Math.abs(gap) > 7 || item.lane !== lane) continue;
+      seen.add(index);
+      if (item.kind === 'ticket') {
+        if (!collected.has(index)) {
+          collected.add(index);
+          tickets += 1;
+          hearts = Math.min(3, hearts + 1);
+          message('Blue ticket collected. ' + hearts + ' car hearts left.');
+        }
+      } else {
+        hearts -= 1;
+        message(hearts ? 'Bump! ' + hearts + ' car hearts left.' : 'The car stopped. Retry from the latest checkpoint.');
+        if (hearts === 0) {
+          active = false;
+          start.disabled = false;
+          start.textContent = checkpoint ? 'Retry from checkpoint' : 'Start / retry';
+          start.focus({ preventScroll: true });
+          draw();
+          return;
+        }
+      }
+    }
     draw();
-    if (t >= 25) {
+    if (distance === FINISH) {
       active = false;
+      won = true;
       finish();
       return;
     }
     frame = requestAnimationFrame(tick);
   }
 
-  function move(direction) {
-    lane = Math.max(0, Math.min(2, lane + direction));
+  function move(step) {
+    if (won || document.body.dataset.paused === 'yes' || document.querySelector('dialog:modal')) return;
+    lane = Math.max(0, Math.min(2, lane + step));
     draw();
   }
 
   function button(label, onClick) {
-    const node = document.createElement('button');
-    node.type = 'button';
-    node.textContent = label;
-    node.addEventListener('click', onClick);
-    root.append(node);
-    return node;
+    const control = document.createElement('button');
+    control.type = 'button';
+    control.textContent = label;
+    control.addEventListener('click', onClick);
+    buttons.append(control);
+    return control;
   }
 
-  button('←', () => move(-1));
-  button('Start / retry', () => {
-    cancelAnimationFrame(frame);
-    t = 0;
+  button('←', () => move(-1)).setAttribute('aria-label', 'Steer left');
+  const start = button('Start / retry', () => {
+    if (active || won) return;
+    distance = checkpoint;
+    hearts = 3;
     lane = 1;
-    obs = [];
+    seen.clear();
+    for (const id of collected) seen.add(id);
     active = true;
+    start.disabled = true;
     last = performance.now();
+    message(checkpoint ? 'Back on the road from the saved checkpoint.' : 'Look ahead for traffic and steer with the arrows or buttons.');
+    draw();
     frame = requestAnimationFrame(tick);
   });
-  button('→', () => move(1));
+  button('→', () => move(1)).setAttribute('aria-label', 'Steer right');
 
   function onKey(event) {
-    const steer = event.key === 'ArrowLeft' || event.key === 'a' || event.key === 'A' || event.key === 'q' || event.key === 'Q'
-      ? -1
-      : (event.key === 'ArrowRight' || event.key === 'd' || event.key === 'D' ? 1 : 0);
-    if (!steer) return;
-    if (event.target && event.target.closest && event.target.closest('input, textarea')) return;
+    if (event.target?.closest?.('input, textarea, select') || document.querySelector('dialog:modal')) return;
+    const step = direction(event.key)?.[0];
+    if (!step) return;
     event.preventDefault();
-    move(steer);
+    if (!event.repeat) move(step);
   }
 
   window.addEventListener('keydown', onKey);
+  message('Reach Carrefour. Blue tickets repair a heart. Checkpoints let you retry the last stretch.');
   draw();
-  status.textContent = 'Distance 0 / 500';
 
   return () => {
     active = false;

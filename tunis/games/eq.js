@@ -19,6 +19,8 @@ export function eq(root, finish, options = {}) {
   let meter = 0;
   let dead = false;
   let step = 0;
+  let challenge = false;
+  const bands = ['Low', 'Mid', 'High'];
   const tasks = [
     { gains: [-6, 0, 0], text: 'Low shelf: the bass is heavy. Set Low (150 Hz) to −6 dB. Leave Mid and High at 0.' },
     { gains: [0, -6, 0], text: 'Peaking: the middle is crowded. Set Mid (1000 Hz) to −6 dB. Leave Low and High at 0.' },
@@ -30,6 +32,12 @@ export function eq(root, finish, options = {}) {
   const intro = document.createElement('p');
   intro.textContent = 'Emine: Na77i chwaya mel bass, bech nti7ou el plafond! Three bands. Listen, then move one thing at a time.';
   root.append(intro);
+  const mode = document.createElement('button');
+  mode.type = 'button';
+  mode.textContent = 'Challenge mix';
+  mode.setAttribute('aria-pressed', 'false');
+  mode.title = 'Hide the numeric targets. Match the pink markers on the meter.';
+  root.append(mode);
 
   const task = document.createElement('p');
   task.setAttribute('aria-live', 'polite');
@@ -97,10 +105,7 @@ export function eq(root, finish, options = {}) {
   }
 
   function bandEnergy(index) {
-    if (!analyser) {
-      const value = Number(inputs[index].value);
-      return 48 + value * 3;
-    }
+    if (!analyser) return 0;
     const bins = new Uint8Array(analyser.frequencyBinCount);
     analyser.getByteFrequencyData(bins);
     const width = ctx.sampleRate / analyser.fftSize;
@@ -121,15 +126,24 @@ export function eq(root, finish, options = {}) {
     gfx.fillRect(0, 0, 320, 96);
     const target = tasks[step] ? tasks[step].gains : [0, 0, 0];
     for (let i = 0; i < 3; i += 1) {
-      const energy = Math.max(4, Math.min(78, bandEnergy(i)));
-      gfx.fillStyle = '#303934';
-      gfx.fillRect(28 + i * 100, 82 - energy, 36, energy);
-      gfx.strokeStyle = '#ff68b5';
-      const mark = 50 - target[i] * 2;
-      gfx.strokeRect(24 + i * 100, mark, 44, 4);
+      const value = Number(inputs[i].value);
+      const barX = 28 + i * 100;
+      const barY = 80 - ((value + 12) / 24) * 64;
+      const targetY = Math.round(80 - ((target[i] + 12) / 24) * 64);
+      gfx.fillStyle = '#8A958A';
+      gfx.fillRect(barX, 16, 36, 64);
+      gfx.fillStyle = value === target[i] ? '#276740' : '#303934';
+      gfx.fillRect(barX, barY, 36, 80 - barY);
+      gfx.fillStyle = '#AA286D';
+      gfx.fillRect(barX - 4, targetY - 1, 44, 3);
+      const energy = Math.min(20, bandEnergy(i) / 12);
+      if (energy) {
+        gfx.fillStyle = '#C6A563';
+        gfx.fillRect(barX + 42, 80 - energy, 5, energy);
+      }
       gfx.fillStyle = '#303934';
       gfx.font = '10px monospace';
-      gfx.fillText(['LOW', 'MID', 'HIGH'][i], 30 + i * 100, 92);
+      gfx.fillText(bands[i].toUpperCase(), barX + 2, 92);
     }
     meter = requestAnimationFrame(draw);
   }
@@ -185,14 +199,21 @@ export function eq(root, finish, options = {}) {
       await ctx.resume();
     } catch {
       silence();
-      task.textContent = 'Audio unavailable; visual mode still works. ' + tasks[Math.min(step, tasks.length - 1)].text;
+      show('Audio unavailable. The visual mix still works. ');
     }
   });
 
-  function show() {
+  function show(prefix = '') {
     const current = tasks[Math.min(step, tasks.length - 1)];
-    task.textContent = 'Step ' + Math.min(step + 1, tasks.length) + ' of ' + tasks.length + '. ' + current.text;
+    const prompt = challenge ? 'Match each bar to its pink target.' : current.text;
+    task.textContent = prefix + 'Mix ' + Math.min(step + 1, tasks.length) + ' of ' + tasks.length + '. ' + prompt;
   }
+
+  mode.addEventListener('click', () => {
+    challenge = !challenge;
+    mode.setAttribute('aria-pressed', String(challenge));
+    show();
+  });
 
   const check = document.createElement('button');
   check.type = 'button';
@@ -200,9 +221,12 @@ export function eq(root, finish, options = {}) {
   root.append(check);
   check.addEventListener('click', () => {
     if (dead || step >= tasks.length) return;
-    const ok = inputs.every((slider, index) => Number(slider.value) === tasks[step].gains[index]);
-    if (!ok) {
-      task.textContent = 'Not yet. ' + tasks[step].text;
+    const mismatched = bands.flatMap((band, index) => {
+      const difference = tasks[step].gains[index] - Number(inputs[index].value);
+      return difference === 0 ? [] : [band + (difference > 0 ? ' up' : ' down')];
+    });
+    if (mismatched.length) {
+      show('Still to adjust: ' + mismatched.join(', ') + '. ');
       return;
     }
     const heart = document.createElement('span');

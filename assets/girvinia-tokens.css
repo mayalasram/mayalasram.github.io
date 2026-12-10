@@ -70,11 +70,20 @@ body.reduced .stage.ga-crt::before { display: none; }
   color: var(--concrete-light);
   font: 12px/1.4 monospace;
 }
-.play-guide-dialogue, .play-guide-chase { display: none; }
-main:has(.lcd-dialogue:not([hidden]):not(.street-hold)) .play-guide:not([hidden]) > #play-guide { display: none; }
-main:has(.lcd-dialogue:not([hidden]):not(.street-hold)) .play-guide-dialogue { display: inline; }
-main:has(.street-hold) .play-guide > #play-guide { display: none; }
-main:has(.street-hold) .play-guide-chase { display: inline; }
+.play-guide-dialogue { display: none; }
+main:has(.lcd-dialogue:not([hidden])) .play-guide:not([hidden]) > #play-guide { display: none; }
+main:has(.lcd-dialogue:not([hidden])) .play-guide-dialogue { display: inline; }
 main:has(.play-guide:not([hidden])) :is(button, input, select, summary, a, canvas):focus {
   scroll-margin-bottom: 5rem;
+}
+
+.map-walk-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+.map-walk-controls button {
+  min-height: 44px;
+  touch-action: none;
 }

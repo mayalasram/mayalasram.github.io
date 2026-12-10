@@ -60,3 +60,17 @@ footer p{margin:6px 0}
   outline: 3px solid var(--electric);
   outline-offset: 2px;
 }
+
+.chase-dialog { margin: auto; }
+.chase-dialog canvas {
+  width: 100%;
+  max-width: min(100%, 820px);
+  max-height: 49vh;
+  max-height: 49dvh;
+  object-fit: contain;
+  margin: auto;
+}
+.chase-dialog h2 { margin: 0 0 6px; }
+.chase-dialog p { margin: 6px 0; }
+.chase-dialog button { min-height: 44px; touch-action: none; }
+.chase-dialog::backdrop { background: rgba(8, 14, 9, .84); }
