@@ -31,6 +31,7 @@ export function mountWorld(opts) {
   let raf = 0;
   let posed = 'idle';
   let vx = 0, vy = 0, facing = 1;
+  const npcActors = new Map();
   const actor = createActor(opts.state.character === 'vuk' ? 'vuk' : 'nika');
 
   function place(room) {
@@ -133,6 +134,9 @@ export function mountWorld(opts) {
         } else {
           g.fillStyle = opts.state.room === 'dimm' || opts.state.room === 'drugstore' ? '#9BA19A' : '#CDD0C7';
           g.fillRect(x, y, 16, 16);
+          g.fillStyle = 'rgba(69,75,71,0.09)';
+          if ((row+col)%3===0) g.fillRect(x+2,y+5,4,1);
+          if (row%2===0) g.fillRect(x,y+15,16,1);
         }
       }
     }
@@ -161,7 +165,7 @@ export function mountWorld(opts) {
     drawTiles();
     for (const door of scene().exits) {
       drawProp(g, 'door', door.x, door.y, 16, 16);
-      contour(g, door.x - 2, door.y - 2, 20, 20);
+      if (Math.hypot(px-door.x-door.w/2,py-door.y-door.h/2)<40) contour(g, door.x - 2, door.y - 2, 20, 20);
       if (door.to === 'studio-side') {
         g.strokeStyle = '#42A5FF';
         g.strokeRect(door.x - 4, door.y - 4, 24, 24);
@@ -175,7 +179,7 @@ export function mountWorld(opts) {
       if (opts.state.collected.includes(pickup.id)) continue;
       const itemId = pickup.item || pickup.id;
       const drawn = drawItem(g, itemId, pickup.x, pickup.y);
-      contour(g, pickup.x - 10, pickup.y - 18, 20, 20);
+      if (Math.hypot(px-pickup.x,py-pickup.y)<40) contour(g, pickup.x - 10, pickup.y - 18, 20, 20);
       if (!drawn) {
         g.fillStyle = '#C6BA9E';
         g.fillRect(pickup.x - 4, pickup.y - 4, 8, 8);
@@ -184,9 +188,14 @@ export function mountWorld(opts) {
     for (const npc of visibleNpcs()) {
       let nx = npc.x;
       if (depart && depart.id === npc.id) nx += ((performance.now() - depart.at) / 1000) * 36;
-      if (!drawCast(g, npc.id, 0, nx, npc.y)) {
-        g.fillStyle = npc.accent;
-        g.fillRect(nx - 6, npc.y - 20, 12, 20);
+      const leaving = depart && depart.id === npc.id;
+      const close = Math.hypot(px-nx,py-npc.y)<64;
+      if (!npcActors.has(npc.id)) npcActors.set(npc.id,createActor('npc:'+npc.id));
+      const person = npcActors.get(npc.id);
+      person.set(leaving?'walk':close?'talk':'idle');
+      person.face(leaving?1:0,1);
+      if (leaving || !drawCast(g,npc.id,0,nx,npc.y)) {
+        person.draw(g,nx-8,npc.y-24,1);
       }
       g.fillStyle = '#454B47';
       g.font = '10px monospace';
@@ -233,7 +242,8 @@ export function mountWorld(opts) {
     const dt = Math.min(0.05, (now - last) / 1000 || 0);
     last = now;
     if (opts.visible()) {
-      if (opts.active()) step(dt);
+      if (opts.active()) { step(dt); for (const person of npcActors.values()) person.step(dt); }
+      else { vx = vy = 0; }
       draw();
       canvas.dataset.x = String(Math.round(px));
       canvas.dataset.y = String(Math.round(py));
