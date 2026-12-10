@@ -880,7 +880,24 @@ function openInventory() {
     card.append(action);
     grid.append(card);
   });
-  panel('Inventory',state.items.length?[grid]:paragraphs(lines),[...potion,...drops]);
+  const combinations=[];
+  if(qty(state,'battery')&&qty(state,'cable')&&!state.flags.signalKitChecked){
+    combinations.push(control('Inspect battery + audio cable',()=>{
+      if(document.body.dataset.paused==='yes'||!qty(state,'battery')||!qty(state,'cable')||state.flags.signalKitChecked)return;
+      state.flags.signalKitChecked=true;
+      note(state,'Signal kit check: a battery supplies power; an audio cable carries a signal. They are not interchangeable.');
+      persist();resume('Signal kit checked. Both objects remain in your bag.');
+    }));
+  }
+  if(qty(state,'cassette')&&qty(state,'earplugs')&&!state.flags.listeningKitChecked){
+    combinations.push(control('Inspect cassette + earplugs',()=>{
+      if(document.body.dataset.paused==='yes'||!qty(state,'cassette')||!qty(state,'earplugs')||state.flags.listeningKitChecked)return;
+      state.flags.listeningKitChecked=true;
+      note(state,'Listening kit: a cassette stores recorded audio; earplugs reduce sound exposure.');
+      persist();resume('Listening kit checked. Both objects remain in your bag.');
+    }));
+  }
+  panel('Inventory',state.items.length?[grid]:paragraphs(lines),[...potion,...combinations,...drops]);
 }
 
 function openJournal() {
