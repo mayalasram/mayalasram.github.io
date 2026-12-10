@@ -101,6 +101,8 @@ export function mountDistrict(scene, district, state, hooks) {
     else contour(gfx, district.door.x - 2, district.door.y - 2, 22, 28);
     actor.set(posed);
     gfx.save();
+    gfx.fillStyle = 'rgba(16,36,22,0.22)';
+    gfx.beginPath(); gfx.ellipse(player.x+6,player.y+15,7,2,0,Math.PI*2); gfx.fill();
     gfx.translate(Math.round(player.x + 6), Math.round(player.y - 6));
     gfx.scale(facing, 1);
     actor.draw(gfx, -8, 0, 1);
@@ -132,7 +134,7 @@ export function mountDistrict(scene, district, state, hooks) {
   }
 
   function move(dx, dy) {
-    if (dx) facing = dx > 0 ? 1 : -1;
+    if (Math.abs(dx)+Math.abs(dy)>0.01) { actor.face(dx,dy); facing = Math.abs(dx)>Math.abs(dy) && dx<0 ? -1 : 1; }
     if (canStand(player.x + dx, player.y)) player.x += dx;
     if (canStand(player.x, player.y + dy)) player.y += dy;
     steps += 1;
