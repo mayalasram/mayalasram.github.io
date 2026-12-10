@@ -16,7 +16,7 @@ function ensure() {
   root = document.createElement('div');
   root.id = 'shell-pause';
   root.hidden = true;
-  root.style.cssText = 'position:fixed;inset:0;z-index:40;display:grid;place-content:center;gap:8px;background:rgba(8,14,9,0.86);text-align:center;color:#D0D2CC';
+  root.style.cssText = 'position:fixed;inset:0;z-index:40;display:none;place-content:center;gap:8px;background:rgba(8,14,9,0.86);text-align:center;color:#D0D2CC';
   document.body.append(root);
   return root;
 }
@@ -78,8 +78,10 @@ export function bindPauseKey() {
   window.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
     if (event.target && (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA')) return;
+    if (event.repeat) return;
     if (paused) {
       event.preventDefault();
+      event.stopPropagation();
       closePause();
       return;
     }
