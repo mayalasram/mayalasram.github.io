@@ -20,6 +20,8 @@ main { max-width: 920px; margin: 0 auto; padding: 12px; }
 header p { margin: 0.2rem 0; }
 .credit { color: var(--mint); letter-spacing: 0.08em; }
 .stage { position: relative; border: 3px solid #626862; background: var(--concrete); }
+.stage[hidden] { display: none; }
+body[data-view="map"] #panel { display: grid; gap: 8px; }
 .stage canvas {
   width: 100%;
   height: auto;

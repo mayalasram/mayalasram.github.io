@@ -1,0 +1,188 @@
+const playwright = await import(process.env.PLAYWRIGHT_PATH || 'playwright');
+const { chromium } = playwright.chromium ? playwright : playwright.default;
+import { mkdir } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const outDir = join(root, 'docs/coordination/screenshots');
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+
+function serve() {
+  return new Promise((resolve) => {
+    const server = createServer(async (req, res) => {
+      const url = new URL(req.url, 'http://127.0.0.1');
+      const rel = decodeURIComponent(url.pathname).replace(/^\/+/, '') || 'index.html';
+      const path = normalize(join(root, rel));
+      if (!path.startsWith(root)) { res.writeHead(403); res.end(); return; }
+      try {
+        const body = await readFile(path.endsWith('/') ? join(path, 'index.html') : path);
+        res.writeHead(200, { 'content-type': types[extname(path)] || 'application/octet-stream' });
+        res.end(body);
+      } catch { res.writeHead(404); res.end('missing'); }
+    });
+    server.listen(0, '127.0.0.1', () => resolve(server));
+  });
+}
+
+async function boot(page, path) {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(String(error)));
+  await page.goto(path, { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'SOUND OFF' }).click();
+  await page.locator('button.gsb-play').click();
+  await page.locator('.cast-card').nth(0).click();
+  await page.locator('.cast-card').nth(1).click();
+  return errors;
+}
+
+async function walkToward(page, read) {
+  for (let i = 0; i < 60; i += 1) {
+    const gap = await page.evaluate(read);
+    if (gap.dist < 28) return gap;
+    const key = Math.abs(gap.dx) > Math.abs(gap.dy)
+      ? (gap.dx > 0 ? 'ArrowRight' : 'ArrowLeft')
+      : (gap.dy > 0 ? 'ArrowDown' : 'ArrowUp');
+    await page.keyboard.down(key);
+    await page.waitForTimeout(160);
+    await page.keyboard.up(key);
+  }
+  return page.evaluate(read);
+}
+
+const results = [];
+function record(name, ok, detail) {
+  results.push({ name, ok, detail });
+  console.log(ok ? 'PASS' : 'FAIL', name, detail || '');
+}
+
+const server = await serve();
+const base = `http://127.0.0.1:${server.address().port}`;
+await mkdir(outDir, { recursive: true });
+const browser = await chromium.launch({ headless: true });
+
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const errors = await boot(page, base + '/arcades/index.html');
+  await page.getByRole('button', { name: 'Play as Nika' }).click();
+  await page.locator('#screen').waitFor();
+  await page.locator('#screen').click();
+  const door = await walkToward(page, () => {
+    const canvas = document.querySelector('#screen');
+    const px = Number(canvas.dataset.x);
+    const py = Number(canvas.dataset.y);
+    const x = 26;
+    const y = 104;
+    return { dx: x - px, dy: y - py, dist: Math.hypot(x - px, y - py), px, py };
+  });
+  record('reached city map door', door.dist < 36, JSON.stringify(door));
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => document.body.dataset.view === 'map');
+  const mapView = await page.evaluate(() => ({
+    view: document.body.dataset.view,
+    stageHidden: document.querySelector('.stage').hidden,
+    map: document.querySelector('#panel canvas')?.getAttribute('aria-label') || '',
+    status: document.querySelector('#status').textContent
+  }));
+  record('exit shows the map instead of the street', mapView.stageHidden && /city map/i.test(mapView.status) && /map/i.test(mapView.map), JSON.stringify(mapView));
+  await page.screenshot({ path: join(outDir, 'belgrade-map-exit.png') });
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.body.dataset.view === 'world' && /Arrived/i.test(document.querySelector('#status').textContent));
+  const back = await page.evaluate(() => ({
+    view: document.body.dataset.view,
+    stageHidden: document.querySelector('.stage').hidden,
+    status: document.querySelector('#status').textContent
+  }));
+  record('enter from the map returns to the street', back.view === 'world' && back.stageHidden === false && /Arrived/.test(back.status), JSON.stringify(back));
+  await page.locator('#screen').click();
+  const person = await walkToward(page, () => {
+    const canvas = document.querySelector('#screen');
+    const px = Number(canvas.dataset.x);
+    const py = Number(canvas.dataset.y);
+    return { dx: 120 - px, dy: 150 - py, dist: Math.hypot(120 - px, 150 - py) };
+  });
+  record('reached Ana', person.dist < 36, JSON.stringify(person));
+  await page.keyboard.press('Enter');
+  await page.locator('#talk').waitFor({ state: 'visible' });
+  await page.waitForFunction(() => /Hi!/.test(document.querySelector('#talk p:not(.lcd-name)')?.textContent || ''));
+  const talk = await page.locator('#talk').textContent();
+  record('enter talks to Ana', /Ana/i.test(talk) && /Hi!/.test(talk), talk.slice(0, 160));
+  await page.screenshot({ path: join(outDir, 'belgrade-talk-enter.png') });
+  const before = await page.locator('#talk p:not(.lcd-name)').textContent();
+  await page.keyboard.press('Space');
+  await page.waitForFunction((previous) => {
+    const box = document.querySelector('#talk');
+    if (!box || box.hidden) return true;
+    return (box.querySelector('p:not(.lcd-name)')?.textContent || '') !== previous;
+  }, before);
+  const afterTalk = await page.evaluate(() => {
+    const box = document.querySelector('#talk');
+    return { open: Boolean(box && !box.hidden), text: box ? box.textContent : '' };
+  });
+  record('space continues the conversation', afterTalk.open ? afterTalk.text !== before : true, afterTalk.text.slice(0, 140));
+  record('belgrade console', errors.length === 0, errors.join(' | '));
+
+  const tunis = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const tunisErrors = await boot(tunis, base + '/tunis/index.html');
+  await tunis.getByRole('button', { name: 'Play as Zoufri' }).click();
+  await tunis.getByRole('heading', { name: 'WORLD MAP' }).waitFor();
+  await tunis.keyboard.press('Space');
+  await tunis.getByRole('heading', { name: 'Gammarth' }).waitFor();
+  const district = await tunis.evaluate(() => ({
+    heading: document.querySelector('#scene h2')?.textContent || '',
+    canvases: document.querySelectorAll('#scene canvas').length
+  }));
+  record('tunis space enters the district', district.heading === 'Gammarth' && district.canvases === 1, JSON.stringify(district));
+  await tunis.locator('#scene canvas').click();
+  const emine = await walkToward(tunis, () => {
+    const canvas = document.querySelector('#scene canvas');
+    const px = Number(canvas.dataset.x);
+    const py = Number(canvas.dataset.y);
+    return { dx: 132 - px, dy: 124 - py, dist: Math.hypot(132 - px, 124 - py) };
+  });
+  record('reached Emine', emine.dist < 40, JSON.stringify(emine));
+  await tunis.keyboard.press('Space');
+  await tunis.locator('#scene .lcd-dialogue').waitFor({ state: 'visible' });
+  const line = await tunis.locator('#scene .lcd-dialogue').textContent();
+  record('space talks in Tunis', line.length > 8, line.slice(0, 140));
+  for (let i = 0; i < 4; i += 1) {
+    if ((await tunis.locator('#scene .lcd-dialogue').count()) === 0) break;
+    await tunis.keyboard.press('Enter');
+    await tunis.waitForTimeout(40);
+  }
+  await tunis.keyboard.press('KeyM');
+  await tunis.getByRole('heading', { name: 'WORLD MAP' }).waitFor();
+  const backOnMap = await tunis.evaluate(() => ({
+    heading: document.querySelector('#scene h2')?.textContent || '',
+    canvases: document.querySelectorAll('#scene canvas').length
+  }));
+  record('tunis exit returns to the map alone', backOnMap.heading === 'WORLD MAP' && backOnMap.canvases === 1, JSON.stringify(backOnMap));
+  await tunis.screenshot({ path: join(outDir, 'tunis-map-exit.png') });
+  record('tunis console', tunisErrors.length === 0, tunisErrors.join(' | '));
+
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const phoneErrors = await boot(phone, base + '/arcades/index.html');
+  await phone.getByRole('button', { name: 'Play as Nika' }).click();
+  await phone.locator('#screen').waitFor();
+  await phone.keyboard.press('KeyM');
+  await phone.waitForFunction(() => document.body.dataset.view === 'map');
+  const phoneMap = await phone.evaluate(() => ({
+    stageHidden: document.querySelector('.stage').hidden,
+    mapTop: document.querySelector('#panel canvas')?.getBoundingClientRect().top ?? -1,
+    stageBox: document.querySelector('.stage').getBoundingClientRect().height
+  }));
+  record('phone map replaces the street', phoneMap.stageHidden && phoneMap.stageBox === 0 && phoneMap.mapTop >= 0, JSON.stringify(phoneMap));
+  await phone.keyboard.press('Space');
+  await phone.waitForFunction(() => document.body.dataset.view === 'world');
+  record('phone space enters the place', (await phone.locator('#screen').isVisible()), '');
+  record('phone console', phoneErrors.length === 0, phoneErrors.join(' | '));
+} finally {
+  await browser.close();
+  server.close();
+}
+
+const failed = results.filter((item) => !item.ok);
+console.log(JSON.stringify({ passed: results.length - failed.length, failed: failed.length, results }, null, 2));
+if (failed.length) process.exit(1);

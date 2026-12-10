@@ -1,5 +1,9 @@
 # Coordination changelog
 
+## 10 December 2026 — map exit
+
+Love Belgrade drew the city map in the panel under the still-visible street. Opening the map now hides the street canvas and listens for Space and Enter on the window, so the selected place opens even when the game canvas had focus. Standing in a doorway uses the door before a nearby conversation. Headless Chromium: Space at the Trg city-map door showed only the schematic, Enter returned to Trg Republike, Enter opened Ana’s line, and Space continued it. In Love Tunis, Space entered Gammarth, Space opened a conversation, and M returned to the world map with a single canvas. `shared/gameplay/platform.js` and `arcades/src/save.js` were not edited.
+
 ## 10 December 2026 — pixel plates and local weather
 
 Cached district plates for Tunis and Belgrade, with dawn, morning, afternoon, sunset, and night baked in. Rain, fog, wind, and a short crossfade are drawn on top. Weather noise uses the existing ambience bus. Save files and `shared/gameplay/platform.js` were not edited. Headless Chromium kept a 16.5 ms frame on La Marsa and reported no page errors.

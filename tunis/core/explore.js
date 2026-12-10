@@ -27,7 +27,7 @@ export function mountDistrict(scene, district, state, hooks) {
   canvas.height = 180;
   canvas.tabIndex = 0;
   canvas.draggable = false;
-  canvas.setAttribute('aria-label', district.name + '. Arrows or W A S D to walk. Enter to talk, take, or use a door.');
+  canvas.setAttribute('aria-label', district.name + '. Arrows or W A S D to walk. Space or Enter to talk, take, or use a door.');
   scene.append(canvas);
   const gfx = canvas.getContext('2d');
   gfx.imageSmoothingEnabled = false;
