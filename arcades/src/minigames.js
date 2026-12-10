@@ -102,8 +102,8 @@ export function openFrequency(opts) {
     const g = meter.getContext('2d');
     g.fillStyle = '#454B47';
     g.fillRect(0, 0, 480, 90);
-    const levels = chain ? chain.levels() : [0.2, 0.2, 0.2];
-    levels.forEach((level, index) => {
+    values.forEach((value, index) => {
+      const level = (value + 12) / 24;
       const x = 70 + index * 140;
       g.fillStyle = '#39FF14';
       g.fillRect(x, 70 - level * 60, 36, level * 60);
@@ -117,9 +117,9 @@ export function openFrequency(opts) {
   };
   if (chain) chain.set(values);
   paint();
-  opts.say('Match each bar to its gold mark. Listen, then move the sliders. The numbers are not written down.');
+  opts.say('Match each slider bar to its gold mark, then check the mix.');
   opts.panel.replaceChildren(
-    paragraph('Three quiet tones pass through a low shelf, a mid peak, and a high shelf. The gold marks are the target.'),
+    paragraph('Use the sliders to line up the green bars with the gold marks. With sound on, you can also hear the mix.'),
     meter,
     ...sliders,
     button('Check the mix', () => {
@@ -220,7 +220,7 @@ export function openEscape(opts) {
     g.fillRect(x - 7, y - 22, 14, 24);
     g.fillStyle = '#F2F2EE';
     g.font = '12px monospace';
-    g.fillText(`Challenge hearts ${hp}/5`, 12, 18);
+    g.fillText(`Challenge hearts ${hp}/${opts.state.maxHearts}`, 12, 18);
     if (!over && x >= 455 && hp > 0) finish(true);
     if (!over) raf = requestAnimationFrame(frame);
   };
@@ -228,8 +228,12 @@ export function openEscape(opts) {
   const controls = [button('Leave', () => finish(false))];
   if (qty(opts.state, 'potion') > 0) {
     controls.unshift(button('Use potion', () => {
+      if (hp >= opts.state.maxHearts) {
+        opts.say('Challenge hearts are already full.');
+        return;
+      }
       if (take(opts.state, 'potion')) {
-        hp = Math.min(5, hp + 1);
+        hp += 1;
         opts.persist();
       }
     }));

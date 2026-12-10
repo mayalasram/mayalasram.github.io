@@ -6,7 +6,8 @@ export const TUNIS_QUESTS = [
   { id: 'again', title: 'Not Again!' },
   { id: 'place', title: 'Wrong Place, Wrong Time' },
   { id: 'bike', title: "Hamma's Bicycle" },
-  { id: 'favor', title: 'One More Favor' }
+  { id: 'favor', title: 'One More Favor' },
+  { id: 'duo-run', title: 'Save the Drums!' }
 ];
 
 export const BELGRADE_QUESTS = [
@@ -67,16 +68,16 @@ export function chaseStep(body, dt, input) {
   const next = { ...body };
   if (next.done || next.caught) return next;
   const dir = input < 0 ? -1 : input > 0 ? 1 : 0;
-  next.playerX = Math.max(8, Math.min(300, next.playerX + dir * 90 * dt));
-  next.hammaX = Math.min(308, next.hammaX + 46 * dt);
-  next.officerX = Math.min(300, next.officerX + 28 * dt);
+  next.playerX = Math.max(8, Math.min(300, next.playerX + (10 + dir * 54) * dt));
+  next.hammaX = Math.min(308, next.hammaX + 18 * dt);
+  next.officerX = Math.min(300, next.officerX + 3 * dt);
   next.time += dt;
   if (next.playerX >= 286) next.done = true;
   else if (next.officerX >= next.playerX - 6) next.caught = true;
-  else if (next.time >= 18) next.caught = true;
+  else if (next.time >= 30) next.caught = true;
   return next;
 }
 
 export function freshChase() {
-  return { playerX: 24, hammaX: 70, officerX: 4, time: 0, done: false, caught: false };
+  return { playerX: 24, hammaX: 70, officerX: -96, time: 0, done: false, caught: false };
 }

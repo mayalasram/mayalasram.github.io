@@ -11,3 +11,8 @@
 - No paid APIs, no required backend, no copyrighted third-party sprites.
 - Weather and time of day are local. They never close a door, a quest, or a save. Reduced motion keeps the picture and drops the sway.
 - Do not replace an approved game concept without writing the proposal in `CHANGELOG.md`.
+
+- Every side quest must be a playable gameplay sequence with a clear objective, player-controlled mechanics, interactions, and a possible success/failure outcome. Dialogue may introduce or conclude it, but cannot replace the gameplay.
+- Both city games share the same onboarding structure: explicit SOUND ON / SOUND OFF choice, matching welcome layout, character selection, display-name confirmation, and mouse + keyboard support. Do not allow the sound choice to be skipped implicitly.
+- All menus and dialogs must accept mouse and keyboard input. While a modal is open, clicks and controls outside it must not move or operate the game. Keep sound toggles and audio settings available during play.
+- Keep Love Tunis and Love Belgrade development in parallel. Share interaction, onboarding, accessibility, and input fixes without flattening each city's distinct art, palette, soundscape, or narrative identity.

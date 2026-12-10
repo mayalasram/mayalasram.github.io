@@ -221,7 +221,8 @@ export function createAudio(getMix) {
     CAR: { scale: [0, 2, 3, 7, 10], root: 82.41, beat: 0.68, wave: 'sine' },
     GLT: { scale: [0, 3, 5, 7, 10], root: 92.5, beat: 0.48, wave: 'triangle' },
     KRM: { scale: [0, 2, 5, 7, 10], root: 87.31, beat: 0.52, wave: 'sine' },
-    DJB: { scale: [0, 3, 5, 7, 10], root: 65.41, beat: 0.8, wave: 'triangle' }
+    DJB: { scale: [0, 3, 5, 7, 10], root: 65.41, beat: 0.8, wave: 'triangle' },
+    CHASE: { scale: [0, 3, 5, 7, 10], root: 110, beat: 0.19, wave: 'square' }
   };
 
   function stopMusic() {
@@ -263,6 +264,26 @@ export function createAudio(getMix) {
       osc.start(now);
       osc.stop(now + profile.beat * 0.9);
       osc.onended = () => { osc.disconnect(); filter.disconnect(); amp.disconnect(); };
+      if (place === 'CHASE' || place === 'GLT') {
+        const isChase = place === 'CHASE';
+        const kick = ctx.createOscillator();
+        const kickAmp = ctx.createGain();
+        kick.type = 'sine';
+        kick.frequency.setValueAtTime(musicStep % (isChase ? 4 : 2) === 0 ? 105 : 72, now);
+        kick.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+        kickAmp.gain.setValueAtTime(isChase ? 0.075 : 0.045, now);
+        kickAmp.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+        kick.connect(kickAmp); kickAmp.connect(buses.music); kick.start(now); kick.stop(now + 0.14);
+        if (musicStep % 4 === 2) {
+          const noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.055), ctx.sampleRate);
+          const samples = noise.getChannelData(0);
+          for (let i = 0; i < samples.length; i += 1) samples[i] = (Math.random() * 2 - 1) * (1 - i / samples.length);
+          const snare = ctx.createBufferSource(); snare.buffer = noise;
+          const high = ctx.createBiquadFilter(); high.type = 'highpass'; high.frequency.value = 1400;
+          const snareAmp = ctx.createGain(); snareAmp.gain.setValueAtTime(isChase ? 0.035 : 0.024, now); snareAmp.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+          snare.connect(high); high.connect(snareAmp); snareAmp.connect(buses.music); snare.start(now); snare.stop(now + 0.06);
+        }
+      }
       musicStep += 1;
       musicTimer = setTimeout(play, profile.beat * 1000);
     };

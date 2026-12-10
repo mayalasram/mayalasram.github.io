@@ -15,7 +15,8 @@ export function createInput() {
   }
 
   function down(event) {
-    if (typingTarget(event)) return;
+    if (typingTarget(event) || document.body.dataset.paused === 'yes') return;
+    if (isConfirm(event.key) && event.target?.closest?.('button, a, summary, select')) return;
     if (event.repeat && (isConfirm(event.key) || isTool(event.key))) return;
     if (mode === 'ui') return;
     const step = direction(event.key);
@@ -29,9 +30,6 @@ export function createInput() {
     if (mode === 'ui') return;
     if (isConfirm(event.key)) {
       event.preventDefault();
-      if (event.target && event.target.blur && event.target.tagName === 'BUTTON') {
-        event.target.blur();
-      }
       if (mode === 'platform') jump = true;
       else interact = true;
       return;

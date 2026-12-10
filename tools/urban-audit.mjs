@@ -38,22 +38,40 @@ async function boot(page, path, soundLabel) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(String(error)));
   await page.goto(path, { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: soundLabel }).click();
+  const soundChoice = soundLabel;
+  await page.getByRole('button', { name: soundChoice }).click();
   await page.locator('button.gsb-play').click();
-  await page.locator('.cast-card').nth(0).click();
-  await page.locator('.cast-card').nth(1).click();
   return errors;
+}
+
+async function chooseCharacter(page, index, name, method = 'keyboard') {
+  const cards = page.locator('.cast-card');
+  if (method === 'mouse') {
+    await cards.nth(index).click();
+  } else {
+    await cards.nth(0).focus();
+    for (let i = 0; i < index; i += 1) await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Space');
+  }
+  await page.locator('#cast-display-name').waitFor({ state: 'visible' });
+  if (await cards.nth(index).getAttribute('aria-pressed') !== 'true') {
+    throw new Error('Character was not selected before name entry.');
+  }
+  await page.locator('#cast-display-name').fill(name);
+  if (method === 'mouse') await page.getByRole('button', { name: 'Confirm character & start' }).click();
+  else await page.keyboard.press('Enter');
+  await page.locator('.cast-select-overlay').waitFor({ state: 'detached' });
 }
 
 async function walkToward(page, read) {
   for (let i = 0; i < 50; i += 1) {
     const gap = await page.evaluate(read);
-    if (gap.dist < 30) return gap;
+    if (gap.dist < 20) return gap;
     const key = Math.abs(gap.dx) > Math.abs(gap.dy)
       ? (gap.dx > 0 ? 'ArrowRight' : 'ArrowLeft')
       : (gap.dy > 0 ? 'ArrowDown' : 'ArrowUp');
     await page.keyboard.down(key);
-    await page.waitForTimeout(180);
+    await page.waitForTimeout(120);
     await page.keyboard.up(key);
   }
   return page.evaluate(read);
@@ -73,7 +91,7 @@ const browser = await chromium.launch({ headless: true });
 try {
   const desktop = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const errors = await boot(desktop, base + '/tunis/index.html', 'SOUND ON');
-  await desktop.getByRole('button', { name: 'Play as Zoufri' }).click();
+  await chooseCharacter(desktop, 0, 'Zoufri');
   await desktop.locator('#world-map-button').click();
   await desktop.screenshot({ path: join(outDir, 'tunis-hamma-map.png') });
   await desktop.getByRole('button', { name: 'La Marsa' }).click();
@@ -92,6 +110,18 @@ try {
   });
   record('tunis reached hamma', reached.dist < 36, JSON.stringify(reached));
   await desktop.keyboard.press('Space');
+  const dialogue = desktop.locator('#scene .lcd-dialogue');
+  await dialogue.waitFor({ state: 'visible' });
+  const streetCanvas = desktop.locator('#scene canvas[data-x]');
+  await streetCanvas.evaluate((canvas) => {
+    canvas.addEventListener('pointerdown', () => {
+      canvas.dataset.auditOutsidePointer = 'received';
+    }, { once: true });
+  });
+  await streetCanvas.click({ position: { x: 12, y: 12 } });
+  record('Tunis click outside Hamma dialogue is blocked',
+    await dialogue.isVisible() && await streetCanvas.getAttribute('data-audit-outside-pointer') === null,
+    'dialogue stays open and the street receives no pointerdown');
   await desktop.getByRole('button', { name: 'Ask what happened' }).click();
   const asked = await desktop.evaluate(() => document.querySelector('#scene p').textContent);
   record('tunis ask dialogue', /cafe card/i.test(asked), asked);
@@ -121,7 +151,7 @@ try {
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const mobileErrors = await boot(mobile, base + '/tunis/index.html', 'SOUND OFF');
-  await mobile.getByRole('button', { name: 'Play as Zoufri' }).click();
+  await chooseCharacter(mobile, 0, 'Zoufri', 'mouse');
   await mobile.getByRole('button', { name: 'Gammarth' }).click();
   await mobile.waitForFunction(() => window.__girviniaStreet && window.__girviniaStreet().crowd >= 4);
   record('tunis mobile crowd', true, '');
@@ -130,7 +160,7 @@ try {
 
   const tablet = await browser.newPage({ viewport: { width: 768, height: 1024 } });
   const tabletErrors = await boot(tablet, base + '/arcades/index.html', 'SOUND ON');
-  await tablet.getByRole('button', { name: 'Play as Nika' }).click();
+  await chooseCharacter(tablet, 0, 'Nika');
   await tablet.locator('#screen').waitFor();
   await tablet.waitForFunction(() => window.__girviniaStreet && window.__girviniaStreet().miki);
   record('belgrade miki provisional', true, await tablet.evaluate(() => window.__girviniaStreet().staff));
@@ -145,13 +175,86 @@ try {
   });
   record('belgrade reached miki', miki.dist < 40, JSON.stringify(miki));
   await tablet.keyboard.press('Space');
-  await tablet.locator('#talk').getByText(/not yet approved/i).waitFor();
+  await tablet.locator('#talk').getByText(/not yet approved/i).waitFor({ timeout: 5000 }).catch(async (error) => {
+    console.error(await tablet.locator('#status').textContent(), await tablet.locator('#talk').textContent());
+    throw error;
+  });
   const provisional = await tablet.locator('#talk').textContent();
   record('miki dialogue is provisional', /not yet approved/i.test(provisional), provisional.slice(0, 180));
   await tablet.getByRole('button', { name: 'Keep walking' }).click();
   const memory = await tablet.evaluate(() => JSON.parse(localStorage.getItem('girvinia.belgrade.v1')).urban);
   record('belgrade save remembers the decline', memory.declined >= 1, JSON.stringify(memory));
   await tablet.screenshot({ path: join(outDir, 'belgrade-miki.png') });
+
+  // Re-enter the encounter after the decline and unlock the delivery through Miki.
+  const approachMiki = () => walkToward(tablet, () => {
+    const { miki } = window.__girviniaStreet();
+    const { x, y } = document.querySelector('#screen').dataset;
+    const dx = miki.x - Number(x);
+    const dy = miki.y - Number(y);
+    return { dx, dy, dist: Math.hypot(dx, dy) };
+  });
+  await approachMiki();
+  await tablet.keyboard.press('Space');
+  await tablet.getByRole('button', { name: 'Ask what happened' }).click();
+  await approachMiki();
+  await tablet.keyboard.press('Space');
+  await tablet.getByRole('button', { name: 'Find the lost record' }).click();
+  const delivery = tablet.getByRole('dialog', { name: 'The Lost Record' });
+  await tablet.clock.install();
+  await delivery.getByRole('button', { name: 'Start delivery' }).click();
+  await tablet.clock.fastForward(31000);
+  await delivery.getByRole('status').filter({ hasText: 'before the record arrived' }).waitFor();
+  const recordState = () => tablet.evaluate(() => JSON.parse(localStorage.getItem('girvinia.belgrade.v1')).urban.quests.record);
+  record('belgrade timeout leaves the record quest open', await recordState() === 'open');
+  await delivery.getByRole('button', { name: 'Try again' }).click();
+  for (const key of ['Down', 'Down', 'Down', 'Up', 'Right', 'Right', 'Right', 'Right', 'Up', 'Up']) {
+    await tablet.keyboard.press('Arrow' + key);
+  }
+  await delivery.getByRole('status').filter({ hasText: 'Record delivered' }).waitFor();
+  record('belgrade retry delivers the record and saves it', await recordState() === 'done');
+  await delivery.getByRole('button', { name: 'Back to the street' }).click();
+  await tablet.locator('#screen').waitFor({ state: 'visible' });
+
+  // Hamma's chase unlocks the bicycle in the existing save.
+  await desktop.locator('#scene canvas[data-x]').click();
+  const approachHamma = () => walkToward(desktop, () => {
+    const { hamma } = window.__girviniaStreet();
+    const { x, y } = document.querySelector('#scene canvas[data-x]').dataset;
+    const dx = hamma.x - Number(x);
+    const dy = hamma.y - Number(y);
+    return { dx, dy, dist: Math.hypot(dx, dy) };
+  });
+  await approachHamma();
+  await desktop.keyboard.press('Space');
+  await desktop.getByRole('button', { name: 'Help Hamma' }).click();
+  await desktop.keyboard.down('ArrowRight');
+  try {
+    await desktop.waitForFunction(() => JSON.parse(localStorage.getItem('girvinia.tunis.v1')).urban.quests.bike === 'open');
+  } finally {
+    await desktop.keyboard.up('ArrowRight');
+  }
+  await walkToward(desktop, () => {
+    const { x, y } = document.querySelector('#scene canvas[data-x]').dataset;
+    const dx = 146 - Number(x);
+    const dy = 158 - Number(y);
+    return { dx, dy, dist: Math.hypot(dx, dy) };
+  });
+  await desktop.keyboard.press('Space');
+  const bicycle = desktop.getByRole('dialog', { name: "Hamma's Bicycle" });
+  await bicycle.getByRole('button', { name: 'Pedal' }).click();
+  await bicycle.getByRole('button', { name: 'Left' }).click();
+  await bicycle.getByRole('button', { name: 'Pedal' }).click();
+  await bicycle.getByRole('status').filter({ hasText: 'ride is over' }).waitFor();
+  const bikeState = () => desktop.evaluate(() => JSON.parse(localStorage.getItem('girvinia.tunis.v1')).urban.quests.bike);
+  record('tunis collisions leave the bicycle quest open', await bikeState() === 'open');
+  await bicycle.getByRole('button', { name: 'Try again' }).click();
+  for (const lane of ['Left', 'Middle', 'Middle', 'Right', 'Right', 'Middle']) {
+    await bicycle.getByRole('button', { name: lane }).click();
+    await bicycle.getByRole('button', { name: 'Pedal' }).click();
+  }
+  await bicycle.getByRole('status').filter({ hasText: 'Bicycle returned' }).waitFor();
+  record('tunis retry returns the bicycle and saves it', await bikeState() === 'done');
 } finally {
   await browser.close();
   server.close();

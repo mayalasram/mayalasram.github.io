@@ -31,11 +31,29 @@ async function boot(page, path) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(String(error)));
   await page.goto(path, { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: 'SOUND OFF' }).click();
+  const soundChoice = 'SOUND OFF';
+  await page.getByRole('button', { name: soundChoice }).click();
   await page.locator('button.gsb-play').click();
-  await page.locator('.cast-card').nth(0).click();
-  await page.locator('.cast-card').nth(1).click();
   return errors;
+}
+
+async function chooseCharacter(page, index, name, method = 'keyboard') {
+  const cards = page.locator('.cast-card');
+  if (method === 'mouse') {
+    await cards.nth(index).click();
+  } else {
+    await cards.nth(0).focus();
+    for (let i = 0; i < index; i += 1) await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Space');
+  }
+  await page.locator('#cast-display-name').waitFor({ state: 'visible' });
+  if (await cards.nth(index).getAttribute('aria-pressed') !== 'true') {
+    throw new Error('Character was not selected before name entry.');
+  }
+  await page.locator('#cast-display-name').fill(name);
+  if (method === 'mouse') await page.getByRole('button', { name: 'Confirm character & start' }).click();
+  else await page.keyboard.press('Enter');
+  await page.locator('.cast-select-overlay').waitFor({ state: 'detached' });
 }
 
 async function walkToward(page, read) {
@@ -66,7 +84,7 @@ const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = await boot(page, base + '/arcades/index.html');
-  await page.getByRole('button', { name: 'Play as Nika' }).click();
+  await chooseCharacter(page, 0, 'Nika');
   await page.locator('#screen').waitFor();
   await page.locator('#screen').click();
   const door = await walkToward(page, () => {
@@ -106,6 +124,16 @@ try {
   record('reached Ana', person.dist < 36, JSON.stringify(person));
   await page.keyboard.press('Enter');
   await page.locator('#talk').waitFor({ state: 'visible' });
+  const screen = page.locator('#screen');
+  await screen.evaluate((canvas) => {
+    canvas.addEventListener('pointerdown', () => {
+      canvas.dataset.auditOutsidePointer = 'received';
+    }, { once: true });
+  });
+  await screen.click({ position: { x: 20, y: 20 } });
+  record('click outside dialogue cannot control the street',
+    await page.locator('#talk').isVisible() && await screen.getAttribute('data-audit-outside-pointer') === null,
+    'dialogue stays open and the street receives no pointerdown');
   await page.waitForFunction(() => /Hi!/.test(document.querySelector('#talk p:not(.lcd-name)')?.textContent || ''));
   const talk = await page.locator('#talk').textContent();
   record('enter talks to Ana', /Ana/i.test(talk) && /Hi!/.test(talk), talk.slice(0, 160));
@@ -126,7 +154,7 @@ try {
 
   const tunis = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const tunisErrors = await boot(tunis, base + '/tunis/index.html');
-  await tunis.getByRole('button', { name: 'Play as Zoufri' }).click();
+  await chooseCharacter(tunis, 0, 'Zoufri', 'mouse');
   await tunis.getByRole('heading', { name: 'WORLD MAP' }).waitFor();
   await tunis.keyboard.press('Space');
   await tunis.getByRole('heading', { name: 'Gammarth' }).waitFor();
@@ -146,6 +174,8 @@ try {
   await tunis.keyboard.press('Space');
   await tunis.locator('#scene .lcd-dialogue').waitFor({ state: 'visible' });
   const line = await tunis.locator('#scene .lcd-dialogue').textContent();
+  await tunis.locator('#scene canvas').first().click({ position: { x: 18, y: 18 } });
+  record('Tunis click outside dialogue cannot control the street', await tunis.locator('#scene .lcd-dialogue').isVisible(), 'dialogue remains modal');
   record('space talks in Tunis', line.length > 8, line.slice(0, 140));
   for (let i = 0; i < 4; i += 1) {
     if ((await tunis.locator('#scene .lcd-dialogue').count()) === 0) break;
@@ -164,7 +194,7 @@ try {
 
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const phoneErrors = await boot(phone, base + '/arcades/index.html');
-  await phone.getByRole('button', { name: 'Play as Nika' }).click();
+  await chooseCharacter(phone, 0, 'Nika');
   await phone.locator('#screen').waitFor();
   await phone.keyboard.press('KeyM');
   await phone.waitForFunction(() => document.body.dataset.view === 'map');
@@ -178,6 +208,219 @@ try {
   await phone.waitForFunction(() => document.body.dataset.view === 'world');
   record('phone space enters the place', (await phone.locator('#screen').isVisible()), '');
   record('phone console', phoneErrors.length === 0, phoneErrors.join(' | '));
+
+  for (const game of [
+    { path: 'tunis', destination: '#scene h2' },
+    { path: 'arcades', destination: '#screen' }
+  ]) {
+    const keys = await browser.newPage();
+    await keys.goto(base + '/' + game.path + '/index.html');
+    await keys.locator('.gsb-boot button').filter({ hasText: /^SOUND ON$/ }).waitFor();
+    await keys.waitForFunction(() => document.activeElement?.textContent === 'SOUND ON');
+    await keys.keyboard.press('ArrowRight');
+    await keys.keyboard.press('Enter');
+    await keys.waitForFunction(() => document.activeElement?.classList.contains('gsb-play'));
+    await keys.keyboard.press('Enter');
+    await keys.locator('.cast-card').first().waitFor();
+    await keys.keyboard.press('ArrowRight');
+    await keys.keyboard.press('Space');
+    await keys.locator('#cast-display-name').waitFor({ state: 'visible' });
+    await keys.keyboard.press('Enter');
+    await keys.locator('.cast-select-overlay').waitFor({ state: 'detached' });
+    await keys.locator(game.destination).waitFor();
+    record(game.path + ' starts with keyboard only', true);
+    await keys.close();
+
+    const touch = await browser.newPage({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
+    if (game.path === 'tunis') {
+      await touch.addInitScript(() => {
+        if (!localStorage.getItem('girvinia.tunis.v1')) {
+          localStorage.setItem('girvinia.tunis.v1', JSON.stringify({ worldPosition: { x: 82, y: 207 } }));
+        }
+      });
+    }
+    await touch.goto(base + '/' + game.path + '/index.html');
+    await touch.getByRole('button', { name: 'SOUND OFF' }).tap();
+    await touch.locator('.gsb-play').tap();
+    const card = touch.locator('.cast-card').nth(1);
+    await card.tap();
+    const field = touch.locator('#cast-display-name');
+    await field.waitFor({ state: 'visible' });
+    record(game.path + ' touch selection leaves the name keyboard closed',
+      await card.getAttribute('aria-pressed') === 'true' && !(await field.evaluate(node => node === document.activeElement)));
+    await field.tap();
+    await field.fill('Tap test');
+    await touch.getByRole('button', { name: 'Confirm character & start' }).tap();
+    await touch.locator('.cast-select-overlay').waitFor({ state: 'detached' });
+    await touch.locator(game.destination).waitFor();
+    record(game.path + ' can start with taps on a mobile viewport', true);
+    const guide = touch.getByRole('complementary', { name: 'Game controls' });
+    const guideInView = () => guide.evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      return rect.top >= 0 && rect.bottom <= innerHeight + 1;
+    });
+    record(game.path + ' keeps controls inside the mobile viewport', await guideInView());
+
+
+    if (game.path === 'tunis') {
+      await touch.getByRole('button', { name: 'Explore the city on foot' }).tap();
+      const enter = touch.getByRole('button', { name: 'Enter district' });
+      await enter.tap();
+      await touch.getByRole('heading', { name: /Petite Sicile/ }).waitFor();
+      await touch.locator('#world-map-button').tap();
+      await touch.getByRole('heading', { name: 'WORLD MAP' }).waitFor();
+      record('Tunis free roam enters and exits Petite Sicile by touch', true);
+
+      for (const name of ['Gammarth', 'La Marsa', 'Sidi Bou Said', 'Carthage', 'Le Kram', 'Relais']) {
+        await touch.getByRole('button', { name: new RegExp(name === 'Sidi Bou Said' ? 'Sidi B' : name) }).tap();
+        await touch.getByRole('heading', { name: new RegExp(name) }).waitFor();
+        await touch.locator('#world-map-button').tap();
+        await touch.getByRole('heading', { name: 'WORLD MAP' }).waitFor();
+        record('Tunis touch round trip: ' + name, true);
+      }
+    }
+    if (game.path === 'tunis') {
+      await touch.getByRole('button', { name: 'Djerba island' }).tap();
+      await touch.getByRole('button', { name: 'Hands and Plants' }).tap();
+      await touch.getByRole('button', { name: 'Make a bouquet' }).tap();
+      const check = touch.getByRole('button', { name: 'Check the bouquet' });
+      await check.tap();
+      await touch.getByText(/Not this one/).waitFor();
+      for (const ingredient of ['jasmine', 'olive', 'paper', 'mint']) {
+        await touch.getByRole('button', { name: ingredient, exact: true }).tap();
+      }
+      await check.tap();
+      await touch.getByText(/The bouquet is in the bag/).waitFor();
+      record('Djerba bouquet can be completed only once per order', await check.isDisabled());
+      await touch.getByRole('button', { name: 'Back to the shop' }).tap();
+      await touch.getByRole('button', { name: 'Deliver by bicycle' }).waitFor();
+      await touch.getByRole('button', { name: 'Island map' }).tap();
+      await touch.getByRole('button', { name: 'Mainland map' }).tap();
+      await touch.getByRole('heading', { name: 'WORLD MAP' }).waitFor();
+      record('Tunis touch round trip: Djerba', true);
+      await touch.getByRole('link', { name: 'Back to Journal', exact: true }).tap();
+      await touch.waitForURL('**/journal.html');
+      await touch.locator('.ga-card.tunis a[href="tunis/index.html"]').waitFor();
+      record('Love Tunis returns to the Journal by touch', true);
+    }
+    if (game.path === 'arcades') {
+      const map = touch.locator('#btn-map');
+      const panel = touch.locator('#panel');
+      for (const name of ['Trg Republike', 'Zemun', 'DIMM', 'Drugstore', 'Studio', 'Čukarica', 'Gardoš']) {
+        await map.tap();
+        await panel.getByRole('button', { name, exact: true }).tap();
+        const expected = name === 'Gardoš' ? 'Tower Climb' : 'Arrived:';
+        await touch.getByRole('status').filter({ hasText: expected }).waitFor();
+        if (name === 'Gardoš') {
+          await map.tap();
+          await panel.getByRole('button', { name: 'Trg Republike', exact: true }).waitFor();
+        }
+        record('Belgrade touch map: ' + name, true);
+      }
+    }
+    await touch.close();
+  }
+
+  const escape = await browser.newPage({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
+  await escape.addInitScript(() => {
+    if (!localStorage.getItem('girvinia.belgrade.v1')) {
+      localStorage.setItem('girvinia.belgrade.v1', JSON.stringify({
+        schema: 1, character: 'nika', room: 'drugstore', px: 399, py: 167,
+        hearts: 5, items: [{ id: 'potion', qty: 1 }]
+      }));
+    }
+  });
+  await escape.goto(base + '/arcades/index.html');
+  await escape.getByRole('button', { name: 'SOUND OFF' }).tap();
+  await escape.locator('.gsb-play').tap();
+  await escape.getByRole('button', { name: /Continue as/ }).tap();
+  await escape.getByRole('button', { name: 'Interact' }).tap();
+  const leave = escape.getByRole('button', { name: 'Leave', exact: true });
+  await leave.waitFor();
+  await escape.getByRole('button', { name: 'Use potion' }).tap();
+  const keptPotion = await escape.evaluate(() => JSON.parse(localStorage.getItem('girvinia.belgrade.v1'))
+    .items.some(item => item.id === 'potion' && item.qty === 1));
+  record('full challenge hearts preserve the potion', keptPotion);
+  const right = escape.getByRole('button', { name: 'Right', exact: true });
+  await right.scrollIntoViewIfNeeded();
+  const bounds = await right.boundingBox();
+  const touchInput = await escape.context().newCDPSession(escape);
+  await touchInput.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [{ x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }]
+  });
+  try {
+    await escape.waitForFunction(() => {
+      const pixel = document.querySelector('#screen').getContext('2d').getImageData(80, 190, 1, 1).data;
+      return pixel[0] === 126 && pixel[1] === 187 && pixel[2] === 137;
+    }, null, { timeout: 5000 });
+  } finally {
+    await touchInput.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+  record('Concrete Escape responds to held touch movement', true);
+  await leave.focus();
+  await escape.keyboard.press('Enter');
+  await escape.getByRole('status').filter({ hasText: 'You leave the route' }).waitFor();
+  record('Concrete Escape can be left by keyboard', true);
+  await escape.locator('#btn-bag').focus();
+  await escape.keyboard.press('Enter');
+  await escape.getByRole('status').filter({ hasText: 'Inventory' }).waitFor();
+  await escape.getByRole('button', { name: 'Back', exact: true }).focus();
+  await escape.keyboard.press('Enter');
+  record('Belgrade opens and closes inventory with the keyboard', true);
+
+  await escape.keyboard.press('Enter');
+  await leave.waitFor();
+  await escape.keyboard.down('ArrowRight');
+  try {
+    for (const x of [120, 213, 337]) {
+      await escape.waitForFunction((x) => {
+        const pixel = document.querySelector('#screen').getContext('2d').getImageData(x, 190, 1, 1).data;
+        return pixel[0] === 126 && pixel[1] === 187 && pixel[2] === 137;
+      }, x, { timeout: 5000 });
+      await escape.keyboard.press('Space');
+    }
+    await escape.getByRole('status').filter({ hasText: 'Concrete Escape complete' }).waitFor();
+  } finally {
+    await escape.keyboard.up('ArrowRight');
+  }
+  const escapeSaved = await escape.evaluate(() => JSON.parse(localStorage.getItem('girvinia.belgrade.v1')).quests.escape);
+  record('Concrete Escape keyboard victory is saved', escapeSaved === 'done');
+  await escape.close();
+
+  const frequency = await browser.newPage();
+  await frequency.addInitScript(() => {
+    if (!localStorage.getItem('girvinia.belgrade.v1')) {
+      localStorage.setItem('girvinia.belgrade.v1', JSON.stringify({
+        schema: 1, character: 'nika', room: 'dimm', px: 270, py: 118
+      }));
+    }
+  });
+  await boot(frequency, base + '/arcades/index.html');
+  await frequency.getByRole('button', { name: /Continue as/ }).click();
+  await frequency.keyboard.press('Enter');
+  const mix = frequency.locator('#panel');
+  const checkMix = mix.getByRole('button', { name: 'Check the mix' });
+  await checkMix.waitFor();
+  await frequency.keyboard.press('Enter');
+  await frequency.getByRole('status').filter({ hasText: 'Not there yet' }).waitFor();
+
+  for (const [index, direction] of ['Left', 'Left', 'Right'].entries()) {
+    await mix.getByRole('slider').nth(index).focus();
+    for (let press = 0; press < 6; press += 1) await frequency.keyboard.press('Arrow' + direction);
+  }
+  await frequency.waitForFunction(() => {
+    const ctx = document.querySelector('#panel canvas').getContext('2d');
+    const rgb = (x, y) => [...ctx.getImageData(x, y, 1, 1).data].slice(0, 3).join(',');
+    return rgb(80, 50) === '69,75,71' && rgb(360, 34) === '57,255,20';
+  });
+  record('Frequency Control bars make the puzzle playable without audio', true);
+  await checkMix.focus();
+  await frequency.keyboard.press('Enter');
+  await frequency.getByRole('status').filter({ hasText: 'Echo unlocked' }).waitFor();
+  const flags = await frequency.evaluate(() => JSON.parse(localStorage.getItem('girvinia.belgrade.v1')).flags);
+  record('Frequency Control keyboard victory is saved', flags['BL-FREQ'] === true);
+  await frequency.close();
 } finally {
   await browser.close();
   server.close();

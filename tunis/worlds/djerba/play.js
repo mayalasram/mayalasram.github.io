@@ -302,11 +302,12 @@ export function mountDjerba(scene, state, hooks) {
         }));
       }
     }
-    row.append(button('Check the bouquet', () => {
+    const check = button('Check the bouquet', () => {
       if (!orderMatches(order, pick)) {
         say.textContent = 'Not this one. Read Nour’s note in the journal.';
         return;
       }
+      check.disabled = true;
       orderIndex += 1;
       bag.orders = orderIndex;
       bag.bouquet += 1;
@@ -314,13 +315,14 @@ export function mountDjerba(scene, state, hooks) {
       if (!state.items.includes('dj-bouquet')) state.items.push('dj-bouquet');
       remember(state, 'Bouquet finished: ' + order.words);
       hooks.save();
-      say.textContent = 'The bouquet is in the bag.';
+      say.textContent = 'The bouquet is in the bag. Return to the shop to continue.';
       if (orderIndex >= ORDERS.length) {
         bag.flags.dj01 = true;
         remember(state, 'DJ02 is open. Ride from Bourgo Mall toward Sidi Mahrez.');
         hooks.save();
       }
-    }), button('Hint', () => {
+    });
+    row.append(check, button('Hint', () => {
       say.textContent = 'The journal has the four words. This screen will not repeat them.';
     }), button('Back to the shop', shop));
     scene.append(title, say, chosen, row);

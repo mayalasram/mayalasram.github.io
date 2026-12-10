@@ -143,6 +143,12 @@ export function mountMap(scene, state, hooks) {
     list.append(button);
   });
 
+  const roam = document.createElement('button');
+  roam.type = 'button';
+  roam.textContent = 'Explore the city on foot';
+  roam.addEventListener('click', () => hooks.openOverworld && hooks.openOverworld());
+  list.prepend(roam);
+
   const island = document.createElement('button');
   island.type = 'button';
   island.textContent = 'Djerba island';

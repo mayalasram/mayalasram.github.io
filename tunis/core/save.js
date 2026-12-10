@@ -65,6 +65,10 @@ export function loadState() {
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return state;
     if (NAMES.includes(parsed.character)) state.character = parsed.character;
+    if (typeof parsed.focus === 'string' && districts.some((d) => d.id === parsed.focus)) state.focus = parsed.focus;
+    if (parsed.worldPosition && Number.isFinite(parsed.worldPosition.x) && Number.isFinite(parsed.worldPosition.y)) {
+      state.worldPosition = { x: Math.max(8, Math.min(470, parsed.worldPosition.x)), y: Math.max(8, Math.min(226, parsed.worldPosition.y)) };
+    }
     if (Array.isArray(parsed.items)) {
       state.items = [...new Set(parsed.items.filter((id) => typeof id === 'string' && ITEM_IDS.has(id)))].slice(0, 32);
     }
@@ -89,6 +93,10 @@ export function loadState() {
 export function writeState(state) {
   const clean = {
     character: NAMES.includes(state.character) ? state.character : 'Zoufri',
+    focus: typeof state.focus === 'string' && districts.some((d) => d.id === state.focus) ? state.focus : 'T01',
+    worldPosition: state.worldPosition && Number.isFinite(state.worldPosition.x) && Number.isFinite(state.worldPosition.y)
+      ? { x: Math.max(8, Math.min(470, state.worldPosition.x)), y: Math.max(8, Math.min(226, state.worldPosition.y)) }
+      : { x: 42, y: 80 },
     items: [...new Set((state.items || []).filter((id) => ITEM_IDS.has(id)))].slice(0, 32),
     done: [...new Set((state.done || []).filter((id) => DONE_IDS.has(id)))].slice(0, 32),
     audio: readAudio(state.audio),
@@ -100,6 +108,8 @@ export function writeState(state) {
     urban: readUrban(state.urban, 'tunis')
   };
   state.character = clean.character;
+  state.focus = clean.focus;
+  state.worldPosition = clean.worldPosition;
   state.items = clean.items;
   state.done = clean.done;
   state.audio = clean.audio;

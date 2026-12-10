@@ -3,159 +3,181 @@ import { createActor } from './sprites.js';
 
 const style = document.createElement('style');
 style.textContent = `
-.cast-select { display: grid; gap: 12px; }
-.cast-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-.cast-card { text-align: left; background: #B7B9B3; color: #102416; border: 0; box-shadow: inset 2px 2px 0 #F4F1EA, inset -2px -2px 0 #454B47; padding: 8px; }
-.cast-card[aria-pressed="true"], .cast-card:focus-visible, .cast-select button:focus-visible { outline: 2px solid #39FF14; outline-offset: 2px; }
-.cast-card canvas { image-rendering: pixelated; background: #D0D2CC; display: block; }
-.cast-name { font: 16px ui-monospace, monospace; margin: 6px 0 0; }
-.cast-play { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
-.cast-play[hidden] { display: none; }
-.cast-play input { font: 16px ui-monospace, monospace; color: #102416; background: #F4F1EA; border: 2px solid #454B47; padding: 6px; max-width: 100%; }
+.cast-select-overlay {
+  position:fixed; inset:0; z-index:1000; display:grid; place-items:center;
+  box-sizing:border-box; overflow:auto; padding:clamp(12px,3vw,32px);
+  background:rgba(8,14,9,.94); color:#D0D2CC;
+  font-family:ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.cast-select-panel {
+  box-sizing:border-box; width:min(100%,980px); max-height:94dvh; overflow:auto;
+  margin:auto; padding:clamp(14px,3vw,28px);
+  background:#263D2B; border:3px solid #777D77;
+  box-shadow:0 0 0 3px #102416, 0 12px 36px #0009;
+}
+.cast-select-kicker { color:#B6FF00; letter-spacing:.16em; font-size:.76rem; margin:0 0 8px; }
+.cast-select-title { color:#D0D2CC; font-size:clamp(1.2rem,3vw,2rem); margin:0 0 8px; }
+.cast-select-intro { max-width:70ch; line-height:1.55; color:#D9E2D6; }
+.cast-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:16px 0; }
+.cast-card { display:grid; grid-template-columns:92px minmax(0,1fr); gap:4px 12px; align-items:start; width:100%; min-width:0; text-align:left; color:#102416; background:#B7B9B3; border:3px solid #454B47; border-top-color:#F4F1EA; border-left-color:#F4F1EA; padding:10px; cursor:pointer; }
+.cast-card[aria-pressed="true"] { outline:3px solid var(--cast-accent,#39FF14); outline-offset:2px; border-color:var(--cast-accent,#39FF14); }
+.cast-card:focus-visible,.cast-select-overlay button:focus-visible,.cast-select-overlay input:focus-visible { outline:3px solid #39FF14; outline-offset:3px; }
+.cast-card canvas { grid-row:span 4; width:92px; height:112px; image-rendering:pixelated; background:#D0D2CC; border:2px solid var(--cast-accent,#777D77); }
+.cast-name { font-size:1.05rem; font-weight:800; margin:0; }
+.cast-role,.cast-copy,.cast-traits,.cast-bio { margin:0; font-size:.82rem; line-height:1.45; overflow-wrap:anywhere; }
+.cast-role { color:#354F3D; font-weight:700; }
+.cast-copy { margin-top:4px; }
+.cast-traits { color:#354F3D; }
+.cast-bio { color:#354F3D; }
+.cast-name-form { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:10px; align-items:end; padding:14px 0 4px; border-top:1px solid #77877C; }
+.cast-name-form[hidden] { display:none; }
+.cast-name-field { display:grid; gap:6px; min-width:0; }
+.cast-name-field label { font-size:.8rem; color:#D9E2D6; }
+.cast-name-field input { box-sizing:border-box; width:100%; min-height:44px; padding:8px 10px; background:#F4F1EA; color:#102416; border:2px solid #454B47; font:inherit; }
+.cast-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.cast-select-overlay button { min-height:44px; padding:9px 14px; color:#102416; background:#D0D2CC; border:2px solid #454B47; border-top-color:#F4F1EA; border-left-color:#F4F1EA; font:inherit; cursor:pointer; }
+.cast-select-overlay button:disabled { opacity:.5; cursor:not-allowed; }
+.cast-select-hint { color:#B6FF00; font-size:.76rem; line-height:1.5; margin:10px 0 0; }
+@media(max-width:640px) {
+  .cast-grid { grid-template-columns:1fr; }
+  .cast-card { grid-template-columns:76px minmax(0,1fr); }
+  .cast-card canvas { width:76px; height:94px; }
+  .cast-name-form { grid-template-columns:1fr 1fr; }
+  .cast-name-field { grid-column:1/-1; }
+}
 `;
 let styled = false;
 
 export function mountCharacterSelect(parent, options) {
-  if (!styled) {
-    document.head.append(style);
-    styled = true;
-  }
-  let selectedIndex = Math.max(0, options.cast.findIndex((person) => person.id === options.continueId));
-  const actors = options.cast.map((person) => createActor(person.id));
+  if (!styled) { document.head.append(style); styled = true; }
   const root = document.createElement('div');
-  root.className = 'cast-select';
+  root.className = 'cast-select-overlay';
+  root.setAttribute('role','dialog');
+  root.setAttribute('aria-modal','true');
+  root.setAttribute('aria-labelledby','cast-select-title');
+  const panel = document.createElement('section');
+  panel.className = 'cast-select-panel';
+  const kicker = document.createElement('p');
+  kicker.className = 'cast-select-kicker';
+  kicker.textContent = 'GIRVINIA_FLOOW / CHARACTER SELECT';
+  const title = document.createElement('h1');
+  title.className = 'cast-select-title';
+  title.id = 'cast-select-title';
+  title.textContent = options.title || 'Choose your perspective';
   const intro = document.createElement('p');
-  intro.textContent = 'Meet both of them. The story underneath is the same. A display name stays on this save and does not change who they are.';
+  intro.className = 'cast-select-intro';
+  intro.textContent = 'Choose a character. Their perspective changes what they notice, not the story itself. You can use the mouse or keyboard.';
   const grid = document.createElement('div');
   grid.className = 'cast-grid';
-  root.append(intro, grid);
+  panel.append(kicker,title,intro,grid);
 
-  const plays = [];
+  const actors = options.cast.map(person => createActor(person.id));
   const cards = [];
-  options.cast.forEach((person, index) => {
+  let focusedIndex = 0;
+  let selectedIndex = -1;
+
+  options.cast.forEach((person,index) => {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'cast-card';
-    card.setAttribute('aria-pressed', 'false');
-    card.dataset.characterId = person.id;
+    card.style.setProperty('--cast-accent',person.accent || '#39FF14');
+    card.setAttribute('aria-pressed','false');
+    card.setAttribute('aria-label',person.name + '. ' + person.title + '. Select this character.');
+    card.tabIndex = index === 0 ? 0 : -1;
     const canvas = document.createElement('canvas');
-    canvas.width = 96;
-    canvas.height = 120;
-    canvas.setAttribute('aria-hidden', 'true');
-    const name = document.createElement('p');
-    name.className = 'cast-name';
-    name.textContent = person.name;
-    const title = document.createElement('p');
-    title.textContent = person.title + '. ' + person.toolLabel + '.';
-    const copy = document.createElement('p');
-    copy.textContent = person.intro;
-    const traits = document.createElement('p');
-    traits.textContent = person.traits.join(' · ');
-    const bio = document.createElement('p');
-    bio.textContent = person.bio;
-    card.append(canvas, name, title, copy, traits, bio);
-    card.addEventListener('click', () => select(index, true));
-    cards.push(card);
-    grid.append(card);
-    actors[index].canvas = canvas;
-
-    const playRow = document.createElement('div');
-    playRow.className = 'cast-play';
-    playRow.hidden = true;
-    const field = document.createElement('input');
-    field.type = 'text';
-    field.maxLength = 20;
-    field.value = (options.names && options.names[person.id]) || person.name;
-    field.setAttribute('aria-label', 'Display name for ' + person.name);
-    field.addEventListener('input', () => {
-      field.value = Array.from(field.value.normalize('NFC')).slice(0, 20).join('');
+    canvas.width = 92; canvas.height = 112;
+    canvas.setAttribute('aria-hidden','true');
+    const name = document.createElement('p'); name.className='cast-name'; name.textContent=person.name;
+    const role = document.createElement('p'); role.className='cast-role'; role.textContent=person.title+' · '+person.toolLabel;
+    const copy = document.createElement('p'); copy.className='cast-copy'; copy.textContent=person.intro;
+    const traits = document.createElement('p'); traits.className='cast-traits'; traits.textContent=person.traits.join(' · ');
+    const bio = document.createElement('p'); bio.className='cast-bio'; bio.textContent=person.bio;
+    card.append(canvas,name,role,copy,traits,bio);
+    card.addEventListener('focus',()=>{focusedIndex=index;cards.forEach((item,i)=>item.tabIndex=i===index?0:-1);});
+    card.addEventListener('click', (event) => {
+      select(index, event.pointerType === 'touch');
     });
-    const reset = document.createElement('button');
-    reset.type = 'button';
-    reset.textContent = 'Use default name';
-    reset.addEventListener('click', () => { field.value = person.name; });
-    const play = document.createElement('button');
-    play.type = 'button';
-    play.textContent = 'Play as ' + person.name;
-    play.disabled = true;
-    play.addEventListener('click', () => {
-      options.onPlay({ id: person.id, displayName: cleanName(field.value, person.name) });
-    });
-    playRow.append(field, reset, play);
-    root.append(playRow);
-    plays.push({ id: person.id, row: playRow, play, field, reset });
+    grid.append(card); cards.push(card); actors[index].canvas=canvas;
   });
 
-  function select(index, focusPlay = false) {
-    selectedIndex = (index + options.cast.length) % options.cast.length;
-    cards.forEach((card, i) => {
-      card.setAttribute('aria-pressed', String(i === selectedIndex));
-      card.tabIndex = i === selectedIndex ? 0 : -1;
-    });
-    plays.forEach((item, i) => {
-      item.row.hidden = i !== selectedIndex;
-      item.play.disabled = false;
-    });
-    if (focusPlay) plays[selectedIndex].play.focus();
-  }
+  const form = document.createElement('form');
+  form.className='cast-name-form';
+  form.hidden=true;
+  const fieldWrap=document.createElement('div'); fieldWrap.className='cast-name-field';
+  const label=document.createElement('label'); label.htmlFor='cast-display-name'; label.textContent='Your display name';
+  const field=document.createElement('input'); field.id='cast-display-name'; field.type='text'; field.maxLength=20; field.autocomplete='nickname';
+  fieldWrap.append(label,field);
+  const play=document.createElement('button'); play.type='submit'; play.textContent='Confirm character & start';
+  const reset=document.createElement('button'); reset.type='button'; reset.textContent='Default name';
+  reset.addEventListener('click',()=>{if(selectedIndex>=0)field.value=options.cast[selectedIndex].name;field.focus();});
+  form.append(fieldWrap,play,reset);
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    if(selectedIndex<0)return;
+    const person=options.cast[selectedIndex];
+    options.onPlay({id:person.id,displayName:cleanName(field.value,person.name)});
+  });
+  panel.append(form);
 
+  const actions=document.createElement('div'); actions.className='cast-actions';
+  if(options.continueId) {
+    const again=document.createElement('button'); again.type='button';
+    again.textContent='Continue as '+(options.continueLabel||options.continueId);
+    again.addEventListener('click',()=>options.onContinue());
+    actions.append(again);
+  }
+  panel.append(actions);
+  const hint=document.createElement('p'); hint.className='cast-select-hint';
+  hint.textContent='CONTROLS: ← / → or ↑ / ↓ to move · SPACE / ENTER to select · TAB to move through controls · Tap a character, then confirm.';
+  panel.append(hint);
+  root.append(panel);
+  parent.append(root);
+
+  function select(index, touch) {
+    selectedIndex=(index+options.cast.length)%options.cast.length;
+    cards.forEach((card,i)=>card.setAttribute('aria-pressed',String(i===selectedIndex)));
+    const person=options.cast[selectedIndex];
+    field.value=(options.names&&options.names[person.id])||person.name;
+    form.hidden=false;
+    if (touch) play.focus();
+    else field.focus();
+  }
   function onKey(event) {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.target && event.target.tagName === 'INPUT') return;
-    if (!cards.includes(event.target)) return;
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-      event.preventDefault(); event.stopPropagation();
-      select(selectedIndex + 1); cards[selectedIndex].focus();
-    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-      event.preventDefault(); event.stopPropagation();
-      select(selectedIndex - 1); cards[selectedIndex].focus();
-    } else if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault(); event.stopPropagation();
-      select(selectedIndex, true);
+    if(!root.isConnected)return;
+    if(event.key===' '||event.key==='Enter') { event.stopPropagation(); return; }
+    if(event.key==='Tab') {
+      const items=[...root.querySelectorAll('button:not(:disabled),input:not(:disabled)')].filter(el=>!el.hidden&&el.offsetParent!==null);
+      if(!items.length)return;
+      const first=items[0],last=items[items.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+      return;
+    }
+    if(event.altKey||event.ctrlKey||event.metaKey)return;
+    if(!cards.includes(event.target))return;
+    if(['ArrowRight','ArrowDown'].includes(event.key)) {
+      event.preventDefault();event.stopPropagation();cards[(focusedIndex+1)%cards.length].focus();
+    } else if(['ArrowLeft','ArrowUp'].includes(event.key)) {
+      event.preventDefault();event.stopPropagation();cards[(focusedIndex-1+cards.length)%cards.length].focus();
     }
   }
-  root.addEventListener('keydown', onKey);
-  select(selectedIndex);
-  if (options.continueId) {
-    const again = document.createElement('button');
-    again.type = 'button';
-    again.textContent = 'Continue as ' + (options.continueLabel || options.continueId);
-    again.addEventListener('click', () => options.onContinue());
-    root.append(again);
-  }
-
-  root.addEventListener('keydown', (event) => {
-    if (event.target && event.target.tagName === 'INPUT') return;
-    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft' && event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    const items = [...root.querySelectorAll('button, input')].filter((el) => !el.disabled && el.offsetParent !== null);
-    const index = items.indexOf(document.activeElement);
-    if (index < 0) return;
-    event.preventDefault();
-    const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
-    items[(index + step + items.length) % items.length].focus();
-  });
-
-  parent.append(root);
-  let last = performance.now();
-  let raf = 0;
-  const tick = (now) => {
-    const dt = Math.min(0.05, (now - last) / 1000 || 0);
-    last = now;
-    actors.forEach((actor, index) => {
-      actor.set(index === 0 ? 'idle' : 'walk');
-      actor.step(dt);
-      const g = actor.canvas.getContext('2d');
-      g.imageSmoothingEnabled = false;
-      g.fillStyle = '#D0D2CC';
-      g.fillRect(0, 0, actor.canvas.width, actor.canvas.height);
-      actor.draw(g, 16, 8, 4);
-      g.strokeStyle = '#39FF14';
-      g.strokeRect(12, 4, 72, 108);
+  root.addEventListener('keydown',onKey);
+  const onKeyUp = event => { if([' ','Enter','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) event.stopPropagation(); };
+  root.addEventListener('keyup',onKeyUp);
+  const first=cards[0]; if(first)first.focus();
+  let last=performance.now(),raf=0,disposed=false;
+  function tick(now) {
+    if(disposed)return;
+    const dt=Math.min(.05,(now-last)/1000||0);last=now;
+    actors.forEach((actor,index)=>{
+      actor.set('idle');actor.step(dt);
+      const g=actor.canvas.getContext('2d');g.imageSmoothingEnabled=false;
+      g.clearRect(0,0,actor.canvas.width,actor.canvas.height);
+      g.fillStyle='#D0D2CC';g.fillRect(0,0,actor.canvas.width,actor.canvas.height);
+      actor.draw(g,16,8,4);
     });
-    raf = requestAnimationFrame(tick);
-  };
-  raf = requestAnimationFrame(tick);
-  const first = cards[selectedIndex];
-  if (first) first.focus();
-  return () => { cancelAnimationFrame(raf); root.removeEventListener('keydown', onKey); };
+    raf=requestAnimationFrame(tick);
+  }
+  raf=requestAnimationFrame(tick);
+  return ()=>{disposed=true;cancelAnimationFrame(raf);root.removeEventListener('keydown',onKey);root.removeEventListener('keyup',onKeyUp);root.remove();};
 }

@@ -144,6 +144,10 @@ export function createBelgradeStreet(state) {
               return 'The record slipped under a bench. The tram did not wait. Both are arcade errands.';
             }
           },
+          ...(bag.quests.record === 'open' ? [{
+            label: 'Find the lost record',
+            play: 'record'
+          }] : []),
           {
             label: 'Keep walking',
             apply() {
@@ -166,17 +170,15 @@ export function createBelgradeStreet(state) {
           : 'The dispatcher rings a bell. The next tram is a loop on this screen, not a timetable.',
         choices: [
           {
-            label: bench ? 'The record is under the bench' : 'Ask what happened',
+            label: bench ? 'Find the lost record' : 'Ask what happened',
+            play: bench ? 'record' : undefined,
             apply() {
               bag.met += 1;
-              if (bench) finishQuest(bag, 'record');
-              else openQuest(bag, 'tram');
+              openQuest(bag, 'tram');
               finishQuest(bag, 'tram');
               if (bag.quests.check === 'open') finishQuest(bag, 'check');
               remember(bag, room + ':staff');
-              return bench
-                ? 'The organizer laughs and takes the imaginary sleeve. Nothing here is a real booking.'
-                : 'The dispatcher shrugs. The cartoon tram comes around again.';
+              return 'The dispatcher shrugs. The cartoon tram comes around again.';
             }
           },
           {

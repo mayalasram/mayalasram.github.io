@@ -59,7 +59,9 @@ async function boot(page, path, soundLabel) {
 
 async function enterTunis(page, soundLabel) {
   const errors = await boot(page, base + '/tunis/index.html', soundLabel);
-  await page.getByRole('button', { name: 'Play as Zoufri' }).click();
+  await page.locator('.cast-card').first().click();
+  await page.locator('#cast-display-name').fill('Zoufri');
+  await page.getByRole('button', { name: 'Confirm character & start' }).click();
   await page.getByRole('button', { name: 'Gammarth' }).click();
   await page.locator('canvas').first().waitFor();
   return errors;
@@ -67,7 +69,9 @@ async function enterTunis(page, soundLabel) {
 
 async function enterBelgrade(page, soundLabel) {
   const errors = await boot(page, base + '/arcades/index.html', soundLabel);
-  await page.getByRole('button', { name: 'Play as Nika' }).click();
+  await page.locator('.cast-card').first().click();
+  await page.locator('#cast-display-name').fill('Nika');
+  await page.getByRole('button', { name: 'Confirm character & start' }).click();
   await page.locator('#screen').waitFor();
   return errors;
 }
@@ -109,6 +113,10 @@ try {
   await page.locator('#sound-toggle').click();
   await page.locator('#sound-toggle').click();
   await page.locator('#sound-toggle').click();
+  await page.waitForFunction(() => {
+    const snap = window.__girviniaAudio();
+    return snap.bed && snap.gains.ambience > 0.2;
+  });
   const toggled = await page.evaluate(() => ({
     snap: window.__girviniaAudio(),
     slider: document.querySelector('#vol-ambience').value,
@@ -135,25 +143,33 @@ try {
   const paused = await page.evaluate(() => window.__girviniaAudio());
   record('tunis pause mutes without forgetting consent', paused.allowSound && paused.holdQuiet && paused.targets.ambience === 0 && paused.label === 'Sound: on', JSON.stringify({ hold: paused.holdQuiet, target: paused.targets }));
   await page.locator('#shell-pause button', { hasText: 'Play' }).click();
+  await page.waitForFunction(() => {
+    const snap = window.__girviniaAudio();
+    return snap.bed && snap.gains.ambience > 0.2;
+  });
   const resumed = await page.evaluate(() => window.__girviniaAudio());
   record('tunis resume restores ambience', !resumed.holdQuiet && resumed.targets.ambience > 0.2 && resumed.bed, JSON.stringify({ hold: resumed.holdQuiet, bed: resumed.bed, targets: resumed.targets }));
   await page.locator('#world-map-button').click();
-  await page.getByRole('button', { name: 'Goulette' }).click();
-  await page.keyboard.down('ArrowRight');
-  await page.waitForTimeout(1300);
-  await page.keyboard.up('ArrowRight');
-  await page.keyboard.down('ArrowUp');
-  await page.waitForTimeout(400);
-  await page.keyboard.up('ArrowUp');
-  await page.keyboard.press(' ');
+  await page.getByRole('button', { name: /Petite Sicile/ }).click();
+  const street = page.locator('#scene canvas[data-x]');
+  await street.click();
+  async function walkTo(axis, target, key) {
+    await page.keyboard.down(key);
+    try {
+      await page.waitForFunction(({ axis, target, key }) => {
+        const position = Number(document.querySelector('#scene canvas[data-x]').dataset[axis]);
+        return key === 'ArrowUp' ? position <= target : position >= target;
+      }, { axis, target, key }, { timeout: 5000 });
+    } finally {
+      await page.keyboard.up(key);
+    }
+  }
+  await walkTo('y', 106, 'ArrowUp');
+  await walkTo('x', 136, 'ArrowRight');
+  await page.keyboard.press('Space');
   await page.getByRole('button', { name: 'Next' }).click();
-  await page.keyboard.down('ArrowRight');
-  await page.waitForTimeout(1100);
-  await page.keyboard.up('ArrowRight');
-  await page.keyboard.down('ArrowUp');
-  await page.waitForTimeout(300);
-  await page.keyboard.up('ArrowUp');
-  await page.keyboard.press(' ');
+  await walkTo('x', 209, 'ArrowRight');
+  await page.keyboard.press('Space');
   await page.getByRole('heading', { name: 'HARBOUR HOPPER' }).waitFor();
   const hopper = await page.evaluate(() => ({
     snap: window.__girviniaAudio(),
@@ -188,9 +204,13 @@ try {
   });
   await quiet.locator('#sound-toggle').click();
   const silenced = await quiet.evaluate(() => window.__girviniaAudio());
-  record('tunis mobile OFF after ON', silenced.allowSound === false && silenced.targets.ambience === 0 && silenced.bed, JSON.stringify(silenced.targets));
+  record('tunis mobile OFF after ON', silenced.allowSound === false && silenced.targets.ambience === 0 && !silenced.bed, JSON.stringify({ bed: silenced.bed, targets: silenced.targets }));
   await quiet.locator('#sound-toggle').click();
-  record('tunis mobile ON again', (await quiet.evaluate(() => window.__girviniaAudio().targets.ambience)) > 0.2, '');
+  await quiet.waitForFunction(() => {
+    const snap = window.__girviniaAudio();
+    return snap.bed && snap.gains.ambience > 0.2;
+  });
+  record('tunis mobile ON again', true, 'ambience is audible again');
   record('tunis mobile console', quietErrors.length === 0, quietErrors.join(' | '));
   await quiet.screenshot({ path: join(outDir, 'tunis-mobile.png') });
   await quiet.close();

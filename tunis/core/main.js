@@ -2,6 +2,7 @@ import { guard } from './guard.js';
 import { createAudio } from './audio.js';
 import { loadState, writeState, clearState } from './save.js';
 import { mountMap } from './worldmap.js';
+import { mountOverworld } from './overworld.js';
 import { mountDistrict } from './explore.js';
 import { eq } from '../games/eq.js';
 import { drive } from '../games/drive.js';
@@ -15,14 +16,16 @@ import { tunisLevels } from '../../shared/gameplay/levels.js';
 import { bindPauseKey, configurePause } from '../../shared/shell/pause.js';
 import { TUNIS_CAST } from '../../shared/characters/cast.js';
 import { mountCharacterSelect } from '../../shared/characters/select.js';
+import { installModalGuard } from '../../shared/shell/modal-guard.js';
 import { cleanName, shownName } from '../../shared/characters/names.js';
-import { mountPlatform } from '../../shared/gameplay/platform.js';
+import { CONTROL_LINE, mountPlatform } from '../../shared/gameplay/platform.js';
 import { harbourLevel } from '../../shared/gameplay/lots-01c.js';
 
 const scene = document.querySelector('#scene');
 const nav = document.querySelector('#nav');
 const engines = { eq, drive };
 const state = loadState();
+const removeModalGuard = installModalGuard();
 let cleanup = () => {};
 let armedReset = false;
 let allowSound = false;
@@ -61,8 +64,15 @@ function save() {
   writeState(state);
 }
 
+const guide = document.querySelector('#play-guide');
+function guideControls(text) {
+  guide.textContent = text;
+  guide.parentElement.hidden = !text;
+}
+
 let activeDistrict = null;
 function clearScene() {
+  guideControls('');
   activeDistrict = null;
   cleanup();
   cleanup = () => {};
@@ -76,19 +86,33 @@ function el(tag, text, parent) {
   return node;
 }
 
+function showOverworld() {
+  audio.stopMusic();
+  audio.stopAmbience(0.2);
+  if (allowSound && !holdQuiet) {
+    audio.startMusic('T08');
+    if (clips['la-goulette']) audio.playClip(clips['la-goulette'].src);
+  }
+  clearScene();
+  guideControls('Move: arrows or pad · Near a marker: Space, Enter or tap Enter district.');
+  cleanup = mountOverworld(scene, state, { save, showMap, enter: (district) => showDistrict(district) });
+}
+
 function showMap() {
   audio.stopMusic();
   audio.stopAmbience();
   const nameInput = document.querySelector('#display-name');
   if (nameInput) nameInput.value = shownName(state);
   clearScene();
+  guideControls('Choose a district: arrows, then Space / Enter, or tap its button.');
   cleanup = mountMap(scene, state, {
     save,
     audio,
     showMap,
     enter: (district) => showDistrict(district),
     openDjerba: () => showDjerba(),
-    openRadio: () => radio.toggle()
+    openRadio: () => radio.toggle(),
+    openOverworld: () => showOverworld()
   });
 }
 
@@ -97,6 +121,7 @@ function showDjerba() {
   audio.stopAmbience(0.2);
   if (allowSound && !holdQuiet) audio.prime();
   clearScene();
+  guideControls('Choose an action: tap a button, or Tab then Enter · Mainland map: return to Tunis.');
   ensureDjerba(state);
   cleanup = mountDjerba(scene, state, {
     save,
@@ -111,6 +136,7 @@ function showDistrict(district) {
   audio.stopAmbience(0.05);
   if (allowSound && !holdQuiet) audio.prime();
   clearScene();
+  guideControls('Move: arrows or pad · Space / Enter: interact · M: map · Esc: pause.');
   activeDistrict = district;
   if (allowSound && !holdQuiet) {
     audio.startMusic(district.id);
@@ -130,6 +156,7 @@ function showDistrict(district) {
 function enterPassage() {
   audio.stopAmbience(0.2);
   clearScene();
+  guideControls('Move: arrows or pad · Jump: Space · Esc: pause.');
   let run = { stop() {} };
   const host = document.createElement('canvas');
   host.width = 480;
@@ -155,6 +182,7 @@ function enterPassage() {
 function launchPlatform(district) {
   audio.stopAmbience();
   clearScene();
+  guideControls(CONTROL_LINE);
   el('h2', 'HARBOUR HOPPER', scene);
   el('p', 'Five pieces of gear. Bring them back to the fisherman. L marks the next piece.', scene);
   const canvas = document.createElement('canvas');
@@ -186,6 +214,7 @@ function launchPlatform(district) {
       state.focus = district.id;
       save();
       clearScene();
+      guideControls('Tap Play again or Return to map, or choose with Tab then Enter.');
       el('h2', 'GEAR RETURNED', scene);
       el('p', 'The fisherman has the five pieces. La Goulette stays open.', scene);
       const letter = (state.platform.T15.journal || []).find((line) => line.includes('letter'));
@@ -210,9 +239,13 @@ function launch(district) {
   if (!engine) return;
   audio.stopAmbience();
   clearScene();
+  guideControls(district.game === 'drive'
+    ? 'Steer: Left / Right or tap the arrows · Start / retry: tap or Tab then Enter.'
+    : 'Adjust the sliders by touch or with Tab and arrows · Choose Check to validate.');
   el('h2', district.name + ' / ARCADE', scene);
   const finish = () => {
     clearScene();
+    guideControls('Tap Play again or Return to map, or choose with Tab then Enter.');
     if (!state.done.includes(district.id)) state.done.push(district.id);
     state.focus = district.id;
     save();
@@ -398,10 +431,8 @@ function make(label, action) {
 
 function showSelect() {
   clearScene();
-  const heading = document.createElement('h2');
-  heading.textContent = 'Choose a perspective';
-  scene.append(heading);
   cleanup = mountCharacterSelect(scene, {
+    title: 'LOVE TUNIS — CHOOSE YOUR PERSPECTIVE',
     cast: TUNIS_CAST,
     names: state.names,
     continueId: state.introSeen ? state.character : '',
@@ -419,6 +450,7 @@ function showSelect() {
 }
 window.addEventListener('pagehide', () => {
   cleanup();
+  removeModalGuard();
   audio.dispose();
 });
 if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('reduced');

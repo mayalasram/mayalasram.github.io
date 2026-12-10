@@ -1,3 +1,5 @@
+import { finishQuest, remember } from '../../shared/encounters/model.js';
+import { deliverRecord } from './lost-record.js';
 import { drawItem } from './sprites.js';
 import { createActor } from '../../shared/characters/sprites.js';
 import { createAudio } from './audio.js';
@@ -12,13 +14,15 @@ import { belgradeLevels } from '../../shared/gameplay/levels.js';
 import { bindPauseKey, configurePause, openPause as openShellPause } from '../../shared/shell/pause.js';
 import { BELGRADE_CAST } from '../../shared/characters/cast.js';
 import { mountCharacterSelect } from '../../shared/characters/select.js';
+import { installModalGuard } from '../../shared/shell/modal-guard.js';
 import { cleanName, shownName } from '../../shared/characters/names.js';
 import { start, objectives, completeTask, advance, dialogue, choose, rename } from './studio-reunion.js';
 import { environmentState, markerColor, markerLabel } from '../../shared/map/state.js';
-import { mountPlatform } from '../../shared/gameplay/platform.js';
+import { CONTROL_LINE, mountPlatform } from '../../shared/gameplay/platform.js';
 import { towerLevel } from '../../shared/gameplay/lots-01c.js';
 
 const demo = location.pathname.includes('/demo/');
+const removeModalGuard = installModalGuard();
 const byId = (id) => document.getElementById(id);
 const say = (text) => { byId('status').textContent = text; };
 
@@ -30,6 +34,28 @@ let world;
 let mode = 'menu';
 let cancelMode = () => {};
 let selectStop = () => {};
+
+function setMode(next) {
+  mode = next;
+  byId('panel').toggleAttribute('data-game-controls', next === 'escape');
+  byId('act-e').hidden = next === 'escape';
+  byId('act-space').textContent = next === 'escape' ? 'Jump' : 'Tool';
+  const guide = byId('play-guide');
+  if (!guide) return;
+  const lines = {
+    world: 'Move: arrows or pad · Space / Enter: interact · M: map · Esc: pause.',
+    talk: 'Dialogue: tap a choice, or Tab then Enter.',
+    map: 'Choose a district: arrows, then Space / Enter, or tap its button.',
+    tower: CONTROL_LINE + ' M or MAP: leave.',
+    stage: 'Move: arrows or pad · Jump: Space · Esc: pause.',
+    panel: 'Choose an action: tap a button, or Tab then Enter.',
+    shop: 'Choose an item or action: tap, or Tab then Enter.',
+    freq: 'Adjust the controls by touch or keyboard. Choose Check the mix to validate.',
+    escape: 'Move: Left / Right or pad · Jump: Space or tap Jump · Leave: exit.'
+  };
+  guide.textContent = lines[next] || '';
+  guide.parentElement.hidden = !guide.textContent;
+}
 
 function hero(id) {
   return content.characters.playable.find((person) => person.id === id);
@@ -121,7 +147,7 @@ function resume(message) {
   const cancel = cancelMode;
   cancelMode = () => {};
   cancel();
-  mode = 'world';
+  setMode('world');
   clearPanel();
   const talk = byId('talk');
   if (talk) talk.hidden = true;
@@ -148,10 +174,11 @@ function grant(flag, echoId, passportId) {
 
 function panel(title, nodes, extra = []) {
   if (mode === 'escape' || mode === 'freq') return;
-  mode = 'panel';
+  setMode('panel');
   say(title);
   const host = byId('panel');
   host.replaceChildren(...nodes, ...extra, control('Back', () => resume()));
+  host.querySelector('button')?.focus({ preventScroll: true });
 }
 
 function paragraphs(lines) {
@@ -225,7 +252,7 @@ function onPickup(result, itemId) {
 }
 
 function onUrban(spec) {
-  mode = 'talk';
+  setMode('talk');
   if (input) input.setMode('ui');
   audio.blip();
   const box = byId('talk');
@@ -243,16 +270,34 @@ function onUrban(spec) {
   const face = createActor(spec.id);
   face.set('talk');
   face.draw(portrait.getContext('2d'), 8, 4, 3);
-  const choices = spec.choices.map((choice) => control(choice.label, () => {
-    const line = choice.apply();
+  function saveEncounter(line) {
     if (state.quests) {
       for (const [id, value] of Object.entries(state.urban.quests)) state.quests['miki-' + id] = value;
     }
     note(state, line);
     persist();
-    resume(line);
+  }
+
+  const choices = spec.choices.map((choice) => control(choice.label, () => {
+    if (choice.play === 'record') {
+      let message = 'The record is still under the bench.';
+      deliverRecord({
+        onWin() {
+          finishQuest(state.urban, 'record');
+          remember(state.urban, state.room + ':record-delivered');
+          message = 'The record is at the booth. Soundcheck can begin.';
+          saveEncounter(message);
+        },
+        onClose: () => resume(message)
+      });
+    } else {
+      const line = choice.apply();
+      saveEncounter(line);
+      resume(line);
+    }
   }));
   box.append(name, portrait, body, ...choices);
+  choices[0]?.focus({ preventScroll: true });
 }
 
 function onTalk(npc) {
@@ -262,7 +307,7 @@ function onTalk(npc) {
   }
   const talk = content.dialogues[npc.id];
   if (!talk) return;
-  mode = 'talk';
+  setMode('talk');
   audio.blip();
   const greet = content.greetings[talk.greeting] || content.greetings.hello;
   const first = !state.flags[`met-${npc.id}`];
@@ -317,7 +362,7 @@ function onTalk(npc) {
 }
 
 function openDialogue(speaker, lines, actions) {
-  mode = 'talk';
+  setMode('talk');
   if (input) input.setMode('ui');
   const box = byId('talk');
   box.hidden = false;
@@ -441,7 +486,7 @@ function startShopping() {
     return;
   }
   if (input) input.setMode('ui');
-  mode = 'shop';
+  setMode('shop');
   cancelMode = openShopping({
     state,
     panel: byId('panel'),
@@ -464,7 +509,7 @@ function startShopping() {
 }
 
 function startFrequency() {
-  mode = 'freq';
+  setMode('freq');
   if (input) input.setMode('ui');
   cancelMode = openFrequency({
     state,
@@ -487,7 +532,7 @@ function startFrequency() {
 function startUnderpass() {
   clearMapKeys();
   showPlace('world');
-  mode = 'stage';
+  setMode('stage');
   input.setMode('ui');
   world?.stop();
   let run = { stop() {} };
@@ -508,7 +553,7 @@ function startUnderpass() {
 function startEscape() {
   clearMapKeys();
   showPlace('world');
-  mode = 'escape';
+  setMode('escape');
   input.setMode('platform');
   cancelMode = openEscape({
     state,
@@ -574,7 +619,7 @@ function enterWorld() {
   selectStop = () => {};
   clearMapKeys();
   showPlace('world');
-  mode = 'world';
+  setMode('world');
   input.setMode('world');
   clearPanel();
   world?.stop();
@@ -667,7 +712,7 @@ function runStudioTask(id) {
 }
 
 function openMeter(id) {
-  mode = 'panel';
+  setMode('panel');
   let mark = 0;
   const zone = 2;
   say(id === 'exposure' ? 'Exposure. Move the mark onto the bright band.' : 'Focus. Move the mark onto the sharp band.');
@@ -753,7 +798,7 @@ function openStudioCall() {
 function startTower() {
   clearMapKeys();
   showPlace('world');
-  mode = 'tower';
+  setMode('tower');
   if (input) input.setMode('ui');
   world?.stop();
   clearPanel();
@@ -814,9 +859,15 @@ function travel(id) {
   resume(`Arrived: ${content.scenes[id].name}.`);
 }
 
+function requestMap() {
+  if (mode !== 'world' && mode !== 'tower') return;
+  if (mode === 'tower') cancelMode();
+  openMap();
+}
+
 function openMap() {
   clearMapKeys();
-  mode = 'map';
+  setMode('map');
   if (input) input.setMode('ui');
   showPlace('map');
   const board = document.createElement('canvas');
@@ -1040,7 +1091,7 @@ function openStats() {
 }
 
 function openSettings() {
-  mode = 'panel';
+  setMode('panel');
   say('Sound and motion');
   const host = byId('panel');
   host.replaceChildren();
@@ -1128,7 +1179,7 @@ function openPause() {
 }
 
 function showMenu(message) {
-  mode = 'menu';
+  setMode('menu');
   if (input) input.setMode('ui');
   delete document.body.dataset.live;
   const welcome = byId('welcome');
@@ -1143,12 +1194,19 @@ function showMenu(message) {
   const host = document.createElement('div');
   byId('panel').replaceChildren(host);
   selectStop = mountCharacterSelect(host, {
+    title: 'LOVE BELGRADE — CHOOSE YOUR PERSPECTIVE',
     cast: BELGRADE_CAST,
     names: state.names,
     continueId: !demo && state.character ? state.character : '',
     continueLabel: state.character ? shownName(state) : '',
-    onContinue: () => enterWorld(),
+    onContinue: () => {
+      selectStop();
+      clearPanel();
+      enterWorld();
+    },
     onPlay({ id, displayName }) {
+      selectStop();
+      clearPanel();
       begin(id, displayName);
     }
   });
@@ -1203,6 +1261,7 @@ function bind() {
     };
   });
   document.querySelectorAll('[data-dir]').forEach((el) => {
+    el.style.touchAction = 'none';
     el.addEventListener('pointerdown', (event) => {
       event.preventDefault();
       el.setPointerCapture(event.pointerId);
@@ -1210,14 +1269,21 @@ function bind() {
     });
     const release = () => input.hold(el.dataset.dir, false);
     el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
     el.addEventListener('lostpointercapture', release);
   });
-  byId('act-e').addEventListener('pointerdown', (event) => {
-    event.preventDefault();
-    input.press('interact');
-  });
-  byId('act-space').addEventListener('pointerdown', (event) => {
-    event.preventDefault();
+  function bindAction(id, action) {
+    const button = byId(id);
+    button.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      action();
+    });
+    button.addEventListener('click', (event) => {
+      if (event.detail === 0) action();
+    });
+  }
+  bindAction('act-e', () => input.press('interact'));
+  bindAction('act-space', () => {
     input.press('tool');
     input.press('jump');
   });
@@ -1233,14 +1299,13 @@ function bind() {
     if (document.querySelector('.gsb-boot') && !document.querySelector('.gsb-boot').hidden) return;
     setAudible(!allowSound, { blip: true });
   });
-  byId('btn-map').addEventListener('click', () => { if (mode === 'world') openMap(); });
-  byId('btn-pause').addEventListener('click', () => { if (mode === 'world') openPause(); });
+  byId('btn-map').addEventListener('click', requestMap);
+  byId('btn-pause').addEventListener('click', () => { if (mode === 'world' || mode === 'escape') openPause(); });
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') return;
     if ((event.key === 'm' || event.key === 'M') && (mode === 'world' || mode === 'tower')) {
       event.preventDefault();
-      if (mode === 'tower') cancelMode();
-      openMap();
+      requestMap();
       return;
     }
     if ((event.key === ' ' || event.key === 'Enter' || event.key === 'k' || event.key === 'K') && (mode === 'shop' || mode === 'freq')) {
@@ -1261,6 +1326,14 @@ function bind() {
     platform: Boolean(liveRun)
   });
 }
+
+window.addEventListener('pagehide', () => {
+  removeModalGuard();
+  selectStop();
+  world?.stop();
+  input?.destroy();
+  audio?.dispose();
+});
 
 async function boot() {
   bind();
