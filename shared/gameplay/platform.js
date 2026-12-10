@@ -488,6 +488,7 @@ export function stepSession(session, wish, dt) {
       body.vy = -180;
       session.events.push('stomp');
     } else hurt(session, enemy.x);
+    if(session.events.includes('respawn')) return session.events;
   }
 
   for (const fall of room.falls) {
@@ -497,6 +498,7 @@ export function stepSession(session, wish, dt) {
     fall.vy = (fall.vy || 0) + FEEL.gravity * dt;
     fall.y += fall.vy * dt;
     if (overlaps(bodyRect(body), fall)) hurt(session, fall.x);
+    if(session.events.includes('respawn')) return session.events;
     if (fall.y > room.kill) {
       fall.y = fall.oy;
       fall.vy = 0;
@@ -541,14 +543,17 @@ export function stepSession(session, wish, dt) {
     if (body.y > room.kill) {
       if (body.oxygen != null) body.oxygen = 10;
       respawn(session);
+      return session.events;
     }
     for (const pendulum of room.pendulums || []) {
       if (overlaps(bodyRect(body), { x: pendulum.x, y: pendulum.y, w: pendulum.w || 14, h: pendulum.h || 14 })) {
         hurt(session, pendulum.x);
+        if(session.events.includes('respawn')) return session.events;
       }
     }
     for (const roller of room.rollers || []) {
       if (overlaps(bodyRect(body), roller)) hurt(session, roller.x);
+      if(session.events.includes('respawn')) return session.events;
     }
 
   session.hint = '';
