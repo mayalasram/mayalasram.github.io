@@ -47,7 +47,7 @@ export function mountMap(scene, state, hooks) {
   canvas.height = 180;
   canvas.tabIndex = 0;
   canvas.draggable = false;
-  canvas.setAttribute('aria-label', 'Stylized Tunis coast. Arrows choose a district. Enter walks in. Buttons below do the same.');
+  canvas.setAttribute('aria-label', 'Stylized Tunis coast. Arrows choose a district. Space or Enter walks in. Buttons below do the same.');
   scene.append(canvas);
   const gfx = canvas.getContext('2d');
   let index = Math.max(0, districts.findIndex((d) => d.id === state.focus));
@@ -112,6 +112,7 @@ export function mountMap(scene, state, hooks) {
   });
 
   function onKey(event) {
+    if(event.repeat || document.body.dataset.paused==='yes' || document.querySelector('dialog[open]')) return;
     const tag = event.target && event.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON' || tag === 'A') return;
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown' || event.key === 'd' || event.key === 'D' || event.key === 's' || event.key === 'S') {
@@ -120,7 +121,7 @@ export function mountMap(scene, state, hooks) {
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp' || event.key === 'a' || event.key === 'A' || event.key === 'w' || event.key === 'W') {
       event.preventDefault();
       choose(index - 1);
-    } else if (event.key === 'Enter') {
+    } else if ((event.key === 'Enter' || event.key === ' ' || event.code === 'Space')) {
       event.preventDefault();
       enter();
     }
@@ -167,5 +168,6 @@ export function mountMap(scene, state, hooks) {
   scene.append(hint);
 
   draw();
+  canvas.focus({preventScroll:true});
   return () => window.removeEventListener('keydown', onKey);
 }
