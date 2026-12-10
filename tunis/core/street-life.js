@@ -33,7 +33,10 @@ export function createStreet({ district, state, hooks, scene }) {
   const borhen = petiteSicile ? { x: 142, y: 146, actor: actor('npc:borhen') } : null;
   const hamma = here ? { x: 168, y: 150, vx: 18, mode: 'wander', laps: 0, actor: actor('npc:hamma') } : null;
   const officer = here ? { x: 24, y: 118, vx: 22, actor: actor('npc:officer') } : null;
-  const bike = { x: district.kiosk ? district.kiosk.x + 28 : 110, y: 158, shown: false };
+  // Keep the bicycle outside the percussion duo's interaction radius in Petite Sicile.
+  const bike = petiteSicile
+    ? { x: 73, y: 105, shown: false }
+    : { x: district.kiosk ? district.kiosk.x + 28 : 110, y: 158, shown: false };
   let chase = null;
   let panel = null;
 
