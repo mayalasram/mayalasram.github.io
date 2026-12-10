@@ -30,11 +30,31 @@ Creator: Maja Lasram. Developer alias: Girvinia_Floow. Love Belgrade is a separa
 - Ambience, music, and effects buses. Music is silent. Effects are short oscillators. Coastal clips are the six files in `audio/ambience/`.
 - Journal page embed. Existing Journal game left below it.
 
+## Tested on this branch, 10 December 2026
+
+Headless Chrome on a local server:
+
+- Skip, meet both characters, open Djerba, talk to Nour, finish one bouquet, ride the lower lane, keep the spare flower.
+- The save kept echo `kept`, DJ02 done, the terrace flag, the bouquet items, and order count 1.
+- The radio created the official player only after Play, with `auto_play=false`, and named Emine.
+- Visit in real life uses the supplied Maps URL, `target=_blank`, and `rel=noopener noreferrer`.
+- Journal cards stack on a 390px width without sideways overflow. Belgrade dialogue stayed inside the stage.
+- No page errors on those runs.
+
 ## Tested
 
 See `demo/T01-frequency-control/tests/QA.md` and `demo/T08-relais-run/tests/QA.md`.
 
 Headless Chrome, local server, 10 December 2026. Both arcades were completed. Saves from the 0.1.0 shape still load. Standalone demos did not change a pre-set story save. This is not creator approval and not a final release.
+
+## Real-world references, 10 December 2026
+
+Branch work, not merged. See `data/references.json`, `worlds/djerba/README.md`, and `docs/MUSIC_PASSPORT.md`.
+
+- Emine’s public SoundCloud profile is embedded only after Play. The oEmbed title is Emine. The description is Tunis Based DJ. No track list was copied.
+- Hands and Plants is a public florist at Bourgo Mall. The in-game florist is named Nour and is fictional. The name Sarra is not used.
+- Djerba quests DJ01, DJ02, DJ03, and the optional Erriadh notes live on `state.djerba`. They are not mainland arcade completions.
+- The welcome line is the supplied recording. It plays only after Start.
 
 ## Not claimed
 

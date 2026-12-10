@@ -1,0 +1,509 @@
+import locations from './locations.json' with { type: 'json' };
+import { ORDERS, ensureDjerba, orderMatches, project, remember } from './logic.js';
+
+const MAPS = 'https://www.google.com/maps/search/?api=1&query=Hands%20and%20Plants%20Djerba&query_place_id=ChIJ-4hTdciXqhMRLswgWSGWrNo';
+
+function button(label, action) {
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.textContent = label;
+  el.addEventListener('click', action);
+  return el;
+}
+
+function paragraph(text) {
+  const el = document.createElement('p');
+  el.textContent = text;
+  return el;
+}
+
+function dialogue(scene, speaker, lines, actions) {
+  const box = document.createElement('div');
+  box.className = 'lcd-dialogue';
+  box.tabIndex = -1;
+  const name = document.createElement('p');
+  name.className = 'lcd-name';
+  name.textContent = speaker;
+  const body = document.createElement('p');
+  body.setAttribute('aria-live', 'polite');
+  let index = 0;
+  body.textContent = lines[0];
+  const next = button(index < lines.length - 1 ? 'Next' : 'Close', () => {});
+  next.addEventListener('click', () => {
+    if (index < lines.length - 1) {
+      index += 1;
+      body.textContent = lines[index];
+      if (index === lines.length - 1) next.textContent = 'Close';
+      return;
+    }
+    box.remove();
+  });
+  box.append(name, body, next, ...actions);
+  scene.append(box);
+  box.scrollIntoView({ block: 'center' });
+  return box;
+}
+
+function drawIsland(canvas, state) {
+  const g = canvas.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.fillStyle = '#7f9c98';
+  g.fillRect(0, 0, 480, 270);
+  g.fillStyle = '#d8c7a2';
+  g.beginPath();
+  g.ellipse(250, 130, 170, 90, 0, 0, Math.PI * 2);
+  g.fill();
+  g.strokeStyle = '#626862';
+  g.stroke();
+  g.fillStyle = '#7EBB89';
+  for (let i = 0; i < 8; i += 1) g.fillRect(80 + i * 28, 70 + (i % 3) * 18, 4, 10);
+  const bag = ensureDjerba(state);
+  for (const place of locations.places) {
+    const spot = project(place.lat, place.lon, locations.bounds, 480, 270);
+    const flower = place.id === 'bourgo';
+    const note = place.id === 'sidi-mahrez' && bag.flags.terrace;
+    g.fillStyle = flower ? '#F49BC2' : (place.kind === 'gate' ? '#A9DDB0' : '#454B47');
+    if (flower) {
+      g.beginPath();
+      g.arc(spot.x, spot.y, 6, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = '#F49BC2';
+      g.stroke();
+    } else g.fillRect(spot.x - 4, spot.y - 4, 8, 8);
+    if (note) {
+      g.fillStyle = '#A9DDB0';
+      g.font = '12px monospace';
+      g.fillText('♪', spot.x + 8, spot.y);
+    }
+    g.fillStyle = '#303934';
+    g.font = '10px monospace';
+    g.fillText(place.name, spot.x + 8, spot.y - 6);
+  }
+}
+
+function drawShop(canvas, frame) {
+  const g = canvas.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.fillStyle = '#d7c4a3';
+  g.fillRect(0, 0, 480, 200);
+  g.fillStyle = '#F4F1EA';
+  g.fillRect(0, 0, 480, 28);
+  g.fillStyle = '#7f9c98';
+  g.fillRect(0, 28, 480, 78);
+  g.fillStyle = '#626862';
+  g.fillRect(18, 40, 250, 8);
+  g.fillRect(18, 78, 250, 8);
+  const blooms = ['#F49BC2', '#C45B78', '#E7D2A8', '#A9DDB0', '#F49BC2', '#7EBB89'];
+  blooms.forEach((color, i) => {
+    const x = 28 + (i % 6) * 38;
+    const y = i < 6 ? 48 : 86;
+    const bob = (frame + i) % 2;
+    g.fillStyle = '#8a5a3a';
+    g.fillRect(x, y + 10 + bob, 16, 10);
+    g.fillStyle = '#527D5D';
+    g.fillRect(x + 6, y + 4 + bob, 4, 8);
+    g.fillStyle = color;
+    g.fillRect(x + 2, y + bob, 12, 8);
+    g.fillRect(x, y + 3 + bob, 4, 4);
+    g.fillRect(x + 12, y + 3 + bob, 4, 4);
+  });
+  ['#7EBB89', '#527D5D', '#A9DDB0', '#7EBB89'].forEach((color, i) => {
+    const x = 36 + i * 48;
+    const sway = (frame + i) % 2;
+    g.fillStyle = '#8a5a3a';
+    g.fillRect(x, 100, 18, 12);
+    g.fillStyle = color;
+    g.fillRect(x + 2, 86 + sway, 14, 16);
+  });
+  g.fillStyle = '#C6BA9E';
+  g.fillRect(24, 128, 150, 22);
+  g.fillStyle = '#F4F1EA';
+  g.fillRect(36, 118, 28, 16);
+  g.fillStyle = '#F49BC2';
+  g.fillRect(70, 122, 34, 5);
+  g.fillStyle = '#7EBB89';
+  g.fillRect(70, 130, 40, 4);
+  g.fillStyle = '#A9DDB0';
+  g.fillRect(292, 96, 22, 36);
+  g.fillStyle = '#527D5D';
+  g.fillRect(286, 78 + (frame % 2), 34, 22);
+  g.fillStyle = '#454B47';
+  g.fillRect(360, 78, 28, 54);
+  g.fillStyle = '#C6BA9E';
+  g.fillRect(366, 64, 16, 16);
+  g.fillStyle = '#303934';
+  g.fillRect(370, 68, 3, 3);
+  g.fillRect(378, 68, 3, 3);
+  g.fillStyle = '#F49BC2';
+  g.fillRect(372, 76, 8, 3);
+  g.fillStyle = '#8a5a3a';
+  g.fillRect(348, 132, 52, 10);
+}
+
+export function mountDjerba(scene, state, hooks) {
+  const bag = ensureDjerba(state);
+  let orderIndex = bag.orders || 0;
+  const cleanups = [];
+
+  function home() {
+    scene.replaceChildren();
+    const title = document.createElement('h2');
+    title.textContent = 'Djerba';
+    const note = paragraph('A compressed island. Distances are shorter than the real roads. Real places are labelled. The terrace story is fictional.');
+    const canvas = document.createElement('canvas');
+    canvas.width = 480;
+    canvas.height = 270;
+    canvas.setAttribute('aria-label', 'Djerba. Choose a place from the buttons.');
+    scene.append(title, note, canvas);
+    drawIsland(canvas, state);
+    const row = document.createElement('div');
+    row.className = 'controls';
+    scene.append(row);
+    row.append(
+      button('Hands and Plants', shop),
+      button('Houmt Souk', () => visit('Houmt Souk is the north town. The market sound is the game’s own noise, not a recording.')),
+      button('Erriadh', murals),
+      button('Guellala', () => visit('Guellala is the pottery town. The workshop in this scene is fictional.')),
+      button('Ajim ferry', () => visit('The ferry is a story door back toward the mainland. It is not a timetable.')),
+      button('El Kantara', () => visit('The causeway is the old road off the southeast shore. The walk here is short on purpose.')),
+      button(bag.flags.terrace ? 'Tourist terrace' : 'Tourist terrace (locked)', () => {
+        if (!bag.flags.terrace) {
+          remember(state, 'The terrace opens after the bouquet is delivered.');
+          hooks.save();
+          visit('The terrace is still closed. Deliver the bouquet first.');
+          return;
+        }
+        sunset();
+      }),
+      button('Journal', journal),
+      button('Mainland map', hooks.showMap)
+    );
+  }
+
+  function visit(text) {
+    scene.append(paragraph(text));
+  }
+
+  function shop() {
+    scene.replaceChildren();
+    const title = document.createElement('h2');
+    title.textContent = 'Hands and Plants';
+    const real = paragraph('Real shop: Hands and Plants, Bourgo Mall, Midoun. The person at the counter is fictional. Her name here is Nour. This is not a portrait of the florist.');
+    const canvas = document.createElement('canvas');
+    canvas.width = 480;
+    canvas.height = 200;
+    canvas.setAttribute('aria-label', 'Pixel flower stand with pots, paper, ribbon, and a florist.');
+    let frame = 0;
+    let raf = 0;
+    const loop = () => {
+      frame += 1;
+      drawShop(canvas, Math.floor(frame / 20));
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    cleanups.push(() => cancelAnimationFrame(raf));
+    const maps = document.createElement('a');
+    maps.href = MAPS;
+    maps.target = '_blank';
+    maps.rel = 'noopener noreferrer';
+    maps.textContent = 'Visit in real life';
+    const row = document.createElement('div');
+    row.className = 'controls';
+    row.append(
+      button('Talk to Nour', () => talkNour()),
+      button(orderIndex >= ORDERS.length ? 'Arrangements complete' : 'Make a bouquet', () => petals()),
+      button(bag.bouquet > 0 ? 'Deliver by bicycle' : 'Delivery locked', () => {
+        if (bag.bouquet < 1) {
+          remember(state, 'Finish a bouquet before the delivery.');
+          hooks.save();
+          return;
+        }
+        delivery();
+      }),
+      maps,
+      button('Island map', home)
+    );
+    scene.append(title, real, canvas, row);
+  }
+
+  function talkNour() {
+    const order = ORDERS[Math.min(orderIndex, ORDERS.length - 1)];
+    remember(state, 'Nour: ' + order.words);
+    remember(state, order.fact);
+    hooks.save();
+    dialogue(scene, 'Nour', [
+      'Ćao. I am Nour. I work this counter in the story.',
+      'The real shop is Hands and Plants. I am not a picture of the person who runs it.',
+      order.words + ' I wrote it in your journal.'
+    ], []);
+  }
+
+  function petals() {
+    if (orderIndex >= ORDERS.length) return;
+    const order = ORDERS[orderIndex];
+    const pick = { flower: '', foliage: '', wrap: '', ribbon: '' };
+    scene.replaceChildren();
+    const title = document.createElement('h2');
+    title.textContent = 'DJ01 — Hands & Petals';
+    const say = paragraph('Order ' + (orderIndex + 1) + ' of 3. The words are in the journal. The buttons name every colour.');
+    const chosen = paragraph('Nothing chosen yet.');
+    function refresh() {
+      chosen.textContent = `Flower ${pick.flower || '—'}, foliage ${pick.foliage || '—'}, wrap ${pick.wrap || '—'}, ribbon ${pick.ribbon || '—'}.`;
+    }
+    const groups = [
+      ['flower', ['jasmine', 'rose', 'bougainvillea']],
+      ['foliage', ['olive', 'rosemary']],
+      ['wrap', ['paper', 'cloth']],
+      ['ribbon', ['mint', 'pink', 'gold']]
+    ];
+    const row = document.createElement('div');
+    row.className = 'controls';
+    for (const [key, values] of groups) {
+      for (const value of values) {
+        row.append(button(value, () => {
+          pick[key] = value;
+          refresh();
+          hooks.audio.blip();
+        }));
+      }
+    }
+    row.append(button('Check the bouquet', () => {
+      if (!orderMatches(order, pick)) {
+        say.textContent = 'Not this one. Read Nour’s note in the journal.';
+        return;
+      }
+      orderIndex += 1;
+      bag.orders = orderIndex;
+      bag.bouquet += 1;
+      bag.quests.DJ01 = orderIndex >= ORDERS.length ? 'done' : 'active';
+      if (!state.items.includes('dj-bouquet')) state.items.push('dj-bouquet');
+      remember(state, 'Bouquet finished: ' + order.words);
+      hooks.save();
+      say.textContent = 'The bouquet is in the bag.';
+      if (orderIndex >= ORDERS.length) {
+        bag.flags.dj01 = true;
+        remember(state, 'DJ02 is open. Ride from Bourgo Mall toward Sidi Mahrez.');
+        hooks.save();
+      }
+    }), button('Hint', () => {
+      say.textContent = 'The journal has the four words. This screen will not repeat them.';
+    }), button('Back to the shop', shop));
+    scene.append(title, say, chosen, row);
+  }
+
+  function delivery() {
+    scene.replaceChildren();
+    const title = document.createElement('h2');
+    title.textContent = 'DJ02 — Bloom Delivery';
+    const say = paragraph('Ride to the right edge. There is no clock. Untimed mode slows the road.');
+    const canvas = document.createElement('canvas');
+    canvas.width = 480;
+    canvas.height = 180;
+    canvas.tabIndex = 0;
+    const row = document.createElement('div');
+    row.className = 'controls';
+    let untimed = false;
+    let raf = 0;
+    let x = 30;
+    let lane = 0;
+    let condition = 3;
+    let checkpoint = 30;
+    let hurt = 0;
+    const rocks = [{ x: 160, lane: 0 }, { x: 280, lane: 1 }, { x: 390, lane: 0 }];
+    let coins = [{ x: 220, lane: 1 }];
+    let last = 0;
+    const keys = new Set();
+    function frame(now) {
+      const dt = Math.min(0.05, (now - last) / 1000 || 0);
+      last = now;
+      hurt = Math.max(0, hurt - dt);
+      if (keys.has('u')) lane = 0;
+      if (keys.has('d')) lane = 1;
+      const speed = (untimed ? 70 : 120) * dt;
+      if (keys.has('r')) x += speed;
+      if (keys.has('l')) x -= speed;
+      x = Math.max(16, Math.min(460, x));
+      const g = canvas.getContext('2d');
+      g.fillStyle = '#d8c7a2';
+      g.fillRect(0, 0, 480, 180);
+      g.fillStyle = '#9aa79c';
+      g.fillRect(0, 70, 480, 36);
+      g.fillRect(0, 120, 480, 36);
+      g.fillStyle = '#7f9c98';
+      g.fillRect(0, 0, 480, 28);
+      rocks.forEach((rock) => {
+        const y = rock.lane === 0 ? 78 : 128;
+        g.fillStyle = '#626862';
+        g.fillRect(rock.x, y, 18, 16);
+        if (hurt <= 0 && lane === rock.lane && Math.abs(x - rock.x) < 16) {
+          hurt = 0.7;
+          condition -= 1;
+          hooks.audio.blip();
+          if (condition <= 0) {
+            condition = 3;
+            x = checkpoint;
+            lane = 0;
+            say.textContent = 'The bouquet was crushed. Checkpoint restored. The story is still here.';
+          }
+        }
+      });
+      coins = coins.filter((coin) => {
+        const y = coin.lane === 0 ? 80 : 130;
+        g.fillStyle = '#e6c36a';
+        g.fillRect(coin.x, y, 8, 8);
+        if (lane === coin.lane && Math.abs(x - coin.x) < 12) {
+          condition = Math.min(3, condition + 1);
+          return false;
+        }
+        return true;
+      });
+      if (x > 240) checkpoint = 240;
+      const py = lane === 0 ? 78 : 128;
+      g.fillStyle = '#A9DDB0';
+      g.fillRect(x, py, 18, 12);
+      g.fillStyle = '#F49BC2';
+      g.fillRect(x + 6, py - 8, 8, 8);
+      g.fillStyle = '#303934';
+      g.font = '12px monospace';
+      g.fillText('Bouquet ' + condition + '/3', 8, 16);
+      if (x >= 450) {
+        cancelAnimationFrame(raf);
+        bag.flags.terrace = true;
+        bag.flags.dj02 = true;
+        bag.quests.DJ02 = 'done';
+        bag.bouquet = Math.max(0, bag.bouquet - 1);
+        if (!state.items.includes('dj-extra-flower')) state.items.push('dj-extra-flower');
+        remember(state, 'The terrace is open. One flower is still in the basket.');
+        hooks.save();
+        echoChoice();
+        return;
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    const onKey = (event) => {
+      if (event.key === 'ArrowRight' || event.key === 'd') keys.add('r');
+      if (event.key === 'ArrowLeft' || event.key === 'a') keys.add('l');
+      if (event.key === 'ArrowUp' || event.key === 'w') keys.add('u');
+      if (event.key === 'ArrowDown' || event.key === 's') keys.add('d');
+    };
+    const up = (event) => {
+      if (event.key === 'ArrowRight' || event.key === 'd') keys.delete('r');
+      if (event.key === 'ArrowLeft' || event.key === 'a') keys.delete('l');
+      if (event.key === 'ArrowUp' || event.key === 'w') keys.delete('u');
+      if (event.key === 'ArrowDown' || event.key === 's') keys.delete('d');
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('keyup', up);
+    cleanups.push(() => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', up);
+    });
+    row.append(
+      button('Left', () => { keys.add('l'); setTimeout(() => keys.delete('l'), 180); }),
+      button('Right', () => { keys.add('r'); setTimeout(() => keys.delete('r'), 400); }),
+      button('Upper lane', () => { keys.add('u'); keys.delete('d'); }),
+      button('Lower lane', () => { keys.add('d'); keys.delete('u'); }),
+      button('Untimed mode', () => { untimed = !untimed; say.textContent = untimed ? 'Untimed: the road is slower.' : 'The road is back to its usual pace. Still no clock.'; }),
+      button('Leave', () => { cancelAnimationFrame(raf); shop(); })
+    );
+    scene.append(title, say, canvas, row);
+    canvas.focus();
+    raf = requestAnimationFrame(frame);
+  }
+
+  function echoChoice() {
+    scene.replaceChildren();
+    const title = document.createElement('h2');
+    title.textContent = 'Flowers Without a Name';
+    scene.append(title, paragraph('One flower is left. This does not decide an ending.'));
+    const row = document.createElement('div');
+    row.className = 'controls';
+    row.append(
+      button('Keep the flower', () => {
+        bag.echo = 'kept';
+        remember(state, 'Echo: the spare flower stays in the bag.');
+        hooks.save();
+        home();
+      }),
+      button('Offer it to Nour', () => {
+        bag.echo = 'offered-nour';
+        remember(state, 'Echo: the spare flower was offered to Nour. She has not answered.');
+        hooks.save();
+        home();
+      })
+    );
+    scene.append(row);
+  }
+
+  function sunset() {
+    scene.replaceChildren();
+    const title = document.createElement('h2');
+    title.textContent = 'DJ03 — Sunset Sessions';
+    const say = paragraph('A fictional terrace near Sidi Mahrez. The bouquet is on a table. The DJ here is not a real person, and this is not a real concert.');
+    let step = 0;
+    const beats = [1, 0, 1, 0, 1, 1, 0, 1];
+    const row = document.createElement('div');
+    row.className = 'controls';
+    row.append(
+      button('Tap the pattern', () => {
+        const want = beats[step];
+        say.textContent = want ? 'Hit.' : 'Rest.';
+        step += 1;
+        hooks.audio.blip();
+        if (step >= beats.length) {
+          bag.flags.dj03 = true;
+          bag.quests.DJ03 = 'done';
+          remember(state, 'Sunset Sessions: the pattern was finished. The terrace DJ is fictional.');
+          hooks.save();
+          say.textContent = 'The set is ready. The radio can open a real artist without saying she played here.';
+        }
+      }),
+      button('Open the radio', () => hooks.openRadio()),
+      button('Island map', home)
+    );
+    scene.append(title, say, paragraph('Pattern: hit, rest, hit, rest, hit, hit, rest, hit. The button advances one step.'), row);
+  }
+
+  function murals() {
+    scene.replaceChildren();
+    const title = document.createElement('h2');
+    title.textContent = 'Erriadh';
+    scene.append(title, paragraph('Djerbahood is a real place. These three walls are invented for the game. They are not copies of the street paintings.'));
+    const row = document.createElement('div');
+    row.className = 'controls';
+    ['blue door', 'olive branch', 'pink heart'].forEach((fragment) => {
+      row.append(button(state.character === 'Zoufreya' ? 'Hear ' + fragment : 'Photograph ' + fragment, () => {
+        const id = 'mural-' + fragment;
+        bag.flags[id] = true;
+        remember(state, (state.character === 'Zoufreya' ? 'Heard: ' : 'Photograph: ') + fragment + '.');
+        const done = ['blue door', 'olive branch', 'pink heart'].every((name) => bag.flags['mural-' + name]);
+        if (done) {
+          bag.flags.dj04 = true;
+          bag.quests.DJ04 = 'done';
+          remember(state, 'The three invented walls are in the journal.');
+        }
+        hooks.save();
+        hooks.audio.blip();
+      }));
+    });
+    row.append(button('Island map', home));
+    scene.append(row);
+  }
+
+  function journal() {
+    scene.replaceChildren();
+    const title = document.createElement('h2');
+    title.textContent = 'Djerba journal';
+    scene.append(title);
+    const lines = bag.journal.length ? bag.journal : ['No notes yet.'];
+    lines.forEach((line) => scene.append(paragraph(line)));
+    const found = bag.passport.includes('emine');
+    scene.append(paragraph(found ? 'Music Passport: Emine, Tunis Based DJ. Reopen the radio any time.' : 'Music Passport: no artist discovered on the island yet.'));
+    if (found) scene.append(button('Open the radio', () => hooks.openRadio()));
+    scene.append(button('Island map', home));
+  }
+
+  home();
+  return () => cleanups.forEach((fn) => fn());
+}

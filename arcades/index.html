@@ -19,6 +19,18 @@
     <div id="slots" aria-label="Quick slots"></div>
     <div class="stage">
       <canvas id="screen" width="480" height="256" tabindex="0" aria-label="Love Belgrade world"></canvas>
+      <div id="talk" class="lcd-dialogue" hidden></div>
+      <div id="welcome" class="welcome" hidden>
+        <span class="pixel-heart welcome-heart" aria-hidden="true"></span>
+        <p class="welcome-title">GIRVINIA'S WORLD</p>
+        <p id="welcome-sub">Love Belgrade</p>
+        <div class="controls">
+          <button type="button" id="welcome-start">Start</button>
+          <button type="button" id="welcome-skip">Skip</button>
+          <button type="button" id="welcome-replay">Replay</button>
+          <button type="button" id="welcome-mute">Mute intro</button>
+        </div>
+      </div>
     </div>
     <p id="status" role="status">Loading</p>
     <div id="panel"></div>

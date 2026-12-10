@@ -1,5 +1,13 @@
 # Changelog
 
+## Visual pass on the development branch — 10 December 2026
+
+- Compact HUD with pixel hearts. Movement pad stays hidden until a game starts.
+- Green dialogue sits inside the world view.
+- Shopping and Frequency Control no longer print the answer. The journal and the gold marks remain.
+- Welcome recording plays after Start, with Skip, Replay, and Mute.
+- Not on the live site until the creator approves it.
+
 ## v2.3 playable slice — 10 December 2026
 
 - Added the walkable prototype: five districts, eight NPCs, inventory, hearts, rakija luck, journal, quests, one Echo, and three games.

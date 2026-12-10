@@ -1,0 +1,32 @@
+{
+  "verified": "2026-12-10",
+  "note": "Real public references. Fictional scenes are marked. Nothing here is a sponsorship.",
+  "entries": [
+    {
+      "id": "emine",
+      "displayName": "Emine",
+      "referenceType": "artist",
+      "world": "tunis",
+      "district": "T01",
+      "officialUrl": "https://soundcloud.com/emineusource",
+      "embedUrl": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Femineusource&auto_play=false&hide_related=true&show_comments=false&show_user=true&visual=false",
+      "verification": "SoundCloud oEmbed on 10 December 2026 returned title Emine, description Tunis Based DJ, author_url the profile above. No discography was copied from that response.",
+      "permission": "Public profile embedded with the official player. No download and no claim of a partnership.",
+      "quests": ["DJ03"],
+      "passport": ["emine"]
+    },
+    {
+      "id": "hands-and-plants",
+      "displayName": "Hands and Plants",
+      "referenceType": "business",
+      "world": "tunis",
+      "district": "bourgo",
+      "officialUrl": "https://www.google.com/maps/search/?api=1&query=Hands%20and%20Plants%20Djerba&query_place_id=ChIJ-4hTdciXqhMRLswgWSGWrNo",
+      "embedUrl": "",
+      "verification": "Public florist listing at Bourgo Mall, Midoun, Djerba. OpenStreetMap names Bourgo Mall at about 33.8175 N, 10.9711 E. A public place page repeats Bourgo Mall, plus code RX8W+36, and the same area. Hours and review counts were not copied because the secondary pages disagree.",
+      "permission": "Public business link only. The florist in the game is fictional. The name Sarra is not used.",
+      "quests": ["DJ01", "DJ02"],
+      "passport": []
+    }
+  ]
+}

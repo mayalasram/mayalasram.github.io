@@ -18,8 +18,8 @@
     </header>
     <nav id="nav"></nav>
     <p class="demo-link"><a href="demo/">Standalone demos</a></p>
-    <fieldset id="mix">
-      <legend>Audio buses</legend>
+    <details id="mix">
+      <summary>Sound settings</summary>
       <p>Sound starts after you use a control. Music has no piece in this version. Coastal districts play an excerpt of A Walk in La Marsa. Relais does not.</p>
       <label for="vol-music">Music</label>
       <input id="vol-music" type="range" min="0" max="1" step="0.01" value="0.8">
@@ -30,8 +30,11 @@
       <label for="vol-sfx">Effects</label>
       <input id="vol-sfx" type="range" min="0" max="1" step="0.01" value="0.8">
       <button id="mute-sfx" type="button" aria-pressed="false">Mute effects</button>
-    </fieldset>
-    <section id="scene"></section>
+    </details>
+    <div class="stage">
+      <section id="scene"></section>
+      <div id="radio-host"></div>
+    </div>
     <footer>
       <p>© Girvinia_Floow · Prototype · Local progress only · Not a final release</p>
       <p>Coastal ambience: excerpts of A Walk in La Marsa, original field recording by Maja Lasram.</p>

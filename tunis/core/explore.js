@@ -172,6 +172,12 @@ export function mountDistrict(scene, district, state, hooks) {
   control('Interact', interact);
   const tool = state.character === 'Zoufreya' ? 'Radio' : 'Camera';
   control(tool, useTool);
+  if (district.id === 'T01') {
+    control('Open radio', () => {
+      say('A mint note. Emine’s public page can open here. The street recording stays on the ambience bus.');
+      if (hooks.openRadio) hooks.openRadio();
+    });
+  }
 
   function onKey(event) {
     const tag = event.target && event.target.tagName;

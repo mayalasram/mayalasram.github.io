@@ -1,0 +1,19 @@
+{
+  "sources": "OpenStreetMap Nominatim, 10 December 2026, ODbL. El Kantara island end from the published causeway coordinates 33.6794 N, 10.9155 E. Midoun town centre from the Habib Bourguiba street result. Hands and Plants uses the mall, not a private address.",
+  "bounds": { "lat0": 33.66, "lat1": 33.91, "lon0": 10.72, "lon1": 11.06 },
+  "places": [
+    { "id": "airport", "name": "Djerba-Zarzis Airport", "kind": "gate", "real": true, "lat": 33.8752317, "lon": 10.7740523, "note": "Northwest. Arrival from the mainland by air, in the story." },
+    { "id": "mellita", "name": "Mellita", "kind": "town", "real": true, "lat": 33.8694074, "lon": 10.7850864, "note": "Village beside the airport." },
+    { "id": "houmt", "name": "Houmt Souk", "kind": "town", "real": true, "lat": 33.8759878, "lon": 10.8571532, "note": "Main town, north coast." },
+    { "id": "erriadh", "name": "Erriadh", "kind": "town", "real": true, "lat": 33.8190783, "lon": 10.8543339, "note": "Inland. Djerbahood is here. Murals in this game are fictional." },
+    { "id": "bourgo", "name": "Bourgo Mall", "kind": "shop", "real": true, "lat": 33.8174526, "lon": 10.971062, "note": "Mall northwest of Midoun centre. Hands and Plants is a florist inside it." },
+    { "id": "midoun", "name": "Midoun", "kind": "town", "real": true, "lat": 33.8084487, "lon": 10.9911449, "note": "Town centre." },
+    { "id": "sidi-mahrez", "name": "Sidi Mahrez", "kind": "coast", "real": true, "lat": 33.8434584, "lon": 10.999528, "note": "Northeast beach. The tourist terrace in the story is fictional and sits on this coast." },
+    { "id": "temlel", "name": "Temlel", "kind": "town", "real": true, "lat": 33.8014256, "lon": 11.0073878, "note": "Village east of Midoun." },
+    { "id": "tezdaine", "name": "Tezdaine", "kind": "town", "real": true, "lat": 33.8008771, "lon": 11.032161, "note": "Also written Tezdayn. East of Temlel." },
+    { "id": "aghir", "name": "Aghir", "kind": "town", "real": true, "lat": 33.7652032, "lon": 11.0173648, "note": "East coast." },
+    { "id": "guellala", "name": "Guellala", "kind": "town", "real": true, "lat": 33.7286958, "lon": 10.8557577, "note": "South. Pottery in the story is fictional." },
+    { "id": "ajim", "name": "Ajim", "kind": "gate", "real": true, "lat": 33.7248466, "lon": 10.7485015, "note": "Southwest ferry, in the story, toward the mainland." },
+    { "id": "kantara", "name": "El Kantara", "kind": "gate", "real": true, "lat": 33.6794, "lon": 10.9155, "note": "Island end of the causeway. The road in the game is shorter than the real one." }
+  ]
+}

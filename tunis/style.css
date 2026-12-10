@@ -4,6 +4,19 @@ input,textarea{user-select:text;-webkit-user-select:text}
 img,canvas,video,audio{-webkit-user-drag:none}
 button{min-height:44px;min-width:44px}
 #mix{border:2px solid #77877c;margin:12px 0;padding:12px}
+.welcome{min-height:180px}
+.welcome-heart{animation:heart-pop 1.6s ease-in-out infinite}
+body.reduced .welcome-heart{animation:none}
+#scene{position:relative}
+.lcd-dialogue{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;padding:10px;background:#b8d4a1;color:#263b2b;border:4px double #334d38}
+.lcd-name{font-weight:700;margin:0 0 6px}
+.stage{position:relative}
+#radio-host{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;pointer-events:none}
+.radio-panel{pointer-events:auto;border:2px solid #a9e5c6;padding:10px;background:#303934;color:#F2F2EE}
+.radio-panel[hidden]{display:none}
+.radio-art{image-rendering:pixelated;width:96px;height:64px}
+.radio-frame iframe{border:0;max-width:100%}
+summary{cursor:pointer;min-height:44px}
 #mix label{display:block;margin:10px 0 0}
 .demo-link a,.play-demo{display:inline-block;background:var(--mint);color:#26372d;text-decoration:none;border:2px solid #647b6b;padding:12px 16px;margin:6px 0}
 .catalog-card,.dossier{border:2px solid #77877c;margin:12px 0;padding:12px}

@@ -65,6 +65,11 @@ export function mountMap(scene, state, hooks) {
       gfx.strokeRect(district.map.x, district.map.y, 14, 14);
       if (i === index) neon(gfx, district.map.x - 3, district.map.y - 3, 20, 20);
       if (done) heart(gfx, district.map.x + 16, district.map.y, 1);
+      if (district.id === 'T01') {
+        gfx.fillStyle = color('--mint');
+        gfx.font = '12px monospace';
+        gfx.fillText('♪', district.map.x + 16, district.map.y + 10);
+      }
       gfx.fillStyle = dark;
       gfx.font = '10px monospace';
       gfx.fillText(district.short, district.map.x - 4, district.map.y + 26);
@@ -124,6 +129,17 @@ export function mountMap(scene, state, hooks) {
     });
     list.append(button);
   });
+
+  const island = document.createElement('button');
+  island.type = 'button';
+  island.textContent = 'Djerba island';
+  island.addEventListener('click', () => hooks.openDjerba && hooks.openDjerba());
+  list.append(island);
+  const tuner = document.createElement('button');
+  tuner.type = 'button';
+  tuner.textContent = 'Radio';
+  tuner.addEventListener('click', () => hooks.openRadio && hooks.openRadio());
+  list.append(tuner);
 
   const bag = document.createElement('p');
   const names = state.items.map((id) => {

@@ -23,6 +23,13 @@ Headless Chrome, local server:
 - The old Journal Play button still starts that game. Navigation hrefs were unchanged.
 - No console errors on the Tunis pages or Journal after the empty favicon link. Love Belgrade files were not in the diff.
 
+## Djerba and real references
+
+- Echo `kept` or `offered-nour` is stored on `girvinia.tunis.v1` under `djerba.echo`.
+- Music Passport id `emine` is stored on `djerba.passport`.
+- Bouquet count and the extra flower item stay in the Tunis save. Belgrade’s save key is separate.
+- Opening the radio does not finish a mission. The Maps link does not finish a mission.
+
 ## Proposed, not built
 
 E01, E08, the other Echoes, the other arcades, final story, final sprites, Relais Run audio, a music piece.

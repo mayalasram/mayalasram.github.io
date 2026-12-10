@@ -32,16 +32,29 @@ function persist() {
 function hud() {
   const person = hero(state.character);
   const place = content.scenes[state.room]?.name || 'City';
-  byId('hud').textContent = [
-    person ? `${person.name} · ${person.title}` : 'No character yet',
-    place,
-    `Hearts ${state.hearts} of ${state.maxHearts}`,
-    `Rakija ${state.rakijaCycle} of 3`,
-    `Luck ${state.luck}`,
-    `Fragments ${state.fragments} of 20`,
-    `Bag ${state.items.length} of 20`,
-    demo ? 'DEMO' : 'STORY'
-  ].join('   ');
+  const hudHost = byId('hud');
+  hudHost.replaceChildren();
+  const name = document.createElement('span');
+  name.textContent = person ? person.name : '—';
+  const where = document.createElement('span');
+  where.textContent = place;
+  const hearts = document.createElement('span');
+  hearts.setAttribute('aria-label', `Hearts ${state.hearts} of ${state.maxHearts}`);
+  for (let i = 0; i < state.maxHearts; i += 1) {
+    const mark = document.createElement('i');
+    mark.className = i < state.hearts ? 'heart on' : 'heart';
+    mark.setAttribute('aria-hidden', 'true');
+    hearts.append(mark);
+  }
+  const rakija = document.createElement('span');
+  rakija.textContent = `Rakija ${state.rakijaCycle}/3`;
+  const luck = document.createElement('span');
+  luck.textContent = `Luck ${state.luck}`;
+  const fragments = document.createElement('span');
+  fragments.textContent = `Fragments ${state.fragments}/20`;
+  const modeLabel = document.createElement('span');
+  modeLabel.textContent = demo ? 'DEMO' : 'STORY';
+  hudHost.append(name, where, hearts, rakija, luck, fragments, modeLabel);
   document.body.classList.toggle('reduced', state.settings.reduced === true);
   const slots = byId('slots');
   slots.replaceChildren();
@@ -70,6 +83,8 @@ function resume(message) {
   cancel();
   mode = 'world';
   clearPanel();
+  const talk = byId('talk');
+  if (talk) talk.hidden = true;
   if (message) say(message);
   hud();
   byId('screen').focus();
@@ -203,7 +218,53 @@ function onTalk(npc) {
   }
   if (npc.id === 'marko') actions.push(control('Open Frequency Control', () => startFrequency()));
   persist();
-  panel(npc.name, paragraphs(lines), actions);
+  openDialogue(npc.name, lines, actions);
+}
+
+function openDialogue(speaker, lines, actions) {
+  mode = 'talk';
+  const box = byId('talk');
+  box.hidden = false;
+  box.replaceChildren();
+  const name = document.createElement('p');
+  name.className = 'lcd-name';
+  name.textContent = speaker;
+  const body = document.createElement('p');
+  body.setAttribute('aria-live', 'polite');
+  let index = 0;
+  let timer = 0;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches || state.settings.reduced;
+  function reveal() {
+    const full = lines[index];
+    if (reduced) {
+      body.textContent = full;
+      return;
+    }
+    let n = 0;
+    clearInterval(timer);
+    timer = setInterval(() => {
+      n += 1;
+      body.textContent = full.slice(0, n);
+      if (n >= full.length) clearInterval(timer);
+    }, 18);
+  }
+  reveal();
+  const next = control('Next', () => {
+    if (body.textContent !== lines[index]) {
+      clearInterval(timer);
+      body.textContent = lines[index];
+      return;
+    }
+    if (index < lines.length - 1) {
+      index += 1;
+      reveal();
+      return;
+    }
+    clearInterval(timer);
+    box.hidden = true;
+    resume();
+  });
+  box.append(name, body, next, ...actions);
 }
 
 function onExit(door) {
@@ -345,6 +406,7 @@ function enterWorld() {
   say('Arrows or WASD move. E talks or uses a door. Space uses the radio or the camera.');
   hud();
   persist();
+  document.body.dataset.live = 'yes';
   byId('screen').focus();
 }
 
@@ -384,15 +446,20 @@ function openMap() {
     g.fillStyle = '#454B47';
     g.fillText(loc.status === 'playable' ? loc.name : '', x + 12, y + 8);
   }
-  const buttons = content.world.locations.map((loc) => {
-    const el = control(loc.status === 'playable' ? loc.name : `${loc.name} — under development`, () => {
-      if (loc.status === 'playable') travel(loc.id);
-    });
-    if (loc.status !== 'playable') el.disabled = true;
-    return el;
+  const openPlaces = content.world.locations.filter((loc) => loc.status === 'playable');
+  const later = content.world.locations.filter((loc) => loc.status !== 'playable');
+  const buttons = openPlaces.map((loc) => control(loc.name, () => travel(loc.id)));
+  const details = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = 'Later districts';
+  details.append(summary);
+  later.forEach((loc) => {
+    const el = control(`${loc.name} — under development`, () => {});
+    el.disabled = true;
+    details.append(el);
   });
-  say('Choose a district. Grey names are not built yet.');
-  byId('panel').replaceChildren(board, ...buttons, control('Back', () => resume()));
+  say('Open districts are on the map. The rest are folded away.');
+  byId('panel').replaceChildren(board, ...buttons, details, control('Back', () => resume()));
 }
 
 function openInventory() {
@@ -510,6 +577,9 @@ function openPause() {
 
 function showMenu(message) {
   mode = 'menu';
+  delete document.body.dataset.live;
+  const welcome = byId('welcome');
+  if (welcome) welcome.hidden = true;
   world?.stop();
   world = null;
   audio.stopBed(0.2);
@@ -618,7 +688,25 @@ async function boot() {
   state = demo ? emptyState() : loadStory(content.balance);
   state.maxHearts = content.balance.maxHearts;
   bind();
-  showMenu();
+  const clip = new Audio(new URL('../assets/audio/WELCOME_SOUND.wav', import.meta.url));
+  clip.preload = 'auto';
+  let introMuted = false;
+  const welcome = byId('welcome');
+  welcome.hidden = false;
+  byId('welcome-start').addEventListener('click', async () => {
+    audio.unlock();
+    if (!introMuted) {
+      try { clip.currentTime = 0; await clip.play(); } catch { /* the click still counts */ }
+    }
+    setTimeout(showMenu, introMuted ? 200 : 4200);
+  });
+  byId('welcome-skip').addEventListener('click', () => { clip.pause(); showMenu(); });
+  byId('welcome-replay').addEventListener('click', () => {
+    if (introMuted) return;
+    clip.currentTime = 0;
+    clip.play().catch(() => {});
+  });
+  byId('welcome-mute').addEventListener('click', () => { introMuted = !introMuted; clip.pause(); });
 }
 
 boot().catch((error) => {

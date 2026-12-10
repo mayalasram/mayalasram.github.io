@@ -1,5 +1,5 @@
 import { collectPickup } from './save.js';
-import { drawCast, drawProp } from './sprites.js';
+import { drawCast, drawItem, drawProp } from './sprites.js';
 
 const GRAIN = Array.from({ length: 70 }, (_, i) => [(i * 97) % 480, (i * 53) % 256, (i * 17) % 5]);
 
@@ -142,7 +142,7 @@ export function mountWorld(opts) {
     for (const pickup of scene().pickups) {
       if (opts.state.collected.includes(pickup.id)) continue;
       const itemId = pickup.item || pickup.id;
-      const drawn = itemId === 'rakija-glass' ? drawProp(g, 'glass', pickup.x - 8, pickup.y - 14) : drawProp(g, 'heart', pickup.x - 8, pickup.y - 14);
+      const drawn = drawItem(g, itemId, pickup.x, pickup.y);
       if (!drawn) {
         g.fillStyle = '#C6BA9E';
         g.fillRect(pickup.x - 4, pickup.y - 4, 8, 8);
@@ -158,7 +158,7 @@ export function mountWorld(opts) {
       }
       g.fillStyle = '#454B47';
       g.font = '10px monospace';
-      g.fillText(npc.name, nx - npc.name.length * 3, npc.y + 12);
+      g.fillText(npc.name, nx - npc.name.length * 2.6, npc.y - 50);
       marker(nx, npc.y, npc.marker);
       if (depart && depart.id === npc.id) {
         g.fillStyle = '#454B47';

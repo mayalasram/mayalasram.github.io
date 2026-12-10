@@ -65,7 +65,7 @@ export function openShopping(opts) {
       opts.hud();
     }));
     pick = (index) => choices[index].click();
-    opts.panel.replaceChildren(paragraph('Bread, then cherries, then a flower.'), ...choices, button('Leave', () => finish(false)));
+    opts.panel.replaceChildren(paragraph('The order is in the journal, not on this counter.'), ...choices, button('Leave', () => finish(false)));
   };
   ask();
   return () => window.removeEventListener('keydown', onKey);
@@ -117,7 +117,7 @@ export function openFrequency(opts) {
   };
   if (chain) chain.set(values);
   paint();
-  opts.say('Match the three shelf gains to the gold marks: bass −6, mid −6, treble +6.');
+  opts.say('Match each bar to its gold mark. Listen, then move the sliders. The numbers are not written down.');
   opts.panel.replaceChildren(
     paragraph('Three quiet tones pass through a low shelf, a mid peak, and a high shelf. The gold marks are the target.'),
     meter,
@@ -126,7 +126,7 @@ export function openFrequency(opts) {
       if (values.every((value, index) => value === target[index])) {
         stop();
         opts.done(true);
-      } else opts.say('Not there yet. Set bass to −6, mid to −6, and treble to +6.');
+      } else opts.say('Not there yet. Line the bars up with the gold marks.');
     }),
     button('Leave the booth', () => { stop(); opts.done(false); })
   );

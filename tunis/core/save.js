@@ -1,8 +1,9 @@
 import { SAVE_KEY, characters, districts, playable, defaultState, defaultAudio } from './data.js';
 
 const NAMES = characters.map((c) => c.id);
-const ITEM_IDS = new Set(districts.map((d) => d.item));
+const ITEM_IDS = new Set([...districts.map((d) => d.item), 'dj-bouquet', 'dj-extra-flower']);
 const DONE_IDS = new Set(playable.map((d) => d.id));
+const PASSPORT = new Set(['emine']);
 const BUSES = ['music', 'ambience', 'sfx'];
 
 function clamp01(value, fallback) {
@@ -25,8 +26,33 @@ function readAudio(raw) {
   return audio;
 }
 
+function readDjerba(raw) {
+  const bag = { journal: [], flags: {}, quests: {}, bouquet: 0, echo: '', passport: [], orders: 0 };
+  if (!raw || typeof raw !== 'object') return bag;
+  if (Array.isArray(raw.journal)) bag.journal = raw.journal.filter((line) => typeof line === 'string').slice(0, 40);
+  if (raw.flags && typeof raw.flags === 'object') {
+    for (const [key, value] of Object.entries(raw.flags)) {
+      if (typeof key === 'string' && key.length < 40) bag.flags[key] = value === true;
+    }
+  }
+  if (raw.quests && typeof raw.quests === 'object') {
+    for (const [key, value] of Object.entries(raw.quests)) {
+      if (typeof value === 'string' && value.length < 16) bag.quests[key] = value;
+    }
+  }
+  const bouquet = Number(raw.bouquet);
+  bag.bouquet = Number.isFinite(bouquet) ? Math.max(0, Math.min(9, bouquet)) : 0;
+  bag.echo = raw.echo === 'kept' || raw.echo === 'offered-nour' ? raw.echo : '';
+  if (Array.isArray(raw.passport)) bag.passport = raw.passport.filter((id) => PASSPORT.has(id));
+  const orders = Number(raw.orders);
+  bag.orders = Number.isFinite(orders) ? Math.max(0, Math.min(3, orders)) : 0;
+  return bag;
+}
+
 export function loadState() {
   const state = defaultState();
+  state.introSeen = false;
+  state.djerba = readDjerba(null);
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return state;
@@ -40,6 +66,8 @@ export function loadState() {
       state.done = parsed.done.filter((id) => typeof id === 'string' && DONE_IDS.has(id)).slice(0, 32);
     }
     state.audio = readAudio(parsed.audio);
+    state.djerba = readDjerba(parsed.djerba);
+    state.introSeen = parsed.introSeen === true || !Object.prototype.hasOwnProperty.call(parsed, 'introSeen');
   } catch {
     return defaultState();
   }
@@ -51,12 +79,25 @@ export function writeState(state) {
     character: NAMES.includes(state.character) ? state.character : 'Zoufri',
     items: (state.items || []).filter((id) => ITEM_IDS.has(id)).slice(0, 32),
     done: (state.done || []).filter((id) => DONE_IDS.has(id)).slice(0, 32),
-    audio: readAudio(state.audio)
+    audio: readAudio(state.audio),
+    introSeen: state.introSeen === true,
+    djerba: readDjerba(state.djerba)
   };
   state.character = clean.character;
   state.items = clean.items;
   state.done = clean.done;
   state.audio = clean.audio;
+  state.introSeen = clean.introSeen;
+  const nextBag = clean.djerba;
+  if (state.djerba && typeof state.djerba === 'object') {
+    for (const key of Object.keys(state.djerba)) {
+      if (!Object.prototype.hasOwnProperty.call(nextBag, key)) delete state.djerba[key];
+    }
+    Object.assign(state.djerba, nextBag);
+  } else {
+    state.djerba = nextBag;
+  }
+  clean.djerba = state.djerba;
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(clean));
   } catch {
