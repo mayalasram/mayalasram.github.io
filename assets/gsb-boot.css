@@ -27,6 +27,7 @@
   max-width: 36rem;
 }
 
+.gsb-choice[hidden],
 .gsb-film[hidden],
 .gsb-boot[hidden],
 button.gsb-play[hidden] { display: none; }
@@ -165,3 +166,11 @@ body.reduced .gsb-rain { animation: none; }
 @keyframes gsb-rain {
   50% { opacity: 0.15; }
 }
+
+.gsb-choice {
+  width: min(100%, 24rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.gsb-choice p { grid-column: 1 / -1; }
+.gsb-choice button { width: 100%; min-height: 52px; touch-action: manipulation; }

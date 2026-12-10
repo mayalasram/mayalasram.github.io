@@ -1,3 +1,7 @@
+import { updateSoundToggles } from '../../shared/shell/sound-toggle.js';
+import { createVoicePlayer, tunisTakes } from '../../shared/audio/voices.js';
+import { finishQuest } from '../../shared/encounters/model.js';
+import { openMapRun } from '../../shared/encounters/map-run.js';
 import { guard } from './guard.js';
 import { createAudio } from './audio.js';
 import { loadState, writeState, clearState } from './save.js';
@@ -35,6 +39,10 @@ let holdQuiet = false;
 let liveRun = null;
 let startupQuiet = Promise.resolve();
 
+const voice = createVoicePlayer(tunisTakes, () => (
+  allowSound && !holdQuiet && !state.audio.mute.sfx ? state.audio.volume.sfx : 0
+));
+
 const audio = createAudio(() => ({ ...state.audio, mute: Object.fromEntries(['music','ambience','sfx'].map(bus => [bus, !allowSound || holdQuiet || state.audio.mute[bus]])) }));
 
 function publishSound(options = {}) {
@@ -46,7 +54,7 @@ function publishSound(options = {}) {
   if (liveRun && liveRun.armAudio) liveRun.armAudio(live);
   if (live) {
     const place = activeDistrict;
-    startupQuiet.then(() => {
+    if (!options.performance) startupQuiet.then(() => {
       if (!allowSound || holdQuiet || activeDistrict !== place || liveRun) return;
       if (place) audio.startMusic(place.id);
       if (place && place.clip && clips[place.clip]) audio.playClip(clips[place.clip].src);
@@ -54,12 +62,12 @@ function publishSound(options = {}) {
     if (radio && radio.setAudible) radio.setAudible(true);
     if (options.blip) audio.blip();
   } else {
+    voice.stop();
     audio.stopMusic();
     audio.stopAmbience(0.2);
     if (radio && radio.setAudible) radio.setAudible(false);
   }
-  soundButton.textContent = allowSound ? 'Sound: on' : 'Sound: off';
-  soundButton.setAttribute('aria-pressed', String(allowSound));
+  updateSoundToggles(allowSound);
 }
 
 function save() {
@@ -74,6 +82,7 @@ function guideControls(text) {
 
 let activeDistrict = null;
 function clearScene() {
+  voice.stop();
   guideControls('');
   activeDistrict = null;
   cleanup();
@@ -107,6 +116,8 @@ function showMap(view = 'overview', startId = state.focus) {
   const nameInput = document.querySelector('#display-name');
   if (nameInput) nameInput.value = shownName(state);
   clearScene();
+  activeDistrict = { id: 'T08' };
+  if (allowSound && !holdQuiet) audio.startMusic('T08');
   guideControls(view === 'side' ? 'Walk with the arrows or pad. Space enters a nearby door.'
     : 'Tap a district or select it with the arrows, then press Enter.');
   cleanup = mountMap(scene, state, {
@@ -116,6 +127,12 @@ function showMap(view = 'overview', startId = state.focus) {
     changeView: showMap,
     enter: (district) => showDistrict(district),
     openDjerba: () => showDjerba(),
+    showFinale,
+    openPatrol: () => openMapRun({
+      title: 'Petite Sicile Patrol', character: state.character, color: '#E4659C', sound: () => allowSound && audio.blip(),
+      onWin() { finishQuest(state.urban, 'coastal-patrol'); save(); },
+      onClose: () => scene.querySelector('canvas')?.focus()
+    }),
     openRadio: () => radio.toggle(),
     openOverworld: () => showOverworld()
   }, view, startId);
@@ -126,12 +143,16 @@ function showDjerba() {
   audio.stopAmbience(0.2);
   if (allowSound && !holdQuiet) audio.prime();
   clearScene();
+  activeDistrict = { id: 'DJB' };
+  if (allowSound && !holdQuiet) audio.startMusic('DJB');
   guideControls('Choose an action: tap a button, or Tab then Enter · Mainland map: return to Tunis.');
   ensureDjerba(state);
   cleanup = mountDjerba(scene, state, {
     save,
     audio,
+    voice,
     showMap,
+    allowSound: () => allowSound,
     openRadio: () => radio.toggle()
   });
 }
@@ -150,11 +171,18 @@ function showDistrict(district) {
   cleanup = mountDistrict(scene, district, state, {
     save,
     audio,
+    voice,
     launch: (place) => launch(place),
     launchPlatform: (place) => launchPlatform(place),
     openRadio: () => radio.toggle(),
     showMap,
-    allowSound: () => allowSound
+    allowSound: () => allowSound,
+    enablePerformanceSound() {
+      allowSound = true;
+      restoreBus('sfx', 0.8);
+      publishSound({ performance: true });
+      save();
+    }
   });
 }
 
@@ -182,6 +210,24 @@ function enterPassage() {
     }
   });
   cleanup = () => run.stop();
+}
+
+function showFinale() {
+  clearScene();
+  audio.stopAmbience();
+  audio.stopMusic();
+  if (allowSound && !holdQuiet) audio.startMusic('GLT');
+  activeDistrict = { id: 'GLT' };
+  guideControls('Choose a destination to keep playing.');
+  const title = el('h2', 'THE COAST AT DUSK', scene);
+  title.tabIndex = -1;
+  el('p', state.character === 'Zoufreya'
+    ? 'Zoufreya turns the dial one last time. The club mix gives way to the fisherman closing his toolbox, then to the sea.'
+    : 'Zoufri takes the last picture from the quay. In one frame, the road lights, the club sign and the fisherman’s gear all catch the sunset.', scene);
+  el('p', 'Gammarth’s soundcheck, the Relais drive and Harbour Hopper are complete. The coast stays open for the people and places you missed.', scene);
+  el('button', 'Return to map', scene).addEventListener('click', showMap);
+  el('button', 'Explore Djerba', scene).addEventListener('click', showDjerba);
+  title.focus();
 }
 
 function launchPlatform(district) {
@@ -262,7 +308,7 @@ function launch(district) {
     mark.className = 'pixel-heart mission-heart';
     mark.setAttribute('aria-hidden', 'true');
     heading.append(mark);
-    el('p', 'Echo: reserved for a future narrative update.', scene);
+    el('p', district.game === 'drive' ? 'The route is clear and the delivery has arrived.' : 'Emine brings the finished mix up on the speakers.', scene);
     el('p', state.done.length + '/' + playable.length + ' arcades completed. Districts can be walked again.', scene);
     const again = el('button', 'Play again', scene);
     again.type = 'button';
@@ -275,6 +321,14 @@ function launch(district) {
   const leave = el('button', 'City map', scene);
   leave.type = 'button';
   leave.addEventListener('click', showMap);
+}
+
+function restoreBus(bus, fallback) {
+  state.audio.mute[bus] = false;
+  if (!state.audio.volume[bus]) state.audio.volume[bus] = fallback;
+  document.querySelector('#mute-' + bus)?.setAttribute('aria-pressed', 'false');
+  const slider = document.querySelector('#vol-' + bus);
+  if (slider) slider.value = String(state.audio.volume[bus]);
 }
 
 function bindMix() {
@@ -328,14 +382,24 @@ function bindMix() {
   }
 }
 
-const soundButton = el('button', 'Sound: off', nav);
+const soundButton = el('button', '', document.body);
+soundButton.className = 'game-sound game-sound-fixed';
+soundButton.dataset.gameSoundToggle = '';
+soundButton.hidden = true;
+el('span', 'Sound: off', soundButton);
 soundButton.type = 'button';
 soundButton.id = 'sound-toggle';
-soundButton.addEventListener('click', () => {
+function toggleSound() {
   if (document.querySelector('.gsb-boot') && !document.querySelector('.gsb-boot').hidden) return;
   allowSound = !allowSound;
+  if (allowSound && ['music', 'ambience', 'sfx'].every((bus) => state.audio.mute[bus] || !state.audio.volume[bus])) {
+    restoreBus('music', 0.8);
+    save();
+  }
   publishSound({ blip: true });
-});
+}
+soundButton.addEventListener('click', toggleSound);
+soundButton.addEventListener('game-sound-toggle', toggleSound);
 
 const mapButton = el('button', 'MAP [M]', nav);
 mapButton.id = 'world-map-button';
@@ -441,6 +505,7 @@ function showWelcome() {
       startupQuiet = startupDone || Promise.resolve();
       if (audioContext) audio.adopt(audioContext);
       host.remove();
+      soundButton.hidden = false;
       publishSound();
       showSelect();
     }

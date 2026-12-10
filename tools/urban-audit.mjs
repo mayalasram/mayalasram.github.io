@@ -290,7 +290,7 @@ try {
   record('tunis retry returns the bicycle and saves it', await bikeState() === 'done');
 
   const coast = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  const coastErrors = await boot(coast, base + '/tunis/index.html', 'SOUND ON');
+  const coastErrors = await boot(coast, base + '/tunis/index.html', 'SOUND OFF');
   await chooseCharacter(coast, 0, 'Zoufri', 'mouse');
   await coast.getByRole('button', { name: /Petite Sicile/ }).tap();
   const coastStreet = coast.locator('#scene canvas[data-x]');
@@ -306,6 +306,11 @@ try {
   await coast.getByRole('button', { name: 'Interact', exact: true }).tap();
   await coast.getByRole('button', { name: 'Ask them to play first' }).tap();
   const performance = coast.getByRole('dialog', { name: /RAMBO & BORHEN — Petite Sicile/ });
+  await performance.getByRole('button', { name: 'Enable sound and replay' }).tap();
+  await coast.waitForFunction(() => {
+    const snap = window.__girviniaAudio();
+    return snap.state === 'running' && snap.allowSound && snap.gains.sfx > 0;
+  });
   const performanceStart = Date.now();
   await performance.getByRole('status').filter({ hasText: 'The square applauds' }).waitFor();
   record('Petite Sicile duo plays its complete ten-second performance',

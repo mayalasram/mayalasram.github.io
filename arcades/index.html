@@ -18,8 +18,6 @@
       <p>Created and developed by Girvinia_Floow</p>
       <button type="button" id="leave-your-trace" aria-haspopup="dialog">Leave your trace</button>
     </header>
-    <div id="hud"></div>
-    <div id="slots" aria-label="Quick slots"></div>
     <div class="stage ga-crt">
       <canvas id="screen" width="480" height="256" tabindex="0" aria-label="Love Belgrade world"></canvas>
       <div id="talk" class="lcd-dialogue" hidden></div>
@@ -27,6 +25,7 @@
     </div>
     <p id="status" role="status">Loading</p>
     <div id="panel"></div>
+    <div id="hud"></div>
     <nav id="pad" aria-label="Movement">
       <button type="button" data-dir="l">Left</button>
       <button type="button" data-dir="u">Up</button>
@@ -36,6 +35,7 @@
       <button type="button" id="act-space">Tool</button>
       <button type="button" id="act-map">City map</button>
     </nav>
+    <div id="slots" aria-label="Quick slots"></div>
     <nav id="menu-bar" aria-label="Game menu">
       <button type="button" id="btn-bag">Inventory</button>
       <button type="button" id="btn-journal">Journal</button>
@@ -44,7 +44,6 @@
       <button type="button" id="btn-echoes">Echoes</button>
       <button type="button" id="btn-passport">Music Passport</button>
       <button type="button" id="btn-stats">Stats</button>
-      <button type="button" id="btn-sound" aria-pressed="false">Sound: off</button>
       <button type="button" id="btn-settings">Sound</button>
       <button type="button" id="btn-map">MAP</button>
       <button type="button" id="btn-pause">Pause</button>
@@ -54,6 +53,7 @@
       <span class="play-guide-dialogue">Dialogue: tap a choice, or Tab then Enter.</span>
     </aside>
   </main>
+  <button type="button" id="btn-sound" class="game-sound game-sound-fixed" data-game-sound-toggle aria-pressed="false" hidden><span>Sound: off</span></button>
   <script type="module" src="src/main.js"></script>
 </body>
 </html>

@@ -9,43 +9,6 @@ export function mountMap(scene, state, hooks, view = 'overview', startId = state
   const title = document.createElement('h2');
   title.textContent = 'WORLD MAP';
   scene.append(title, mapViewControls(view, next => hooks.changeView(next, street.nearest()?.id)));
-  const mapHelp = document.createElement('p'); mapHelp.textContent = side
-    ? 'Walk from the inland road to La Goulette, then follow the coast north to Gammarth.'
-    : 'Tap a marker or choose a district below. On the keyboard, use arrows and Enter.'; scene.append(mapHelp);
-
-  const summary = document.createElement('p');
-  const who = state.character === 'Zoufreya' ? 'The radio is out.' : 'The camera is out.';
-  summary.textContent = 'Playing as ' + shownName(state) + '. ' + who + ' ' + state.done.length + '/' + playable.length + ' arcades completed.';
-  scene.append(summary);
-
-  const hearts = document.createElement('div');
-  hearts.className = 'heart-row';
-  hearts.setAttribute('aria-hidden', 'true');
-  const mark = document.createElement('span');
-  mark.className = 'pixel-heart';
-  hearts.append(mark, document.createTextNode(' ' + state.character));
-  scene.append(hearts);
-
-  const picker = document.createElement('div');
-  picker.className = 'controls';
-  picker.setAttribute('role', 'group');
-  picker.setAttribute('aria-label', 'Character');
-  scene.append(picker);
-  for (const id of ['Zoufri', 'Zoufreya']) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = shownName(state, id);
-    button.setAttribute('aria-label', id + ', display name ' + shownName(state, id));
-    button.setAttribute('aria-pressed', state.character === id ? 'true' : 'false');
-    button.addEventListener('click', () => {
-      state.character = id;
-      hooks.save();
-      hooks.audio.blip();
-      hooks.showMap();
-    });
-    picker.append(button);
-  }
-
   const canvas = document.createElement('canvas');
   canvas.width = 320;
   canvas.height = 180;
@@ -94,7 +57,7 @@ export function mountMap(scene, state, hooks, view = 'overview', startId = state
       event.preventDefault();
       const offset = Math.sign(step[0]) || Math.sign(step[1]);
       if (side) street.setAxis(offset);
-      else if (!event.repeat) street.selectOffset(offset);
+      else if (!event.repeat) street.selectDirection(step);
       return;
     }
     if (event.repeat) return;
@@ -110,13 +73,61 @@ export function mountMap(scene, state, hooks, view = 'overview', startId = state
   window.addEventListener('keydown', onKey);
   window.addEventListener('keyup', onKeyUp);
 
+  const patrol = document.createElement('button');
+  patrol.type = 'button';
+  patrol.textContent = 'Coastal Patrol';
+  patrol.addEventListener('click', hooks.openPatrol);
+  scene.append(patrol);
+
+  const summary = document.createElement('p');
+  const completed = playable.filter((district) => state.done.includes(district.id)).length + Number(state.platform?.T15?.done === true);
+  summary.textContent = shownName(state) + ' · ' + completed + '/' + (playable.length + 1) + ' arcades completed.';
+  scene.append(summary);
+
+  const harbourFinished = state.platform?.T15?.done === true;
+  const next = playable.find((district) => !state.done.includes(district.id));
+  if (!next && harbourFinished) {
+    const ending = document.createElement('button');
+    ending.type = 'button';
+    ending.textContent = 'Watch the coast at dusk';
+    ending.addEventListener('click', hooks.showFinale);
+    scene.append(ending);
+  } else {
+    const objective = document.createElement('p');
+    objective.textContent = next
+      ? 'Next arcade: ' + next.short + '. Talk to ' + next.ally + ' to get into the arcade.'
+      : 'Next arcade: Harbour Hopper. Recover the fisherman’s gear in Petite Sicile.';
+    scene.append(objective);
+  }
+
+  const picker = document.createElement('div');
+  picker.className = 'controls';
+  picker.setAttribute('role', 'group');
+  picker.setAttribute('aria-label', 'Character');
+  scene.append(picker);
+  for (const id of ['Zoufri', 'Zoufreya']) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const name = shownName(state, id);
+    button.textContent = name === id ? id : name + ' (' + id + ')';
+    button.setAttribute('aria-label', id + ', display name ' + shownName(state, id));
+    button.setAttribute('aria-pressed', state.character === id ? 'true' : 'false');
+    button.addEventListener('click', () => {
+      state.character = id;
+      hooks.save();
+      hooks.audio.blip();
+      hooks.showMap();
+    });
+    picker.append(button);
+  }
+
   const list = document.createElement('div');
   list.className = 'controls';
   scene.append(list);
   districts.forEach((district) => {
     const button = document.createElement('button');
     button.type = 'button';
-    const markDone = state.done.includes(district.id) ? ' ✓' : '';
+    const markDone = (district.platform ? harbourFinished : state.done.includes(district.id)) ? ' ✓' : '';
     button.textContent = district.short + markDone;
     button.addEventListener('click', () => enterPlace(district));
     list.append(button);

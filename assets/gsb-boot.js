@@ -1,3 +1,4 @@
+import { resumeInGesture } from '../shared/audio/resume.js';
 import { direction } from './controls.js';
 import { GSB } from '../shared/audio/gsb01/config.js';
 import { createStartup } from '../shared/audio/gsb01/startup-audio.js';
@@ -42,7 +43,7 @@ export function mountBoot(root, options) {
   let phase = 'SOUND_SELECTION';
   let sound = false;
   let engineReady = false;
-  let audioReady = false;
+
 
   root.replaceChildren();
   root.hidden = false;
@@ -139,13 +140,6 @@ export function mountBoot(root, options) {
     if (engineReady) heart.classList.add('is-ready');
     show(welcome);
     live.textContent = "Welcome to Girvinia's Arcades";
-    if (sound && audioReady && engineReady) {
-      player.start().catch(() => {
-        audioReady = false;
-        root.dataset.audio = 'failed';
-        fault.textContent = 'The signature did not load.';
-      });
-    }
     if (!reduced) {
       let step = 0;
       ticker = window.setInterval(() => {
@@ -179,24 +173,22 @@ export function mountBoot(root, options) {
     soundOn.disabled = true;
     soundOff.disabled = true;
     root.dataset.audio = sound ? 'loading' : 'off';
-    const armed = sound ? player.arm() : Promise.resolve();
+    soundPrompt.textContent = 'Loading game…';
+    if (sound) {
+      player.arm().then((ready) => {
+        if (!ready || disposed) return;
+        return player.start().then(() => {
+          if (!disposed) root.dataset.audio = 'ready';
+        });
+      }).catch(() => {
+        if (!disposed) root.dataset.audio = 'failed';
+      });
+    }
     let gameOk = false;
     try {
       gameOk = await options.validate();
     } catch {
       gameOk = false;
-    }
-    if (sound) {
-      try {
-        await armed;
-        await player.load();
-        audioReady = true;
-        root.dataset.audio = 'ready';
-      } catch {
-        audioReady = false;
-        root.dataset.audio = 'failed';
-        fault.textContent = 'The signature did not load.';
-      }
     }
     engineReady = Boolean(gameOk);
     root.dataset.ready = engineReady ? 'true' : 'false';
@@ -219,6 +211,7 @@ export function mountBoot(root, options) {
     clearTimers();
     window.clearInterval(ticker);
     const audioContext = sound ? player.context() : null;
+    if (audioContext) resumeInGesture(audioContext);
     const startupDone = player.fadeOut(GSB.fadeMs, { keepContext: Boolean(audioContext) });
     dispose();
     options.onPlay({ sound, audioContext, startupDone });

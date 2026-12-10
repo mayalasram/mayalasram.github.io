@@ -7,14 +7,16 @@ export const TUNIS_QUESTS = [
   { id: 'place', title: 'Wrong Place, Wrong Time' },
   { id: 'bike', title: "Hamma's Bicycle" },
   { id: 'favor', title: 'One More Favor' },
-  { id: 'duo-run', title: 'Save the Drums!' }
+  { id: 'duo-run', title: 'Save the Drums!' },
+  { id: 'coastal-patrol', title: 'Coastal Patrol' }
 ];
 
 export const BELGRADE_QUESTS = [
   { id: 'late', title: 'Late Again' },
   { id: 'record', title: 'The Lost Record' },
   { id: 'tram', title: 'Missed the Tram' },
-  { id: 'check', title: 'One More Soundcheck' }
+  { id: 'check', title: 'One More Soundcheck' },
+  { id: 'sava-patrol', title: 'Sava Patrol' }
 ];
 
 const TUNIS_IDS = new Set(TUNIS_QUESTS.map((quest) => quest.id));

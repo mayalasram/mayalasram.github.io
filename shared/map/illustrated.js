@@ -42,6 +42,41 @@ function boat(g, x, y) {
  * Illustrated Tunis coast in the existing 320×180 district coordinate space.
  * nodes: { x, y, name, color, badge, badgeColor, selected, terrain }
  */
+function mapGrid(g, color) {
+  g.save();
+  g.strokeStyle = color;
+  g.lineWidth = 1;
+  g.setLineDash([2, 5]);
+  g.beginPath();
+  for (let x = 24; x < g.canvas.width; x += 24) {
+    g.moveTo(x, 0);
+    g.lineTo(x, g.canvas.height);
+  }
+  for (let y = 24; y < g.canvas.height; y += 24) {
+    g.moveTo(0, y);
+    g.lineTo(g.canvas.width, y);
+  }
+  g.stroke();
+  g.restore();
+}
+
+function compass(g, x, y) {
+  g.save();
+  g.fillStyle = '#19352E';
+  g.fillRect(x, y, 23, 33);
+  g.fillStyle = '#F9EAC5';
+  g.font = 'bold 9px monospace';
+  g.fillText('N', x + 8, y + 10);
+  g.beginPath();
+  g.moveTo(x + 11, y + 13);
+  g.lineTo(x + 16, y + 26);
+  g.lineTo(x + 11, y + 23);
+  g.lineTo(x + 6, y + 26);
+  g.closePath();
+  g.fill();
+  g.restore();
+}
+
 export function paintTunisMap(g, nodes, character) {
   const w = g.canvas.width;
   const h = g.canvas.height;
@@ -51,14 +86,17 @@ export function paintTunisMap(g, nodes, character) {
   g.beginPath();
   g.moveTo(w, 0);
   g.lineTo(w, h);
-  g.lineTo(210, h);
-  g.lineTo(188, 150);
-  g.lineTo(230, 112);
-  g.lineTo(176, 78);
-  g.lineTo(214, 28);
-  g.lineTo(168, 0);
+  g.lineTo(257, h);
+  g.lineTo(248, 147);
+  g.lineTo(259, 116);
+  g.lineTo(190, 100);
+  g.lineTo(176, 83);
+  g.lineTo(220, 55);
+  g.lineTo(263, 22);
+  g.lineTo(265, 0);
   g.closePath();
   g.fill();
+  mapGrid(g, '#6A9CAB75');
   g.fillStyle = '#E7D7B0';
   g.fillRect(150, 128, 70, 10);
   for (let i = 0; i < 5; i += 1) boat(g, 250 + (i % 3) * 18, 36 + i * 22);
@@ -75,7 +113,8 @@ export function paintTunisMap(g, nodes, character) {
   g.fillRect(208, 100, 6, 4);
   g.fillStyle = '#102416';
   g.font = '10px monospace';
-  g.fillText('MEDITERRANEAN', 214, 14);
+  g.fillText('GULF OF TUNIS', 193, 14);
+  compass(g, 7, 7);
   g.fillStyle = '#F4F1EA';
   g.fillText('SEA', 262, 70);
   g.strokeStyle = '#E7D3A4';
@@ -135,6 +174,7 @@ export function paintBelgradeMap(g, places, character) {
   const w = g.canvas.width;
   const h = g.canvas.height;
   band(g, '#CDD0C7', 0, h, w);
+  mapGrid(g, '#66807A75');
   g.fillStyle = '#A8B99A';
   for (const [x, y, width, height] of [[8, 42, 78, 40], [118, 50, 32, 22], [195, 145, 62, 40], [365, 32, 85, 30]]) {
     g.fillRect(x, y, width, height);
@@ -180,6 +220,7 @@ export function paintBelgradeMap(g, places, character) {
   g.fillText('PARK', 252, 130);
   g.fillText('NOVI BEOGRAD', 8, 166);
   g.fillText('BELGRADE', 240, 185);
+  compass(g, w - 30, h - 42);
   places.forEach((place) => {
     if (!place.playable) {
       g.fillStyle = '#9BA19A';

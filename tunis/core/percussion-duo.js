@@ -92,7 +92,7 @@ function percussionSound(audio) {
   };
 }
 
-export function playGouletteDuo({ audio, audible, onClose }) {
+export function playGouletteDuo({ audio, audible, enableSound, onClose }) {
   const view = openQuestDialog({
     title: 'RAMBO & BORHEN — Petite Sicile',
     instructions: 'RAMBO on darbuka, BORHEN on snare, and a trumpet from the square.',
@@ -113,10 +113,41 @@ export function playGouletteDuo({ audio, audible, onClose }) {
   let start;
   let previous = -1;
   let closed = false;
+  const replay = view.button('Play again', () => {
+    start = undefined;
+    previous = -1;
+    sound?.stop();
+    sound = audible ? percussionSound(audio) : null;
+    view.status.textContent = audible ? 'Street performance' : 'Street performance · sound off';
+    replay.hidden = true;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(draw);
+  });
+  replay.hidden = true;
+  const unmute = view.button('Enable sound and replay', () => {
+    enableSound();
+    audible = true;
+    unmute.hidden = true;
+    replay.click();
+  });
+  unmute.hidden = audible || !enableSound;
+
+
+  function onSound(event) {
+    audible = event.detail.on;
+    if (!audible) {
+      sound?.stop();
+      sound = null;
+    } else if (previous < STEPS - 1 && !sound) {
+      sound = percussionSound(audio);
+    }
+  }
+  window.addEventListener('girvinia-sound', onSound);
 
   function finish() {
     if (closed) return;
     closed = true;
+    window.removeEventListener('girvinia-sound', onSound);
     cancelAnimationFrame(frame);
     sound?.stop();
     view.dialog.remove();
@@ -129,6 +160,7 @@ export function playGouletteDuo({ audio, audible, onClose }) {
     const beat = Math.floor(seconds / BEAT);
     if (beat >= STEPS) {
       view.status.textContent = 'The square applauds.';
+      replay.hidden = false;
       sound?.stop();
       sound = null;
       return;
