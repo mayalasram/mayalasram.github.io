@@ -73,7 +73,7 @@ function hud() {
   document.body.classList.toggle('reduced', state.settings.reduced === true);
   const slots = byId('slots');
   slots.replaceChildren();
-  state.items.slice(0, content.balance.quickSlots).forEach((item) => {
+  quickItems().forEach((item) => {
     const slot=control(itemName(item.id)+' ×'+item.qty,()=>{if(mode==='world')useItem(item.id);});
     slot.prepend(itemIcon(item.id));slots.append(slot);
   });
@@ -851,6 +851,11 @@ function itemIcon(id) {
   drawItem(canvas.getContext('2d'),id,12,20);return canvas;
 }
 
+function quickItems(){
+  const ids=[...new Set([...(state.quickItems||[]),...state.items.map(item=>item.id)])];
+  return ids.map(id=>state.items.find(item=>item.id===id)).filter(Boolean).slice(0,content.balance.quickSlots);
+}
+
 function openInventory() {
   const lines = state.items.length
     ? state.items.map((item) => {
@@ -875,7 +880,9 @@ function openInventory() {
     const label=document.createElement('strong');label.textContent=itemName(item.id)+' ×'+item.qty;
     const desc=document.createElement('small');desc.textContent=content.items[item.id]?.note||'';
     card.append(itemIcon(item.id),label,desc);
-    if(index<content.balance.quickSlots){const quick=document.createElement('small');quick.textContent='QUICK '+(index+1);card.append(quick);}
+    const quickIndex=quickItems().findIndex(entry=>entry.id===item.id);
+    if(quickIndex>=0){const quick=document.createElement('small');quick.textContent='QUICK '+(quickIndex+1);card.append(quick);}
+    card.append(control('Pin first',()=>{if(document.body.dataset.paused==='yes'||!qty(state,item.id))return;state.quickItems=[item.id,...quickItems().map(entry=>entry.id).filter(id=>id!==item.id)].slice(0,content.balance.quickSlots);persist();hud();openInventory();}));
     const action=control(content.items[item.id]?.use==='heal'?'Use':'Inspect',()=>{useItem(item.id);if(content.items[item.id]?.use==='heal')openInventory();});
     card.append(action);
     grid.append(card);
