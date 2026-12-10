@@ -159,6 +159,8 @@ export function mountCharacterSelect(parent, options) {
     }
   }
   root.addEventListener('keydown',onKey);
+  const onKeyUp = event => { if([' ','Enter','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) event.stopPropagation(); };
+  root.addEventListener('keyup',onKeyUp);
   const first=cards[0]; if(first)first.focus();
   let last=performance.now(),raf=0,disposed=false;
   function tick(now) {
@@ -174,5 +176,5 @@ export function mountCharacterSelect(parent, options) {
     raf=requestAnimationFrame(tick);
   }
   raf=requestAnimationFrame(tick);
-  return ()=>{disposed=true;cancelAnimationFrame(raf);root.removeEventListener('keydown',onKey);root.remove();};
+  return ()=>{disposed=true;cancelAnimationFrame(raf);root.removeEventListener('keydown',onKey);root.removeEventListener('keyup',onKeyUp);root.remove();};
 }
