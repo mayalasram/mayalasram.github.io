@@ -3,8 +3,6 @@ import { direction } from './controls.js';
 import { GSB } from '../shared/audio/gsb01/config.js';
 import { createStartup } from '../shared/audio/gsb01/startup-audio.js';
 
-const FIGURES = ['4 8 1 0 1', '09 12 15 22', '05 25 15 21', '01 14 01 19'];
-
 function button(label, className) {
   const el = document.createElement('button');
   el.type = 'button';
@@ -13,24 +11,11 @@ function button(label, className) {
   return el;
 }
 
-function pixelText(text, color) {
-  const canvas = document.createElement('canvas');
-  const probe = canvas.getContext('2d');
-  probe.font = '16px ui-monospace, monospace';
-  const width = Math.ceil(probe.measureText(text).width) + 8;
-  canvas.width = width;
-  canvas.height = 22;
-  const g = canvas.getContext('2d');
-  g.font = '16px ui-monospace, monospace';
-  g.fillStyle = color;
-  g.fillText(text, 4, 16);
-  canvas.className = 'gsb-pixel';
-  canvas.style.width = '100%';
-  canvas.style.maxWidth = `${Math.min(width * 2, 520)}px`;
-  canvas.style.height = 'auto';
-  canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', text);
-  return canvas;
+function text(tag, className, value) {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.textContent = value;
+  return element;
 }
 
 export function mountBoot(root, options) {
@@ -44,21 +29,30 @@ export function mountBoot(root, options) {
   let sound = false;
   let engineReady = false;
 
-
   root.replaceChildren();
   root.hidden = false;
   root.classList.add('gsb-boot', 'welcome');
   setPhase('SOUND_SELECTION');
 
-  const kicker = document.createElement('p');
-  kicker.className = 'gsb';
-  kicker.append(document.createTextNode('GSB-01 '), Object.assign(document.createElement('span'), { textContent: '48101' }));
+  const card = document.createElement('div');
+  card.className = 'gsb-card';
+  if (options.accent) card.style.setProperty('--welcome-accent', options.accent);
+
+  const heart = document.createElement('span');
+  heart.className = 'pixel-heart gsb-heart';
+  heart.setAttribute('aria-hidden', 'true');
+  const wordmark = document.createElement('div');
+  wordmark.className = 'gsb-wordmark';
+  const welcome = text('p', 'gsb-welcome', 'Welcome to');
+  const brand = text('p', 'gsb-brand', 'Girvinia’s Arcades');
+  wordmark.append(welcome, brand);
+  const title = text('h1', 'gsb-title', options.title);
+  const credit = text('p', 'gsb-credit', 'Created and developed by Girvinia_Floow');
 
   const choice = document.createElement('div');
   choice.className = 'gsb-choice';
-  const soundPrompt = document.createElement('p');
-  soundPrompt.className = 'gsb-credit';
-  soundPrompt.textContent = 'BEFORE ENTERING — CHOOSE YOUR SOUND';
+  const soundPrompt = text('p', 'gsb-prompt', 'Choose your sound');
+  soundPrompt.setAttribute('role', 'status');
   const soundOn = button('SOUND ON', 'gsb-choice-button');
   const soundOff = button('SOUND OFF', 'gsb-choice-button');
   choice.append(soundPrompt, soundOn, soundOff);
@@ -66,34 +60,16 @@ export function mountBoot(root, options) {
   const film = document.createElement('div');
   film.className = 'gsb-film';
   film.hidden = true;
-  const heart = document.createElement('span');
-  heart.className = 'pixel-heart gsb-heart';
-  heart.setAttribute('aria-hidden', 'true');
-  const welcome = pixelText("WELCOME TO GIRVINIA'S ARCADES", '#39FF14');
-  welcome.classList.add('gsb-line', 'gsb-welcome');
-  const figures = document.createElement('p');
-  figures.className = 'gsb-figures';
-  figures.setAttribute('aria-hidden', 'true');
-  const rain = document.createElement('p');
-  rain.className = 'gsb-rain';
-  rain.setAttribute('aria-hidden', 'true');
-  rain.textContent = '4 8 1 0 1   9 12 15 22 5 25';
-  const title = pixelText(options.title, '#D0D2CC');
-  title.classList.add('gsb-line', 'gsb-title');
-  const credit = document.createElement('p');
-  credit.className = 'gsb-line gsb-credit';
-  credit.textContent = 'Created and developed by Girvinia_Floow';
-  const live = document.createElement('p');
-  live.className = 'gsb-live';
-  live.setAttribute('aria-live', 'polite');
-  const fault = document.createElement('p');
-  fault.className = 'gsb-fault';
+  const fault = text('p', 'gsb-fault', '');
+  fault.hidden = true;
+  fault.setAttribute('role', 'status');
   const play = button('Play', 'gsb-play');
   play.hidden = true;
   play.disabled = true;
-  const filmSkip = button('Skip', 'gsb-choice-button');
-  film.append(heart, welcome, rain, figures, title, credit, fault, play, filmSkip, live);
-  root.append(kicker, choice, film);
+  const filmSkip = button('Skip', 'gsb-skip');
+  film.append(fault, play, filmSkip);
+  card.append(heart, wordmark, title, choice, film, credit);
+  root.append(card);
 
   function setPhase(next) {
     phase = next;
@@ -112,58 +88,25 @@ export function mountBoot(root, options) {
     timers = [];
   }
 
-  function show(el) {
-    el.classList.add('is-on');
-  }
-
   function showPlay() {
     setPhase('PLAY_MENU');
-    show(welcome);
-    show(title);
-    show(credit);
-    figures.textContent = FIGURES[0];
-    figures.classList.add('is-on');
+    filmSkip.hidden = true;
     play.hidden = false;
     play.disabled = !engineReady;
-    play.classList.add('is-on');
-    live.textContent = engineReady ? 'Play' : 'The engine is not ready.';
-    play.focus();
+    if (engineReady) play.focus({ preventScroll: true });
   }
-
-  let ticker = 0;
 
   function beginFilm(skipWait) {
     choice.hidden = true;
     film.hidden = false;
     setPhase('WELCOME_ANIMATION');
     if (!reduced) heart.classList.add('is-live');
-    if (engineReady) heart.classList.add('is-ready');
-    show(welcome);
-    live.textContent = "Welcome to Girvinia's Arcades";
-    if (!reduced) {
-      let step = 0;
-      ticker = window.setInterval(() => {
-        step += 1;
-        figures.textContent = FIGURES[step % FIGURES.length];
-        figures.classList.add('is-on');
-      }, 360);
-    } else {
-      figures.textContent = FIGURES[0];
-      figures.classList.add('is-on');
-    }
-    const revealTitle = () => {
-      setPhase('WORLD_TITLE_ANIMATION');
-      show(title);
-      show(credit);
-      live.textContent = `${options.title}. Created and developed by Girvinia_Floow`;
-    };
-    if (skipWait) {
-      revealTitle();
+    if (skipWait || !engineReady) {
       showPlay();
       return;
     }
-    later(revealTitle, 1400);
-    later(showPlay, 2600);
+    filmSkip.focus({ preventScroll: true });
+    later(showPlay, 950);
   }
 
   async function choose(nextSound, skipWait) {
@@ -192,7 +135,10 @@ export function mountBoot(root, options) {
     }
     engineReady = Boolean(gameOk);
     root.dataset.ready = engineReady ? 'true' : 'false';
-    if (!engineReady) fault.textContent = 'The engine is not ready.';
+    if (!engineReady) {
+      fault.textContent = 'The game could not load. Reload the page to try again.';
+      fault.hidden = false;
+    }
     if (disposed) return;
     beginFilm(skipWait || reduced);
   }
@@ -200,7 +146,7 @@ export function mountBoot(root, options) {
   soundOn.addEventListener('click', () => { choose(true, false); });
   soundOff.addEventListener('click', () => { choose(false, false); });
   filmSkip.addEventListener('click', () => {
-    if (phase === 'WELCOME_ANIMATION' || phase === 'WORLD_TITLE_ANIMATION') {
+    if (phase === 'WELCOME_ANIMATION') {
       clearTimers();
       showPlay();
     }
@@ -209,7 +155,6 @@ export function mountBoot(root, options) {
     if (play.disabled || phase === 'GAME_START') return;
     setPhase('GAME_START');
     clearTimers();
-    window.clearInterval(ticker);
     const audioContext = sound ? player.context() : null;
     if (audioContext) resumeInGesture(audioContext);
     const startupDone = player.fadeOut(GSB.fadeMs, { keepContext: Boolean(audioContext) });
@@ -246,7 +191,6 @@ export function mountBoot(root, options) {
     if (disposed) return;
     disposed = true;
     clearTimers();
-    window.clearInterval(ticker);
     window.removeEventListener('keydown', onKey, true);
     root.hidden = true;
   }

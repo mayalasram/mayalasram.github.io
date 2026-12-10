@@ -1419,6 +1419,7 @@ async function boot() {
   bindPauseKey();
   mountBoot(byId('welcome'), {
     title: 'LOVE BELGRADE',
+    accent: '#F6B9D3',
     async validate() {
       content = await loadContent();
       state = demo ? emptyState() : loadStory(content.balance);
