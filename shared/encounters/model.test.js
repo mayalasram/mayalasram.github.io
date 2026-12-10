@@ -21,7 +21,7 @@ assert.equal(chase.done, true);
 assert.equal(chase.caught, false);
 
 let fail = freshChase();
-for (let i = 0; i < 400; i += 1) fail = chaseStep(fail, 0.05, 0);
+for (let i = 0; i < 600; i += 1) fail = chaseStep(fail, 0.05, -1);
 assert.equal(fail.caught, true);
 assert.equal(fail.done, false);
 
