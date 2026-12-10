@@ -5,13 +5,20 @@ const PALETTE = {
   vuk: { hair: '#101418', coat: '#778D9E', trim: '#D0D2CC', pants: '#2A3138', tool: 'camera' }
 };
 
+function npcLook(id) {
+  let hash = 0;
+  for (const c of id) hash = (Math.imul(hash,31)+c.charCodeAt(0))>>>0;
+  const coats = ['#A88964','#687F92','#92788A','#75866B','#B0A18B','#8A6255'];
+  return {hair:['#332720','#554237','#77736B'][hash%3],coat:coats[hash%coats.length],trim:'#D0D2CC',pants:'#454B47',tool:null};
+}
+
 export const POSES = [
   'idle', 'walk', 'run', 'jump', 'crouch', 'crawl', 'slide', 'climb',
   'fall', 'land', 'swim', 'cycle', 'push', 'pull', 'tool', 'hurt', 'win', 'talk', 'sit', 'dance'
 ];
 
 function paint(g, id, pose, frame, x, y, scale, direction = 'front') {
-  const look = PALETTE[id] || PALETTE.Zoufri;
+  const look = PALETTE[id] || (id.startsWith('npc:') ? npcLook(id) : PALETTE.Zoufri);
   const s = scale;
   const bob = [0,1,0,1][frame % 4];
   const moving = pose === 'walk' || pose === 'run';
@@ -97,7 +104,7 @@ function paint(g, id, pose, frame, x, y, scale, direction = 'front') {
   if (look.tool === 'radio') {
     px(12, y0(7), '#102416', 3, 4);
     if (pose === 'tool') px(13, y0(6), '#39FF14', 1, 1);
-  } else {
+  } else if (look.tool === 'camera') {
     px(12, y0(8), '#454B47', 4, 3);
     if (pose === 'tool') px(15, y0(8), '#F4F1EA', 1, 1);
   }
