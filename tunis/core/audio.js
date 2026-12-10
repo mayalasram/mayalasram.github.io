@@ -105,6 +105,53 @@ export function createAudio(getMix) {
     stopSources(fade);
   }
 
+  function playToneBed(kind = 'sea') {
+    const url = 'tone:' + kind;
+    if (bed && bed.alive && bed.url === url) return true;
+    if (!ensure()) return false;
+    resumeInGesture(ctx);
+    const id = ++request;
+    stopSources(0.08);
+    if (id !== request) return false;
+    const frames = ctx.sampleRate;
+    const buffer = ctx.createBuffer(2, frames, ctx.sampleRate);
+    for (let channel = 0; channel < 2; channel += 1) {
+      const data = buffer.getChannelData(channel);
+      let brown = 0;
+      for (let i = 0; i < data.length; i += 1) {
+        brown = (brown + (Math.random() * 2 - 1) * 0.12) * 0.94;
+        const hiss = kind === 'sea' ? Math.sin(i / 90 + channel) * 0.04 : 0;
+        data[i] = Math.max(-1, Math.min(1, brown * (kind === 'road' ? 0.7 : 0.85) + hiss));
+      }
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    const filter = ctx.createBiquadFilter();
+    filter.type = kind === 'road' ? 'bandpass' : 'lowpass';
+    filter.frequency.value = kind === 'road' ? 280 : kind === 'island' ? 700 : 1100;
+    const out = ctx.createGain();
+    out.gain.value = 0;
+    src.connect(filter);
+    filter.connect(out);
+    out.connect(buses.ambience);
+    const now = ctx.currentTime;
+    out.gain.linearRampToValueAtTime(0.7, now + 0.35);
+    src.start();
+    bed = { out, sources: [src], timer: 0, alive: true, url };
+    return true;
+  }
+
+  let stepAt = 0;
+  let steps = 0;
+  function step() {
+    if (!ensure()) return;
+    if (ctx.currentTime - stepAt < 0.28) return;
+    stepAt = ctx.currentTime;
+    steps += 1;
+    tone({ type: 'triangle', from: 480, to: 220, dur: 0.05, gain: 0.018 });
+  }
+
   async function load(url) {
     if (cache.has(url)) return cache.get(url);
     const context = ctx;
@@ -221,7 +268,9 @@ export function createAudio(getMix) {
     CAR: { scale: [0, 2, 3, 7, 10], root: 82.41, beat: 0.68, wave: 'sine' },
     GLT: { scale: [0, 3, 5, 7, 10], root: 92.5, beat: 0.48, wave: 'triangle' },
     KRM: { scale: [0, 2, 5, 7, 10], root: 87.31, beat: 0.52, wave: 'sine' },
-    DJB: { scale: [0, 3, 5, 7, 10], root: 65.41, beat: 0.8, wave: 'triangle' }
+    DJB: { scale: [0, 3, 5, 7, 10], root: 65.41, beat: 0.8, wave: 'triangle' },
+    COAST: { scale: [0, 2, 4, 7, 11], root: 104, beat: 0.7, wave: 'triangle' },
+    ARCADE: { scale: [0, 3, 7, 10], root: 146, beat: 0.34, wave: 'square' }
   };
 
   function stopMusic() {
@@ -289,7 +338,10 @@ export function createAudio(getMix) {
         sfx: busLevel('sfx')
       },
       volumes: mix && mix.volume ? { ...mix.volume } : null,
-      mute: mix && mix.mute ? { ...mix.mute } : null
+      mute: mix && mix.mute ? { ...mix.mute } : null,
+      music: musicProfile,
+      musicOn: Boolean(musicTimer),
+      steps
     };
   }
 
@@ -303,5 +355,5 @@ export function createAudio(getMix) {
     buses = null;
   }
 
-  return { unlock, prime, adopt, output, applyMix, playClip, stopAmbience, startMusic, stopMusic, shutter, chirp, blip, snapshot, dispose };
+  return { unlock, prime, adopt, output, applyMix, playClip, playToneBed, stopAmbience, startMusic, stopMusic, step, shutter, chirp, blip, snapshot, dispose };
 }
