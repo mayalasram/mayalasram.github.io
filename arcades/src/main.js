@@ -1,3 +1,4 @@
+import { createActor } from '../../shared/characters/sprites.js';
 import { createAudio } from './audio.js';
 import { loadContent } from './content.js';
 import { createInput } from './input.js';
@@ -296,7 +297,14 @@ function openDialogue(speaker, lines, actions) {
   if (talkKey) window.removeEventListener('keydown', talkKey);
   talkKey = onTalkKey;
   window.addEventListener('keydown', onTalkKey);
-  box.append(name, body, next, ...actions);
+  const portrait = document.createElement('canvas');
+  portrait.width = 64; portrait.height = 80;
+  portrait.style.cssText = 'float:left;width:48px;height:60px;image-rendering:pixelated;margin:0 12px 8px 0;background:#263D2B';
+  portrait.setAttribute('aria-hidden','true');
+  const id = String(speaker).toLowerCase();
+  const face = createActor(id === 'nika' || id === 'vuk' ? id : 'npc:'+speaker);
+  face.set('talk'); face.draw(portrait.getContext('2d'), 8, 4, 3);
+  box.append(name, portrait, body, next, ...actions);
 }
 
 function onExit(door) {
