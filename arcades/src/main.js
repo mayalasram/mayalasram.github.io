@@ -1265,6 +1265,14 @@ function bind() {
   });
 }
 
+window.addEventListener('pagehide', () => {
+  removeModalGuard();
+  selectStop();
+  world?.stop();
+  input?.destroy();
+  audio?.dispose();
+});
+
 async function boot() {
   bind();
   bindPauseKey();
