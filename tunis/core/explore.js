@@ -72,6 +72,12 @@ export function mountDistrict(scene, district, state, hooks) {
     const coastal = /marsa|gammarth|goulette|hammamet|sidi bou/i.test(district.name);
     gfx.fillStyle = coastal ? '#739BA8' : '#A8B4AA';
     gfx.fillRect(0,0,320,30);
+    if(coastal){
+      gfx.fillStyle='#B8D1D3';gfx.fillRect(0,3,320,7);
+      gfx.fillStyle='#E2E8DF';for(let x=0;x<320;x+=31)gfx.fillRect(x,19+(x%3),14,1);
+    }else{
+      for(let x=0;x<320;x+=23){const h=9+(x%17);gfx.fillStyle='#88968E';gfx.fillRect(x,30-h,19,h);gfx.fillStyle='#B9C1B7';gfx.fillRect(x+4,32-h,3,3);}
+    }
     gfx.fillStyle = coastal ? '#D8C9AA' : '#B9BDB4';
     gfx.fillRect(0,96,320,84);
     gfx.fillStyle = 'rgba(69,75,71,0.10)';
@@ -97,6 +103,14 @@ export function mountDistrict(scene, district, state, hooks) {
       }
       gfx.fillStyle = '#777D77';
       gfx.fillRect(block.x,block.y,block.w,2);
+      gfx.fillStyle=coastal?'#F7F1E2':'#D3CFC2';gfx.fillRect(block.x+2,block.y+2,block.w-4,3);
+      gfx.fillStyle=coastal?'#C6C1B2':'#918F83';gfx.fillRect(block.x+block.w-4,block.y+5,3,block.h-7);
+      if(block.h>=36 && block.w>=26){
+        const dx=block.x+Math.floor(block.w/2)-5,dy=block.y+block.h-15;
+        gfx.fillStyle=coastal?'#315F83':'#555F57';gfx.fillRect(dx,dy,10,14);gfx.fillRect(dx+2,dy-2,6,2);
+        gfx.fillStyle='#B8B19E';gfx.fillRect(dx+7,dy+7,1,2);
+      }
+      for(let i=0;i<block.w-6;i+=13){gfx.fillStyle='rgba(100,94,82,0.13)';gfx.fillRect(block.x+4+i,block.y+block.h-4,5,1);}
       if (block.sign) {
         gfx.fillStyle = color('--neon-pink');
         gfx.fillRect(block.x + 8, block.y + block.h - 16, Math.min(52, block.w - 16), 10);
@@ -119,6 +133,9 @@ export function mountDistrict(scene, district, state, hooks) {
     gfx.fillText(district.ally, district.npc.x - 8, district.npc.y - 4);
     gfx.fillStyle = district.game ? pink : '#8d978c';
     gfx.fillRect(district.door.x, district.door.y, 18, 24);
+    gfx.fillStyle='#263D2B';gfx.fillRect(district.door.x+3,district.door.y+4,12,18);
+    gfx.fillStyle='#D0D2CC';gfx.fillRect(district.door.x+12,district.door.y+13,2,2);
+    gfx.fillStyle='#777D77';gfx.fillRect(district.door.x-2,district.door.y+24,22,2);
     gfx.strokeStyle = dark;
     gfx.strokeRect(district.door.x, district.door.y, 18, 24);
     if (district.game) neon(gfx, district.door.x - 2, district.door.y - 2, 22, 28);
