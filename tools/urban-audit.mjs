@@ -1,3 +1,4 @@
+import { chaseRoute } from '../tunis/core/chase-routes.js';
 const playwright = await import(process.env.PLAYWRIGHT_PATH || 'playwright');
 const { chromium } = playwright.chromium ? playwright : playwright.default;
 import { mkdir } from 'node:fs/promises';
@@ -235,12 +236,36 @@ try {
   await approachHamma();
   await desktop.keyboard.press('Space');
   await desktop.getByRole('button', { name: 'Help Hamma' }).click();
+  const hammaChase = desktop.getByRole('dialog', { name: 'Run, Hamma, Run' });
+  const centered = await hammaChase.evaluate(dialog => {
+    const bounds = dialog.getBoundingClientRect();
+    return dialog.matches(':modal') && bounds.width > 640 &&
+      Math.abs(bounds.left + bounds.width / 2 - innerWidth / 2) < 12 &&
+      Math.abs(bounds.top + bounds.height / 2 - innerHeight / 2) < 12;
+  });
+  record('Hamma opens an expanded centered scene', centered);
+  await hammaChase.getByRole('button', { name: 'Start chase' }).click();
+  await desktop.keyboard.down('ArrowLeft');
+  try {
+    await hammaChase.getByRole('status').filter({ hasText: 'caught up' }).waitFor();
+  } finally {
+    await desktop.keyboard.up('ArrowLeft');
+  }
+  record('Hamma failure offers a retry in the same expanded scene', await hammaChase.isVisible());
+  await hammaChase.getByRole('button', { name: 'Try again' }).click();
   await desktop.keyboard.down('ArrowRight');
   try {
-    await desktop.waitForFunction(() => JSON.parse(localStorage.getItem('girvinia.tunis.v1')).urban.quests.bike === 'open');
+    for (const obstacle of chaseRoute('LMS', 'hamma').obstacles) {
+      await desktop.waitForFunction(x => Number(document.querySelector('dialog canvas').dataset.x) >= x - 43, obstacle.x);
+      await desktop.keyboard.press('Space');
+    }
+    await hammaChase.getByRole('status').filter({ hasText: 'Safe at the café kiosk' }).waitFor();
   } finally {
     await desktop.keyboard.up('ArrowRight');
   }
+  const bikeUnlocked = await desktop.evaluate(() => JSON.parse(localStorage.getItem('girvinia.tunis.v1')).urban.quests.bike);
+  record('Hamma wins by jumping through the longer route and unlocks his bicycle', bikeUnlocked === 'open');
+  await hammaChase.getByRole('button', { name: 'Back to the street' }).click();
   await walkToward(desktop, () => {
     const { x, y } = document.querySelector('#scene canvas[data-x]').dataset;
     const dx = 146 - Number(x);
@@ -262,6 +287,42 @@ try {
   }
   await bicycle.getByRole('status').filter({ hasText: 'Bicycle returned' }).waitFor();
   record('tunis retry returns the bicycle and saves it', await bikeState() === 'done');
+
+  const coast = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const coastErrors = await boot(coast, base + '/tunis/index.html', 'SOUND ON');
+  await chooseCharacter(coast, 0, 'Zoufri', 'mouse');
+  await coast.getByRole('button', { name: /Petite Sicile/ }).tap();
+  const coastStreet = coast.locator('#scene canvas[data-x]');
+  await coastStreet.tap();
+  const approachDuo = () => walkToward(coast, () => {
+    const [ramboX, ramboY] = window.__girviniaStreet().duo.rambo;
+    const { x, y } = document.querySelector('#scene canvas[data-x]').dataset;
+    const dx = ramboX - Number(x);
+    const dy = ramboY - Number(y);
+    return { dx, dy, dist: Math.hypot(dx, dy) };
+  });
+  await approachDuo();
+  await coast.getByRole('button', { name: 'Interact', exact: true }).tap();
+  await coast.getByRole('button', { name: 'Ask them to play first' }).tap();
+  const performance = coast.getByRole('dialog', { name: /RAMBO & BORHEN — Petite Sicile/ });
+  const performanceStart = Date.now();
+  await performance.getByRole('status').filter({ hasText: 'The square applauds' }).waitFor();
+  record('Petite Sicile duo plays its complete ten-second performance',
+    Date.now() - performanceStart >= 9000 && coastErrors.length === 0, coastErrors.join(' | '));
+  await performance.getByRole('button', { name: 'Back to the street' }).tap();
+  await coast.getByRole('button', { name: 'Interact', exact: true }).tap();
+  await coast.getByRole('button', { name: 'Help them escape with the drums' }).tap();
+  const escort = coast.getByRole('dialog', { name: 'Save the Drums' });
+  await escort.getByRole('button', { name: 'Start chase' }).tap();
+  for (const obstacle of chaseRoute('GLT', 'duo').obstacles) {
+    await coast.waitForFunction(x => Number(document.querySelector('dialog canvas').dataset.x) >= x - 46, obstacle.x);
+    await escort.getByRole('button', { name: 'Jump', exact: true }).tap();
+  }
+  await escort.getByRole('status').filter({ hasText: 'Safe at the courtyard' }).waitFor();
+  const drumsSaved = await coast.evaluate(() => JSON.parse(localStorage.getItem('girvinia.tunis.v1')).urban.quests['duo-run']);
+  record('Petite Sicile escort wins with touch jumps and saves the result', drumsSaved === 'done' && coastErrors.length === 0, coastErrors.join(' | '));
+  await escort.getByRole('button', { name: 'Back to the street' }).tap();
+  await coastStreet.waitFor();
 } finally {
   await browser.close();
   server.close();
