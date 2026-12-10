@@ -1,3 +1,5 @@
+import { resumeInGesture } from '../../shared/audio/resume.js';
+
 const BUSES = ['music', 'ambience', 'sfx'];
 
 /**
@@ -5,6 +7,7 @@ const BUSES = ['music', 'ambience', 'sfx'];
  * Music has a gain and no buffer in this version.
  * Coastal ambience is a decoded excerpt, faded and crossfaded in this graph.
  * Sound effects are short oscillators. They do not use the field recording.
+ * One AudioContext per page. Master mute is a bus gain, so the same bed can return.
  */
 export function createAudio(getMix) {
   let ctx = null;
@@ -13,12 +16,10 @@ export function createAudio(getMix) {
   let request = 0;
   const cache = new Map();
 
-  function ensure() {
-    if (ctx) return true;
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return false;
-    ctx = new AudioCtx();
+  function buildBuses() {
+    if (buses || !ctx) return;
     const master = ctx.createGain();
+    master.gain.value = 1;
     master.connect(ctx.destination);
     buses = {};
     for (const name of BUSES) {
@@ -27,7 +28,37 @@ export function createAudio(getMix) {
       buses[name] = gain;
     }
     applyMix(0);
+  }
+
+  function ensure() {
+    if (ctx && ctx.state !== 'closed') {
+      buildBuses();
+      return true;
+    }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return false;
+    ctx = new AudioCtx();
+    buses = null;
+    buildBuses();
     return true;
+  }
+
+  function adopt(existing) {
+    if (!existing || existing.state === 'closed') return false;
+    if (ctx && ctx !== existing && ctx.state !== 'closed') return false;
+    ctx = existing;
+    if (!buses) buildBuses();
+    return true;
+  }
+
+  function prime() {
+    if (!ensure()) return Promise.resolve(false);
+    return resumeInGesture(ctx);
+  }
+
+  function output(bus = 'ambience') {
+    if (!ensure()) return null;
+    return { ctx, destination: buses[bus] || buses.ambience };
   }
 
   function busLevel(name) {
@@ -38,21 +69,18 @@ export function createAudio(getMix) {
     return Math.min(1, Math.max(0, value));
   }
 
-  function applyMix(seconds = 0.05) {
+  function applyMix() {
     if (!buses || !ctx) return;
     const now = ctx.currentTime;
     for (const name of BUSES) {
       const param = buses[name].gain;
       param.cancelScheduledValues(now);
-      param.setValueAtTime(param.value, now);
-      param.linearRampToValueAtTime(busLevel(name), now + seconds);
+      param.setValueAtTime(busLevel(name), now);
     }
   }
 
   function unlock() {
-    if (!ensure()) return false;
-    if (ctx.state === 'suspended') ctx.resume();
-    return true;
+    return prime();
   }
 
   function stopSources(fade = 0.45) {
@@ -62,10 +90,11 @@ export function createAudio(getMix) {
     clearTimeout(current.timer);
     current.alive = false;
     const now = ctx.currentTime;
+    const seconds = Math.max(0, fade);
     current.out.gain.cancelScheduledValues(now);
     current.out.gain.setValueAtTime(current.out.gain.value, now);
-    current.out.gain.linearRampToValueAtTime(0, now + fade);
-    const when = now + fade + 0.05;
+    current.out.gain.linearRampToValueAtTime(0, now + seconds);
+    const when = now + seconds + 0.02;
     for (const src of current.sources) {
       try { src.stop(when); } catch { /* already stopped */ }
     }
@@ -109,23 +138,29 @@ export function createAudio(getMix) {
   }
 
   async function playClip(url) {
+    if (bed && bed.alive && bed.url === url) {
+      prime();
+      return true;
+    }
     const id = ++request;
-    if (!unlock()) return false;
-    stopSources(0.35);
+    if (!ensure()) return false;
+    const resumed = resumeInGesture(ctx);
+    stopSources(0);
     let buffer;
     try {
       buffer = await load(url);
+      await resumed;
     } catch {
       return false;
     }
-    if (id !== request || !ctx) return false;
+    if (id !== request || !ctx || ctx.state === 'closed') return false;
     const out = ctx.createGain();
     out.gain.value = 0;
     out.connect(buses.ambience);
     const now = ctx.currentTime;
     out.gain.setValueAtTime(0, now);
-    out.gain.linearRampToValueAtTime(0.9, now + 0.8);
-    const state = { out, sources: [], timer: 0, alive: true };
+    out.gain.linearRampToValueAtTime(0.9, now + 0.35);
+    const state = { out, sources: [], timer: 0, alive: true, url };
     bed = state;
     const fade = 1.2;
     let when = now + 0.05;
@@ -142,7 +177,8 @@ export function createAudio(getMix) {
   }
 
   function tone({ type = 'sine', from = 660, to = 0, dur = 0.06, gain = 0.03 }) {
-    if (!unlock()) return;
+    if (!ensure()) return;
+    resumeInGesture(ctx);
     const osc = ctx.createOscillator();
     const amp = ctx.createGain();
     osc.type = type;
@@ -168,14 +204,37 @@ export function createAudio(getMix) {
     tone({ type: 'square', from: 660, dur: 0.04, gain: 0.02 });
   }
 
-  function dispose() {
-    stopAmbience(0.2);
-    if (ctx) {
-      ctx.close().catch(() => {});
-      ctx = null;
-      buses = null;
-    }
+  function snapshot() {
+    const mix = getMix();
+    return {
+      state: ctx ? ctx.state : 'none',
+      channels: ctx ? ctx.destination.channelCount : 0,
+      bed: Boolean(bed && bed.alive),
+      url: bed && bed.alive ? bed.url : '',
+      sources: bed && bed.alive ? bed.sources.length : 0,
+      gains: buses ? {
+        music: buses.music.gain.value,
+        ambience: buses.ambience.gain.value,
+        sfx: buses.sfx.gain.value
+      } : null,
+      targets: {
+        music: busLevel('music'),
+        ambience: busLevel('ambience'),
+        sfx: busLevel('sfx')
+      },
+      volumes: mix && mix.volume ? { ...mix.volume } : null,
+      mute: mix && mix.mute ? { ...mix.mute } : null
+    };
   }
 
-  return { unlock, applyMix, playClip, stopAmbience, shutter, chirp, blip, dispose };
+  function dispose() {
+    stopAmbience(0.2);
+    if (ctx && ctx.state !== 'closed') {
+      ctx.close().catch(() => {});
+    }
+    ctx = null;
+    buses = null;
+  }
+
+  return { unlock, prime, adopt, output, applyMix, playClip, stopAmbience, shutter, chirp, blip, snapshot, dispose };
 }

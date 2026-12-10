@@ -53,11 +53,20 @@ function paint(g, id, pose, frame, x, y, scale, direction = 'front') {
     px(5,y0(2),look.hair,6,4);
   } else if (direction === 'side') {
     px(9,y0(3),'#102416',1,1);
-    px(11,y0(4),skin,1,1);
+    px(9,y0(4),'#F4F1EA',1,1);
+    px(11,y0(3),skin,2,3);
+    px(12,y0(4),'#C45B78',1,1);
   } else {
     px(6,y0(3),'#102416',1,1);
     px(9,y0(3),'#102416',1,1);
+    px(6,y0(4),'#F4F1EA',1,1);
+    px(9,y0(4),'#F4F1EA',1,1);
+    px(7,y0(5), id === 'Zoufreya' || id === 'nika' ? '#C45B78' : '#A36B55', 2, 1);
   }
+  if (id === 'nika') px(5, y0(2), '#F4F1EA', 2, 1);
+  if (id === 'vuk') px(4, y0(6), '#2A3138', 8, 1);
+  if (id === 'Zoufri') px(4, y0(9), '#C6BA9E', 8, 2);
+  if (id === 'Zoufreya') px(5, y0(10), '#FF69B4', 6, 1);
   if (pose === 'talk') px(7, y0(4), '#C45B78', 2, 1);
   if (pose === 'hurt') px(6, y0(3), '#FF69B4', 4, 1);
   if (pose === 'win') px(6, y0(0), '#39FF14', 4, 1);

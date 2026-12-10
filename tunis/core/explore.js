@@ -3,6 +3,7 @@ import { contour, speechBubble } from '../../assets/speech.js';
 import { direction, isConfirm, isMap, isTool, typingTarget } from '../../assets/controls.js';
 import { clips } from './data.js';
 import { createActor } from '../../shared/characters/sprites.js';
+import { paintDistrict } from './scenery.js';
 import { shownName } from '../../shared/characters/names.js';
 
 function overlaps(a, b) {
@@ -61,24 +62,8 @@ export function mountDistrict(scene, district, state, hooks) {
   function draw() {
     const dark = color('--dark');
     const pink = color('--pink');
-    gfx.fillStyle = color('--concrete');
-    gfx.fillRect(0, 0, 320, 180);
-    gfx.fillStyle = '#9aa79c';
-    gfx.fillRect(0, 0, 320, 34);
-    gfx.fillStyle = '#D0D2CC';
-    gfx.globalAlpha = 0.45;
-    gfx.fillRect(0, 32, 320, 3);
-    gfx.globalAlpha = 1;
-    const coastal = /marsa|gammarth|goulette|hammamet|sidi bou/i.test(district.name);
-    gfx.fillStyle = coastal ? '#739BA8' : '#A8B4AA';
-    gfx.fillRect(0,0,320,30);
-    gfx.fillStyle = coastal ? '#D8C9AA' : '#B9BDB4';
-    gfx.fillRect(0,96,320,84);
-    gfx.fillStyle = 'rgba(69,75,71,0.10)';
-    for(let y=104;y<180;y+=12) {
-      gfx.fillRect(0,y,320,1);
-      for(let x=(y%24===8?8:0);x<320;x+=24) gfx.fillRect(x,y,1,12);
-    }
+    const coastal = district.id !== 'T08';
+    paintDistrict(gfx, district, performance.now());
     for (const block of district.blocks) {
       gfx.fillStyle = 'rgba(16,36,22,0.17)';
       gfx.fillRect(block.x+3,block.y+4,block.w,block.h);
@@ -126,7 +111,7 @@ export function mountDistrict(scene, district, state, hooks) {
     actor.set(posed);
     gfx.save();
     gfx.fillStyle = 'rgba(16,36,22,0.22)';
-    gfx.beginPath(); gfx.ellipse(player.x+6,player.y+15,7,2,0,Math.PI*2); gfx.fill();
+    gfx.beginPath(); gfx.ellipse(player.x+6,player.y+15,7,2,0,0,Math.PI*2); gfx.fill();
     gfx.translate(Math.round(player.x + 6), Math.round(player.y - 6));
     gfx.scale(facing, 1);
     actor.draw(gfx, -8, 0, 1);
@@ -296,7 +281,7 @@ export function mountDistrict(scene, district, state, hooks) {
       useTool();
       return;
     }
-    if (isMap(event.key) || event.key === 'Escape') {
+    if (isMap(event.key)) {
       event.preventDefault();
       if (hooks.showMap) hooks.showMap();
     }

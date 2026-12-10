@@ -1,4 +1,6 @@
 import { overlaps } from './collision.js';
+import { createActor } from '../characters/sprites.js';
+import { resumeInGesture } from '../audio/resume.js';
 
 export const FEEL = Object.freeze({
   walk: 110,
@@ -686,8 +688,24 @@ export function drawSession(g, session, width, height) {
   g.imageSmoothingEnabled = false;
   g.fillStyle = palette.sky;
   g.fillRect(0, 0, width, height);
+  if (!room.dark) {
+    g.fillStyle = '#C5C8C0';
+    const drift = Math.round((session.time * 8) % 48);
+    for (let i = 0; i < 10; i += 1) {
+      const bh = 16 + ((i * 19) % 28);
+      g.fillRect(i * 48 - drift, 36, 34, bh);
+      g.fillStyle = '#477E9B';
+      g.fillRect(i * 48 - drift + 6, 42, 6, 6);
+      g.fillStyle = '#E7F2F4';
+      g.fillRect(i * 48 - drift + 18, 44, 5, 5);
+      g.fillStyle = '#C5C8C0';
+    }
+  }
   g.fillStyle = palette.sea;
   g.fillRect(0, height - 48, width, 48);
+  g.fillStyle = 'rgba(255,255,255,0.25)';
+  const wave = Math.round(Math.sin(session.time * 2) * 3);
+  g.fillRect(0, height - 48 + wave, width, 2);
   const drawRect = (node, color) => {
     g.fillStyle = color;
     g.fillRect(node.x - camX, node.y - camY, node.w, node.h);
@@ -698,6 +716,12 @@ export function drawSession(g, session, width, height) {
     else drawRect(solid, palette.wall);
     g.strokeStyle = '#626862';
     g.strokeRect(solid.x - camX, solid.y - camY, solid.w, solid.h);
+    g.fillStyle = 'rgba(255,255,255,0.18)';
+    g.fillRect(solid.x - camX, solid.y - camY, solid.w, 2);
+    g.fillStyle = 'rgba(16,36,22,0.18)';
+    for (let row = 6; row < solid.h; row += 6) {
+      g.fillRect(solid.x - camX, solid.y - camY + row, solid.w, 1);
+    }
   }
   for (const water of room.waters || []) {
     g.fillStyle = 'rgba(61,122,140,0.55)';
@@ -739,8 +763,14 @@ export function drawSession(g, session, width, height) {
   for (const fall of room.falls) drawRect(fall, '#6E5344');
   for (const enemy of room.enemies) {
     if (!enemy.alive) continue;
+    const ex = enemy.x - camX;
+    const ey = enemy.y - camY;
+    g.fillStyle = '#3A2418';
+    g.fillRect(ex + 2, ey, Math.max(4, enemy.w - 4), 5);
     g.fillStyle = enemy.wind > 0.2 ? '#FF69B4' : '#102416';
-    g.fillRect(enemy.x - camX, enemy.y - camY, enemy.w, enemy.h);
+    g.fillRect(ex, ey + 5, enemy.w, Math.max(4, enemy.h - 5));
+    g.fillStyle = '#F4F1EA';
+    g.fillRect(ex + 2, ey + 1, 2, 2);
   }
   for (const pickup of room.pickups) {
     if (session.collected.has(pickup.id)) continue;
@@ -751,8 +781,21 @@ export function drawSession(g, session, width, height) {
     g.strokeStyle = door.to ? '#42A5FF' : '#FF69B4';
     g.strokeRect(door.x - camX, door.y - camY, door.w, door.h);
   }
-  g.fillStyle = body.invuln > 0 ? '#F4F1EA' : '#102416';
-  g.fillRect(body.x - camX, body.y - camY, body.w, body.h);
+  if (session.actor) {
+    const pose = body.crouching ? 'crouch' : !body.grounded ? (body.vy < 0 ? 'jump' : 'fall') : Math.abs(body.vx) > 120 ? 'run' : Math.abs(body.vx) > 4 ? 'walk' : 'idle';
+    session.actor.set(pose);
+    session.actor.face(body.facing || 1, 0);
+    session.actor.step(session.renderDt || 0);
+    g.save();
+    g.translate(Math.round(body.x - camX + body.w / 2), Math.round(body.y - camY - 4));
+    g.scale(body.facing < 0 ? -1 : 1, 1);
+    if (body.invuln > 0) g.globalAlpha = 0.55;
+    session.actor.draw(g, -8, 0, 1);
+    g.restore();
+  } else {
+    g.fillStyle = body.invuln > 0 ? '#F4F1EA' : '#102416';
+    g.fillRect(body.x - camX, body.y - camY, body.w, body.h);
+  }
   g.strokeStyle = '#39FF14';
   g.strokeRect(body.x - camX - 1, body.y - camY - 1, body.w + 2, body.h + 2);
   if (!session.body.lamp && room.dark) {
@@ -779,44 +822,87 @@ export function drawSession(g, session, width, height) {
   g.fillText(line.slice(0, 92), 8, height - 16);
 }
 
-function startBed(levelId, muted) {
+function startBed(levelId, sharedOutput) {
   const Ctx = window.AudioContext || window.webkitAudioContext;
-  if (!Ctx) return null;
   let ctx = null;
   let gain = null;
+  let oscs = [];
+  let owned = false;
+  let wanted = null;
+
+  function level(next) {
+    if (!gain || !ctx || ctx.state === 'closed') return;
+    if (wanted === next) return;
+    wanted = next;
+    const now = ctx.currentTime;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setValueAtTime(gain.gain.value, now);
+    gain.gain.linearRampToValueAtTime(next, now + 0.04);
+  }
+
+  function build(context, destination) {
+    ctx = context;
+    gain = ctx.createGain();
+    gain.gain.value = 0;
+    const split = ctx.createChannelMerger(2);
+    const tones = levelId === 'B34' ? [[70, 0], [196, 1]] : [[96, 0], [140, 1]];
+    for (const [freq, channel] of tones) {
+      const osc = ctx.createOscillator();
+      osc.type = levelId === 'B34' ? 'triangle' : 'sine';
+      osc.frequency.value = freq;
+      const pan = ctx.createGain();
+      pan.gain.value = 0.6;
+      osc.connect(pan);
+      pan.connect(split, 0, channel);
+      osc.start();
+      oscs.push(osc);
+    }
+    split.connect(gain);
+    gain.connect(destination);
+  }
+
+  function ensure() {
+    if (ctx && ctx.state !== 'closed' && gain) return true;
+    const shared = typeof sharedOutput === 'function' ? sharedOutput() : null;
+    if (shared && shared.ctx && shared.ctx.state !== 'closed' && shared.destination) {
+      owned = false;
+      build(shared.ctx, shared.destination);
+      return true;
+    }
+    if (!Ctx) return false;
+    owned = true;
+    const created = new Ctx();
+    build(created, created.destination);
+    return true;
+  }
+
   return {
-    muted(off) {
-      if (off) {
-        if (gain) gain.gain.value = 0;
-        return;
-      }
+    arm(audible) {
       try {
-      if (!ctx) {
-        ctx = new Ctx();
-        gain = ctx.createGain();
-        gain.gain.value = 0.03;
-        const split = ctx.createChannelMerger(2);
-        const tones = levelId === 'B34' ? [[70, 0], [196, 1]] : [[96, 0], [140, 1]];
-        for (const [freq, channel] of tones) {
-          const osc = ctx.createOscillator();
-          osc.type = levelId === 'B34' ? 'triangle' : 'sine';
-          osc.frequency.value = freq;
-          const pan = ctx.createGain();
-          pan.gain.value = 0.6;
-          osc.connect(pan);
-          pan.connect(split, 0, channel);
-          osc.start();
-        }
-        split.connect(gain);
-        gain.connect(ctx.destination);
+        if (!ensure()) return false;
+        resumeInGesture(ctx);
+        wanted = null;
+        level(audible ? 0.08 : 0);
+        return true;
+      } catch {
+        return false;
       }
-      if (ctx.state === 'suspended') ctx.resume();
-      gain.gain.value = 0.03;
-      } catch { /* A blocked audio device leaves the picture and the captions. */ }
+    },
+    muted(off) {
+      try { level(off ? 0 : 0.08); } catch { /* A blocked audio device leaves the picture and the captions. */ }
     },
     stop() {
-      if (gain) gain.gain.value = 0;
-      if (ctx) ctx.close();
+      for (const osc of oscs) {
+        try { osc.stop(); } catch { /* ended */ }
+      }
+      oscs = [];
+      if (gain) {
+        try { gain.disconnect(); } catch { /* already disconnected */ }
+      }
+      gain = null;
+      wanted = null;
+      if (owned && ctx && ctx.state !== 'closed') ctx.close().catch(() => {});
+      ctx = null;
     }
   };
 }
@@ -826,7 +912,9 @@ export function mountPlatform(canvas, level, options = {}) {
   const session = createSession(level, options.saved || {});
   session.toolLine = options.toolLine || '';
   session.intro = options.intro || '';
-  const bed = startBed(level.id, () => options.muted && options.muted());
+  const bed = startBed(level.id, options.output || null);
+  if (options.actorId) session.actor = createActor(options.actorId);
+  if (bed && options.audible && options.audible()) bed.arm(true);
   let last = performance.now();
   let raf = 0;
   let gone = false;
@@ -921,6 +1009,7 @@ export function mountPlatform(canvas, level, options = {}) {
 
   return {
     session,
+    armAudio(audible) { if (bed) bed.arm(Boolean(audible)); },
     stop() {
       gone = true;
       if (bed) bed.stop();

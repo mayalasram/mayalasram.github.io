@@ -31,7 +31,10 @@ function button(label, action) {
 export function closePause() {
   paused = false;
   document.body.dataset.paused = 'no';
-  if (root) root.hidden = true;
+  if (root) {
+    root.hidden = true;
+    root.style.display = 'none';
+  }
   if (handlers.onResume) handlers.onResume();
 }
 
@@ -65,6 +68,7 @@ export function openPause() {
     })
   );
   host.hidden = false;
+  host.style.display = 'grid';
   host.querySelector('button').focus();
 }
 

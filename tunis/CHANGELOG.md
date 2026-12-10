@@ -1,5 +1,13 @@
 # Changelog
 
+## Grok audio and map lot — 2026-12-10
+
+- Sound on and sound off share one context. Mute keeps the bed alive. Pause ducks it. Harbour Hopper uses the same context.
+- District entry no longer dies on a six-argument `ellipse`, which had been skipping the coastal recording.
+- Illustrated coast map, district backdrops, and a readable player sprite in Harbour Hopper.
+- Mission complete can return to the map or play the arcade again.
+- Browser audit: `tools/audio-audit.mjs`. Not deployed.
+
 ## Lot 01C — 2026-12-10
 
 - Harbour Hopper at La Goulette. Save field `platform.T15`. Side quest T-SQ03.

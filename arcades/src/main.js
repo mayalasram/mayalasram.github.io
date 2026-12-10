@@ -14,6 +14,7 @@ import { mountCharacterSelect } from '../../shared/characters/select.js';
 import { cleanName, shownName } from '../../shared/characters/names.js';
 import { start, objectives, completeTask, advance, dialogue, choose, rename } from './studio-reunion.js';
 import { environmentState, markerColor, markerLabel } from '../../shared/map/state.js';
+import { paintBelgradeMap } from '../../shared/map/illustrated.js';
 import { mountPlatform } from '../../shared/gameplay/platform.js';
 import { towerLevel } from '../../shared/gameplay/lots-01c.js';
 
@@ -92,6 +93,9 @@ function clearPanel() {
 
 let talkKey = null;
 let allowSound = false;
+let holdQuiet = false;
+let liveRun = null;
+let startupQuiet = Promise.resolve();
 
 function resume(message) {
   if (input) input.setMode('world');
@@ -452,8 +456,40 @@ function startEscape() {
 }
 
 function bed() {
-  if (!allowSound || state.settings.mute) { audio.stopBed(0.1); return; }
+  if (!allowSound || state.settings.mute || holdQuiet) return;
+  audio.prime();
   audio.ambience(state.room === 'dimm' || state.room === 'drugstore' ? 'club' : 'street');
+}
+
+function paintSoundButton() {
+  const button = byId('btn-sound');
+  if (!button) return;
+  button.textContent = allowSound ? 'Sound: on' : 'Sound: off';
+  button.setAttribute('aria-pressed', String(allowSound));
+}
+
+function publishSound(options = {}) {
+  const live = allowSound && !holdQuiet && !(state && state.settings.mute);
+  document.body.dataset.sound = live ? 'on' : 'off';
+  window.dispatchEvent(new CustomEvent('girvinia-sound', { detail: { on: live } }));
+  if (live) audio.prime();
+  if (audio) audio.apply();
+  if (liveRun && liveRun.armAudio) liveRun.armAudio(live);
+  if (live) {
+    startupQuiet.then(() => {
+      if (!allowSound || holdQuiet || (state && state.settings.mute)) return;
+      if (mode === 'world' || mode === 'tower') bed();
+      if (options.blip) audio.blip();
+    });
+  }
+  paintSoundButton();
+}
+
+function setAudible(on, options = {}) {
+  allowSound = Boolean(on);
+  if (state) state.settings.mute = !allowSound;
+  publishSound(options);
+  if (options.persist !== false && state) persist();
 }
 
 function enterWorld() {
@@ -463,11 +499,13 @@ function enterWorld() {
   input.setMode('world');
   clearPanel();
   world?.stop();
-  audio.unlock();
-  if (allowSound) {
+  const beginAudio = () => {
+    if (!allowSound || holdQuiet || state.settings.mute) return;
+    audio.prime();
     audio.motif();
     bed();
-  }
+  };
+  startupQuiet.then(beginAudio);
   world = mountWorld({
     canvas: byId('screen'),
     content,
@@ -640,7 +678,10 @@ function startTower() {
   let run = { stop() {} };
   run = mountPlatform(canvas, towerLevel(), {
     saved: (state.platform && state.platform.B34) || {},
-    muted: () => !allowSound || state.settings.mute,
+    output: () => audio.output('ambience'),
+    actorId: state.character,
+    audible: () => allowSound && !holdQuiet && !state.settings.mute,
+    muted: () => !allowSound || holdQuiet || state.settings.mute,
     intro: state.character === 'vuk'
       ? who + ' climbs to have something that holds. The photograph is the proof.'
       : who + ' climbs because the question is at the top, not on the street.',
@@ -662,12 +703,17 @@ function startTower() {
       state.quests.b34 = 'done';
       persist();
       cancelMode = () => {};
+      if (liveRun === run) liveRun = null;
       run.stop();
       resume('The photograph is assembled. Gardoš stays on the map.');
       openMap();
     }
   });
-  cancelMode = () => run.stop();
+  liveRun = run;
+  cancelMode = () => {
+    if (liveRun === run) liveRun = null;
+    run.stop();
+  };
   say('Tower Climb. Five fragments, then the summit. L marks the next one.');
 }
 
@@ -688,39 +734,19 @@ function openMap() {
   mode = 'map';
   const board = document.createElement('canvas');
   board.width = 480;
-  board.height = 200;
-  board.setAttribute('aria-hidden', 'true');
+  board.height = 220;
+  board.tabIndex = 0;
+  board.setAttribute('aria-label', 'Illustrated Belgrade. Click a named district to travel. Locked places stay unnamed.');
   const g = board.getContext('2d');
-  g.fillStyle = '#CDD0C7';
-  g.fillRect(0, 0, 480, 200);
-  g.fillStyle = '#778D9E';
-  g.fillRect(0, 0, 480, 26);
-  g.fillStyle = '#00C853';
-  g.fillRect(12, 8, 10, 10);
-  g.fillStyle = '#454B47';
-  g.font = '11px monospace';
-  g.fillText('open', 26, 17);
-  g.fillStyle = '#9BA19A';
-  g.fillRect(70, 8, 10, 10);
-  g.fillStyle = '#454B47';
-  g.fillText('under development', 84, 17);
-  for (const loc of content.world.locations) {
-    const x = (loc.x / 100) * 440 + 16;
-    const y = (loc.y / 100) * 150 + 36;
-    g.fillStyle = loc.status === 'playable' ? '#7EBB89' : '#9BA19A';
-    g.fillRect(x, y, 8, 8);
-    g.fillStyle = '#454B47';
-    g.fillText(loc.status === 'playable' ? loc.name : '', x + 12, y + 8);
-  }
   const gameDone = {
     trg: state.quests.shopping === 'done',
     dimm: state.flags['BL-FREQ'] === true,
     drugstore: state.quests.escape === 'done',
     gardos: state.platform && state.platform.B34 && state.platform.B34.done === true
   };
-  for (const loc of content.world.locations) {
+  const places = content.world.locations.map((loc) => {
     const x = (loc.x / 100) * 440 + 16;
-    const y = (loc.y / 100) * 150 + 36;
+    const y = (loc.y / 100) * 140 + 40;
     const locked = loc.status !== 'playable';
     let mandatory = loc.id in gameDone ? 1 : 0;
     let done = gameDone[loc.id] ? 1 : 0;
@@ -743,12 +769,25 @@ function openMap() {
       }
     }
     const name = environmentState({ locked, mandatory, done, sideOpen });
-    g.fillStyle = markerColor(name);
-    g.fillRect(x, y, 8, 8);
-    const badge = markerLabel(name, done, mandatory);
-    g.fillStyle = '#454B47';
-    g.fillText(locked ? '' : `${loc.name} ${badge}`, x + 12, y + 8);
-  }
+    return {
+      id: loc.id,
+      x,
+      y,
+      name: locked ? '' : loc.name,
+      playable: !locked,
+      color: markerColor(name),
+      badge: locked ? '' : markerLabel(name, done, mandatory),
+      here: state.room === loc.id
+    };
+  });
+  paintBelgradeMap(g, places, state.character);
+  board.addEventListener('click', (event) => {
+    const rect = board.getBoundingClientRect();
+    const x = (event.clientX - rect.left) * board.width / rect.width;
+    const y = (event.clientY - rect.top) * board.height / rect.height;
+    const hit = places.find((place) => place.playable && Math.hypot(place.x + 5 - x, place.y + 5 - y) < 28);
+    if (hit) travel(hit.id);
+  });
   const openPlaces = content.world.locations.filter((loc) => loc.status === 'playable');
   const later = content.world.locations.filter((loc) => loc.status !== 'playable');
   const buttons = openPlaces.map((loc) => control(loc.name, () => travel(loc.id)));
@@ -853,12 +892,7 @@ function openSettings() {
     host.append(label);
   }
   host.append(control(state.settings.mute ? 'Unmute' : 'Mute', () => {
-    state.settings.mute = !state.settings.mute;
-    allowSound = !state.settings.mute;
-    if (allowSound) { audio.unlock(); if (world) bed(); audio.blip(); }
-    else audio.stopBed(0.1);
-    audio.apply();
-    persist();
+    setAudible(Boolean(state.settings.mute), { blip: true });
     openSettings();
   }));
   host.append(control(state.settings.reduced ? 'Motion: reduced' : 'Motion: full', () => {
@@ -891,12 +925,19 @@ function openSettings() {
   host.append(control('Back', () => resume()));
 }
 
-function openPause() {
-  if (!state) return;
+function installPause() {
   configurePause({
     enabled: () => mode !== 'menu',
-    onFreeze() { if (input) input.clear(); },
-    onResume() { if (mode === 'world' && input) input.setMode('world'); },
+    onFreeze() {
+      if (input) input.clear();
+      holdQuiet = true;
+      publishSound();
+    },
+    onResume() {
+      holdQuiet = false;
+      publishSound();
+      if (mode === 'world' && input) input.setMode('world');
+    },
     onSettings: openSettings,
     onMap() {
       cancelMode();
@@ -908,6 +949,11 @@ function openPause() {
       showMenu('Saved. The street is still there when you come back.');
     }
   });
+}
+
+function openPause() {
+  if (!state) return;
+  installPause();
   openShellPause();
 }
 
@@ -980,9 +1026,9 @@ function bind() {
         sfx: state.settings.sfx
       },
       mute: {
-        music: !allowSound || state.settings.mute,
-        ambience: !allowSound || state.settings.mute,
-        sfx: !allowSound || state.settings.mute
+        music: !allowSound || holdQuiet || state.settings.mute,
+        ambience: !allowSound || holdQuiet || state.settings.mute,
+        sfx: !allowSound || holdQuiet || state.settings.mute
       }
     };
   });
@@ -1013,12 +1059,17 @@ function bind() {
   byId('btn-passport').addEventListener('click', () => { if (mode === 'world') openPassport(); });
   byId('btn-stats').addEventListener('click', () => { if (mode === 'world') openStats(); });
   byId('btn-settings').addEventListener('click', () => { if (mode === 'world') openSettings(); });
+  byId('btn-sound').addEventListener('click', () => {
+    if (document.querySelector('.gsb-boot') && !document.querySelector('.gsb-boot').hidden) return;
+    setAudible(!allowSound, { blip: true });
+  });
   byId('btn-map').addEventListener('click', () => { if (mode === 'world') openMap(); });
   byId('btn-pause').addEventListener('click', () => { if (mode === 'world') openPause(); });
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') return;
-    if ((event.key === 'm' || event.key === 'M') && mode === 'world') {
+    if ((event.key === 'm' || event.key === 'M') && (mode === 'world' || mode === 'tower')) {
       event.preventDefault();
+      if (mode === 'tower') cancelMode();
       openMap();
       return;
     }
@@ -1031,9 +1082,14 @@ function bind() {
       }
     }
   });
-  const unlock = () => audio.unlock();
-  window.addEventListener('pointerdown', unlock, { once: true });
-  window.addEventListener('keydown', unlock, { once: true });
+  installPause();
+  window.__girviniaAudio = () => ({
+    ...(audio ? audio.snapshot() : {}),
+    allowSound,
+    holdQuiet,
+    label: byId('btn-sound') ? byId('btn-sound').textContent : '',
+    platform: Boolean(liveRun)
+  });
 }
 
 async function boot() {
@@ -1047,11 +1103,15 @@ async function boot() {
       state.maxHearts = content.balance.maxHearts;
       return Boolean(content.scenes && Object.keys(content.scenes).length > 0 && state.maxHearts > 0);
     },
-    onPlay({ sound }) {
+    onPlay({ sound, audioContext, startupDone }) {
+      startupQuiet = startupDone || Promise.resolve();
+      if (audioContext) audio.adopt(audioContext);
       allowSound = Boolean(sound);
       state.settings.mute = !allowSound;
+      if (!audioContext && allowSound) audio.prime();
       audio.apply();
-      if (allowSound) audio.unlock();
+      paintSoundButton();
+      document.body.dataset.sound = allowSound ? 'on' : 'off';
       showMenu();
     }
   });

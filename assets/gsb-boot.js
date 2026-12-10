@@ -217,9 +217,10 @@ export function mountBoot(root, options) {
     setPhase('GAME_START');
     clearTimers();
     window.clearInterval(ticker);
-    player.fadeOut(GSB.fadeMs);
+    const audioContext = sound ? player.context() : null;
+    const startupDone = player.fadeOut(GSB.fadeMs, { keepContext: Boolean(audioContext) });
     dispose();
-    options.onPlay({ sound });
+    options.onPlay({ sound, audioContext, startupDone });
   });
 
   function onKey(event) {

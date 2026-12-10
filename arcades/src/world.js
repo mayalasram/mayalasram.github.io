@@ -122,22 +122,41 @@ export function mountWorld(opts) {
         const cell = rows[row][col];
         const x = col * 16;
         const y = row * 16;
+        const room = opts.state.room;
         if (cell === '#') {
+          const facade = room === 'dimm' || room === 'drugstore' ? '#2A3330' : room === 'zemun' ? '#C9B59A' : '#B7B9B3';
           if (!drawProp(g, row < 3 ? 'window' : 'wall', x, y)) {
-            g.fillStyle = '#B7B9B3';
+            g.fillStyle = facade;
             g.fillRect(x, y, 16, 16);
+          }
+          if (row < 3) {
+            g.fillStyle = room === 'dimm' ? '#FF69B4' : '#8FB8D4';
+            g.fillRect(x + 4, y + 4, 3, 4);
+            g.fillRect(x + 9, y + 4, 3, 4);
+            g.fillStyle = 'rgba(16,36,22,0.25)';
+            g.fillRect(x, y + 15, 16, 1);
+          } else {
+            g.fillStyle = 'rgba(255,255,255,0.16)';
+            g.fillRect(x, y, 16, 2);
           }
         } else if (cell === '~') {
           if (!drawProp(g, 'water', x, y)) {
-            g.fillStyle = '#778D9E';
+            g.fillStyle = '#6E93A8';
             g.fillRect(x, y, 16, 16);
           }
+          g.fillStyle = 'rgba(255,255,255,0.35)';
+          g.fillRect(x, y + ((col + row) % 2) * 4, 8, 2);
         } else {
-          g.fillStyle = opts.state.room === 'dimm' || opts.state.room === 'drugstore' ? '#9BA19A' : '#CDD0C7';
+          const floor = room === 'dimm' || room === 'drugstore' ? '#3A4440' : room === 'zemun' ? '#C6B89A' : '#C5C8C0';
+          g.fillStyle = floor;
           g.fillRect(x, y, 16, 16);
-          g.fillStyle = 'rgba(69,75,71,0.09)';
-          if ((row+col)%3===0) g.fillRect(x+2,y+5,4,1);
-          if (row%2===0) g.fillRect(x,y+15,16,1);
+          g.fillStyle = room === 'dimm' ? 'rgba(57,255,20,0.08)' : 'rgba(69,75,71,0.12)';
+          if ((row + col) % 3 === 0) g.fillRect(x + 2, y + 5, 4, 1);
+          if (row % 2 === 0) g.fillRect(x, y + 15, 16, 1);
+          if (room === 'trg' && row === 8) {
+            g.fillStyle = '#777D77';
+            g.fillRect(x, y + 6, 16, 2);
+          }
         }
       }
     }
