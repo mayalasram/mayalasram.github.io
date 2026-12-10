@@ -18,7 +18,7 @@ export function mapViewControls(view, changeView) {
   return group;
 }
 
-export function mountOverview(canvas, { theme, places, startId, actorId, onNear }) {
+export function mountOverview(canvas, { theme, places, landmarks = [], startId, actorId, onNear }) {
   const tunis = theme === 'tunis';
   const paint = tunis ? paintTunisMap : paintBelgradeMap;
   const center = tunis ? 7 : 5;
@@ -30,9 +30,27 @@ export function mountOverview(canvas, { theme, places, startId, actorId, onNear 
 
   function nearest() { return places[selected]; }
 
+  function selectDirection([dx, dy]) {
+    const origin = nearest();
+    let best = selected;
+    let score = Infinity;
+    places.forEach((place, index) => {
+      const x = place.x - origin.x;
+      const y = place.y - origin.y;
+      const forward = x * dx + y * dy;
+      if (forward <= 0) return;
+      const sideways = Math.abs(x * dy - y * dx);
+      const cost = Math.hypot(x, y) + sideways * 1.8;
+      if (cost < score) { best = index; score = cost; }
+    });
+    if (best === selected) return;
+    selected = best;
+    draw();
+  }
+
   function draw() {
     const current = nearest();
-    paint(g, places.map((place, index) => ({
+    const markers = places.map((place, index) => ({
       ...place,
       name: place.label,
       playable: true,
@@ -41,8 +59,9 @@ export function mountOverview(canvas, { theme, places, startId, actorId, onNear 
       color: place.mark === 'done' ? '#39FF14' : place.mark === 'side' ? '#42A5FF' : '#FF69B4',
       badge: place.mark === 'side' ? '!' : '',
       badgeColor: '#42A5FF'
-    })), actorId);
-    onNear(current, 'Selected: ' + current.label + '. Space or Enter to visit.');
+    }));
+    paint(g, [...landmarks, ...markers], actorId);
+    onNear(current, current.label + (current.mark === 'done' ? ' · Completed' : current.mark === 'side' ? ' · Optional encounter' : '') + ' · Space or Enter to visit.');
   }
 
   function placeAt(event) {
@@ -65,9 +84,6 @@ export function mountOverview(canvas, { theme, places, startId, actorId, onNear 
   return {
     nearest,
     placeAt,
-    selectOffset(offset) {
-      selected = (selected + offset + places.length) % places.length;
-      draw();
-    }
+    selectDirection
   };
 }

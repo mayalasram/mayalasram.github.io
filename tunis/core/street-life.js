@@ -1,3 +1,4 @@
+import { namePlate } from '../../shared/characters/visibility.js';
 import { openChase } from './chase-game.js';
 import { chaseRoute } from './chase-routes.js';
 import { drawInstrument, playGouletteDuo } from './percussion-duo.js';
@@ -344,29 +345,26 @@ export function createStreet({ district, state, hooks, scene }) {
     }
     if (petiteSicile) {
       rambo.actor.set('idle'); borhen.actor.set('idle');
-      rambo.actor.draw(gfx, rambo.x, rambo.y - 8, 1);
-      borhen.actor.draw(gfx, borhen.x, borhen.y - 8, 1);
+      rambo.actor.draw(gfx, rambo.x - 4, rambo.y - 14, 1.5);
+      borhen.actor.draw(gfx, borhen.x - 4, borhen.y - 14, 1.5);
       drawInstrument(gfx, 'darbuka', rambo.x + 9, rambo.y + 3);
       drawInstrument(gfx, 'snare', borhen.x + 9, borhen.y + 3);
-      gfx.fillStyle='#102416'; gfx.font='9px monospace'; gfx.fillText('RAMBO', rambo.x-3, rambo.y-12); gfx.fillText('BORHEN', borhen.x-5, borhen.y-12);
+      namePlate(gfx, 'RAMBO', rambo.x + 6, rambo.y - 29);
+      namePlate(gfx, 'BORHEN', borhen.x + 6, borhen.y - 29);
       gfx.fillStyle='#42A5FF'; gfx.font='bold 12px monospace'; gfx.fillText('!', borhen.x+14, borhen.y-18);
     }
     if (hamma) {
       gfx.fillStyle = 'rgba(16,36,22,0.18)';
       gfx.fillRect(hamma.x, hamma.y + 14, 14, 3);
-      hamma.actor.draw(gfx, hamma.x - 2, hamma.y - 8, 1);
-      gfx.fillStyle = '#102416';
-      gfx.font = '10px monospace';
-      gfx.fillText('Hamma', hamma.x - 8, hamma.y - 12);
+      hamma.actor.draw(gfx, hamma.x - 6, hamma.y - 14, 1.5);
+      namePlate(gfx, 'Hamma', hamma.x + 6, hamma.y - 29);
       gfx.fillStyle = '#42A5FF';
       gfx.font = 'bold 12px monospace';
       gfx.fillText('!', hamma.x + 16, hamma.y - 16);
     }
     if (officer) {
-      officer.actor.draw(gfx, officer.x - 2, officer.y - 8, 1);
-      gfx.fillStyle = '#D0D2CC';
-      gfx.font = '9px monospace';
-      gfx.fillText('Officer', officer.x - 10, officer.y - 12);
+      officer.actor.draw(gfx, officer.x - 6, officer.y - 14, 1.5);
+      namePlate(gfx, 'Officer', officer.x + 6, officer.y - 29);
     }
   }
 

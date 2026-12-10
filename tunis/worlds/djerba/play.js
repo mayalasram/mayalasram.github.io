@@ -1,3 +1,4 @@
+import { openPottery } from './pottery.js';
 import { openMapRun } from '../../../shared/encounters/map-run.js';
 import locations from './locations.json' with { type: 'json' };
 import references from '../../data/references.json' with { type: 'json' };
@@ -183,7 +184,6 @@ const ISLAND_RUNS = {
   temlel: { title: 'The village post', token: 'postcards', color: '#D482A9', seconds: 41 },
   tezdaine: { title: 'Garden water round', token: 'water jars', color: '#46AEB1', seconds: 40, reverse: true },
   aghir: { title: 'Boardwalk flags', token: 'beach flags', color: '#6F96CC', seconds: 33 },
-  guellala: { title: 'Pottery workshop', token: 'clay stamps', color: '#BA7659', seconds: 44, reverse: true },
   ajim: { title: 'Ferry dispatch', token: 'boarding passes', color: '#529BB0', seconds: 38 },
   kantara: { title: 'Causeway signals', token: 'signal lamps', color: '#AF785E', seconds: 36, reverse: true }
 };
@@ -218,7 +218,7 @@ export function mountDjerba(scene, state, hooks) {
       sunset();
     }
 
-    const actions = { bourgo: shop, erriadh: murals, 'sidi-mahrez': terrace };
+    const actions = { bourgo: shop, erriadh: murals, guellala, 'sidi-mahrez': terrace };
     for (const place of locations.places) {
       const label = place.id === 'bourgo' ? 'Hands and Plants'
         : place.id === 'sidi-mahrez' ? (bag.flags.terrace ? 'Tourist terrace' : 'Tourist terrace (locked)')
@@ -268,6 +268,24 @@ export function mountDjerba(scene, state, hooks) {
     }));
     scene.append(title, paragraph(place.note), cleared, play, button('Island map', home));
     if (place.kind === 'gate') scene.append(button('Mainland map', hooks.showMap));
+    play.focus();
+  }
+
+  function guellala() {
+    scene.replaceChildren();
+    const title = document.createElement('h2');
+    title.textContent = 'Guellala';
+    const stamp = paragraph(bag.quests.guellala === 'done' ? 'Guellala stamp collected.' : 'The potter left a wheel ready for you.');
+    const play = button('Shape a pot', () => openPottery({
+      onWin() {
+        bag.quests.guellala = 'done';
+        remember(state, 'Guellala · finished a pot for the kiln.');
+        hooks.save();
+        stamp.textContent = 'Guellala stamp collected.';
+      },
+      onClose: () => play.focus()
+    }));
+    scene.append(title, stamp, play, button('Island map', home));
     play.focus();
   }
 

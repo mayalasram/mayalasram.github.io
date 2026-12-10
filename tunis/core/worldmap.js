@@ -24,6 +24,22 @@ export function mountMap(scene, state, hooks, view = 'overview', startId = state
   summary.textContent = 'Playing as ' + shownName(state) + '. ' + who + ' ' + state.done.length + '/' + playable.length + ' arcades completed.';
   scene.append(summary);
 
+  const harbourFinished = state.platform?.T15?.done === true;
+  const next = playable.find((district) => !state.done.includes(district.id));
+  if (!next && harbourFinished) {
+    const ending = document.createElement('button');
+    ending.type = 'button';
+    ending.textContent = 'Watch the coast at dusk';
+    ending.addEventListener('click', hooks.showFinale);
+    scene.append(ending);
+  } else {
+    const objective = document.createElement('p');
+    objective.textContent = next
+      ? 'Next arcade: ' + next.short + '. Talk to ' + next.ally + ' to get into the arcade.'
+      : 'Next arcade: Harbour Hopper. Recover the fisherman’s gear in Petite Sicile.';
+    scene.append(objective);
+  }
+
   const hearts = document.createElement('div');
   hearts.className = 'heart-row';
   hearts.setAttribute('aria-hidden', 'true');
@@ -100,7 +116,7 @@ export function mountMap(scene, state, hooks, view = 'overview', startId = state
       event.preventDefault();
       const offset = Math.sign(step[0]) || Math.sign(step[1]);
       if (side) street.setAxis(offset);
-      else if (!event.repeat) street.selectOffset(offset);
+      else if (!event.repeat) street.selectDirection(step);
       return;
     }
     if (event.repeat) return;
@@ -122,7 +138,7 @@ export function mountMap(scene, state, hooks, view = 'overview', startId = state
   districts.forEach((district) => {
     const button = document.createElement('button');
     button.type = 'button';
-    const markDone = state.done.includes(district.id) ? ' ✓' : '';
+    const markDone = (district.platform ? harbourFinished : state.done.includes(district.id)) ? ' ✓' : '';
     button.textContent = district.short + markDone;
     button.addEventListener('click', () => enterPlace(district));
     list.append(button);

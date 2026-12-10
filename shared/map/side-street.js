@@ -1,3 +1,4 @@
+import { playerMarker } from '../characters/visibility.js';
 import { createActor } from '../characters/sprites.js';
 import { cityRoutes } from './city-routes.js';
 import { drawDistrict } from './side-street-scenery.js';
@@ -126,7 +127,8 @@ export function mountSideStreet(canvas, options) {
     actor.set(walking ? 'walk' : 'idle');
     if (walking) actor.face(walking, 0);
     actor.step(dt);
-    actor.draw(g, x - cam - 8, ground - 23, 1);
+    playerMarker(g, x - cam, ground - 1, 10);
+    actor.draw(g, x - cam - 12, ground - 32, 1.5);
     const stripWidth = canvas.width - 24;
     g.fillStyle = '#102416';
     g.fillRect(10, canvas.height - 9, stripWidth + 4, 6);

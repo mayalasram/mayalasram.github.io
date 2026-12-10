@@ -256,6 +256,9 @@ try {
     await keys.keyboard.press('Enter');
     await keys.locator('.cast-select-overlay').waitFor({ state: 'detached' });
     await keys.locator(game.destination).waitFor();
+    await keys.keyboard.press(game.path === 'tunis' ? 'ArrowDown' : 'ArrowRight');
+    await keys.getByText(new RegExp((game.path === 'tunis' ? 'La Marsa' : 'DIMM') + ' · (Optional encounter · )?Space or Enter to visit')).waitFor();
+    await keys.keyboard.press(game.path === 'tunis' ? 'ArrowUp' : 'ArrowLeft');
     const side = keys.getByRole('button', { name: 'Side view', exact: true });
     await side.focus();
     await keys.keyboard.press('Enter');
@@ -352,6 +355,26 @@ try {
       await market.getByRole('button', { name: 'Back to the map' }).tap();
       await touch.getByText('Route stamped in your journal.').waitFor();
       record('Djerba market route can be entered by touch, won by keyboard and saved', true);
+      await touch.getByRole('button', { name: 'Island map', exact: true }).tap();
+      await touch.getByRole('button', { name: 'Guellala', exact: true }).tap();
+      await touch.getByRole('button', { name: 'Shape a pot' }).tap();
+      const pottery = touch.getByRole('dialog', { name: 'Guellala pottery workshop' });
+      const setShape = pottery.getByRole('button', { name: 'Set shape' });
+      for (let index = 0; index < 3; index += 1) await setShape.tap();
+      await pottery.getByText('The clay dried. Start with a fresh lump.').waitFor();
+      await pottery.getByRole('button', { name: 'Try fresh clay' }).tap();
+      const width = pottery.getByRole('slider');
+      for (const target of [44, 92, 60]) {
+        await width.focus();
+        const current = Number(await width.inputValue());
+        const arrow = current < target ? 'ArrowRight' : 'ArrowLeft';
+        for (let index = 0; index < Math.abs(current - target) / 2; index += 1) await touch.keyboard.press(arrow);
+        await setShape.tap();
+      }
+      await pottery.getByText('Pot finished. Guellala stamp saved.').waitFor();
+      await pottery.getByRole('button', { name: 'Back to Guellala' }).tap();
+      await touch.getByText('Guellala stamp collected.').waitFor();
+      record('Guellala pottery fails, resets, and saves a finished pot', true);
       await touch.getByRole('button', { name: 'Island map', exact: true }).tap();
       await touch.getByRole('button', { name: 'Hands and Plants' }).tap();
       await touch.getByRole('button', { name: 'Make a bouquet' }).tap();
@@ -562,11 +585,29 @@ try {
     await next.waitFor();
     for (let line = 0; line < 22 && await next.isVisible(); line += 1) await next.tap();
     await studio.getByRole('button', { name: 'Stay professional', exact: true }).tap();
+    await studio.getByText('Studio chapter complete. Your choice is saved.').waitFor();
     const saved = await studio.evaluate(() => JSON.parse(localStorage.getItem('girvinia.belgrade.v1')));
     record('studio call ending accepts and saves a touch choice for ' + id,
       saved.studio.choice === 'professional' && saved.quests.studio === 'done');
+    await studio.getByRole('button', { name: 'Return to city map', exact: true }).tap();
+    await studio.locator('[data-map-view="overview"]').waitFor();
     await studio.close();
   }
+
+  const finale = await browser.newPage();
+  await finale.addInitScript(() => {
+    localStorage.setItem('girvinia.tunis.v1', JSON.stringify({
+      character: 'Zoufri', done: ['T01', 'T08'], platform: { T15: { version: 1, done: true } }
+    }));
+  });
+  await boot(finale, base + '/tunis/index.html');
+  await finale.getByRole('button', { name: /Continue as/ }).click();
+  await finale.getByRole('button', { name: 'Watch the coast at dusk' }).click();
+  await finale.getByRole('heading', { name: 'THE COAST AT DUSK' }).waitFor();
+  await finale.getByRole('button', { name: 'Return to map' }).click();
+  await finale.getByRole('button', { name: 'Watch the coast at dusk' }).waitFor();
+  record('Tunis completed save opens the coast ending and returns to the map', true);
+  await finale.close();
 
   const drive = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
   await drive.goto(base + '/tunis/demo/T08-relais-run/index.html');
