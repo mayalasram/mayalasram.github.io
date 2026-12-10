@@ -113,6 +113,10 @@ try {
   await page.locator('#sound-toggle').click();
   await page.locator('#sound-toggle').click();
   await page.locator('#sound-toggle').click();
+  await page.waitForFunction(() => {
+    const snap = window.__girviniaAudio();
+    return snap.bed && snap.gains.ambience > 0.2;
+  });
   const toggled = await page.evaluate(() => ({
     snap: window.__girviniaAudio(),
     slider: document.querySelector('#vol-ambience').value,
@@ -139,6 +143,10 @@ try {
   const paused = await page.evaluate(() => window.__girviniaAudio());
   record('tunis pause mutes without forgetting consent', paused.allowSound && paused.holdQuiet && paused.targets.ambience === 0 && paused.label === 'Sound: on', JSON.stringify({ hold: paused.holdQuiet, target: paused.targets }));
   await page.locator('#shell-pause button', { hasText: 'Play' }).click();
+  await page.waitForFunction(() => {
+    const snap = window.__girviniaAudio();
+    return snap.bed && snap.gains.ambience > 0.2;
+  });
   const resumed = await page.evaluate(() => window.__girviniaAudio());
   record('tunis resume restores ambience', !resumed.holdQuiet && resumed.targets.ambience > 0.2 && resumed.bed, JSON.stringify({ hold: resumed.holdQuiet, bed: resumed.bed, targets: resumed.targets }));
   await page.locator('#world-map-button').click();
