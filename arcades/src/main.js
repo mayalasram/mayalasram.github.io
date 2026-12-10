@@ -1,3 +1,4 @@
+import { mapViewControls, mountOverview } from '../../shared/map/overview.js';
 import { direction } from '../../assets/controls.js';
 import { finishQuest, remember } from '../../shared/encounters/model.js';
 import { deliverRecord } from './lost-record.js';
@@ -37,7 +38,7 @@ let mode = 'menu';
 let cancelMode = () => {};
 let selectStop = () => {};
 
-function setMode(next) {
+function setMode(next, mapView) {
   mode = next;
   byId('panel').toggleAttribute('data-game-controls', next === 'escape');
   byId('act-e').hidden = next === 'escape';
@@ -47,7 +48,9 @@ function setMode(next) {
   const lines = {
     world: 'Move: arrows or pad · Space / Enter: interact · M: map · Esc: pause.',
     talk: 'Dialogue: tap a choice, or Tab then Enter.',
-    map: 'Walk the side street with the arrows. Space or Enter opens the door in front of you.',
+    map: mapView === 'side'
+      ? 'Walk with the arrows or touch buttons. Space opens a nearby door.'
+      : 'Tap a district or select it with the arrows, then press Enter.',
     tower: CONTROL_LINE + ' M or MAP: leave.',
     stage: 'Move: arrows or pad · Jump: Space · Esc: pause.',
     panel: 'Choose an action: tap a button, or Tab then Enter.',
@@ -141,7 +144,7 @@ function clearMapKeys() {
     window.removeEventListener('keydown', mapKey, true);
     if (mapKey.up) window.removeEventListener('keyup', mapKey.up);
   }
-  if (mapStreet) mapStreet.stop();
+  mapStreet?.stop?.();
   mapKey = null;
   mapStreet = null;
 }
@@ -881,16 +884,18 @@ function requestMap() {
   openMap();
 }
 
-function openMap() {
+function openMap(view = 'overview', preferredId, resumeSaved = false) {
+  const side = view === 'side';
   clearMapKeys();
-  setMode('map');
+  setMode('map', view);
   if (input) input.setMode('ui');
   showPlace('map');
   const board = document.createElement('canvas');
   board.width = 480;
   board.height = 200;
   board.tabIndex = 0;
-  board.setAttribute('aria-label', 'Side-view Belgrade map. Walk to a door, or use the buttons below.');
+  board.setAttribute('aria-label', side ? 'Side-view Belgrade map' : 'Top-down Belgrade city map');
+  if (side) board.dataset.mapView = 'side';
   board.style.cssText = 'width:100%;height:auto;image-rendering:pixelated;cursor:pointer;display:block';
   const openPlaces = content.world.locations.filter((loc) => loc.status === 'playable');
   const donePlace = {
@@ -900,16 +905,22 @@ function openMap() {
     gardos: state.platform && state.platform.B34 && state.platform.B34.done === true,
     'studio-reception': Boolean(state.studio && state.studio.finished)
   };
-  const startId = mapReturnPlace || state.room;
+  const startId = preferredId || mapReturnPlace || state.room;
   mapReturnPlace = '';
-  const buttons = openPlaces.map((loc) => control(loc.name, () => travel(loc.id)));
+  function visit(id) {
+    if (resumeSaved && id === state.room) resume('Arrived: ' + content.scenes[id].name + '.');
+    else travel(id);
+  }
+  const buttons = openPlaces.map((loc) => control(loc.name, () => visit(loc.id)));
   const selection = document.createElement('p');
   selection.setAttribute('aria-live', 'polite');
-  mapStreet = mountSideStreet(board, {
+  mapStreet = (side ? mountSideStreet : mountOverview)(board, {
     theme: 'belgrade',
     actorId: state.character || 'nika',
     startId,
-    places: openPlaces.map((loc) => ({ id: loc.id, label: loc.name, mark: donePlace[loc.id] ? 'done' : '' })),
+    places: openPlaces.map((loc) => ({ id: loc.id, label: loc.name,
+      x: loc.x * 4.4 + 16, y: loc.y * 1.5 + 36,
+      mark: donePlace[loc.id] ? 'done' : '' })),
     onNear(place, description) {
       selection.textContent = description;
       buttons.forEach((button, index) => button.setAttribute('aria-current', String(openPlaces[index].id === place?.id)));
@@ -918,12 +929,13 @@ function openMap() {
 
   function enterNearby() {
     const place = mapStreet?.nearest();
-    if (place) travel(place.id);
+    if (place) visit(place.id);
   }
-  const mapControls = mapStreet.controls(enterNearby);
+  const views = mapViewControls(view, next => openMap(next, mapStreet.nearest()?.id, resumeSaved));
+  const mapControls = side ? [mapStreet.controls(enterNearby)] : [];
   board.addEventListener('click', (event) => {
     const hit = mapStreet.placeAt(event);
-    if (hit) travel(hit.id);
+    if (hit) visit(hit.id);
   });
   const later = content.world.locations.filter((loc) => loc.status !== 'playable');
   mapKey = (event) => {
@@ -932,7 +944,9 @@ function openMap() {
     const step = direction(event.key);
     if (step) {
       event.preventDefault();
-      mapStreet.setAxis(Math.sign(step[0]) || Math.sign(step[1]));
+      const offset = Math.sign(step[0]) || Math.sign(step[1]);
+      if (side) mapStreet.setAxis(offset);
+      else if (!event.repeat) mapStreet.selectOffset(offset);
     } else if (!event.repeat && (event.key === ' ' || event.key === 'Enter')) {
       event.preventDefault();
       event.stopPropagation();
@@ -941,7 +955,7 @@ function openMap() {
   };
   window.addEventListener('keydown', mapKey, true);
   const mapKeyUp = (event) => {
-    if (direction(event.key)) mapStreet?.setAxis(0);
+    if (side && direction(event.key)) mapStreet?.setAxis(0);
   };
   window.addEventListener('keyup', mapKeyUp);
   mapKey.up = mapKeyUp;
@@ -954,8 +968,10 @@ function openMap() {
     el.disabled = true;
     details.append(el);
   });
-  say('You are on the city map. Walk across the Sava from Zemun toward the old centre, or choose a destination below.');
-  byId('panel').replaceChildren(board, selection, mapControls, ...buttons, details, control('Back', () => resume()));
+  say(side ? 'You are on the city map. Walk to an entrance or choose a destination below.'
+    : 'You are on the city map. Choose a district on the map or from the buttons below.');
+  const back = control(resumeSaved && !openPlaces.some((place) => place.id === state.room) ? 'Resume saved location' : 'Back', () => resume());
+  byId('panel').replaceChildren(views, board, selection, ...mapControls, ...buttons, details, back);
   board.focus({preventScroll:true});
 }
 
@@ -1178,6 +1194,7 @@ function showMenu(message) {
       selectStop();
       clearPanel();
       enterWorld();
+      if (!demo) openMap('overview', state.room, true);
     },
     onPlay({ id, displayName }) {
       selectStop();
@@ -1211,6 +1228,7 @@ function begin(character, displayName) {
   state.settings = settings;
   state.names = names;
   enterWorld();
+  if (!demo) openMap('overview', state.room, true);
 }
 
 function bind() {

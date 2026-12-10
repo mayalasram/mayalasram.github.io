@@ -100,22 +100,25 @@ function showOverworld() {
   cleanup = mountOverworld(scene, state, { save, showMap, enter: (district) => showDistrict(district) });
 }
 
-function showMap() {
+function showMap(view = 'overview', startId = state.focus) {
+  view = view === 'side' ? 'side' : 'overview';
   audio.stopMusic();
   audio.stopAmbience();
   const nameInput = document.querySelector('#display-name');
   if (nameInput) nameInput.value = shownName(state);
   clearScene();
-  guideControls('Walk the side street with arrows or ZQSD. Space enters the door in front of you.');
+  guideControls(view === 'side' ? 'Walk with the arrows or pad. Space enters a nearby door.'
+    : 'Tap a district or select it with the arrows, then press Enter.');
   cleanup = mountMap(scene, state, {
     save,
     audio,
-    showMap,
+    showMap: () => showMap(view),
+    changeView: showMap,
     enter: (district) => showDistrict(district),
     openDjerba: () => showDjerba(),
     openRadio: () => radio.toggle(),
     openOverworld: () => showOverworld()
-  });
+  }, view, startId);
 }
 
 function showDjerba() {

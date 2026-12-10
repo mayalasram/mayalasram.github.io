@@ -165,6 +165,7 @@ try {
   const tablet = await browser.newPage({ hasTouch: true, viewport: { width: 768, height: 1024 } });
   const tabletErrors = await boot(tablet, base + '/arcades/index.html', 'SOUND ON');
   await chooseCharacter(tablet, 0, 'Nika');
+  await tablet.keyboard.press('Enter');
   await tablet.locator('#screen').waitFor();
   await tablet.waitForFunction(() => window.__girviniaStreet && window.__girviniaStreet().miki);
   record('belgrade miki provisional', true, await tablet.evaluate(() => window.__girviniaStreet().staff));

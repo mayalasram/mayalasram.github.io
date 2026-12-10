@@ -134,38 +134,52 @@ export function paintTunisMap(g, nodes, character) {
 export function paintBelgradeMap(g, places, character) {
   const w = g.canvas.width;
   const h = g.canvas.height;
-  band(g, '#C5C8C0', 0, h, w);
-  g.fillStyle = '#6E93A8';
-  g.fillRect(0, 0, w, 18);
-  g.fillRect(0, h - 28, w, 28);
-  g.fillStyle = '#8AA8B8';
-  g.fillRect(0, 18, 70, h - 46);
-  g.fillStyle = '#D0D2CC';
-  g.fillRect(8, h - 34, 120, 6);
-  g.fillStyle = '#777D77';
-  g.fillRect(8, h - 36, 120, 2);
-  for (let x = 16; x < w; x += 28) {
-    g.fillStyle = '#B7B9B3';
-    const bh = 22 + (x % 5) * 4;
-    g.fillRect(x, 22, 16, bh);
-    g.fillStyle = '#42A5FF';
-    g.fillRect(x + 3, 28, 3, 4);
-    g.fillRect(x + 9, 28, 3, 4);
-    g.fillStyle = '#FF69B4';
-    if (x % 56 === 16) g.fillRect(x + 4, 22 + bh, 8, 2);
+  band(g, '#CDD0C7', 0, h, w);
+  g.fillStyle = '#A8B99A';
+  for (const [x, y, width, height] of [[8, 42, 78, 40], [118, 50, 32, 22], [195, 145, 62, 40], [365, 32, 85, 30]]) {
+    g.fillRect(x, y, width, height);
   }
-  g.strokeStyle = '#F4F1EA';
-  g.beginPath();
-  g.moveTo(20, 40);
-  g.lineTo(120, 70);
-  g.lineTo(220, 90);
-  g.lineTo(340, 80);
-  g.lineTo(450, 120);
-  g.stroke();
-  g.fillStyle = '#102416';
+
+  g.save();
+  g.lineJoin = 'round';
+  function line(color, width, points) {
+    g.strokeStyle = color;
+    g.lineWidth = width;
+    g.beginPath();
+    g.moveTo(...points[0]);
+    for (const point of points.slice(1)) g.lineTo(...point);
+    g.stroke();
+  }
+
+  line('#7796A7', 19, [[0, 29], [90, 46], [155, 29], [240, 42], [w, 24]]);
+  line('#7796A7', 19, [[155, 29], [115, 91], [145, 133], [100, h]]);
+  for (const road of [
+    [[22, 105], [440, 105]], [[160, 45], [310, 190]], [[230, 65], [455, 165]],
+    [[45, 145], [120, 145]], [[135, 92], [210, 92]]
+  ]) line('#F0EEE5', 4, road);
+  g.restore();
+
+  for (let y = 55; y < 185; y += 17) {
+    for (let x = 170; x < 460; x += 21) {
+      if ((x + y) % 5 === 0 || Math.abs(y - 105) < 9) continue;
+      g.fillStyle = '#A4AAA2';
+      g.fillRect(x, y, 12, 9);
+      g.fillStyle = '#E1E2D9';
+      g.fillRect(x, y, 12, 2);
+      g.fillStyle = '#777D77';
+      g.fillRect(x + 3, y + 4, 2, 3);
+      g.fillRect(x + 8, y + 4, 2, 3);
+    }
+  }
+  g.fillStyle = '#6E8F78';
+  g.fillRect(250, 118, 36, 18);
+  g.fillStyle = '#354F5D';
   g.font = '10px monospace';
-  g.fillText('SAVA', 8, h - 8);
-  g.fillText('DANUBE', 8, 12);
+  g.fillText('DANUBE', 310, 37);
+  g.fillText('SAVA', 75, 110);
+  g.fillText('PARK', 252, 130);
+  g.fillText('NOVI BEOGRAD', 8, 166);
+  g.fillText('BELGRADE', 240, 185);
   places.forEach((place) => {
     if (!place.playable) {
       g.fillStyle = '#9BA19A';

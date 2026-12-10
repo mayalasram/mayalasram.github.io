@@ -91,6 +91,7 @@ try {
   await belgrade.locator('.cast-card').first().click();
   await belgrade.locator('#cast-display-name').fill('Nika');
   await belgrade.locator('#cast-start').click();
+  await belgrade.keyboard.press('Enter');
   await belgrade.locator('#screen').waitFor();
   await belgrade.waitForFunction(() => window.__girviniaClimate);
   for (const [time, weather, label] of shots) {
