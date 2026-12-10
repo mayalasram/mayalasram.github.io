@@ -281,5 +281,6 @@ export function paintTunisPlate(g, id, time) {
     ground(g, '#C4B8A4', 96);
     return;
   }
-  ground(g, id === 'LMS' ? '#E7C48A' : '#D9D3C4', 100);\n  if (id === 'LMS') detailLaMarsa(g, time);
+  ground(g, id === 'LMS' ? '#E7C48A' : '#D9D3C4', 100);
+  if (id === 'LMS') detailLaMarsa(g, time);
 }
