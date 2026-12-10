@@ -112,7 +112,10 @@ function showDistrict(district) {
   if (allowSound && !holdQuiet) audio.prime();
   clearScene();
   activeDistrict = district;
-  if (allowSound && !holdQuiet) audio.startMusic(district.id);
+  if (allowSound && !holdQuiet) {
+    audio.startMusic(district.id);
+    if (district.clip && clips[district.clip]) audio.playClip(clips[district.clip].src);
+  }
   cleanup = mountDistrict(scene, district, state, {
     save,
     audio,
