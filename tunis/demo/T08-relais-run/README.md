@@ -6,15 +6,15 @@ Creator: Maja Lasram. Developer alias: Girvinia_Floow.
 
 ## Introduction
 
-A top-down drive on a stylized road near Relais, toward Carrefour. Reach distance 500.
+A top-down drive on a stylized road near Relais, toward Carrefour. Reach Carrefour at 660 m.
 
 ## Gameplay
 
-Three lanes. Cars (26×40) and cones (16×18, about 35% of spawns) scroll at 125 pixels per second. A hit stops the run. Start / retry clears the road. The goal is 25 seconds of running time, shown as distance ×20, so 500. The story save is not written by this page.
+Steer across three lanes through the avenue, roadworks and the approach to Carrefour. Each collision costs one of three hearts. Blue tickets restore a heart, and a stopped car can retry from the last checkpoint. The standalone demo does not write the story save.
 
 ## Art
 
-Shared Concrete Vinyl theme. Muted road, mint car, dark grey outline, one pink heart.
+Shared Concrete Vinyl theme. Muted road, mint car, dark grey outline, three pink hearts.
 
 ## Audio
 
