@@ -215,11 +215,13 @@ export function createAudio(getMix) {
 
   const MUSIC_PROFILES = {
     T01: { scale: [0, 3, 5, 7, 10], root: 110, beat: 0.42, wave: 'triangle' },
+    T08: { scale: [0, 2, 5, 7, 9], root: 73.42, beat: 0.72, wave: 'sine' },
     LMS: { scale: [0, 2, 5, 7, 9], root: 98, beat: 0.56, wave: 'sine' },
     SBS: { scale: [0, 2, 4, 7, 9], root: 123.47, beat: 0.62, wave: 'triangle' },
     CAR: { scale: [0, 2, 3, 7, 10], root: 82.41, beat: 0.68, wave: 'sine' },
     GLT: { scale: [0, 3, 5, 7, 10], root: 92.5, beat: 0.48, wave: 'triangle' },
-    KRM: { scale: [0, 2, 5, 7, 10], root: 87.31, beat: 0.52, wave: 'sine' }
+    KRM: { scale: [0, 2, 5, 7, 10], root: 87.31, beat: 0.52, wave: 'sine' },
+    DJB: { scale: [0, 3, 5, 7, 10], root: 65.41, beat: 0.8, wave: 'triangle' }
   };
 
   function stopMusic() {
@@ -235,7 +237,7 @@ export function createAudio(getMix) {
   function startMusic(place = 'LMS') {
     if (!ensure()) return false;
     resumeInGesture(ctx);
-    const profile = MUSIC_PROFILES[place] || MUSIC_PROFILES.LMS;
+    const profile = MUSIC_PROFILES[place] || MUSIC_PROFILES.T08;
     if (musicProfile === place && musicTimer) return true;
     stopMusic();
     musicProfile = place;

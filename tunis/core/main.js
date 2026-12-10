@@ -48,8 +48,10 @@ function publishSound(options = {}) {
     });
     if (radio && radio.setAudible) radio.setAudible(true);
     if (options.blip) audio.blip();
-  } else if (radio && radio.setAudible) {
-    radio.setAudible(false);
+  } else {
+    audio.stopMusic();
+    audio.stopAmbience(0.2);
+    if (radio && radio.setAudible) radio.setAudible(false);
   }
   soundButton.textContent = allowSound ? 'Sound: on' : 'Sound: off';
   soundButton.setAttribute('aria-pressed', String(allowSound));
@@ -91,6 +93,7 @@ function showMap() {
 }
 
 function showDjerba() {
+  audio.stopMusic();
   audio.stopAmbience(0.2);
   if (allowSound && !holdQuiet) audio.prime();
   clearScene();
