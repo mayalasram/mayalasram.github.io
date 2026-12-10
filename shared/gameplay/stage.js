@@ -256,7 +256,10 @@ export function mountStage(canvas, pack, options) {
   function onUp(event) { input.onKeyUp(event); }
   window.addEventListener('keydown', onKey, true);
   window.addEventListener('keyup', onUp);
-  window.addEventListener('blur', () => input.clear());
+  const clearInput = () => input.clear();
+  window.addEventListener('blur', clearInput);
+  window.addEventListener('focus', clearInput);
+  document.addEventListener('visibilitychange', clearInput);
 
   const pad = document.createElement('div');
   pad.className = 'gsb-choice';
@@ -272,9 +275,11 @@ export function mountStage(canvas, pack, options) {
       input.holdPad(name, true);
     };
     const off = () => input.holdPad(name, false);
-    el.addEventListener('pointerdown', on);
+    el.style.touchAction = 'none';
+    el.addEventListener('pointerdown', (event) => { on(event); el.setPointerCapture(event.pointerId); });
     el.addEventListener('pointerup', off);
     el.addEventListener('pointercancel', off);
+    el.addEventListener('lostpointercapture', off);
     pad.append(el);
   }
   const leave = document.createElement('button');
@@ -299,6 +304,9 @@ export function mountStage(canvas, pack, options) {
     cancelAnimationFrame(raf);
     window.removeEventListener('keydown', onKey, true);
     window.removeEventListener('keyup', onUp);
+    window.removeEventListener('blur', clearInput);
+    window.removeEventListener('focus', clearInput);
+    document.removeEventListener('visibilitychange', clearInput);
     pad.remove();
     save();
     if (options.onLeave) options.onLeave(progress);
