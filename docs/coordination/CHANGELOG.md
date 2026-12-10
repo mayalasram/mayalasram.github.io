@@ -19,4 +19,4 @@ Implemented:
 - Illustrated maps, district paint, and the active character drawn in the platform games.
 - Play again next to Return to map on Tunis completions.
 
-Tested in headless Chromium. Not merged. Not on GitHub Pages. No Google Drive upload was possible from this session.
+Tested in headless Chromium. Merged with `origin/main` at `201e96c` (ChatGPT lots through pull request 39). The schematic Belgrade map, hidden rooms, and platform drawing from that line stayed. District paint, the shared audio graph, and the character clothing marks stayed from this branch. The same 25 headless checks passed after the reconcile. No Google Drive upload was possible from this session.

@@ -118,7 +118,7 @@ try {
   record('tunis volume slider preserved', toggled.slider === '0.35' && Math.abs(toggled.snap.volumes.ambience - 0.35) < 0.001, toggled.slider);
   record('tunis still one context', toggled.contexts === 1, String(toggled.contexts));
   await page.locator('#sound-toggle').click();
-  await page.getByRole('button', { name: 'MAP' }).click();
+  await page.locator('#world-map-button').click();
   await page.getByRole('button', { name: 'La Marsa' }).click();
   await page.locator('#sound-toggle').click();
   await page.waitForFunction(() => {
@@ -127,7 +127,7 @@ try {
   });
   record('tunis district change then ON', true, await page.evaluate(() => window.__girviniaAudio().url));
   await page.screenshot({ path: join(outDir, 'tunis-la-marsa.png') });
-  await page.getByRole('button', { name: 'MAP' }).click();
+  await page.locator('#world-map-button').click();
   await page.locator('canvas').first().screenshot({ path: join(outDir, 'tunis-map.png') });
   await page.getByRole('button', { name: 'Gammarth' }).click();
   await page.waitForFunction(() => window.__girviniaAudio().bed);
@@ -137,7 +137,7 @@ try {
   await page.locator('#shell-pause button', { hasText: 'Play' }).click();
   const resumed = await page.evaluate(() => window.__girviniaAudio());
   record('tunis resume restores ambience', !resumed.holdQuiet && resumed.targets.ambience > 0.2 && resumed.bed, JSON.stringify({ hold: resumed.holdQuiet, bed: resumed.bed, targets: resumed.targets }));
-  await page.getByRole('button', { name: 'MAP', exact: true }).click();
+  await page.locator('#world-map-button').click();
   await page.getByRole('button', { name: 'Goulette' }).click();
   await page.keyboard.down('ArrowRight');
   await page.waitForTimeout(1300);

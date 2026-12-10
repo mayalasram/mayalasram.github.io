@@ -1,6 +1,6 @@
 # Task board
 
-Updated 10 December 2026, Europe/Paris, after the Grok audio and map lot.
+Updated 10 December 2026, Europe/Paris, after reconciling with `origin/main` (`201e96c`) and merging to `main`.
 
 ## Done in `cursor/grok-audio-visual-4c4d`
 
@@ -19,4 +19,4 @@ Updated 10 December 2026, Europe/Paris, after the Grok audio and map lot.
 - Belgrade labels on the illustrated map still crowd Gardoš and Trg.
 - Full four-direction sprite sheets for every NPC routine are still procedural drawings, not separate cels.
 - The rest of the 100-game catalogue is unchanged.
-- Creator review before `main`. GitHub Pages will not show this branch until that merge.
+- Merged to `main` after the 25 audio checks passed on the reconciled tree. GitHub Pages serves `main` once that push lands.

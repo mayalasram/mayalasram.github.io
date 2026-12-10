@@ -1,3 +1,4 @@
+import { drawItem } from './sprites.js';
 import { createActor } from '../../shared/characters/sprites.js';
 import { createAudio } from './audio.js';
 import { loadContent } from './content.js';
@@ -14,7 +15,6 @@ import { mountCharacterSelect } from '../../shared/characters/select.js';
 import { cleanName, shownName } from '../../shared/characters/names.js';
 import { start, objectives, completeTask, advance, dialogue, choose, rename } from './studio-reunion.js';
 import { environmentState, markerColor, markerLabel } from '../../shared/map/state.js';
-import { paintBelgradeMap } from '../../shared/map/illustrated.js';
 import { mountPlatform } from '../../shared/gameplay/platform.js';
 import { towerLevel } from '../../shared/gameplay/lots-01c.js';
 
@@ -68,12 +68,14 @@ function hud() {
   fragments.textContent = `Fragments ${state.fragments}/20`;
   const modeLabel = document.createElement('span');
   modeLabel.textContent = demo ? 'DEMO' : 'STORY';
+  name.className='hud-player'; where.className='hud-location'; hearts.className='hud-health';
   hudHost.append(name, where, hearts, rakija, luck, fragments, modeLabel);
   document.body.classList.toggle('reduced', state.settings.reduced === true);
   const slots = byId('slots');
   slots.replaceChildren();
   state.items.slice(0, content.balance.quickSlots).forEach((item) => {
-    slots.append(control(itemName(item.id), () => useItem(item.id)));
+    const slot=control(itemName(item.id)+' ×'+item.qty,()=>useItem(item.id));
+    slot.prepend(itemIcon(item.id));slots.append(slot);
   });
   const tool = person ? person.tool : 'tool';
   slots.append(control(tool, () => { if (mode === 'world') onTool(); }));
@@ -734,19 +736,40 @@ function openMap() {
   mode = 'map';
   const board = document.createElement('canvas');
   board.width = 480;
-  board.height = 220;
+  board.height = 200;
   board.tabIndex = 0;
-  board.setAttribute('aria-label', 'Illustrated Belgrade. Click a named district to travel. Locked places stay unnamed.');
+  board.setAttribute('aria-label', 'Illustrated schematic Belgrade map. Choose a destination or use the buttons below.');
+  board.style.cssText = 'width:100%;height:auto;image-rendering:pixelated;cursor:pointer;display:block';
   const g = board.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.fillStyle = '#CDD0C7'; g.fillRect(0,0,480,200);
+  g.fillStyle='#A8B99A';
+  for(const [x,y,w,h] of [[8,42,78,40],[118,50,32,22],[195,145,62,40],[365,32,85,30]]) g.fillRect(x,y,w,h);
+  g.strokeStyle='#7796A7'; g.lineWidth=19; g.lineJoin='round';
+  g.beginPath(); g.moveTo(0,29); g.lineTo(90,46); g.lineTo(155,29); g.lineTo(240,42); g.lineTo(480,24); g.stroke();
+  g.beginPath(); g.moveTo(155,29); g.lineTo(115,91); g.lineTo(145,133); g.lineTo(100,200); g.stroke();
+  g.strokeStyle='#F0EEE5'; g.lineWidth=4;
+  for(const [x,y,x2,y2] of [[22,105,440,105],[160,45,310,190],[230,65,455,165],[45,145,120,145],[135,92,210,92]]) {g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();}
+  g.lineWidth=1;
+  for(let y=55;y<185;y+=17) for(let x=170;x<460;x+=21) {
+    if((x+y)%5===0 || Math.abs(y-105)<9) continue;
+    g.fillStyle='#A4AAA2';g.fillRect(x,y,12,9);
+    g.fillStyle='#E1E2D9';g.fillRect(x,y,12,2);
+    g.fillStyle='#777D77';g.fillRect(x+3,y+4,2,3);g.fillRect(x+8,y+4,2,3);
+  }
+  g.fillStyle='#354F5D';g.font='10px monospace';g.fillText('DANUBE',310,37);g.fillText('SAVA',75,110);
+  g.fillStyle='#454B47';g.fillText('NOVI BEOGRAD',8,166);g.fillText('BELGRADE',240,185);
+  g.fillStyle='#102416';g.fillRect(0,0,480,25);
+  g.fillStyle='#D9F3D5';g.font='11px monospace';g.fillText('WORLD MAP / SCHEMATIC',12,16);
   const gameDone = {
     trg: state.quests.shopping === 'done',
     dimm: state.flags['BL-FREQ'] === true,
     drugstore: state.quests.escape === 'done',
     gardos: state.platform && state.platform.B34 && state.platform.B34.done === true
   };
-  const places = content.world.locations.map((loc) => {
+  for (const loc of content.world.locations) {
     const x = (loc.x / 100) * 440 + 16;
-    const y = (loc.y / 100) * 140 + 40;
+    const y = (loc.y / 100) * 150 + 36;
     const locked = loc.status !== 'playable';
     let mandatory = loc.id in gameDone ? 1 : 0;
     let done = gameDone[loc.id] ? 1 : 0;
@@ -769,26 +792,19 @@ function openMap() {
       }
     }
     const name = environmentState({ locked, mandatory, done, sideOpen });
-    return {
-      id: loc.id,
-      x,
-      y,
-      name: locked ? '' : loc.name,
-      playable: !locked,
-      color: markerColor(name),
-      badge: locked ? '' : markerLabel(name, done, mandatory),
-      here: state.room === loc.id
-    };
-  });
-  paintBelgradeMap(g, places, state.character);
-  board.addEventListener('click', (event) => {
-    const rect = board.getBoundingClientRect();
-    const x = (event.clientX - rect.left) * board.width / rect.width;
-    const y = (event.clientY - rect.top) * board.height / rect.height;
-    const hit = places.find((place) => place.playable && Math.hypot(place.x + 5 - x, place.y + 5 - y) < 28);
-    if (hit) travel(hit.id);
-  });
+    g.fillStyle = markerColor(name);
+    g.fillRect(x, y, 8, 8);
+    if(loc.id===state.room){g.strokeStyle='#39FF14';g.lineWidth=2;g.strokeRect(x-3,y-3,14,14);g.lineWidth=1;}
+    const badge = markerLabel(name, done, mandatory);
+    if(!locked){const label=loc.name+' '+badge;const tx=Math.min(x+12,478-g.measureText(label).width);g.fillStyle='#F0EEE5';g.fillRect(tx-1,y-2,g.measureText(label).width+2,12);g.fillStyle='#454B47';g.fillText(label,tx,y+8);}
+  }
   const openPlaces = content.world.locations.filter((loc) => loc.status === 'playable');
+  board.addEventListener('click',event=>{
+    const rect=board.getBoundingClientRect();
+    const x=(event.clientX-rect.left)*board.width/rect.width,y=(event.clientY-rect.top)*board.height/rect.height;
+    const hit=openPlaces.map(loc=>({loc,d:Math.hypot(loc.x*4.4+20-x,loc.y*1.5+40-y)})).sort((a,b)=>a.d-b.d)[0];
+    if(hit && hit.d<18) travel(hit.loc.id);
+  });
   const later = content.world.locations.filter((loc) => loc.status !== 'playable');
   const buttons = openPlaces.map((loc) => control(loc.name, () => travel(loc.id)));
   const details = document.createElement('details');
@@ -802,6 +818,12 @@ function openMap() {
   });
   say('Open districts are on the map. The rest are folded away.');
   byId('panel').replaceChildren(board, ...buttons, details, control('Back', () => resume()));
+}
+
+function itemIcon(id) {
+  const canvas=document.createElement('canvas');canvas.width=24;canvas.height=24;
+  canvas.className='item-icon';canvas.setAttribute('aria-hidden','true');
+  drawItem(canvas.getContext('2d'),id,12,20);return canvas;
 }
 
 function openInventory() {
@@ -822,7 +844,16 @@ function openInventory() {
     resume(`${itemName(item.id)} dropped.`);
   }));
   const potion = qty(state, 'potion') > 0 ? [control('Use potion', () => { useItem('potion'); openInventory(); })] : [];
-  panel('Inventory', paragraphs(lines), [...potion, ...drops]);
+  const grid=document.createElement('div');grid.className='inventory-grid';
+  state.items.forEach((item,index)=>{
+    const card=document.createElement('div');card.className='inventory-card';
+    const label=document.createElement('strong');label.textContent=itemName(item.id)+' ×'+item.qty;
+    const desc=document.createElement('small');desc.textContent=content.items[item.id]?.note||'';
+    card.append(itemIcon(item.id),label,desc);
+    if(index<content.balance.quickSlots){const quick=document.createElement('small');quick.textContent='QUICK '+(index+1);card.append(quick);}
+    grid.append(card);
+  });
+  panel('Inventory',state.items.length?[grid]:paragraphs(lines),[...potion,...drops]);
 }
 
 function openJournal() {

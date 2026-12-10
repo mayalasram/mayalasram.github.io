@@ -283,10 +283,21 @@ soundButton.addEventListener('click', () => {
   publishSound({ blip: true });
 });
 
-const mapButton = el('button', 'MAP', nav);
+const mapButton = el('button', 'MAP [M]', nav);
+mapButton.id = 'world-map-button';
 mapButton.type = 'button';
 mapButton.addEventListener('click', showMap);
 
+const bagButton=el('button','Inventory',nav);bagButton.type='button';
+const bagPanel=document.createElement('details');bagPanel.className='inventory-panel';
+const bagSummary=document.createElement('summary');bagSummary.textContent='Collected objects';bagPanel.append(bagSummary);
+const bagList=document.createElement('div');bagList.className='inventory-grid';bagPanel.append(bagList);nav.after(bagPanel);
+function refreshBag(){bagList.replaceChildren();const items=Array.isArray(state.items)?state.items:[];
+  for(const id of items){const card=document.createElement('div');card.className='inventory-card';card.textContent=String(id).replace(/[-_]/g,' ');bagList.append(card);}
+  if(!items.length)bagList.textContent='The bag is empty.';
+}
+bagButton.addEventListener('click',()=>{refreshBag();bagPanel.open=!bagPanel.open;bagButton.setAttribute('aria-expanded',String(bagPanel.open));});
+bagPanel.addEventListener('toggle',()=>{if(bagPanel.open)refreshBag();bagButton.setAttribute('aria-expanded',String(bagPanel.open));});
 const reset = el('button', 'Reset local progress', nav);
 reset.type = 'button';
 reset.addEventListener('click', () => {

@@ -45,6 +45,8 @@ export function mountDistrict(scene, district, state, hooks) {
   const actor = createActor(state.character);
   const music = district.id === 'T01' ? { x: 168, y: 128 } : null;
   let talked = state.items.includes(district.item);
+  let hiddenRoom=false, surface=null;
+  const secret=district.id==='LMS'?{x:96,y:158}:null;
   const controls = document.createElement('div');
   controls.className = 'controls';
   scene.append(controls);
@@ -54,12 +56,24 @@ export function mountDistrict(scene, district, state, hooks) {
   }
 
   function canStand(x, y) {
+    if(hiddenRoom) return x>=12 && x<=296 && y>=45 && y<=156;
     if (x < 0 || y < 96 || x > 308 || y > 164) return false;
     const body = { x, y, w: 12, h: 16 };
     return !solids(district).some((block) => overlaps(body, block));
   }
 
   function draw() {
+    if(hiddenRoom){
+      gfx.fillStyle='#263D2B';gfx.fillRect(0,0,320,180);
+      gfx.fillStyle='#777D77';gfx.fillRect(8,8,304,164);
+      gfx.fillStyle='#454B47';gfx.fillRect(16,40,288,124);
+      gfx.fillStyle='#A4AAA2';for(let y=48;y<164;y+=16)gfx.fillRect(16,y,288,1);
+      gfx.fillStyle='#D0D2CC';gfx.font='10px monospace';gfx.fillText('LA MARSA / HIDDEN CELLAR',20,24);
+      gfx.fillStyle='#315F83';gfx.fillRect(20,136,22,24);gfx.fillStyle='#D0D2CC';gfx.fillText('EXIT',18,132);
+      if(!state.items.includes('sea-glass')){gfx.fillStyle='#75C7BC';gfx.fillRect(248,74,8,10);gfx.fillStyle='#E5DFCF';gfx.fillRect(250,74,2,3);}
+      actor.set(posed);actor.draw(gfx,player.x-2,player.y-6,1);
+      canvas.dataset.x=String(player.x);canvas.dataset.y=String(player.y);return;
+    }
     const dark = color('--dark');
     const pink = color('--pink');
     const coastal = district.id !== 'T08';
@@ -82,6 +96,14 @@ export function mountDistrict(scene, district, state, hooks) {
       }
       gfx.fillStyle = '#777D77';
       gfx.fillRect(block.x,block.y,block.w,2);
+      gfx.fillStyle=coastal?'#F7F1E2':'#D3CFC2';gfx.fillRect(block.x+2,block.y+2,block.w-4,3);
+      gfx.fillStyle=coastal?'#C6C1B2':'#918F83';gfx.fillRect(block.x+block.w-4,block.y+5,3,block.h-7);
+      if(block.h>=36 && block.w>=26){
+        const dx=block.x+Math.floor(block.w/2)-5,dy=block.y+block.h-15;
+        gfx.fillStyle=coastal?'#315F83':'#555F57';gfx.fillRect(dx,dy,10,14);gfx.fillRect(dx+2,dy-2,6,2);
+        gfx.fillStyle='#B8B19E';gfx.fillRect(dx+7,dy+7,1,2);
+      }
+      for(let i=0;i<block.w-6;i+=13){gfx.fillStyle='rgba(100,94,82,0.13)';gfx.fillRect(block.x+4+i,block.y+block.h-4,5,1);}
       if (block.sign) {
         gfx.fillStyle = color('--neon-pink');
         gfx.fillRect(block.x + 8, block.y + block.h - 16, Math.min(52, block.w - 16), 10);
@@ -104,6 +126,9 @@ export function mountDistrict(scene, district, state, hooks) {
     gfx.fillText(district.ally, district.npc.x - 8, district.npc.y - 4);
     gfx.fillStyle = district.game ? pink : '#8d978c';
     gfx.fillRect(district.door.x, district.door.y, 18, 24);
+    gfx.fillStyle='#263D2B';gfx.fillRect(district.door.x+3,district.door.y+4,12,18);
+    gfx.fillStyle='#D0D2CC';gfx.fillRect(district.door.x+12,district.door.y+13,2,2);
+    gfx.fillStyle='#777D77';gfx.fillRect(district.door.x-2,district.door.y+24,22,2);
     gfx.strokeStyle = dark;
     gfx.strokeRect(district.door.x, district.door.y, 18, 24);
     if (district.game) neon(gfx, district.door.x - 2, district.door.y - 2, 22, 28);
@@ -132,11 +157,14 @@ export function mountDistrict(scene, district, state, hooks) {
     }
     gfx.fillStyle = dark;
     gfx.fillText('ARCADE', district.door.x - 16, district.door.y - 4);
+    if(secret){gfx.fillStyle='#454B47';gfx.fillRect(secret.x,secret.y,18,8);gfx.fillStyle='#A4AAA2';for(let x=2;x<18;x+=4)gfx.fillRect(secret.x+x,secret.y,1,8);}
     canvas.dataset.x = String(player.x);
     canvas.dataset.y = String(player.y);
   }
 
   function hint() {
+    if(hiddenRoom){if(near({x:248,y:74},28)&&!state.items.includes('sea-glass'))say('Space: examine the glass.');else if(near({x:20,y:136},30))say('Space: return to the street.');return;}
+    if(secret&&near(secret,26)){say('A low opening beneath the pavement. C: crouch.');return;}
     if (music && near(music, 42)) say('Space: open the radio.');
     else if (near(district.npc, 36)) say('Space: talk to ' + district.ally + '.');
     else if (near(district.door, 40)) say(district.game || district.platform ? 'Space: open the arcade.' : 'Space: the cabinet is shut.');
@@ -155,7 +183,18 @@ export function mountDistrict(scene, district, state, hooks) {
     return Math.hypot(player.x - point.x, player.y - point.y) < reach;
   }
 
+  function crouch(){
+    if(!secret||hiddenRoom||!near(secret,26)||scene.querySelector('.lcd-dialogue'))return;
+    surface={...player};hiddenRoom=true;player.x=52;player.y=140;held.clear();vx=vy=0;say('A quiet cellar. Look around.');draw();
+  }
   function interact() {
+    if(scene.querySelector('.lcd-dialogue')) return;
+    if(hiddenRoom){
+      if(near({x:20,y:136},30)){hiddenRoom=false;Object.assign(player,surface);held.clear();vx=vy=0;say('Back on the street.');draw();}
+      else if(near({x:248,y:74},28)&&!state.items.includes('sea-glass')){state.items.push('sea-glass');hooks.save();say('A piece of sea glass.');draw();}
+      else say('Explore the cellar or return through the exit.');
+      return;
+    }
     if (music && near(music, 42)) {
       say('A music note. The public page can open here. The street recording stays on the ambience bus.');
       if (hooks.openRadio) hooks.openRadio();
@@ -204,6 +243,7 @@ export function mountDistrict(scene, district, state, hooks) {
   }
 
   function useTool() {
+    if(scene.querySelector('.lcd-dialogue')) return;
     const character = state.character;
     if (character === 'Zoufri') {
       hooks.audio.shutter();
@@ -252,6 +292,7 @@ export function mountDistrict(scene, district, state, hooks) {
   movementControl('↓', [0,1]);
   movementControl('→', [1,0]);
   control('Interact', interact);
+  if(secret)control('Crouch',crouch);
   const tool = state.character === 'Zoufreya' ? 'Radio' : 'Camera';
   control(tool, useTool);
   function onKey(event) {
@@ -263,6 +304,8 @@ export function mountDistrict(scene, district, state, hooks) {
       line.click();
       return;
     }
+    if(line) return;
+    if(event.key.toLowerCase()==='c' && secret){event.preventDefault();if(!event.repeat)crouch();return;}
     const step = direction(event.key);
     if (step) {
       event.preventDefault();

@@ -9,7 +9,7 @@ function npcLook(id) {
   let hash = 0;
   for (const c of id) hash = (Math.imul(hash,31)+c.charCodeAt(0))>>>0;
   const coats = ['#A88964','#687F92','#92788A','#75866B','#B0A18B','#8A6255'];
-  return {hair:['#332720','#554237','#77736B'][hash%3],coat:coats[hash%coats.length],trim:'#D0D2CC',pants:'#454B47',tool:null};
+  return {hair:['#332720','#554237','#77736B'][hash%3],coat:coats[hash%coats.length],trim:'#D0D2CC',pants:'#454B47',tool:null,skin:['#C58D65','#D5A27E','#E4BA99','#996B4E'][hash%4],style:hash%4};
 }
 
 export const POSES = [
@@ -18,6 +18,7 @@ export const POSES = [
 ];
 
 function paint(g, id, pose, frame, x, y, scale, direction = 'front') {
+  id = String(id || 'npc:unknown');
   const look = PALETTE[id] || (id.startsWith('npc:') ? npcLook(id) : PALETTE.Zoufri);
   const s = scale;
   const bob = [0,1,0,1][frame % 4];
@@ -28,12 +29,12 @@ function paint(g, id, pose, frame, x, y, scale, direction = 'front') {
     g.fillStyle = color;
     g.fillRect(Math.round(x + col * s), Math.round(y + row * s), Math.max(1, w * s), Math.max(1, h * s));
   };
-  let lift = moving ? -bob : 0;
+  let lift = moving ? -bob : (pose === 'idle' || pose === 'talk') && frame === 2 ? -1 : 0;
   if (pose === 'jump' || pose === 'fall') lift = -2;
   if (pose === 'land') lift = 1;
   if (pose === 'sit') lift = 4;
   const y0 = (row) => row + lift;
-  const long = id === 'Zoufreya';
+  const long = id === 'Zoufreya' || look.style === 1;
   const tallHair = id === 'vuk' || id === 'Zoufri';
   px(4, y0(0), look.hair, tallHair ? 7 : 8, 2);
   if (long) {
@@ -42,13 +43,15 @@ function paint(g, id, pose, frame, x, y, scale, direction = 'front') {
   } else {
     px(4, y0(1), look.hair, 8, 1);
   }
-  const skin = id === 'Zoufri' ? '#C58D65' : id === 'Zoufreya' ? '#D5A27E' : '#E4BA99';
+  const skin = look.skin || (id === 'Zoufri' ? '#C58D65' : id === 'Zoufreya' ? '#D5A27E' : '#E4BA99');
   px(5, y0(2), skin, 6, 4);
   px(5, y0(5), '#A97759', 6, 1);
   if (id === 'nika') { px(3,y0(1),look.hair,2,5); px(10,y0(0),look.hair,3,4); px(4,y0(5),'#D0D2CC',1,1); }
   if (id === 'vuk') { px(5,y0(0),look.hair,7,1); px(5,y0(5),'#58463B',6,1); }
   if (id === 'Zoufreya') { px(3,y0(7),look.hair,2,3); px(11,y0(7),look.hair,2,3); px(11,y0(4),look.trim,1,1); }
   if (id === 'Zoufri') { px(3,y0(1),look.hair,10,2); px(5,y0(0),look.hair,6,1); }
+  if (look.style === 2) {px(3,y0(0),'#454B47',10,2);px(2,y0(2),'#454B47',12,1);}
+  if (look.style === 3 && direction !== 'back') {px(5,y0(3),'#454B47',6,1);px(7,y0(4),skin,2,1);}
   if (direction === 'back') {
     px(5,y0(2),look.hair,6,4);
   } else if (direction === 'side') {
@@ -67,11 +70,16 @@ function paint(g, id, pose, frame, x, y, scale, direction = 'front') {
   if (id === 'vuk') px(4, y0(6), '#2A3138', 8, 1);
   if (id === 'Zoufri') px(4, y0(9), '#C6BA9E', 8, 2);
   if (id === 'Zoufreya') px(5, y0(10), '#FF69B4', 6, 1);
-  if (pose === 'talk') px(7, y0(4), '#C45B78', 2, 1);
-  if (pose === 'hurt') px(6, y0(3), '#FF69B4', 4, 1);
+  if (direction !== 'back' && pose === 'talk') px(7, y0(4), '#C45B78', 2, 1);
+  if (direction !== 'back' && pose === 'hurt') px(6, y0(3), '#FF69B4', 4, 1);
   if (pose === 'win') px(6, y0(0), '#39FF14', 4, 1);
   const crouch = pose === 'crouch' || pose === 'crawl' || pose === 'slide' || pose === 'sit';
+  px(3,y0(6),'#343B37',10,crouch?5:8);
   px(4, y0(6), look.coat, 8, crouch ? 5 : 8);
+  px(5,y0(7),'rgba(255,255,255,0.16)',2,crouch?2:5);
+  px(10,y0(7),'rgba(0,0,0,0.18)',1,crouch?3:6);
+  if(!moving){px(2,y0(7),look.coat,2,5);px(12,y0(7),look.coat,2,5);px(2,y0(12),skin,2,1);px(12,y0(12),skin,2,1);}
+  if(direction!=='back' && !crouch){px(6,y0(13),'#343B37',4,1);px(7,y0(13),look.trim,2,1);}
   px(4, y0(6), look.trim, 8, 1);
   px(4,y0(8),'#454B47',1,crouch?3:5);
   px(11,y0(8),'#454B47',1,crouch?3:5);
@@ -108,13 +116,16 @@ function paint(g, id, pose, frame, x, y, scale, direction = 'front') {
     px(9+stride,y0(shoe+1-leg),'#252B29',3,1);
     px(5-stride,y0(shoe+leg),look.trim,1,1);
   }
+  if (crouch && pose !== 'crawl' && pose !== 'slide') {px(4,y0(11),look.pants,3,3);px(9,y0(11),look.pants,3,3);px(3,y0(14),'#252B29',4,1);px(9,y0(14),'#252B29',4,1);}
   if (pose === 'crawl') px(3, y0(12), look.pants, 10, 2);
   if (pose === 'slide') px(2, y0(12), look.pants, 12, 2);
   if (look.tool === 'radio') {
     px(12, y0(7), '#102416', 3, 4);
+    px(13,y0(8),'#A9DDB0',1,1);px(14,y0(6),'#777D77',1,2);
     if (pose === 'tool') px(13, y0(6), '#39FF14', 1, 1);
   } else if (look.tool === 'camera') {
     px(12, y0(8), '#454B47', 4, 3);
+    px(13,y0(9),'#101418',2,2);px(14,y0(9),'#7796A7',1,1);
     if (pose === 'tool') px(15, y0(8), '#F4F1EA', 1, 1);
   }
   if (pose === 'push') px(12, y0(10), '#8C6239', 3, 4);

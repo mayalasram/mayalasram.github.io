@@ -33,3 +33,13 @@ footer p{margin:6px 0}
 .lcd-dialogue button { background:#D0D2CC; color:#102416; border:2px solid #777D77; border-top-color:#F4F1EA; border-left-color:#F4F1EA; border-radius:0; min-height:44px; padding:5px 12px; margin:3px 5px 3px 0; font-family:inherit; cursor:pointer; }
 .lcd-dialogue button:focus-visible,.lcd-dialogue button:hover { outline:2px solid #39FF14; outline-offset:2px; }
 .lcd-dialogue[hidden] { display:none; }
+
+#arcade nav {display:flex;flex-wrap:wrap;gap:6px;padding:6px;background:#102416;border:2px solid #777D77}
+#arcade nav button {flex:1 1 100px;margin:0}
+#world-map-button {border-bottom-color:#39FF14;font-weight:bold}
+#arcade button[aria-pressed=true]{box-shadow:inset 0 -3px #39FF14}
+#scene>canvas {max-width:100%;border:2px solid #777D77}
+.lcd-dialogue canvas {background:transparent;border:1px solid #527D5D}
+@media(max-width:480px){main{padding:8px}header,section{padding:10px}#arcade nav button{flex-basis:40%;font-size:13px}.lcd-dialogue{font-size:13px}}
+
+.inventory-panel{border:2px solid #777D77;padding:8px;background:#102416}.inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}.inventory-card{border:2px solid #777D77;background:#080E09;padding:10px;overflow-wrap:anywhere}

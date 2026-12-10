@@ -1,1 +1,12 @@
 #slots button, #menu-bar button, #pad button { color: #102416; }
+
+#hud {display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:4px;background:#102416;border:2px solid #777D77;padding:6px}
+#hud span {padding:7px 8px;background:#080E09;border:1px solid #454B47;font-size:12px;overflow-wrap:anywhere}
+#hud span:first-child {color:#B6FF00;font-weight:bold}
+#slots,#menu-bar {padding:6px;border:2px solid #777D77;background:#102416}
+#menu-bar button {flex:1 1 100px}
+#btn-map {border-bottom-color:#39FF14;font-weight:bold}
+#panel:not(:empty){padding:10px;border:2px solid #777D77;background:#102416}
+@media(max-width:480px){#hud{grid-template-columns:repeat(2,minmax(0,1fr))}#menu-bar button{flex-basis:40%;font-size:13px}}
+
+.inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;width:100%}.inventory-card{border:2px solid #777D77;background:#080E09;padding:8px;display:grid;gap:5px;overflow-wrap:anywhere}.inventory-card small{color:#D0D2CC}.inventory-card .item-icon,#slots .item-icon{width:32px;height:32px;image-rendering:pixelated;background:#CDD0C7;display:block;margin:auto}#slots button{display:grid;gap:4px;justify-items:center;font-size:12px}

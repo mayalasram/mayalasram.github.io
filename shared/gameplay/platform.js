@@ -543,7 +543,7 @@ export function stepSession(session, wish, dt) {
         session.events.push('hint');
       }
     }
-    if (session.events.includes(zone.on)) session.tutorials[zone.id] = true;
+    if (session.events.includes(zone.on) || (zone.on === 'crouch' && wish.crouch && body.grounded)) session.tutorials[zone.id] = true;
   }
   return session.events;
 }
@@ -706,6 +706,20 @@ export function drawSession(g, session, width, height) {
   g.fillStyle = 'rgba(255,255,255,0.25)';
   const wave = Math.round(Math.sin(session.time * 2) * 3);
   g.fillRect(0, height - 48 + wave, width, 2);
+  g.save();
+  g.globalAlpha = 0.25;
+  for (let i = -1; i < Math.ceil(width / 42) + 2; i += 1) {
+    const x = i * 42 - (camX * 0.18 % 42);
+    const bh = 24 + ((i + 20) * 17 % 43);
+    g.fillStyle = palette.wall;
+    g.fillRect(x, height - 48 - bh, 35, bh);
+    g.fillStyle = palette.sky;
+    for (let j = 5; j < bh - 4; j += 9) {
+      g.fillRect(x + 5, height - 48 - bh + j, 5, 4);
+      g.fillRect(x + 19, height - 48 - bh + j, 5, 4);
+    }
+  }
+  g.restore();
   const drawRect = (node, color) => {
     g.fillStyle = color;
     g.fillRect(node.x - camX, node.y - camY, node.w, node.h);
@@ -716,11 +730,15 @@ export function drawSession(g, session, width, height) {
     else drawRect(solid, palette.wall);
     g.strokeStyle = '#626862';
     g.strokeRect(solid.x - camX, solid.y - camY, solid.w, solid.h);
-    g.fillStyle = 'rgba(255,255,255,0.18)';
+    g.fillStyle = 'rgba(255,255,255,0.22)';
     g.fillRect(solid.x - camX, solid.y - camY, solid.w, 2);
     g.fillStyle = 'rgba(16,36,22,0.18)';
     for (let row = 6; row < solid.h; row += 6) {
       g.fillRect(solid.x - camX, solid.y - camY + row, solid.w, 1);
+    }
+    g.fillStyle = 'rgba(0,0,0,0.12)';
+    for (let x = 8; x < solid.w - 3; x += 16) {
+      g.fillRect(solid.x - camX + x, solid.y - camY + 4, 1, Math.max(0, Math.min(solid.h - 4, 8)));
     }
   }
   for (const water of room.waters || []) {
@@ -768,14 +786,28 @@ export function drawSession(g, session, width, height) {
     g.fillStyle = '#3A2418';
     g.fillRect(ex + 2, ey, Math.max(4, enemy.w - 4), 5);
     g.fillStyle = enemy.wind > 0.2 ? '#FF69B4' : '#102416';
-    g.fillRect(ex, ey + 5, enemy.w, Math.max(4, enemy.h - 5));
+    const ew = enemy.w;
+    const eh = enemy.h;
+    g.fillRect(ex + 1, ey + 2, Math.max(1, ew - 2), Math.max(1, eh - 3));
+    g.fillRect(ex + 3, ey, Math.max(1, ew - 6), 3);
     g.fillStyle = '#F4F1EA';
-    g.fillRect(ex + 2, ey + 1, 2, 2);
+    g.fillRect(ex + 3, ey + 4, 2, 2);
+    g.fillRect(ex + ew - 5, ey + 4, 2, 2);
+    g.fillStyle = '#454B47';
+    g.fillRect(ex + 1, ey + eh - 2, 3, 2);
+    g.fillRect(ex + ew - 4, ey + eh - 2, 3, 2);
   }
   for (const pickup of room.pickups) {
     if (session.collected.has(pickup.id)) continue;
     g.fillStyle = pickup.side ? '#42A5FF' : palette.accent;
-    g.fillRect(pickup.x - camX, pickup.y - camY, pickup.w, pickup.h);
+    const x=pickup.x-camX,y=pickup.y-camY,w=pickup.w,h=pickup.h;
+    g.beginPath();g.moveTo(x+w/2,y);g.lineTo(x+w,y+h/2);g.lineTo(x+w/2,y+h);g.lineTo(x,y+h/2);g.closePath();g.fill();
+    g.fillStyle='#F4F1EA';g.fillRect(x+w/2-1,y+2,2,2);
+  }
+  for(const trap of room.trapdoors || []){
+    const x=trap.x-camX,y=trap.y-camY;
+    g.fillStyle='#454B47';g.fillRect(x,y,trap.w,Math.min(4,trap.h));
+    g.fillStyle='#A4AAA2';for(let i=2;i<trap.w;i+=5)g.fillRect(x+i,y,1,Math.min(4,trap.h));
   }
   for (const door of room.exits) {
     g.strokeStyle = door.to ? '#42A5FF' : '#FF69B4';
@@ -800,8 +832,10 @@ export function drawSession(g, session, width, height) {
   g.strokeRect(body.x - camX - 1, body.y - camY - 1, body.w + 2, body.h + 2);
   if (!session.body.lamp && room.dark) {
     g.fillStyle = 'rgba(8,14,9,0.45)';
-    g.fillRect(0, 0, width, height);
-    g.clearRect(body.x - camX - 28, body.y - camY - 20, 70, 70);
+    const cx=body.x-camX+body.w/2,cy=body.y-camY+body.h/2;
+    const shade=g.createRadialGradient(cx,cy,12,cx,cy,65);
+    shade.addColorStop(0,'rgba(8,14,9,0)');shade.addColorStop(1,'rgba(8,14,9,0.65)');
+    g.fillStyle=shade;g.fillRect(0,0,width,height);
   }
   g.fillStyle = '#102416';
   g.fillRect(0, height - 36, width, 36);
@@ -956,6 +990,7 @@ export function mountPlatform(canvas, level, options = {}) {
     };
     const name = map[event.key];
     if (!name) return;
+    if(event.type==='keydown' && (document.body.dataset.paused==='yes' || event.target?.closest?.('input,textarea,select,[contenteditable=true]'))) return;
     event.preventDefault();
     if (event.type === 'keydown') keys.add(name);
     else keys.delete(name);
@@ -966,13 +1001,14 @@ export function mountPlatform(canvas, level, options = {}) {
     const paused = document.body.dataset.paused === 'yes';
     const dt = Math.min(0.05, (now - last) / 1000 || 0);
     last = now;
-    if (bed) bed.muted(paused || (options.muted && options.muted()));
+    if (bed) bed.muted(paused || document.hidden || !options.muted || options.muted());
     if (!paused && !session.won) {
       stepSession(session, wish(), dt);
       if (session.events.includes('win') && options.onWin) options.onWin(snapshot(session));
       if (session.events.includes('hint') && options.onJournal) options.onJournal(session.journal[session.journal.length - 1]);
-      const reward = session.events.find((event) => event.startsWith('reward:'));
-      if (reward && options.onReward) options.onReward(reward.slice(7), snapshot(session));
+      for (const reward of session.events.filter(event=>event.startsWith('reward:'))) {
+        if(options.onReward) options.onReward(reward.slice(7),snapshot(session));
+      }
       if (options.onProgress) options.onProgress(snapshot(session));
     }
     if (options.muted) session.muted = options.muted();

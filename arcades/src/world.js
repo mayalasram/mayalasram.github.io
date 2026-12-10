@@ -28,6 +28,7 @@ export function mountWorld(opts) {
   let flash = 0;
   let depart = null;
   let grateHeld = false;
+  const hintedOpenings = new Set();
   let raf = 0;
   let posed = 'idle';
   let vx = 0, vy = 0, facing = 1;
@@ -74,10 +75,15 @@ export function mountWorld(opts) {
     const grate = scene().exits.find((door) => door.action === 'crouch'
       && px > door.x - 8 && px < door.x + door.w + 8
       && py > door.y - 8 && py < door.y + door.h + 8);
-    if (grate && (intent.y > 0 || opts.input.take('crouch'))) {
-      if (!grateHeld) opts.onExit(grate);
-      grateHeld = true;
-    } else grateHeld = false;
+    const crouchPressed=opts.input.take('crouch');
+    if(grate){
+      const key=opts.state.room+':'+grate.x+':'+grate.y;
+      if(!hintedOpenings.has(key)){hintedOpenings.add(key);opts.onStatus('A low opening. Try C or Down to crouch.');}
+      if(intent.y>0 || crouchPressed){
+        actor.set('crouch');
+        if(!grateHeld){grateHeld=true;opts.onExit(grate);return;}
+      }else grateHeld=false;
+    }else grateHeld=false;
     if (opts.input.take('interact')) {
       const npc = nearest(scene().npcs.filter((person) => !opts.state.flags[`${person.id}Left`]), 36);
       const exit = nearest(scene().exits.map((door) => ({ ...door, x: door.x + door.w / 2, y: door.y + door.h / 2 })), 34);
@@ -124,18 +130,24 @@ export function mountWorld(opts) {
         const y = row * 16;
         const room = opts.state.room;
         if (cell === '#') {
-          const facade = room === 'dimm' || room === 'drugstore' ? '#2A3330' : room === 'zemun' ? '#C9B59A' : '#B7B9B3';
-          if (!drawProp(g, row < 3 ? 'window' : 'wall', x, y)) {
-            g.fillStyle = facade;
-            g.fillRect(x, y, 16, 16);
-          }
           if (row < 3) {
-            g.fillStyle = room === 'dimm' ? '#FF69B4' : '#8FB8D4';
-            g.fillRect(x + 4, y + 4, 3, 4);
-            g.fillRect(x + 9, y + 4, 3, 4);
-            g.fillStyle = 'rgba(16,36,22,0.25)';
-            g.fillRect(x, y + 15, 16, 1);
-          } else {
+            const club = room === 'dimm' || room === 'drugstore';
+            g.fillStyle = club ? '#535B59' : '#B7B9B3';
+            g.fillRect(x, y, 16, 16);
+            g.fillStyle = club ? '#717976' : '#D5D6CF';
+            g.fillRect(x, y, 16, 2);
+            g.fillStyle = '#454B47';
+            g.fillRect(x + 3, y + 4, 10, 10);
+            g.fillStyle = club ? '#FF69B4' : '#7796A7';
+            g.fillRect(x + 4, y + 5, 8, 8);
+            g.fillStyle = '#D0D2CC';
+            g.fillRect(x + 7, y + 5, 1, 8);
+            g.fillRect(x + 4, y + 8, 8, 1);
+            g.fillStyle = '#777D77';
+            g.fillRect(x + 2, y + 14, 12, 2);
+          } else if (!drawProp(g, 'wall', x, y)) {
+            g.fillStyle = room === 'zemun' ? '#C9B59A' : '#B7B9B3';
+            g.fillRect(x, y, 16, 16);
             g.fillStyle = 'rgba(255,255,255,0.16)';
             g.fillRect(x, y, 16, 2);
           }
@@ -150,9 +162,18 @@ export function mountWorld(opts) {
           const floor = room === 'dimm' || room === 'drugstore' ? '#3A4440' : room === 'zemun' ? '#C6B89A' : '#C5C8C0';
           g.fillStyle = floor;
           g.fillRect(x, y, 16, 16);
-          g.fillStyle = room === 'dimm' ? 'rgba(57,255,20,0.08)' : 'rgba(69,75,71,0.12)';
+          g.fillStyle = room === 'dimm' || room === 'drugstore' ? 'rgba(57,255,20,0.08)' : 'rgba(69,75,71,0.12)';
           if ((row + col) % 3 === 0) g.fillRect(x + 2, y + 5, 4, 1);
           if (row % 2 === 0) g.fillRect(x, y + 15, 16, 1);
+          if ((col + row * 7) % 11 === 0) {
+            g.fillStyle = '#A5AAA0';
+            g.fillRect(x + 4, y + 9, 3, 1);
+            g.fillRect(x + 7, y + 10, 2, 1);
+          }
+          if (row === 3 && rows[row - 1]?.[col] === '#') {
+            g.fillStyle = 'rgba(16,36,22,0.16)';
+            g.fillRect(x, y, 16, 5);
+          }
           if (room === 'trg' && row === 8) {
             g.fillStyle = '#777D77';
             g.fillRect(x, y + 6, 16, 2);
@@ -185,7 +206,10 @@ export function mountWorld(opts) {
     g.clearRect(0, 0, 480, 256);
     drawTiles();
     for (const door of scene().exits) {
-      drawProp(g, 'door', door.x, door.y, 16, 16);
+      if(door.action==='crouch'){
+        g.fillStyle='#454B47';g.fillRect(door.x,door.y+6,door.w,Math.max(4,door.h-6));
+        g.fillStyle='#777D77';for(let x=2;x<door.w-1;x+=4)g.fillRect(door.x+x,door.y+7,1,Math.max(2,door.h-8));
+      }else drawProp(g, 'door', door.x, door.y, 16, 16);
       if (Math.hypot(px-door.x-door.w/2,py-door.y-door.h/2)<40) contour(g, door.x - 2, door.y - 2, 20, 20);
       if (door.to === 'studio-side') {
         g.strokeStyle = '#42A5FF';
@@ -217,9 +241,7 @@ export function mountWorld(opts) {
       const person = npcActors.get(npc.id);
       person.set(leaving?'walk':close?'talk':'idle');
       person.face(leaving?1:0,1);
-      if (leaving || !drawCast(g,npc.id,0,nx,npc.y)) {
-        person.draw(g,nx-8,npc.y-24,1);
-      }
+      person.draw(g,nx-12,npc.y-33,1.5);
       g.fillStyle = '#454B47';
       g.font = '10px monospace';
       g.fillText(npc.name, nx - npc.name.length * 2.6, npc.y - 50);
@@ -233,9 +255,9 @@ export function mountWorld(opts) {
     g.save();
     g.fillStyle = 'rgba(16,36,22,0.22)';
     g.beginPath(); g.ellipse(px,py-2,8,3,0,0,Math.PI*2); g.fill();
-    g.translate(Math.round(px),Math.round(py-24));
+    g.translate(Math.round(px),Math.round(py-33));
     g.scale(facing,1);
-    actor.draw(g,-8,0,1);
+    actor.draw(g,-12,0,1.5);
     g.restore();
     const cueNpc = nearest(visibleNpcs(), 64);
     const cueDoor = nearest(scene().exits.map((door) => ({ ...door, x: door.x + door.w / 2, y: door.y + door.h / 2 })), 40);
