@@ -1,5 +1,6 @@
 import { color, heart, neon } from './visual.js';
 import { contour, speechBubble } from '../../assets/speech.js';
+import { direction, isConfirm, isMap, isTool, typingTarget } from '../../assets/controls.js';
 import { clips } from './data.js';
 
 function overlaps(a, b) {
@@ -30,6 +31,8 @@ export function mountDistrict(scene, district, state, hooks) {
   scene.append(status);
 
   const player = { x: district.spawn.x, y: district.spawn.y };
+  let facing = 1;
+  let steps = 0;
   const music = district.id === 'T01' ? { x: 168, y: 128 } : null;
   let talked = state.items.includes(district.item);
   const controls = document.createElement('div');
@@ -89,17 +92,27 @@ export function mountDistrict(scene, district, state, hooks) {
     gfx.strokeRect(district.door.x, district.door.y, 18, 24);
     if (district.game) neon(gfx, district.door.x - 2, district.door.y - 2, 22, 28);
     else contour(gfx, district.door.x - 2, district.door.y - 2, 22, 28);
-    gfx.fillStyle = state.character === 'Zoufreya' ? pink : '#C6BA9E';
-    gfx.fillRect(player.x, player.y, 12, 16);
-    gfx.strokeStyle = dark;
-    gfx.strokeRect(player.x, player.y, 12, 16);
+    const bob = steps % 2;
+    gfx.fillStyle = 'rgba(48,57,52,0.35)';
+    gfx.fillRect(player.x + 1, player.y + 16, 12, 3);
+    gfx.fillStyle = state.character === 'Zoufreya' ? '#C6BA9E' : '#8a5a3a';
+    gfx.fillRect(player.x + 2, player.y + 6, 8, 8);
+    gfx.fillStyle = '#F4F1EA';
+    gfx.fillRect(player.x + 3, player.y, 7, 6);
+    gfx.fillStyle = state.character === 'Zoufreya' ? pink : '#303934';
+    gfx.fillRect(player.x + 3, player.y, 7, 3);
+    gfx.fillStyle = dark;
+    gfx.fillRect(player.x + (bob ? 2 : 6), player.y + 14, 3, 4);
+    gfx.fillRect(player.x + (bob ? 7 : 3), player.y + 14, 3, 4);
     if (state.character === 'Zoufri') {
       gfx.fillStyle = dark;
-      gfx.fillRect(player.x + 8, player.y + 6, 6, 4);
+      gfx.fillRect(player.x + (facing > 0 ? 8 : -2), player.y + 6, 6, 4);
     } else {
       gfx.fillStyle = dark;
       gfx.fillRect(player.x + 5, player.y - 4, 2, 5);
     }
+    gfx.strokeStyle = dark;
+    gfx.strokeRect(player.x + 2, player.y, 9, 14);
     if (talked) heart(gfx, district.npc.x + 14, district.npc.y - 2, 1);
     if (near(district.npc, 52)) speechBubble(gfx, district.npc.x - 8, district.npc.y - 28, '…');
     if (music) {
@@ -116,13 +129,23 @@ export function mountDistrict(scene, district, state, hooks) {
     }
     gfx.fillStyle = dark;
     gfx.fillText('ARCADE', district.door.x - 16, district.door.y - 4);
+    canvas.dataset.x = String(player.x);
+    canvas.dataset.y = String(player.y);
+  }
+
+  function hint() {
+    if (music && near(music, 42)) say('Space: open the radio.');
+    else if (near(district.npc, 36)) say('Space: talk to ' + district.ally + '.');
+    else if (near(district.door, 40)) say(district.game ? 'Space: open the arcade.' : 'Space: the cabinet is shut.');
   }
 
   function move(dx, dy) {
+    if (dx) facing = dx > 0 ? 1 : -1;
     if (canStand(player.x + dx, player.y)) player.x += dx;
     if (canStand(player.x, player.y + dy)) player.y += dy;
+    steps += 1;
     draw();
-    if (music && near(music, 42)) say('Music note. Interact to open the radio. Leaving the game is optional.');
+    hint();
   }
 
   function near(point, reach) {
@@ -194,49 +217,48 @@ export function mountDistrict(scene, district, state, hooks) {
   const tool = state.character === 'Zoufreya' ? 'Radio' : 'Camera';
   control(tool, useTool);
   function onKey(event) {
-    const tag = event.target && event.target.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON' || tag === 'A') return;
-    const step = {
-      ArrowLeft: [-12, 0],
-      ArrowRight: [12, 0],
-      ArrowUp: [0, -12],
-      ArrowDown: [0, 12],
-      a: [-12, 0],
-      A: [-12, 0],
-      d: [12, 0],
-      D: [12, 0],
-      w: [0, -12],
-      W: [0, -12],
-      s: [0, 12],
-      S: [0, 12]
-    }[event.key];
-    if (step) {
+    if (typingTarget(event)) return;
+    const line = scene.querySelector('.lcd-dialogue button');
+    if (line && isConfirm(event.key)) {
+      if (event.repeat) return;
       event.preventDefault();
-      move(step[0], step[1]);
+      line.click();
       return;
     }
-    if (event.key === 'Enter' || event.key === ' ' || event.key === 'e' || event.key === 'E') {
-      const line = scene.querySelector('.lcd-dialogue button');
-      if (line) {
-        event.preventDefault();
-        line.click();
-        return;
-      }
-      if (event.key === ' ') return;
+    const step = direction(event.key);
+    if (step) {
       event.preventDefault();
+      move(step[0] * 12, step[1] * 12);
+      return;
+    }
+    if (event.repeat) return;
+    if (isConfirm(event.key)) {
+      event.preventDefault();
+      if (event.target && event.target.tagName === 'BUTTON' && event.target.blur) event.target.blur();
       interact();
+      return;
+    }
+    if (isTool(event.key)) {
+      event.preventDefault();
+      useTool();
+      return;
+    }
+    if (isMap(event.key) || event.key === 'Escape') {
+      event.preventDefault();
+      if (hooks.showMap) hooks.showMap();
     }
   }
 
-  window.addEventListener('keydown', onKey);
+  window.addEventListener('keydown', onKey, true);
   draw();
+  hint();
   canvas.focus();
 
-  if (district.clip && clips[district.clip]) {
+  if (district.clip && clips[district.clip] && (!hooks.allowSound || hooks.allowSound())) {
     hooks.audio.playClip(clips[district.clip].src).then((ok) => {
       if (!ok) say('The coastal recording did not load. The street is quiet.');
     });
   }
 
-  return () => window.removeEventListener('keydown', onKey);
+  return () => window.removeEventListener('keydown', onKey, true);
 }

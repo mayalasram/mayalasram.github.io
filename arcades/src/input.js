@@ -1,7 +1,4 @@
-const MAP = {
-  ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd',
-  a: 'l', A: 'l', d: 'r', D: 'r', w: 'u', W: 'u', s: 'd', S: 'd'
-};
+import { direction, isConfirm, isTool, typingTarget } from '../../assets/controls.js';
 
 export function createInput() {
   const held = new Set();
@@ -9,34 +6,44 @@ export function createInput() {
   let interact = false;
   let tool = false;
   let jump = false;
+  let mode = 'ui';
 
-  function typing(event) {
-    const tag = event.target && event.target.tagName;
-    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON' || tag === 'A';
+  function release() {
+    held.clear();
   }
 
   function down(event) {
-    const talk = document.querySelector('#talk');
-    if (talk && !talk.hidden && (event.key === 'Enter' || event.key === ' ')) return;
-    if (typing(event)) return;
-    const dir = MAP[event.key];
-    if (dir) {
+    if (typingTarget(event)) return;
+    if (event.repeat && (isConfirm(event.key) || isTool(event.key))) return;
+    const step = direction(event.key);
+    if (step) {
       event.preventDefault();
+      const dir = step[0] < 0 ? 'l' : step[0] > 0 ? 'r' : step[1] < 0 ? 'u' : 'd';
       held.add(dir);
       last = dir === 'l' || dir === 'r' ? 'h' : 'v';
-    } else if (event.key === 'e' || event.key === 'E' || event.key === 'Enter') {
+      return;
+    }
+    if (mode === 'ui') return;
+    if (isConfirm(event.key)) {
       event.preventDefault();
-      interact = true;
-    } else if (event.key === ' ') {
+      if (event.target && event.target.blur && event.target.tagName === 'BUTTON') {
+        event.target.blur();
+      }
+      if (mode === 'platform') jump = true;
+      else interact = true;
+      return;
+    }
+    if (isTool(event.key)) {
       event.preventDefault();
       tool = true;
-      jump = true;
     }
   }
 
   function up(event) {
-    const dir = MAP[event.key];
-    if (dir) held.delete(dir);
+    const step = direction(event.key);
+    if (!step) return;
+    const dir = step[0] < 0 ? 'l' : step[0] > 0 ? 'r' : step[1] < 0 ? 'u' : 'd';
+    held.delete(dir);
   }
 
   function intent() {
@@ -56,23 +63,27 @@ export function createInput() {
     return false;
   }
 
-  function blur() { held.clear(); }
-  window.addEventListener('keydown', down);
+  window.addEventListener('keydown', down, true);
   window.addEventListener('keyup', up);
-  window.addEventListener('blur', blur);
-  document.addEventListener('visibilitychange', blur);
+  window.addEventListener('blur', release);
+  document.addEventListener('visibilitychange', release);
 
   return {
     intent,
     take,
     hold(dir, on) { if (on) held.add(dir); else held.delete(dir); },
-    press(name) { if (name === 'interact') interact = true; if (name === 'jump') jump = true; if (name === 'tool') tool = true; },
+    press(name) {
+      if (name === 'interact') interact = true;
+      if (name === 'jump') jump = true;
+      if (name === 'tool') tool = true;
+    },
+    setMode(next) { mode = next; },
     destroy() {
-      window.removeEventListener('keydown', down);
+      window.removeEventListener('keydown', down, true);
       window.removeEventListener('keyup', up);
-      window.removeEventListener('blur', blur);
-      document.removeEventListener('visibilitychange', blur);
-      held.clear();
+      window.removeEventListener('blur', release);
+      document.removeEventListener('visibilitychange', release);
+      release();
     }
   };
 }

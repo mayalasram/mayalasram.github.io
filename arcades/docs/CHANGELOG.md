@@ -1,5 +1,11 @@
 # Changelog
 
+## Gameplay polish — 10 December 2026
+
+- Space performs the nearby action in the street and jumps in Concrete Escape.
+- ZQSD sits beside WASD. K confirms. L uses the tool. M opens the map.
+- Concrete bevel buttons. Sound is chosen before the welcome recording.
+
 ## Visual pass on the development branch — 10 December 2026
 
 - Compact HUD with pixel hearts. Movement pad stays hidden until a game starts.

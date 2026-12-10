@@ -118,7 +118,7 @@ export function drive(root, finish) {
   button('→', () => move(1));
 
   function onKey(event) {
-    const steer = event.key === 'ArrowLeft' || event.key === 'a' || event.key === 'A'
+    const steer = event.key === 'ArrowLeft' || event.key === 'a' || event.key === 'A' || event.key === 'q' || event.key === 'Q'
       ? -1
       : (event.key === 'ArrowRight' || event.key === 'd' || event.key === 'D' ? 1 : 0);
     if (!steer) return;

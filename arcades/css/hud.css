@@ -1,2 +1,1 @@
-#slots button { background: var(--deep); color: var(--acid); }
-#menu-bar button { background: var(--phosphor); }
+#slots button, #menu-bar button, #pad button { color: #102416; }

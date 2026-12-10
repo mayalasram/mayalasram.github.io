@@ -13,6 +13,7 @@ Serve this folder over HTTP (`python3 -m http.server`), not as a `file://` page.
 - La Marsa, Sidi Bou Said, Carthage, Le Kram, and La Goulette can be walked. Their arcade doors are not open.
 - Story progress stays in `localStorage` under `girvinia.tunis.v1`.
 - Interface color comes from `../assets/girvinia-tokens.css`. The coast and the island stay their own colors.
+- Space, Enter, and K act on whatever is nearby. L uses the camera or the radio. Arrows, WASD, and ZQSD walk. Sound starts only after Start with sound.
 - Standalone demos live in `demo/` and do not read or write that save.
 
 Echoes are not implemented. Love Belgrade is not in this folder.

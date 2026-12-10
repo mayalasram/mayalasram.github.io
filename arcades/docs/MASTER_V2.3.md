@@ -2,6 +2,10 @@
 
 Status of the playable slice on the development branch. This file is not a claim that the twenty-game catalogue is finished, and it is not approval to merge.
 
+## Controls, 10 December 2026
+
+Space, Enter, and K are the contextual action in the street: talk, open, or take. In Concrete Escape, Space jumps. L uses the radio or the camera. M opens the map. Escape pauses. Arrows, WASD, and ZQSD move. Buttons are concrete bevels with a fluorescent focus ring. The welcome screen asks before the intro sound. Not a merge approval.
+
 ## Neon Concrete
 
 10 December 2026. Buttons, dialogue, and contours use `assets/girvinia-tokens.css`. Trg stays a concrete street. Pink marks a main lead. Blue marks a side lead. GSB-01 is a welcome label, not a code the player must enter. Not approved for a further merge until the creator looks at the screenshots.

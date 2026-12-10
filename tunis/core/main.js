@@ -17,6 +17,7 @@ const engines = { eq, drive };
 const state = loadState();
 let cleanup = () => {};
 let armedReset = false;
+let allowSound = false;
 
 const audio = createAudio(() => state.audio);
 
@@ -71,7 +72,9 @@ function showDistrict(district) {
     save,
     audio,
     launch: (place) => launch(place),
-    openRadio: () => radio.toggle()
+    openRadio: () => radio.toggle(),
+    showMap,
+    allowSound: () => allowSound
   });
 }
 
@@ -203,12 +206,17 @@ function showWelcome() {
   row.className = 'controls';
   const clip = createWelcomeSound();
   let muted = false;
-  row.append(make('Start', async () => {
+  row.append(make('Start with sound', async () => {
+    allowSound = true;
     audio.unlock();
     await clip.play({ muted });
     sub.textContent = 'Love Tunis';
     setTimeout(showSelect, muted ? 200 : 4200);
-  }), make('Skip', () => { clip.stop(); showSelect(); }), make('Replay', () => { clip.play({ muted }); }), make('Mute intro', () => { muted = !muted; clip.stop(); }));
+  }), make('Start silent', () => {
+    allowSound = false;
+    clip.stop();
+    showSelect();
+  }), make('Skip', () => { allowSound = false; clip.stop(); showSelect(); }), make('Replay', () => { if (allowSound) clip.play({ muted }); }), make('Mute intro', () => { muted = !muted; clip.stop(); }));
   box.append(heart, heading, gsb, sub, row);
   scene.append(box);
 }

@@ -266,6 +266,7 @@ export function mountDjerba(scene, state, hooks) {
     remember(state, order.fact);
     hooks.save();
     dialogue(scene, 'Nour', [
+      'Ennawar ybi3 fennawar?',
       'Ćao. I am Nour. I work this counter in the story.',
       'The real shop is Hands and Plants. I am not a picture of the person who runs it.',
       order.words + ' I wrote it in your journal.'
@@ -417,21 +418,25 @@ export function mountDjerba(scene, state, hooks) {
     const onKey = (event) => {
       if (event.key === 'ArrowRight' || event.key === 'd') keys.add('r');
       if (event.key === 'ArrowLeft' || event.key === 'a') keys.add('l');
-      if (event.key === 'ArrowUp' || event.key === 'w') keys.add('u');
-      if (event.key === 'ArrowDown' || event.key === 's') keys.add('d');
+      if (event.key === 'ArrowUp' || event.key === 'w' || event.key === 'z' || event.key === 'Z') keys.add('u');
+      if (event.key === 'ArrowDown' || event.key === 's' || event.key === 'S') keys.add('d');
+      if (event.key === 'q' || event.key === 'Q') keys.add('l');
     };
     const up = (event) => {
-      if (event.key === 'ArrowRight' || event.key === 'd') keys.delete('r');
-      if (event.key === 'ArrowLeft' || event.key === 'a') keys.delete('l');
-      if (event.key === 'ArrowUp' || event.key === 'w') keys.delete('u');
-      if (event.key === 'ArrowDown' || event.key === 's') keys.delete('d');
+      if (event.key === 'ArrowRight' || event.key === 'd' || event.key === 'D') keys.delete('r');
+      if (event.key === 'ArrowLeft' || event.key === 'a' || event.key === 'A' || event.key === 'q' || event.key === 'Q') keys.delete('l');
+      if (event.key === 'ArrowUp' || event.key === 'w' || event.key === 'W' || event.key === 'z' || event.key === 'Z') keys.delete('u');
+      if (event.key === 'ArrowDown' || event.key === 's' || event.key === 'S') keys.delete('d');
     };
+    const dropKeys = () => keys.clear();
     window.addEventListener('keydown', onKey);
     window.addEventListener('keyup', up);
+    window.addEventListener('blur', dropKeys);
     cleanups.push(() => {
       cancelAnimationFrame(raf);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', dropKeys);
     });
     row.append(
       button('Left', () => { keys.add('l'); setTimeout(() => keys.delete('l'), 180); }),

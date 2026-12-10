@@ -59,9 +59,14 @@ export function mountWorld(opts) {
     if (opts.input.take('interact')) {
       const npc = nearest(scene().npcs.filter((person) => !opts.state.flags[`${person.id}Left`]), 36);
       const exit = nearest(scene().exits.map((door) => ({ ...door, x: door.x + door.w / 2, y: door.y + door.h / 2 })), 34);
+      const pickup = nearest(scene().pickups.filter((item) => !opts.state.collected.includes(item.id)), 36);
       if (npc) opts.onTalk(npc);
       else if (exit) opts.onExit(exit);
-      else opts.onStatus('Walk closer to a person or a door.');
+      else if (pickup) {
+        const itemId = pickup.item || pickup.id;
+        const result = collectPickup(opts.state, pickup.id, itemId, opts.content.balance);
+        if (result) opts.onPickup(result, itemId);
+      } else opts.onStatus('Walk closer to a person, a door, or an object.');
     }
     if (opts.input.take('tool')) opts.onTool();
     opts.input.take('jump');
@@ -173,6 +178,19 @@ export function mountWorld(opts) {
     if (!drawCast(g, hero, frame, px, py)) {
       g.fillStyle = hero === 'nika' ? '#7EBB89' : '#778D9E';
       g.fillRect(px - 6, py - 22, 12, 22);
+    }
+    const cueNpc = nearest(visibleNpcs(), 64);
+    const cueDoor = nearest(scene().exits.map((door) => ({ ...door, x: door.x + door.w / 2, y: door.y + door.h / 2 })), 40);
+    const cueItem = nearest(scene().pickups.filter((item) => !opts.state.collected.includes(item.id)), 40);
+    const cue = cueNpc ? 'Space: talk' : cueDoor ? 'Space: open' : cueItem ? 'Space: take' : '';
+    canvas.dataset.x = String(Math.round(px));
+    canvas.dataset.cue = cue;
+    if (cue && opts.active()) {
+      g.fillStyle = '#080E09';
+      g.fillRect(8, 6, cue.length * 7 + 10, 16);
+      g.fillStyle = '#39FF14';
+      g.font = '11px monospace';
+      g.fillText(cue, 12, 18);
     }
     if (!opts.state.settings.reduced) {
       g.fillStyle = 'rgba(69,75,71,0.18)';

@@ -78,8 +78,10 @@ function clearPanel() {
 }
 
 let talkKey = null;
+let allowSound = false;
 
 function resume(message) {
+  if (input) input.setMode('world');
   if (talkKey) window.removeEventListener('keydown', talkKey);
   talkKey = null;
   const cancel = cancelMode;
@@ -227,6 +229,7 @@ function onTalk(npc) {
 
 function openDialogue(speaker, lines, actions) {
   mode = 'talk';
+  if (input) input.setMode('ui');
   const box = byId('talk');
   box.hidden = false;
   box.replaceChildren();
@@ -319,6 +322,7 @@ function showEcho() {
 }
 
 function startShopping() {
+  if (input) input.setMode('ui');
   if (!state.flags.bakaLeft) {
     say('Baka Zora has the list. Talk to her before the kiosk.');
     return;
@@ -347,6 +351,7 @@ function startShopping() {
 
 function startFrequency() {
   mode = 'freq';
+  if (input) input.setMode('ui');
   cancelMode = openFrequency({
     state,
     panel: byId('panel'),
@@ -367,6 +372,7 @@ function startFrequency() {
 
 function startEscape() {
   mode = 'escape';
+  input.setMode('platform');
   cancelMode = openEscape({
     state,
     canvas: byId('screen'),
@@ -395,11 +401,14 @@ function bed() {
 
 function enterWorld() {
   mode = 'world';
+  input.setMode('world');
   clearPanel();
   world?.stop();
   audio.unlock();
-  audio.motif();
-  bed();
+  if (allowSound) {
+    audio.motif();
+    bed();
+  }
   world = mountWorld({
     canvas: byId('screen'),
     content,
@@ -590,6 +599,7 @@ function openPause() {
 
 function showMenu(message) {
   mode = 'menu';
+  if (input) input.setMode('ui');
   delete document.body.dataset.live;
   const welcome = byId('welcome');
   if (welcome) welcome.hidden = true;
@@ -687,9 +697,24 @@ function bind() {
   byId('btn-map').addEventListener('click', () => { if (mode === 'world') openMap(); });
   byId('btn-pause').addEventListener('click', () => { if (mode === 'world') openPause(); });
   window.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
-    if (mode === 'world') openPause();
-    else if (mode !== 'menu') resume();
+    if (event.key === 'Escape') {
+      if (mode === 'world') openPause();
+      else if (mode !== 'menu') resume();
+      return;
+    }
+    if ((event.key === 'm' || event.key === 'M') && mode === 'world') {
+      event.preventDefault();
+      openMap();
+      return;
+    }
+    if ((event.key === ' ' || event.key === 'Enter' || event.key === 'k' || event.key === 'K') && (mode === 'shop' || mode === 'freq')) {
+      if (event.target && event.target.tagName === 'BUTTON') return;
+      const primary = [...byId('panel').querySelectorAll('button')].find((node) => !/leave|back/i.test(node.textContent));
+      if (primary) {
+        event.preventDefault();
+        primary.click();
+      }
+    }
   });
   const unlock = () => audio.unlock();
   window.addEventListener('pointerdown', unlock, { once: true });
@@ -707,11 +732,17 @@ async function boot() {
   const welcome = byId('welcome');
   welcome.hidden = false;
   byId('welcome-start').addEventListener('click', async () => {
+    allowSound = true;
     audio.unlock();
     if (!introMuted) {
       try { clip.currentTime = 0; await clip.play(); } catch { /* the click still counts */ }
     }
     setTimeout(showMenu, introMuted ? 200 : 4200);
+  });
+  byId('welcome-silent').addEventListener('click', () => {
+    allowSound = false;
+    clip.pause();
+    showMenu();
   });
   byId('welcome-skip').addEventListener('click', () => { clip.pause(); showMenu(); });
   byId('welcome-replay').addEventListener('click', () => {

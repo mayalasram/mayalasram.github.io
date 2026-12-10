@@ -2,6 +2,10 @@
 
 Creator: Maja Lasram. Developer alias: Girvinia_Floow. Love Belgrade is a separate project and is not edited here.
 
+## Controls, 10 December 2026
+
+Space, Enter, and K talk, take, or open what is nearby. L uses the camera or the radio. M and Escape return to the map. Movement is arrows, WASD, and ZQSD. A focused menu button no longer swallows Space. The welcome screen asks for sound before the intro plays. Nour’s first line is “Ennawar ybi3 fennawar?”
+
 ## Neon Concrete, 10 December 2026
 
 Interface colors come from `assets/girvinia-tokens.css`. Districts keep their own sand, sea, and walls. GSB-01 on the welcome screen is a phosphor label, not a personal code and not a sound. See `assets/VISUAL_REFERENCE.md`. This pass is not a merge approval.
