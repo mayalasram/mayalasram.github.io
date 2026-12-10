@@ -541,7 +541,7 @@ export function stepSession(session, wish, dt) {
         session.events.push('hint');
       }
     }
-    if (session.events.includes(zone.on)) session.tutorials[zone.id] = true;
+    if (session.events.includes(zone.on) || (zone.on === 'crouch' && wish.crouch && body.grounded)) session.tutorials[zone.id] = true;
   }
   return session.events;
 }
@@ -763,6 +763,11 @@ export function drawSession(g, session, width, height) {
     const x=pickup.x-camX,y=pickup.y-camY,w=pickup.w,h=pickup.h;
     g.beginPath();g.moveTo(x+w/2,y);g.lineTo(x+w,y+h/2);g.lineTo(x+w/2,y+h);g.lineTo(x,y+h/2);g.closePath();g.fill();
     g.fillStyle='#F4F1EA';g.fillRect(x+w/2-1,y+2,2,2);
+  }
+  for(const trap of room.trapdoors || []){
+    const x=trap.x-camX,y=trap.y-camY;
+    g.fillStyle='#454B47';g.fillRect(x,y,trap.w,Math.min(4,trap.h));
+    g.fillStyle='#A4AAA2';for(let i=2;i<trap.w;i+=5)g.fillRect(x+i,y,1,Math.min(4,trap.h));
   }
   for (const door of room.exits) {
     g.strokeStyle = door.to ? '#42A5FF' : '#FF69B4';
