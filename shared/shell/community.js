@@ -1,3 +1,4 @@
+import { modalSoundToggle } from './sound-toggle.js';
 import { validateProposal } from '../community/validate.js';
 import receiver from '../community/receiver.json' with { type: 'json' };
 
@@ -118,6 +119,8 @@ export function openCommunity() {
   });
 
   dialog.append(form);
+  const sound = modalSoundToggle();
+  if (sound) dialog.prepend(sound);
   document.body.append(dialog);
   dialog.addEventListener('keydown', (event) => event.stopPropagation());
   dialog.addEventListener('close', () => dialog.remove(), { once: true });

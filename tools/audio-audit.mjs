@@ -261,6 +261,45 @@ try {
   record('belgrade tablet toggle', (await belgradeOff.evaluate(() => window.__girviniaAudio().allowSound)) === true, '');
   await belgradeOff.screenshot({ path: join(outDir, 'belgrade-tablet.png') });
   await belgradeOff.close();
+  for (const game of [
+    { path: 'tunis', sound: '#sound-toggle', board: '#scene', menu: '#nav', patrol: 'Coastal Patrol' },
+    { path: 'arcades', sound: '#btn-sound', board: '#panel', menu: '#menu-bar', patrol: 'Sava Patrol' }
+  ]) {
+    const mobile = await browser.newPage({ isMobile: true, hasTouch: true, viewport: { width: 360, height: 740 } });
+    let finishSignature;
+    const slowSignature = new Promise((resolve) => { finishSignature = resolve; });
+    await mobile.route('**/parallel-hearts-v04.wav', async (route) => {
+      await slowSignature;
+      await route.abort();
+    });
+    try {
+      await mobile.goto(base + '/' + game.path + '/index.html');
+      await mobile.getByRole('button', { name: 'SOUND ON', exact: true }).tap();
+      await mobile.locator('.gsb-play').tap({ timeout: 6500 });
+      await mobile.locator('.gsb-choice').waitFor({ state: 'hidden' });
+      await mobile.locator('.cast-card').first().tap();
+      await mobile.locator('#cast-start').tap();
+      const sound = mobile.locator(game.sound);
+      await sound.waitFor();
+      const order = await mobile.evaluate(({ board, menu }) => {
+        const stage = document.querySelector(board).getBoundingClientRect();
+        const tools = document.querySelector(menu).getBoundingClientRect();
+        return stage.height > 0 && stage.bottom <= tools.top;
+      }, game);
+      record(game.path + ' sound-on mobile boot never waits for the startup recording and keeps the menu below the game', order, '');
+      await mobile.getByRole('button', { name: game.patrol, exact: true }).tap();
+      const dialogSound = mobile.locator('dialog .game-sound-modal');
+      await dialogSound.tap();
+      await mobile.waitForFunction(() => !window.__girviniaAudio().allowSound);
+      await dialogSound.tap();
+      await mobile.waitForFunction(() => window.__girviniaAudio().allowSound);
+      record(game.path + ' can switch sound off and on inside a live challenge', true, '');
+    } finally {
+      finishSignature();
+      await mobile.unrouteAll({ behavior: 'wait' });
+      await mobile.close();
+    }
+  }
 } finally {
   await browser.close();
   server.close();

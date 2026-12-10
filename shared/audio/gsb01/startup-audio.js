@@ -1,3 +1,4 @@
+import { resumeInGesture } from '../resume.js';
 // Startup playback only. This module does not import either game.
 import { GSB } from './config.js';
 
@@ -37,19 +38,21 @@ export function createStartup(file = GSB.file) {
     if (!loading || loadedUrl !== url) {
       loadedUrl = url;
       buffer = null;
+      const context = ctx;
+      if (!context) throw Error('Audio is unavailable.');
       loading = (async () => {
         const response = await fetch(url);
         if (!response.ok) throw new Error('The signature did not load.');
         const bytes = await response.arrayBuffer();
-        if (!ctx) ctx = new AudioContext();
-        const decoded = await ctx.decodeAudioData(bytes.slice(0));
+        if (ctx !== context) throw Error('Startup was left.');
+        const decoded = await context.decodeAudioData(bytes.slice(0));
+        if (ctx !== context) throw Error('Startup was left.');
         if (decoded.numberOfChannels < 2) throw new Error('The signature is not stereo.');
         if (decoded.duration < 23.5 || decoded.duration > 24.5) throw new Error('The signature length is wrong.');
         buffer = decoded;
         return buffer;
       })().catch((error) => {
-        loading = null;
-        buffer = null;
+        if (ctx === context) { loading = null; buffer = null; }
         throw error;
       });
     }
@@ -58,16 +61,19 @@ export function createStartup(file = GSB.file) {
 
   return {
     arm() {
-      if (!ctx) ctx = new AudioContext();
-      return ctx.resume();
+      const AudioContextType = window.AudioContext || window.webkitAudioContext;
+      if (!ctx && AudioContextType) {
+        try { ctx = new AudioContextType(); } catch { return Promise.resolve(false); }
+      }
+      return resumeInGesture(ctx);
     },
     async load() {
       return load();
     },
     async start() {
+      const context = ctx;
       const decoded = await load();
-      if (!ctx) ctx = new AudioContext();
-      await ctx.resume();
+      if (ctx !== context || !context || context.state !== 'running') return;
       halt();
       gain = ctx.createGain();
       gain.gain.value = 0.9;

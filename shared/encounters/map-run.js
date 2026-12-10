@@ -266,7 +266,7 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
       event.preventDefault();
       keys.set(event.code, step);
       move(step);
-    } else if (patrol && event.code === 'Space' && event.target !== retry && event.target !== view.leave) {
+    } else if (patrol && event.code === 'Space' && event.target !== retry && event.target !== view.leave && !event.target.closest('.game-sound')) {
       event.preventDefault();
       if (!event.repeat) throwDecoy();
     }

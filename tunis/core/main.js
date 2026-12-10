@@ -1,3 +1,4 @@
+import { updateSoundToggles } from '../../shared/shell/sound-toggle.js';
 import { createVoicePlayer, tunisTakes } from '../../shared/audio/voices.js';
 import { finishQuest } from '../../shared/encounters/model.js';
 import { openMapRun } from '../../shared/encounters/map-run.js';
@@ -66,8 +67,7 @@ function publishSound(options = {}) {
     audio.stopAmbience(0.2);
     if (radio && radio.setAudible) radio.setAudible(false);
   }
-  soundButton.textContent = allowSound ? 'Sound: on' : 'Sound: off';
-  soundButton.setAttribute('aria-pressed', String(allowSound));
+  updateSoundToggles(allowSound);
 }
 
 function save() {
@@ -382,10 +382,14 @@ function bindMix() {
   }
 }
 
-const soundButton = el('button', 'Sound: off', nav);
+const soundButton = el('button', '', document.body);
+soundButton.className = 'game-sound game-sound-fixed';
+soundButton.dataset.gameSoundToggle = '';
+soundButton.hidden = true;
+el('span', 'Sound: off', soundButton);
 soundButton.type = 'button';
 soundButton.id = 'sound-toggle';
-soundButton.addEventListener('click', () => {
+function toggleSound() {
   if (document.querySelector('.gsb-boot') && !document.querySelector('.gsb-boot').hidden) return;
   allowSound = !allowSound;
   if (allowSound && ['music', 'ambience', 'sfx'].every((bus) => state.audio.mute[bus] || !state.audio.volume[bus])) {
@@ -393,7 +397,9 @@ soundButton.addEventListener('click', () => {
     save();
   }
   publishSound({ blip: true });
-});
+}
+soundButton.addEventListener('click', toggleSound);
+soundButton.addEventListener('game-sound-toggle', toggleSound);
 
 const mapButton = el('button', 'MAP [M]', nav);
 mapButton.id = 'world-map-button';
@@ -499,6 +505,7 @@ function showWelcome() {
       startupQuiet = startupDone || Promise.resolve();
       if (audioContext) audio.adopt(audioContext);
       host.remove();
+      soundButton.hidden = false;
       publishSound();
       showSelect();
     }

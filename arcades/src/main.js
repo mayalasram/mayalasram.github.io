@@ -1,3 +1,4 @@
+import { updateSoundToggles } from '../../shared/shell/sound-toggle.js';
 import { belgradeCast, belgradeTakes, createVoicePlayer } from '../../shared/audio/voices.js';
 import { openMapRun } from '../../shared/encounters/map-run.js';
 import { mapViewControls, mountOverview } from '../../shared/map/overview.js';
@@ -609,8 +610,7 @@ function bed() {
 function paintSoundButton() {
   const button = byId('btn-sound');
   if (!button) return;
-  button.textContent = allowSound ? 'Sound: on' : 'Sound: off';
-  button.setAttribute('aria-pressed', String(allowSound));
+  updateSoundToggles(allowSound);
 }
 
 function publishSound(options = {}) {
@@ -623,7 +623,7 @@ function publishSound(options = {}) {
   if (live) {
     startupQuiet.then(() => {
       if (!allowSound || holdQuiet || (state && state.settings.mute)) return;
-      if (mode === 'world') bed();
+      if (['world', 'talk', 'panel', 'tower'].includes(mode)) bed();
       if (mode === 'map') audio.startMusic('map');
       if (options.blip) audio.blip();
     });
@@ -1339,10 +1339,12 @@ function bind() {
   byId('btn-passport').addEventListener('click', () => { if (mode === 'world') openPassport(); });
   byId('btn-stats').addEventListener('click', () => { if (mode === 'world') openStats(); });
   byId('btn-settings').addEventListener('click', () => { if (mode === 'world') openSettings(); });
-  byId('btn-sound').addEventListener('click', () => {
+  function toggleSound() {
     if (document.querySelector('.gsb-boot') && !document.querySelector('.gsb-boot').hidden) return;
     setAudible(!allowSound, { blip: true });
-  });
+  }
+  byId('btn-sound').addEventListener('click', toggleSound);
+  byId('btn-sound').addEventListener('game-sound-toggle', toggleSound);
   byId('btn-map').addEventListener('click', requestMap);
   const actMap = byId('act-map');
   if (actMap) actMap.addEventListener('click', requestMap);
@@ -1400,6 +1402,7 @@ async function boot() {
       state.settings.mute = !allowSound;
       if (!audioContext && allowSound) audio.prime();
       audio.apply();
+      byId('btn-sound').hidden = false;
       paintSoundButton();
       document.body.dataset.sound = allowSound ? 'on' : 'off';
       showMenu();

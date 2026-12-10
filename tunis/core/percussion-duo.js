@@ -133,9 +133,21 @@ export function playGouletteDuo({ audio, audible, enableSound, onClose }) {
   unmute.hidden = audible || !enableSound;
 
 
+  function onSound(event) {
+    audible = event.detail.on;
+    if (!audible) {
+      sound?.stop();
+      sound = null;
+    } else if (previous < STEPS - 1 && !sound) {
+      sound = percussionSound(audio);
+    }
+  }
+  window.addEventListener('girvinia-sound', onSound);
+
   function finish() {
     if (closed) return;
     closed = true;
+    window.removeEventListener('girvinia-sound', onSound);
     cancelAnimationFrame(frame);
     sound?.stop();
     view.dialog.remove();
