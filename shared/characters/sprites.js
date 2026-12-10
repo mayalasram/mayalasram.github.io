@@ -9,7 +9,7 @@ function npcLook(id) {
   let hash = 0;
   for (const c of id) hash = (Math.imul(hash,31)+c.charCodeAt(0))>>>0;
   const coats = ['#A88964','#687F92','#92788A','#75866B','#B0A18B','#8A6255'];
-  return {hair:['#332720','#554237','#77736B'][hash%3],coat:coats[hash%coats.length],trim:'#D0D2CC',pants:'#454B47',tool:null};
+  return {hair:['#332720','#554237','#77736B'][hash%3],coat:coats[hash%coats.length],trim:'#D0D2CC',pants:'#454B47',tool:null,skin:['#C58D65','#D5A27E','#E4BA99','#996B4E'][hash%4],style:hash%4};
 }
 
 export const POSES = [
@@ -29,12 +29,12 @@ function paint(g, id, pose, frame, x, y, scale, direction = 'front') {
     g.fillStyle = color;
     g.fillRect(Math.round(x + col * s), Math.round(y + row * s), Math.max(1, w * s), Math.max(1, h * s));
   };
-  let lift = moving ? -bob : 0;
+  let lift = moving ? -bob : (pose === 'idle' || pose === 'talk') && frame === 2 ? -1 : 0;
   if (pose === 'jump' || pose === 'fall') lift = -2;
   if (pose === 'land') lift = 1;
   if (pose === 'sit') lift = 4;
   const y0 = (row) => row + lift;
-  const long = id === 'Zoufreya';
+  const long = id === 'Zoufreya' || look.style === 1;
   const tallHair = id === 'vuk' || id === 'Zoufri';
   px(4, y0(0), look.hair, tallHair ? 7 : 8, 2);
   if (long) {
@@ -43,13 +43,15 @@ function paint(g, id, pose, frame, x, y, scale, direction = 'front') {
   } else {
     px(4, y0(1), look.hair, 8, 1);
   }
-  const skin = id === 'Zoufri' ? '#C58D65' : id === 'Zoufreya' ? '#D5A27E' : '#E4BA99';
+  const skin = look.skin || (id === 'Zoufri' ? '#C58D65' : id === 'Zoufreya' ? '#D5A27E' : '#E4BA99');
   px(5, y0(2), skin, 6, 4);
   px(5, y0(5), '#A97759', 6, 1);
   if (id === 'nika') { px(3,y0(1),look.hair,2,5); px(10,y0(0),look.hair,3,4); px(4,y0(5),'#D0D2CC',1,1); }
   if (id === 'vuk') { px(5,y0(0),look.hair,7,1); px(5,y0(5),'#58463B',6,1); }
   if (id === 'Zoufreya') { px(3,y0(7),look.hair,2,3); px(11,y0(7),look.hair,2,3); px(11,y0(4),look.trim,1,1); }
   if (id === 'Zoufri') { px(3,y0(1),look.hair,10,2); px(5,y0(0),look.hair,6,1); }
+  if (look.style === 2) {px(3,y0(0),'#454B47',10,2);px(2,y0(2),'#454B47',12,1);}
+  if (look.style === 3 && direction !== 'back') {px(5,y0(3),'#454B47',6,1);px(7,y0(4),skin,2,1);}
   if (direction === 'back') {
     px(5,y0(2),look.hair,6,4);
   } else if (direction === 'side') {
