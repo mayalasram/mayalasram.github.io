@@ -165,7 +165,7 @@ export function mountWorld(opts) {
     drawTiles();
     for (const door of scene().exits) {
       drawProp(g, 'door', door.x, door.y, 16, 16);
-      contour(g, door.x - 2, door.y - 2, 20, 20);
+      if (Math.hypot(px-door.x-door.w/2,py-door.y-door.h/2)<40) contour(g, door.x - 2, door.y - 2, 20, 20);
       if (door.to === 'studio-side') {
         g.strokeStyle = '#42A5FF';
         g.strokeRect(door.x - 4, door.y - 4, 24, 24);
@@ -179,7 +179,7 @@ export function mountWorld(opts) {
       if (opts.state.collected.includes(pickup.id)) continue;
       const itemId = pickup.item || pickup.id;
       const drawn = drawItem(g, itemId, pickup.x, pickup.y);
-      contour(g, pickup.x - 10, pickup.y - 18, 20, 20);
+      if (Math.hypot(px-pickup.x,py-pickup.y)<40) contour(g, pickup.x - 10, pickup.y - 18, 20, 20);
       if (!drawn) {
         g.fillStyle = '#C6BA9E';
         g.fillRect(pickup.x - 4, pickup.y - 4, 8, 8);
@@ -243,6 +243,7 @@ export function mountWorld(opts) {
     last = now;
     if (opts.visible()) {
       if (opts.active()) { step(dt); for (const person of npcActors.values()) person.step(dt); }
+      else { vx = vy = 0; }
       draw();
       canvas.dataset.x = String(Math.round(px));
       canvas.dataset.y = String(Math.round(py));
