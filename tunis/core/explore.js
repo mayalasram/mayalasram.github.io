@@ -26,6 +26,7 @@ export function mountDistrict(scene, district, state, hooks) {
   canvas.setAttribute('aria-label', district.name + '. Arrows or W A S D to walk. Enter to talk, take, or use a door.');
   scene.append(canvas);
   const gfx = canvas.getContext('2d');
+  gfx.imageSmoothingEnabled = false;
 
   const status = document.createElement('p');
   status.setAttribute('aria-live', 'polite');
@@ -110,6 +111,8 @@ export function mountDistrict(scene, district, state, hooks) {
       gfx.strokeStyle = dark;
       gfx.strokeRect(district.kiosk.x, district.kiosk.y, district.kiosk.w, district.kiosk.h);
     }
+    gfx.fillStyle = 'rgba(16,36,22,0.18)';
+    gfx.beginPath(); gfx.ellipse(district.npc.x+6,district.npc.y+15,7,2,0,0,Math.PI*2); gfx.fill();
     npcActor.draw(gfx, district.npc.x - 2, district.npc.y - 6, 1);
     gfx.fillStyle = dark;
     gfx.font = '10px monospace';
