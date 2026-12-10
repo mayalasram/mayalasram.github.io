@@ -123,7 +123,15 @@ export function mountWorld(opts) {
         const x = col * 16;
         const y = row * 16;
         if (cell === '#') {
-          if (!drawProp(g, row < 3 ? 'window' : 'wall', x, y)) {
+          if (row < 3) {
+            const club = ['dimm','drugstore'].includes(opts.state.room);
+            g.fillStyle=club?'#535B59':'#B7B9B3';g.fillRect(x,y,16,16);
+            g.fillStyle=club?'#717976':'#D5D6CF';g.fillRect(x,y,16,2);
+            g.fillStyle='#454B47';g.fillRect(x+3,y+4,10,10);
+            g.fillStyle=club?'#776A8D':'#7796A7';g.fillRect(x+4,y+5,8,8);
+            g.fillStyle='#D0D2CC';g.fillRect(x+7,y+5,1,8);g.fillRect(x+4,y+8,8,1);
+            g.fillStyle='#777D77';g.fillRect(x+2,y+14,12,2);
+          } else if (!drawProp(g, 'wall', x, y)) {
             g.fillStyle = '#B7B9B3';
             g.fillRect(x, y, 16, 16);
           }
@@ -138,6 +146,8 @@ export function mountWorld(opts) {
           g.fillStyle = 'rgba(69,75,71,0.09)';
           if ((row+col)%3===0) g.fillRect(x+2,y+5,4,1);
           if (row%2===0) g.fillRect(x,y+15,16,1);
+          if ((col+row*7)%11===0) {g.fillStyle='#A5AAA0';g.fillRect(x+4,y+9,3,1);g.fillRect(x+7,y+10,2,1);}
+          if(row===3 && rows[row-1]?.[col]==='#'){g.fillStyle='rgba(16,36,22,0.16)';g.fillRect(x,y,16,5);}
         }
       }
     }
