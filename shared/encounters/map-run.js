@@ -43,7 +43,7 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
   const view = openQuestDialog({
     title, color,
     instructions: `Collect five ${token} and reach the marked exit before time runs out. Arrows or touch to move.`
-      + (patrol ? ' Space or Throw drops a foam decoy behind you. Dodge the foam batons when a lane flashes.' : ''),
+      + (patrol ? ' Space: throw a decoy. F: sweep a nearby patrol. Dodge flashing baton lanes.' : ''),
     onClose() {
       cancelAnimationFrame(frame);
       onClose?.();
@@ -73,7 +73,8 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
     game = {
       player: reverse ? [13, 8] : [1, 8], guards: [[13, 1], [7, 5]], gates: checkpoints.slice(), direction: [1, 0],
       decoys: [], charges: 2, lane: null, elapsed: 0, last: 0, moveAt: 0, patrolAt: 1.4,
-      laneAt: 5, hitUntil: 0, hits: 0, ended: false, swerve: null
+      laneAt: 5, hitUntil: 0, hits: 0, ended: false, swerve: null,
+      sweepAt: 0, sweepUntil: 0, downUntil: [0, 0]
     };
     held = null;
     keys.clear();
@@ -119,6 +120,26 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
     sound?.();
   }
 
+  function withinReach([gx, gy], index) {
+    const [x, y] = game.player;
+    return game.elapsed >= game.downUntil[index] && Math.abs(gx - x) + Math.abs(gy - y) <= 1;
+  }
+
+  function sweep() {
+    if (game.ended || game.elapsed < game.sweepAt) return;
+    game.sweepAt = game.elapsed + 3.2;
+    game.sweepUntil = game.elapsed + 0.25;
+    let hit = false;
+    game.guards.forEach((guard, index) => {
+      if (!withinReach(guard, index)) return;
+      game.downUntil[index] = game.elapsed + 2.4;
+      hit = true;
+      if (index === 0 && game.lane && game.elapsed < game.lane.fire) game.lane = null;
+    });
+    view.status.textContent = hit ? 'Patrol down. Keep running!' : 'Sweep missed. Keep moving while it recharges.';
+    if (hit) sound?.();
+  }
+
   function update() {
     const { elapsed } = game;
     if (game.ended) return;
@@ -130,13 +151,13 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
     if (elapsed >= game.patrolAt) {
       game.patrolAt = elapsed + 0.33;
       const bait = game.decoys.at(-1);
-      game.guards = game.guards.map((guard, index) => nextStep(guard, bait?.at
+      game.guards = game.guards.map((guard, index) => elapsed < game.downUntil[index] ? guard : nextStep(guard, bait?.at
         || (index && game.gates.length ? game.gates[Math.floor(elapsed / 4) % game.gates.length] : game.player)));
     }
     if (elapsed >= game.laneAt) {
       const guard = game.guards[0];
       const axis = guard[1] === game.player[1] ? 1 : guard[0] === game.player[0] ? 0 : -1;
-      if (axis !== -1 && !same(guard, game.player)) {
+      if (axis !== -1 && elapsed >= game.downUntil[0] && !same(guard, game.player)) {
         const step = game.player.map((value, index) => index === axis ? 0 : Math.sign(value - guard[index]));
         const cells = [];
         for (let cell = advance(guard, step); walkable(cell); cell = advance(cell, step)) cells.push(cell);
@@ -150,12 +171,15 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
       game.swerve = lane.cells[Math.floor((elapsed - lane.fire) / 0.085)] || null;
       if (!game.swerve) game.lane = null;
     }
-    if (elapsed >= game.hitUntil && (game.guards.some((guard) => same(guard, game.player))
+    if (elapsed >= game.hitUntil && (game.guards.some((guard, index) => elapsed >= game.downUntil[index] && same(guard, game.player))
       || (game.swerve && same(game.swerve, game.player)))) {
       game.hits += 1;
       game.hitUntil = elapsed + 1.8;
       if (game.hits >= 3) finish(false);
-      else game.guards = [[13, 1], [7, 5]];
+      else {
+        game.guards = [[13, 1], [7, 5]];
+        game.downUntil = [0, 0];
+      }
     }
   }
 
@@ -182,13 +206,34 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
     }
     if (patrol) game.guards.forEach((at, index) => {
       mark(at, '#426CAC', 18);
-      actor(cops[index], at);
+      if (game.elapsed < game.downUntil[index]) {
+        g.save();
+        g.translate(at[0] * CELL + 10, at[1] * CELL + 10);
+        g.rotate(Math.PI / 2);
+        cops[index].set('hurt');
+        cops[index].draw(g, -7, -8, 1);
+        g.restore();
+        g.fillStyle = '#FFF178';
+        g.fillRect(at[0] * CELL + 5 + Math.floor(game.elapsed * 10) % 10, at[1] * CELL + 2, 4, 3);
+      } else actor(cops[index], at);
     });
     if (game.elapsed >= game.hitUntil || Math.floor(game.elapsed * 12) % 2 === 0) actor(hero, game.player);
+    if (game.elapsed < game.sweepUntil) {
+      g.strokeStyle = '#FFF178';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(game.player[0] * CELL + 10, game.player[1] * CELL + 10, 17, 0, Math.PI * 2);
+      g.stroke();
+    }
     canvas.dataset.x = String(game.player[0]);
     canvas.dataset.y = String(game.player[1]);
     const label = `${Math.max(0, Math.ceil(seconds - game.elapsed))}s · ${5 - game.gates.length}/5 ${token}`
       + (patrol ? ` · ${3 - game.hits} hearts · ${game.charges} decoys` : '');
+    if (sweepButton) {
+      sweepButton.disabled = game.ended || game.elapsed < game.sweepAt;
+      const sweepLabel = !sweepButton.disabled && game.guards.some(withinReach) ? 'Sweep now [F]' : 'Sweep [F]';
+      if (sweepButton.textContent !== sweepLabel) sweepButton.textContent = sweepLabel;
+    }
     if (meter.textContent !== label) meter.textContent = label;
     if (!game.ended) frame = requestAnimationFrame(draw);
   }
@@ -205,11 +250,16 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
     button.onlostpointercapture = () => { if (held === step) held = null; };
   });
   if (patrol) view.button('Throw decoy', throwDecoy).style.minHeight = '44px';
+  const sweepButton = patrol ? view.button('Sweep [F]', sweep) : null;
+  if (sweepButton) sweepButton.style.minHeight = '44px';
   const retry = view.button('Play again', start);
   view.dialog.addEventListener('keydown', (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const step = direction(event.key);
-    if (step) {
+    if (patrol && event.key.toLowerCase() === 'f') {
+      event.preventDefault();
+      if (!event.repeat) sweep();
+    } else if (step) {
       event.preventDefault();
       keys.set(event.code, step);
       move(step);

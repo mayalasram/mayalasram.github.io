@@ -280,6 +280,14 @@ try {
     await patrol.waitFor({ state: 'detached' });
     await keys.locator(game.destination).waitFor();
     record(game.path + ' patrol opens from the map, accepts a decoy and movement, and closes by keyboard', true);
+    await keys.getByRole('button', { name: game.path === 'tunis' ? 'Coastal Patrol' : 'Sava Patrol', exact: true }).click();
+    await patrol.getByRole('button', { name: 'Sweep now [F]', exact: true }).waitFor();
+    await keys.keyboard.press('f');
+    await patrol.getByText('Patrol down. Keep running!', { exact: true }).waitFor();
+    await patrol.getByRole('button', { name: 'Sweep [F]', exact: true }).waitFor();
+    await keys.keyboard.press('Escape');
+    await patrol.waitFor({ state: 'detached' });
+    record(game.path + ' sweep knocks down a nearby patrol and enters cooldown', true);
     await keys.close();
 
     const touch = await browser.newPage({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
