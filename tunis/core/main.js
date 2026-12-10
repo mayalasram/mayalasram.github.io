@@ -1,3 +1,4 @@
+import { createVoicePlayer, tunisTakes } from '../../shared/audio/voices.js';
 import { finishQuest } from '../../shared/encounters/model.js';
 import { openMapRun } from '../../shared/encounters/map-run.js';
 import { guard } from './guard.js';
@@ -37,6 +38,10 @@ let holdQuiet = false;
 let liveRun = null;
 let startupQuiet = Promise.resolve();
 
+const voice = createVoicePlayer(tunisTakes, () => (
+  allowSound && !holdQuiet && !state.audio.mute.sfx ? state.audio.volume.sfx : 0
+));
+
 const audio = createAudio(() => ({ ...state.audio, mute: Object.fromEntries(['music','ambience','sfx'].map(bus => [bus, !allowSound || holdQuiet || state.audio.mute[bus]])) }));
 
 function publishSound(options = {}) {
@@ -56,6 +61,7 @@ function publishSound(options = {}) {
     if (radio && radio.setAudible) radio.setAudible(true);
     if (options.blip) audio.blip();
   } else {
+    voice.stop();
     audio.stopMusic();
     audio.stopAmbience(0.2);
     if (radio && radio.setAudible) radio.setAudible(false);
@@ -76,6 +82,7 @@ function guideControls(text) {
 
 let activeDistrict = null;
 function clearScene() {
+  voice.stop();
   guideControls('');
   activeDistrict = null;
   cleanup();
@@ -120,6 +127,7 @@ function showMap(view = 'overview', startId = state.focus) {
     changeView: showMap,
     enter: (district) => showDistrict(district),
     openDjerba: () => showDjerba(),
+    showFinale,
     openPatrol: () => openMapRun({
       title: 'Petite Sicile Patrol', character: state.character, color: '#E4659C', sound: () => allowSound && audio.blip(),
       onWin() { finishQuest(state.urban, 'coastal-patrol'); save(); },
@@ -142,6 +150,7 @@ function showDjerba() {
   cleanup = mountDjerba(scene, state, {
     save,
     audio,
+    voice,
     showMap,
     allowSound: () => allowSound,
     openRadio: () => radio.toggle()
@@ -162,6 +171,7 @@ function showDistrict(district) {
   cleanup = mountDistrict(scene, district, state, {
     save,
     audio,
+    voice,
     launch: (place) => launch(place),
     launchPlatform: (place) => launchPlatform(place),
     openRadio: () => radio.toggle(),
@@ -200,6 +210,24 @@ function enterPassage() {
     }
   });
   cleanup = () => run.stop();
+}
+
+function showFinale() {
+  clearScene();
+  audio.stopAmbience();
+  audio.stopMusic();
+  if (allowSound && !holdQuiet) audio.startMusic('GLT');
+  activeDistrict = { id: 'GLT' };
+  guideControls('Choose a destination to keep playing.');
+  const title = el('h2', 'THE COAST AT DUSK', scene);
+  title.tabIndex = -1;
+  el('p', state.character === 'Zoufreya'
+    ? 'Zoufreya turns the dial one last time. The club mix gives way to the fisherman closing his toolbox, then to the sea.'
+    : 'Zoufri takes the last picture from the quay. In one frame, the road lights, the club sign and the fisherman’s gear all catch the sunset.', scene);
+  el('p', 'Gammarth’s soundcheck, the Relais drive and Harbour Hopper are complete. The coast stays open for the people and places you missed.', scene);
+  el('button', 'Return to map', scene).addEventListener('click', showMap);
+  el('button', 'Explore Djerba', scene).addEventListener('click', showDjerba);
+  title.focus();
 }
 
 function launchPlatform(district) {
@@ -280,7 +308,7 @@ function launch(district) {
     mark.className = 'pixel-heart mission-heart';
     mark.setAttribute('aria-hidden', 'true');
     heading.append(mark);
-    el('p', 'Echo: reserved for a future narrative update.', scene);
+    el('p', district.game === 'drive' ? 'The route is clear and the delivery has arrived.' : 'Emine brings the finished mix up on the speakers.', scene);
     el('p', state.done.length + '/' + playable.length + ' arcades completed. Districts can be walked again.', scene);
     const again = el('button', 'Play again', scene);
     again.type = 'button';

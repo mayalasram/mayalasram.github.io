@@ -1,3 +1,5 @@
+import { tunisCast } from '../../shared/audio/voices.js';
+import { namePlate, playerMarker } from '../../shared/characters/visibility.js';
 import { color, heart, neon } from './visual.js';
 import { contour, speechBubble } from '../../assets/speech.js';
 import { direction, isConfirm, isMap, isTool, typingTarget } from '../../assets/controls.js';
@@ -53,6 +55,7 @@ export function mountDistrict(scene, district, state, hooks) {
       say,
       save: () => hooks.save(),
       audio: hooks.audio,
+      voice: hooks.voice,
       allowSound: hooks.allowSound,
       enablePerformanceSound: hooks.enablePerformanceSound
     }
@@ -88,7 +91,9 @@ export function mountDistrict(scene, district, state, hooks) {
       gfx.fillStyle='#D0D2CC';gfx.font='10px monospace';gfx.fillText('LA MARSA / HIDDEN CELLAR',20,24);
       gfx.fillStyle='#315F83';gfx.fillRect(20,136,22,24);gfx.fillStyle='#D0D2CC';gfx.fillText('EXIT',18,132);
       if(!state.items.includes('sea-glass')){gfx.fillStyle='#75C7BC';gfx.fillRect(248,74,8,10);gfx.fillStyle='#E5DFCF';gfx.fillRect(250,74,2,3);}
-      actor.set(posed);actor.draw(gfx,player.x-2,player.y-6,1);
+      actor.set(posed);
+      playerMarker(gfx, player.x + 6, player.y + 15, 9);
+      actor.draw(gfx, player.x - 6, player.y - 12, 1.5);
       canvas.dataset.x=String(player.x);canvas.dataset.y=String(player.y);return;
     }
     const dark = color('--dark');
@@ -137,10 +142,8 @@ export function mountDistrict(scene, district, state, hooks) {
     }
     gfx.fillStyle = 'rgba(16,36,22,0.18)';
     gfx.beginPath(); gfx.ellipse(district.npc.x+6,district.npc.y+15,7,2,0,0,Math.PI*2); gfx.fill();
-    npcActor.draw(gfx, district.npc.x - 2, district.npc.y - 6, 1);
-    gfx.fillStyle = dark;
-    gfx.font = '10px monospace';
-    gfx.fillText(district.ally, district.npc.x - 8, district.npc.y - 4);
+    npcActor.draw(gfx, district.npc.x - 6, district.npc.y - 12, 1.5);
+    namePlate(gfx, district.ally, district.npc.x + 6, district.npc.y - 26);
     gfx.fillStyle = district.game ? pink : '#8d978c';
     gfx.fillRect(district.door.x, district.door.y, 18, 24);
     gfx.fillStyle='#263D2B';gfx.fillRect(district.door.x+3,district.door.y+4,12,18);
@@ -152,14 +155,13 @@ export function mountDistrict(scene, district, state, hooks) {
     else contour(gfx, district.door.x - 2, district.door.y - 2, 22, 28);
     actor.set(posed);
     gfx.save();
-    gfx.fillStyle = 'rgba(16,36,22,0.22)';
-    gfx.beginPath(); gfx.ellipse(player.x+6,player.y+15,7,2,0,0,Math.PI*2); gfx.fill();
-    gfx.translate(Math.round(player.x + 6), Math.round(player.y - 6));
+    playerMarker(gfx, player.x + 6, player.y + 15, 9);
+    gfx.translate(Math.round(player.x + 6), Math.round(player.y - 12));
     gfx.scale(facing, 1);
-    actor.draw(gfx, -8, 0, 1);
+    actor.draw(gfx, -12, 0, 1.5);
     gfx.restore();
     if (talked) heart(gfx, district.npc.x + 14, district.npc.y - 2, 1);
-    if (near(district.npc, 52)) speechBubble(gfx, district.npc.x - 8, district.npc.y - 28, '…');
+    if (near(district.npc, 52)) speechBubble(gfx, district.npc.x - 8, district.npc.y - 42, '…');
     if (music) {
       gfx.fillStyle = color('--electric');
       gfx.font = '14px monospace';
@@ -262,8 +264,9 @@ export function mountDistrict(scene, district, state, hooks) {
       npcActor.set('talk'); npcActor.draw(portrait.getContext('2d'),8,4,3);
       const body = document.createElement('p'); body.textContent = message;
       const next = document.createElement('button'); next.type = 'button'; next.textContent = 'Next';
-      next.addEventListener('click',()=>{panel.remove();held.clear();canvas.focus();});
+      next.addEventListener('click',()=>{hooks.voice?.stop();panel.remove();held.clear();canvas.focus();});
       panel.append(name,portrait,body,next); scene.append(panel); next.focus();
+      hooks.voice?.play(district.id === 'GLT' ? 'rambo' : tunisCast[district.ally], owned ? district.revisit : district.line);
       draw();
       return;
     }

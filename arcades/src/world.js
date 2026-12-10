@@ -1,3 +1,4 @@
+import { namePlate, playerMarker } from '../../shared/characters/visibility.js';
 import { collectPickup } from './save.js';
 import { createActor } from '../../shared/characters/sprites.js';
 import { drawCast, drawItem, drawProp } from './sprites.js';
@@ -212,10 +213,8 @@ export function mountWorld(opts) {
       const person = npcActors.get(npc.id);
       person.set(leaving?'walk':close?'talk':'idle');
       person.face(leaving?1:0,1);
-      person.draw(g,nx-12,npc.y-33,1.5);
-      g.fillStyle = '#454B47';
-      g.font = '10px monospace';
-      g.fillText(npc.name, nx - npc.name.length * 2.6, npc.y - 50);
+      person.draw(g, nx - 14, npc.y - 37, 1.75);
+      namePlate(g, npc.name, nx, npc.y - 53);
       if (Math.hypot(px - nx, py - npc.y) < 64) speechBubble(g, nx - 8, npc.y - 70, '…');
       marker(nx, npc.y, npc.marker);
       if (depart && depart.id === npc.id) {
@@ -224,11 +223,10 @@ export function mountWorld(opts) {
       }
     }
     g.save();
-    g.fillStyle = 'rgba(16,36,22,0.22)';
-    g.beginPath(); g.ellipse(px,py-2,8,3,0,0,Math.PI*2); g.fill();
-    g.translate(Math.round(px),Math.round(py-33));
+    playerMarker(g, px, py - 2, 11);
+    g.translate(Math.round(px), Math.round(py - 42));
     g.scale(facing,1);
-    actor.draw(g,-12,0,1.5);
+    actor.draw(g, -16, 0, 2);
     g.restore();
     const climate = sampleClimate(performance.now(), opts.state.room, 'belgrade');
     paintWeather(g, climate, performance.now());

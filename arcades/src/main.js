@@ -1,3 +1,4 @@
+import { belgradeCast, belgradeTakes, createVoicePlayer } from '../../shared/audio/voices.js';
 import { openMapRun } from '../../shared/encounters/map-run.js';
 import { mapViewControls, mountOverview } from '../../shared/map/overview.js';
 import { direction } from '../../assets/controls.js';
@@ -130,6 +131,9 @@ let allowSound = false;
 let holdQuiet = false;
 let liveRun = null;
 let startupQuiet = Promise.resolve();
+const voice = createVoicePlayer(belgradeTakes, () => (
+  allowSound && !holdQuiet && state && !state.settings.mute ? state.settings.sfx : 0
+));
 
 let mapKey = null;
 
@@ -151,6 +155,7 @@ function clearMapKeys() {
 }
 
 function closeDialogue() {
+  voice.stop();
   if (talkKey) window.removeEventListener('keydown', talkKey);
   talkKey = null;
   byId('talk').hidden = true;
@@ -376,7 +381,7 @@ function onTalk(npc) {
   openDialogue(npc.name, lines, actions);
 }
 
-function openDialogue(speaker, lines, actions) {
+function openDialogue(speaker, lines, actions, actor = belgradeCast[speaker]) {
   setMode('talk');
   if (input) input.setMode('ui');
   const box = byId('talk');
@@ -392,6 +397,7 @@ function openDialogue(speaker, lines, actions) {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches || state.settings.reduced;
   function reveal() {
     const full = lines[index];
+    voice.play(actor, full);
     if (reduced) {
       body.textContent = full;
       return;
@@ -622,7 +628,7 @@ function publishSound(options = {}) {
       if (options.blip) audio.blip();
     });
   }
-  if (!live) audio.stopMusic();
+  if (!live) { audio.stopMusic(); voice.stop(); }
   paintSoundButton();
 }
 
@@ -772,13 +778,34 @@ function runStudioSide(id) {
   say(id === 'battery' ? 'The battery is back in the drawer.' : 'The tape has a label.');
 }
 
-function openChoices() {
+const STUDIO_ENDINGS = {
+  professional: ['The take goes on', 'The red light comes on. The crew counts in the room, and the two of you get the take down cleanly. The conversation can wait.'],
+  'talk-later': ['After the last take', 'You leave a note by the sound desk. One coffee after the last take, if there is time. The note stays there as the room clears.'],
+  space: ['An open door', 'The session wraps. You put the headphones back on their hook and leave the studio door ajar as you head for the tram.']
+};
+
+function showStudioEnding() {
+  const [title, text] = STUDIO_ENDINGS[state.studio.choice];
+  panel(title, paragraphs([text, 'Studio chapter complete. Your choice is saved.']), [
+    control('Return to city map', () => { openMap(); }),
+    control('Back to the studio', () => { bed(); resume(); }),
+    control('Revisit the decision', () => {
+      openChoices(true);
+    })
+  ]);
+}
+
+function openChoices(revisit = false) {
   closeDialogue();
+  if (state.studio.choice && !revisit) {
+    showStudioEnding();
+    return;
+  }
   const labels = { professional: 'Stay professional', 'talk-later': 'Talk later', space: 'Give it space' };
-  panel('Nothing is decided', paragraphs(['The take can start. Whatever happens after is still open.']), Object.keys(labels).map((id) => control(labels[id], () => {
+  panel('The last take', paragraphs(['The room is ready. Decide what happens after the session.']), Object.keys(labels).map((id) => control(labels[id], () => {
     state.studio = choose(state.studio, id);
     persist();
-    resume('You leave the question where it is.');
+    showStudioEnding();
   })));
 }
 
@@ -794,6 +821,9 @@ function openStudioCall() {
     return;
   }
   const line = dialogue(state.studio)[state.studio.line];
+  const studioSpeaker = state.studio.line === 1 || state.studio.line === 2
+    ? (line[1] === 'Sound ready.' ? 'nika' : 'vuk')
+    : state.studio.line === 4 ? 'vuk' : state.studio.line === 5 ? 'nika' : belgradeCast[line[0]];
   openDialogue(line[0] || 'Stage', [line[1]], [
     control('Next line', () => {
       const before = state.studio.finished;
@@ -811,7 +841,7 @@ function openStudioCall() {
       persist();
       openStudioCall();
     })
-  ]);
+  ], studioSpeaker);
 }
 
 function startTower() {
@@ -903,6 +933,8 @@ function openMap(view = 'overview', preferredId, resumeSaved = false) {
   if (side) board.dataset.mapView = 'side';
   board.style.cssText = 'width:100%;height:auto;image-rendering:pixelated;cursor:pointer;display:block';
   const openPlaces = content.world.locations.filter((loc) => loc.status === 'playable');
+  const later = content.world.locations.filter((loc) => loc.status !== 'playable');
+  const position = (loc) => ({ x: loc.x * 4.4 + 16, y: loc.y * 1.5 + 36 });
   const donePlace = {
     trg: state.quests.shopping === 'done',
     dimm: state.flags['BL-FREQ'] === true,
@@ -926,8 +958,8 @@ function openMap(view = 'overview', preferredId, resumeSaved = false) {
     theme: 'belgrade',
     actorId: state.character || 'nika',
     startId,
-    places: openPlaces.map((loc) => ({ id: loc.id, label: loc.name,
-      x: loc.x * 4.4 + 16, y: loc.y * 1.5 + 36,
+    landmarks: later.map(position),
+    places: openPlaces.map((loc) => ({ id: loc.id, label: loc.name, ...position(loc),
       mark: donePlace[loc.id] ? 'done' : '' })),
     onNear(place, description) {
       selection.textContent = description;
@@ -945,7 +977,6 @@ function openMap(view = 'overview', preferredId, resumeSaved = false) {
     const hit = mapStreet.placeAt(event);
     if (hit) visit(hit.id);
   });
-  const later = content.world.locations.filter((loc) => loc.status !== 'playable');
   mapKey = (event) => {
     if (mode !== 'map' || document.body.dataset.paused === 'yes' || document.querySelector('dialog[open]')) return;
     if (event.target?.closest?.('button, a, summary, input, textarea, select')) return;
@@ -954,7 +985,7 @@ function openMap(view = 'overview', preferredId, resumeSaved = false) {
       event.preventDefault();
       const offset = Math.sign(step[0]) || Math.sign(step[1]);
       if (side) mapStreet.setAxis(offset);
-      else if (!event.repeat) mapStreet.selectOffset(offset);
+      else if (!event.repeat) mapStreet.selectDirection(step);
     } else if (!event.repeat && (event.key === ' ' || event.key === 'Enter')) {
       event.preventDefault();
       event.stopPropagation();
@@ -1347,6 +1378,7 @@ window.addEventListener('pagehide', () => {
   selectStop();
   world?.stop();
   input?.destroy();
+  voice.stop();
   audio?.dispose();
 });
 
