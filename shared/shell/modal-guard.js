@@ -25,11 +25,11 @@ export function installModalGuard() {
     if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
   };
   for (const type of ['pointerdown','pointerup','click','contextmenu']) {
-    document.addEventListener(type, blockOutside, true);
+    window.addEventListener(type, blockOutside, true);
   }
   return () => {
     for (const type of ['pointerdown','pointerup','click','contextmenu']) {
-      document.removeEventListener(type, blockOutside, true);
+      window.removeEventListener(type, blockOutside, true);
     }
   };
 }
