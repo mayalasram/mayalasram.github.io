@@ -221,7 +221,8 @@ export function createAudio(getMix) {
     CAR: { scale: [0, 2, 3, 7, 10], root: 82.41, beat: 0.68, wave: 'sine' },
     GLT: { scale: [0, 3, 5, 7, 10], root: 92.5, beat: 0.48, wave: 'triangle' },
     KRM: { scale: [0, 2, 5, 7, 10], root: 87.31, beat: 0.52, wave: 'sine' },
-    DJB: { scale: [0, 3, 5, 7, 10], root: 65.41, beat: 0.8, wave: 'triangle' }
+    DJB: { scale: [0, 3, 5, 7, 10], root: 65.41, beat: 0.8, wave: 'triangle' },
+    CHASE: { scale: [0, 3, 5, 7, 10], root: 110, beat: 0.19, wave: 'square' }
   };
 
   function stopMusic() {
