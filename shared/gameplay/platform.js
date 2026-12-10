@@ -887,6 +887,7 @@ export function mountPlatform(canvas, level, options = {}) {
     };
     const name = map[event.key];
     if (!name) return;
+    if(event.type==='keydown' && (document.body.dataset.paused==='yes' || event.target?.closest?.('input,textarea,select,[contenteditable=true]'))) return;
     event.preventDefault();
     if (event.type === 'keydown') keys.add(name);
     else keys.delete(name);
@@ -897,13 +898,14 @@ export function mountPlatform(canvas, level, options = {}) {
     const paused = document.body.dataset.paused === 'yes';
     const dt = Math.min(0.05, (now - last) / 1000 || 0);
     last = now;
-    if (bed) bed.muted(paused || (options.muted && options.muted()));
+    if (bed) bed.muted(paused || document.hidden || !options.muted || options.muted());
     if (!paused && !session.won) {
       stepSession(session, wish(), dt);
       if (session.events.includes('win') && options.onWin) options.onWin(snapshot(session));
       if (session.events.includes('hint') && options.onJournal) options.onJournal(session.journal[session.journal.length - 1]);
-      const reward = session.events.find((event) => event.startsWith('reward:'));
-      if (reward && options.onReward) options.onReward(reward.slice(7), snapshot(session));
+      for (const reward of session.events.filter(event=>event.startsWith('reward:'))) {
+        if(options.onReward) options.onReward(reward.slice(7),snapshot(session));
+      }
       if (options.onProgress) options.onProgress(snapshot(session));
     }
     if (options.muted) session.muted = options.muted();
