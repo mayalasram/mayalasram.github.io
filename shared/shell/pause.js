@@ -1,3 +1,4 @@
+import { openCommunity } from './community.js';
 let paused = false;
 let handlers = {};
 let root = null;
@@ -52,6 +53,7 @@ export function openPause() {
   host.replaceChildren(
     title,
     button('Play', () => closePause()),
+    button('Leave your trace', openCommunity),
     button('Settings', () => {
       closePause();
       if (handlers.onSettings) handlers.onSettings();
@@ -70,7 +72,7 @@ export function openPause() {
 
 export function bindPauseKey() {
   window.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
+    if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
     if (event.target && (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA')) return;
     if (paused) {
       event.preventDefault();

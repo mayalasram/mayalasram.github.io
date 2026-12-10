@@ -1,0 +1,2 @@
+# Leave Your Trace
+Private moderation required. Current UI exports JSON locally; no online receipt or publication. Configure a verified private receiver (Google Forms or Apps Script), validate consent, length and HTTPS links server-side, rate limit, store submissions privately, review rights and links, then manually integrate approved entries via tested PR. Never publish raw submissions or private information. No credentials in client code.
