@@ -1,3 +1,5 @@
+import { finishQuest, remember } from '../../shared/encounters/model.js';
+import { deliverRecord } from './lost-record.js';
 import { drawItem } from './sprites.js';
 import { createActor } from '../../shared/characters/sprites.js';
 import { createAudio } from './audio.js';
@@ -245,14 +247,31 @@ function onUrban(spec) {
   const face = createActor(spec.id);
   face.set('talk');
   face.draw(portrait.getContext('2d'), 8, 4, 3);
-  const choices = spec.choices.map((choice) => control(choice.label, () => {
-    const line = choice.apply();
+  function saveEncounter(line) {
     if (state.quests) {
       for (const [id, value] of Object.entries(state.urban.quests)) state.quests['miki-' + id] = value;
     }
     note(state, line);
     persist();
-    resume(line);
+  }
+
+  const choices = spec.choices.map((choice) => control(choice.label, () => {
+    if (choice.play === 'record') {
+      let message = 'The record is still under the bench.';
+      deliverRecord({
+        onWin() {
+          finishQuest(state.urban, 'record');
+          remember(state.urban, state.room + ':record-delivered');
+          message = 'The record is at the booth. Soundcheck can begin.';
+          saveEncounter(message);
+        },
+        onClose: () => resume(message)
+      });
+    } else {
+      const line = choice.apply();
+      saveEncounter(line);
+      resume(line);
+    }
   }));
   box.append(name, portrait, body, ...choices);
 }

@@ -185,6 +185,76 @@ try {
   const memory = await tablet.evaluate(() => JSON.parse(localStorage.getItem('girvinia.belgrade.v1')).urban);
   record('belgrade save remembers the decline', memory.declined >= 1, JSON.stringify(memory));
   await tablet.screenshot({ path: join(outDir, 'belgrade-miki.png') });
+
+  // Re-enter the encounter after the decline and unlock the delivery through Miki.
+  const approachMiki = () => walkToward(tablet, () => {
+    const { miki } = window.__girviniaStreet();
+    const { x, y } = document.querySelector('#screen').dataset;
+    const dx = miki.x - Number(x);
+    const dy = miki.y - Number(y);
+    return { dx, dy, dist: Math.hypot(dx, dy) };
+  });
+  await approachMiki();
+  await tablet.keyboard.press('Space');
+  await tablet.getByRole('button', { name: 'Ask what happened' }).click();
+  await approachMiki();
+  await tablet.keyboard.press('Space');
+  await tablet.getByRole('button', { name: 'Find the lost record' }).click();
+  const delivery = tablet.getByRole('dialog', { name: 'The Lost Record' });
+  await tablet.clock.install();
+  await delivery.getByRole('button', { name: 'Start delivery' }).click();
+  await tablet.clock.fastForward(31000);
+  await delivery.getByRole('status').filter({ hasText: 'before the record arrived' }).waitFor();
+  const recordState = () => tablet.evaluate(() => JSON.parse(localStorage.getItem('girvinia.belgrade.v1')).urban.quests.record);
+  record('belgrade timeout leaves the record quest open', await recordState() === 'open');
+  await delivery.getByRole('button', { name: 'Try again' }).click();
+  for (const key of ['Down', 'Down', 'Down', 'Up', 'Right', 'Right', 'Right', 'Right', 'Up', 'Up']) {
+    await tablet.keyboard.press('Arrow' + key);
+  }
+  await delivery.getByRole('status').filter({ hasText: 'Record delivered' }).waitFor();
+  record('belgrade retry delivers the record and saves it', await recordState() === 'done');
+  await delivery.getByRole('button', { name: 'Back to the street' }).click();
+  await tablet.locator('#screen').waitFor({ state: 'visible' });
+
+  // Hamma's chase unlocks the bicycle in the existing save.
+  await desktop.locator('#scene canvas[data-x]').click();
+  const approachHamma = () => walkToward(desktop, () => {
+    const { hamma } = window.__girviniaStreet();
+    const { x, y } = document.querySelector('#scene canvas[data-x]').dataset;
+    const dx = hamma.x - Number(x);
+    const dy = hamma.y - Number(y);
+    return { dx, dy, dist: Math.hypot(dx, dy) };
+  });
+  await approachHamma();
+  await desktop.keyboard.press('Space');
+  await desktop.getByRole('button', { name: 'Help Hamma' }).click();
+  await desktop.keyboard.down('ArrowRight');
+  try {
+    await desktop.waitForFunction(() => JSON.parse(localStorage.getItem('girvinia.tunis.v1')).urban.quests.bike === 'open');
+  } finally {
+    await desktop.keyboard.up('ArrowRight');
+  }
+  await walkToward(desktop, () => {
+    const { x, y } = document.querySelector('#scene canvas[data-x]').dataset;
+    const dx = 146 - Number(x);
+    const dy = 158 - Number(y);
+    return { dx, dy, dist: Math.hypot(dx, dy) };
+  });
+  await desktop.keyboard.press('Space');
+  const bicycle = desktop.getByRole('dialog', { name: "Hamma's Bicycle" });
+  await bicycle.getByRole('button', { name: 'Pedal' }).click();
+  await bicycle.getByRole('button', { name: 'Left' }).click();
+  await bicycle.getByRole('button', { name: 'Pedal' }).click();
+  await bicycle.getByRole('status').filter({ hasText: 'ride is over' }).waitFor();
+  const bikeState = () => desktop.evaluate(() => JSON.parse(localStorage.getItem('girvinia.tunis.v1')).urban.quests.bike);
+  record('tunis collisions leave the bicycle quest open', await bikeState() === 'open');
+  await bicycle.getByRole('button', { name: 'Try again' }).click();
+  for (const lane of ['Left', 'Middle', 'Middle', 'Right', 'Right', 'Middle']) {
+    await bicycle.getByRole('button', { name: lane }).click();
+    await bicycle.getByRole('button', { name: 'Pedal' }).click();
+  }
+  await bicycle.getByRole('status').filter({ hasText: 'Bicycle returned' }).waitFor();
+  record('tunis retry returns the bicycle and saves it', await bikeState() === 'done');
 } finally {
   await browser.close();
   server.close();
