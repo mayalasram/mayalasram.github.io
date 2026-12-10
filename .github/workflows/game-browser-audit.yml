@@ -1,9 +1,6 @@
 name: Girvinia game browser audit
 
 on:
-  push:
-    branches:
-      - tunis-openworld-sidequests-rambo
   pull_request:
     paths:
       - 'arcades/**'
