@@ -385,6 +385,7 @@ export function mountDistrict(scene, district, state, hooks) {
   window.addEventListener('keydown', onKey, true);
   window.addEventListener('keyup', release, true);
   window.addEventListener('blur', clearHeld);
+  window.addEventListener('focus', clearHeld);
   document.addEventListener('visibilitychange', clearHeld);
   raf = requestAnimationFrame(frame);
   draw();
@@ -397,5 +398,5 @@ export function mountDistrict(scene, district, state, hooks) {
     });
   }
 
-  return () => { disposed = true; street.dispose(); cancelAnimationFrame(raf); clearHeld(); window.removeEventListener('keydown', onKey, true); window.removeEventListener('keyup', release, true); window.removeEventListener('blur', clearHeld); document.removeEventListener('visibilitychange', clearHeld); };
+  return () => { disposed = true; street.dispose(); cancelAnimationFrame(raf); clearHeld(); window.removeEventListener('keydown', onKey, true); window.removeEventListener('keyup', release, true); window.removeEventListener('blur', clearHeld); window.removeEventListener('focus', clearHeld); document.removeEventListener('visibilitychange', clearHeld); };
 }
