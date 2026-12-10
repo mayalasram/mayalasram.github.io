@@ -83,6 +83,7 @@ export function mountWorld(opts) {
       const exit = nearest(scene().exits.map((door) => ({ ...door, x: door.x + door.w / 2, y: door.y + door.h / 2 })), 34);
       const pickup = nearest(scene().pickups.filter((item) => !opts.state.collected.includes(item.id)), 36);
       if (npc) opts.onTalk(npc);
+      else if (exit && exit.action === 'crouch') opts.onStatus('Try crouching near the low opening (C or Down).');
       else if (exit) opts.onExit(exit);
       else if (pickup) {
         const itemId = pickup.item || pickup.id;
@@ -173,7 +174,7 @@ export function mountWorld(opts) {
       }
       g.fillStyle = '#454B47';
       g.font = '10px monospace';
-      g.fillText(door.label, door.x, door.y - 2);
+      if (door.action !== 'crouch') g.fillText(door.label, door.x, door.y - 2);
     }
     [[40, 90], [430, 100]].forEach(([x, y]) => drawProp(g, 'lamp', x, y));
     for (const pickup of scene().pickups) {
@@ -220,7 +221,7 @@ export function mountWorld(opts) {
     const cueNpc = nearest(visibleNpcs(), 64);
     const cueDoor = nearest(scene().exits.map((door) => ({ ...door, x: door.x + door.w / 2, y: door.y + door.h / 2 })), 40);
     const cueItem = nearest(scene().pickups.filter((item) => !opts.state.collected.includes(item.id)), 40);
-    const cue = cueNpc ? 'Space: talk' : cueDoor ? 'Space: open' : cueItem ? 'Space: take' : '';
+    const cue = cueNpc ? 'Space: talk' : cueDoor ? (cueDoor.action === 'crouch' ? 'C / Down: crouch' : 'Space: open') : cueItem ? 'Space: take' : '';
     canvas.dataset.x = String(Math.round(px));
     canvas.dataset.cue = cue;
     if (cue && opts.active()) {
