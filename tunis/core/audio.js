@@ -265,7 +265,55 @@ export function createAudio(getMix) {
       musicTimer = setTimeout(play, profile.beat * 1000);
     };
     play();
+    if (place === 'LMS') {
+      [profile.root, profile.root * 1.5].forEach((freq, index) => {
+        const osc = ctx.createOscillator();
+        const amp = ctx.createGain();
+        const pan = ctx.createStereoPanner();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        amp.gain.value = 0.02;
+        pan.pan.value = index === 0 ? -0.4 : 0.45;
+        osc.connect(amp);
+        amp.connect(pan);
+        pan.connect(buses.music);
+        osc.start();
+        musicVoices.push(osc);
+        if (index === 0) musicProbe = probe(amp);
+      });
+    }
     return true;
+  }
+
+  let musicProbe = null;
+  let stepAt = 0;
+  let steps = 0;
+
+  function probe(node) {
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 256;
+    node.connect(analyser);
+    return analyser;
+  }
+
+  function energy(analyser) {
+    if (!analyser) return 0;
+    const bins = new Uint8Array(analyser.fftSize);
+    analyser.getByteTimeDomainData(bins);
+    let sum = 0;
+    for (const value of bins) {
+      const sample = (value - 128) / 128;
+      sum += sample * sample;
+    }
+    return Math.sqrt(sum / bins.length);
+  }
+
+  function step() {
+    if (!ensure()) return;
+    if (ctx.currentTime - stepAt < 0.32) return;
+    stepAt = ctx.currentTime;
+    steps += 1;
+    tone({ type: 'triangle', from: 520, to: 260, dur: 0.05, gain: 0.02 });
   }
 
   function snapshot() {
@@ -287,7 +335,12 @@ export function createAudio(getMix) {
         sfx: busLevel('sfx')
       },
       volumes: mix && mix.volume ? { ...mix.volume } : null,
-      mute: mix && mix.mute ? { ...mix.mute } : null
+      mute: mix && mix.mute ? { ...mix.mute } : null,
+      music: musicProfile,
+      musicOn: Boolean(musicTimer),
+      musicVoices: musicVoices.length,
+      musicLevel: Number(energy(musicProbe).toFixed(4)),
+      steps
     };
   }
 
@@ -301,5 +354,5 @@ export function createAudio(getMix) {
     buses = null;
   }
 
-  return { unlock, prime, adopt, output, applyMix, playClip, stopAmbience, startMusic, stopMusic, shutter, chirp, blip, snapshot, dispose };
+  return { unlock, prime, adopt, output, applyMix, playClip, stopAmbience, startMusic, stopMusic, step, shutter, chirp, blip, snapshot, dispose };
 }

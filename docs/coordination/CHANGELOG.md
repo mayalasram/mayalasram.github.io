@@ -1,5 +1,9 @@
 # Coordination changelog
 
+## 10 December 2026 — Novi Beograd and La Marsa pilots
+
+Two comparison environments, branched from `4dc3d28` (PR #79). Novi Beograd is a new walkable room, night and rain. La Marsa keeps district `LMS` and is painted as a fixed golden afternoon. ChatGPT's Tunis sequencer stays; La Marsa only adds two held tones on top of the existing LMS profile. The field recording remains the ambience. Headless Chromium, 10 December 2026: both plates, three audio layers, a 390px-wide Novi Beograd layout, and frame times near 16 ms. Nobody listened on speakers. Details are in `docs/coordination/PILOTS.md`.
+
 ## 10 December 2026 — map exit
 
 Love Belgrade drew the city map in the panel under the still-visible street. Opening the map now hides the street canvas and listens for Space and Enter on the window, so the selected place opens even when the game canvas had focus. Standing in a doorway uses the door before a nearby conversation. Headless Chromium: Space at the Trg city-map door showed only the schematic, Enter returned to Trg Republike, Enter opened Ana’s line, and Space continued it. In Love Tunis, Space entered Gammarth, Space opened a conversation, and M returned to the world map with a single canvas. `shared/gameplay/platform.js` and `arcades/src/save.js` were not edited.

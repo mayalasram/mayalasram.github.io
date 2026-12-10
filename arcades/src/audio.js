@@ -115,9 +115,123 @@ export function createAudio(getMix) {
 
   let bed = null;
   let bedKind = '';
+  let pilotTimer = 0;
+  let pilotVoices = [];
+  let pilotId = '';
+  let splashAt = 0;
+  let musicProbe = null;
+  let rainProbe = null;
+
+  function probe(node) {
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 256;
+    node.connect(analyser);
+    return analyser;
+  }
+
+  function energy(analyser) {
+    if (!analyser) return 0;
+    const bins = new Uint8Array(analyser.fftSize);
+    analyser.getByteTimeDomainData(bins);
+    let sum = 0;
+    for (const value of bins) {
+      const sample = (value - 128) / 128;
+      sum += sample * sample;
+    }
+    return Math.sqrt(sum / bins.length);
+  }
+
+  function stopPilot() {
+    if (pilotTimer) clearInterval(pilotTimer);
+    pilotTimer = 0;
+    pilotId = '';
+    pilotVoices.forEach((voice) => {
+      try { voice.stop(ctx ? ctx.currentTime + 0.03 : 0); } catch { /* already ended */ }
+    });
+    pilotVoices = [];
+  }
+
+  function pilotCity() {
+    if (!ensure()) return false;
+    resumeInGesture(ctx);
+    if (pilotId === 'novi' && pilotTimer) return true;
+    stopBed(0.15);
+    stopPilot();
+    pilotId = 'novi';
+    const rain = ctx.createBuffer(2, ctx.sampleRate, ctx.sampleRate);
+    for (let channel = 0; channel < 2; channel += 1) {
+      const data = rain.getChannelData(channel);
+      let brown = 0;
+      for (let i = 0; i < data.length; i += 1) {
+        brown = (brown + (Math.random() * 2 - 1) * 0.08) * 0.96;
+        data[i] = Math.max(-1, Math.min(1, brown + (Math.random() * 2 - 1) * 0.04));
+      }
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = rain;
+    src.loop = true;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 1400;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.12;
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(buses.ambience);
+    src.start();
+    rainProbe = probe(gain);
+    pilotVoices.push(src);
+    const drone = ctx.createOscillator();
+    const droneGain = ctx.createGain();
+    const left = ctx.createStereoPanner();
+    drone.type = 'triangle';
+    drone.frequency.value = 55;
+    droneGain.gain.value = 0.02;
+    left.pan.value = -0.3;
+    drone.connect(droneGain);
+    droneGain.connect(left);
+    left.connect(buses.music);
+    drone.start();
+    musicProbe = probe(droneGain);
+    pilotVoices.push(drone);
+    const scale = [0, 3, 7, 10, 12, 10, 7, 3];
+    let step = 0;
+    const play = () => {
+      if (!ctx || pilotId !== 'novi') return;
+      const now = ctx.currentTime;
+      const degree = scale[step % scale.length];
+      const lead = ctx.createOscillator();
+      const amp = ctx.createGain();
+      const right = ctx.createStereoPanner();
+      lead.type = 'sine';
+      lead.frequency.value = 220 * Math.pow(2, degree / 12);
+      right.pan.value = 0.35;
+      amp.gain.setValueAtTime(0.0001, now);
+      amp.gain.linearRampToValueAtTime(0.028, now + 0.03);
+      amp.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+      lead.connect(amp);
+      amp.connect(right);
+      right.connect(buses.music);
+      lead.start(now);
+      lead.stop(now + 0.46);
+      step += 1;
+    };
+    play();
+    pilotTimer = setInterval(play, 520);
+    return true;
+  }
+
+  function splash() {
+    if (!pilotId) return;
+    if (ctx && ctx.currentTime - splashAt < 0.32) return;
+    splashAt = ctx ? ctx.currentTime : splashAt + 1;
+    tone('sfx', { type: 'triangle', freq: 180, to: 70, dur: 0.08, gain: 0.03 });
+  }
+
   function ambience(kind) {
     if (!ensure()) return;
     resumeInGesture(ctx);
+    stopPilot();
     if (bed && bedKind === kind) {
       const now = ctx.currentTime;
       bed.gain.gain.cancelScheduledValues(now);
@@ -182,11 +296,17 @@ export function createAudio(getMix) {
         sfx: level('sfx')
       },
       volumes: m && m.volume ? { ...m.volume } : null,
-      mute: m && m.mute ? { ...m.mute } : null
+      mute: m && m.mute ? { ...m.mute } : null,
+      pilot: pilotId,
+      musicOn: Boolean(pilotTimer),
+      musicLevel: Number(energy(musicProbe).toFixed(4)),
+      rainLevel: Number(energy(rainProbe).toFixed(4)),
+      splashAt
     };
   }
 
   function dispose() {
+    stopPilot();
     stopBed(0.15);
     if (ctx && ctx.state !== 'closed') ctx.close().catch(() => {});
     ctx = null;
@@ -245,5 +365,5 @@ export function createAudio(getMix) {
     };
   }
 
-  return { unlock, prime, adopt, output, apply, blip, glass, chime, motif, ambience, stopBed, dispose, tone, eqChain, snapshot };
+  return { unlock, prime, adopt, output, apply, blip, glass, chime, motif, ambience, stopBed, pilotCity, splash, dispose, tone, eqChain, snapshot };
 }

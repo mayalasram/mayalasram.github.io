@@ -535,7 +535,8 @@ function startEscape() {
 function bed() {
   if (!allowSound || state.settings.mute || holdQuiet) return;
   audio.prime();
-  audio.ambience(state.room === 'dimm' || state.room === 'drugstore' ? 'club' : 'street');
+  if (state.room === 'novi') audio.pilotCity();
+  else audio.ambience(state.room === 'dimm' || state.room === 'drugstore' ? 'club' : 'street');
 }
 
 function paintSoundButton() {
@@ -581,7 +582,7 @@ function enterWorld() {
   const beginAudio = () => {
     if (!allowSound || holdQuiet || state.settings.mute) return;
     audio.prime();
-    audio.motif();
+    if (state.room !== 'novi') audio.motif();
     bed();
   };
   startupQuiet.then(beginAudio);
