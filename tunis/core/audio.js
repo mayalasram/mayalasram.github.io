@@ -107,11 +107,12 @@ export function createAudio(getMix) {
 
   async function load(url) {
     if (cache.has(url)) return cache.get(url);
+    const context = ctx;
     const response = await fetch(url);
     if (!response.ok) throw new Error('missing-audio');
     const bytes = await response.arrayBuffer();
     const copy = bytes.slice(0);
-    const buffer = await ctx.decodeAudioData(copy);
+    const buffer = await context.decodeAudioData(copy);
     cache.set(url, buffer);
     return buffer;
   }
@@ -134,6 +135,8 @@ export function createAudio(getMix) {
     src.onended = () => {
       const index = state.sources.indexOf(src);
       if (index >= 0) state.sources.splice(index, 1);
+      src.disconnect(); gain.disconnect();
+      if (!state.alive && !state.sources.length) state.out.disconnect();
     };
   }
 
@@ -162,7 +165,7 @@ export function createAudio(getMix) {
     out.gain.linearRampToValueAtTime(0.9, now + 0.35);
     const state = { out, sources: [], timer: 0, alive: true, url };
     bed = state;
-    const fade = 1.2;
+    const fade = Math.min(1.2, buffer.duration / 3);
     let when = now + 0.05;
     spawnSpan(state, buffer, when, fade);
     const queue = () => {
@@ -189,6 +192,7 @@ export function createAudio(getMix) {
     osc.connect(amp);
     amp.connect(buses.sfx);
     osc.start();
+    osc.onended = () => { osc.disconnect(); amp.disconnect(); };
     osc.stop(ctx.currentTime + dur + 0.02);
   }
 
