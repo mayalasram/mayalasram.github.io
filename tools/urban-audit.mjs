@@ -314,11 +314,23 @@ try {
   const phonePedal = phoneRide.getByRole('button', { name: 'Pedal', exact: true });
   record('bicycle exposes a Space keycap on a phone', await phonePedal.getAttribute('data-keycap') === 'SPACE');
   lane = 1;
-  for (const [index, nextLane] of [0, 1, 2, 1, 2, 1, 0, 1, 1].entries()) {
+  for (const [index, nextLane] of [0, 1, 2, 2, 2, 1, 0, 1, 1].entries()) {
     if (nextLane !== lane) await phoneRide.getByRole('button', { name: nextLane < lane ? 'Left' : 'Right', exact: true }).tap();
     lane = nextLane;
+    if (index < 3) {
+      await phonePedal.scrollIntoViewIfNeeded();
+      await bikePhone.waitForFunction(() => {
+        const beat = document.querySelector('dialog progress');
+        return beat && beat.value >= 12 && beat.value < 78;
+      });
+    }
+    if (index === 3) await phoneRide.getByText('Spare heart ready.', { exact: true }).waitFor();
     await phonePedal.tap();
     if (index < 8) await phoneRide.getByRole('status').filter({ hasText: 'Stretch ' + (index + 2) + ' of 9' }).waitFor();
+    if (index === 3) {
+      await phoneRide.getByRole('status').filter({ hasText: 'Spare heart absorbed the bump' }).waitFor();
+      record('three rhythmic pedals earn a spare heart that absorbs a bump', true);
+    }
   }
   await phoneRide.getByRole('status').filter({ hasText: 'Bicycle returned' }).waitFor();
   await phoneRide.getByRole('button', { name: 'Back to the street' }).tap();

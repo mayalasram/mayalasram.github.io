@@ -58,6 +58,7 @@ function paintObstacle(g, x, obstacle) {
 
 export function openChase({ route, character, onStart, onResult, onClose }) {
   const view = openQuestDialog({
+    wide: true,
     title: route.title,
     instructions: 'Hold Right to sprint or Left to brake. Jump with Space, Up, or the Jump button. Grab the blue tickets and reach the ' +
       route.destination.toLowerCase() + '.',
@@ -65,7 +66,6 @@ export function openChase({ route, character, onStart, onResult, onClose }) {
     onClose: dispose
   });
   view.dialog.classList.add('chase-dialog');
-  view.dialog.style.width = 'min(96vw, 920px)';
   view.dialog.style.maxHeight = '94dvh';
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;

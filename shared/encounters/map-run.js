@@ -1,3 +1,4 @@
+import { arcadeSurface, stipple } from '../render/arcade-texture.js';
 import { keycap } from '../shell/keycap.js';
 import { direction } from '../../assets/controls.js';
 import { createActor } from '../characters/sprites.js';
@@ -40,8 +41,9 @@ function nextStep(start, target) {
   return start;
 }
 
-export function openMapRun({ title, character, color, token = 'tickets', patrol = true, seconds = 45, reverse = false, walls = '#36535C', onWin, onClose, sound }) {
+export function openMapRun({ title, character, color, token = 'tickets', patrol = true, seconds = 45, reverse = false, walls = '#36535C', onWin, onClose, sound, onPhase }) {
   const view = openQuestDialog({
+    wide: true,
     title, color,
     instructions: `Collect five ${token} and reach the marked exit before time runs out. Arrows or touch to move.`
       + (patrol ? ' Space: throw a decoy. F: sweep a nearby patrol. Dodge flashing baton lanes.' : ''),
@@ -50,7 +52,6 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
       onClose?.();
     }
   });
-  view.dialog.style.width = 'min(94vw, 690px)';
   view.leave.textContent = 'Back to the map';
   const canvas = document.createElement('canvas');
   canvas.width = MAP[0].length * CELL;
@@ -67,6 +68,27 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
   let held = null;
   const keys = new Map();
   let game;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const districtPaint = [
+    { floor: ['#DFCFA7', '#D8C59E'], brick: walls, ledge: '#6D8C8C' },
+    { floor: ['#CEBBAC', '#C4AFA2'], brick: reverse ? '#514B62' : '#405B57', ledge: '#B29A91' },
+    { floor: ['#A8B4A6', '#9DAA9D'], brick: reverse ? '#392F4F' : '#31464F', ledge: '#CF9D72' }
+  ];
+  const surfaces = districtPaint.map(({ floor, brick, ledge }) => arcadeSurface(canvas.width, canvas.height, (surface) => {
+    MAP.forEach((row, y) => [...row].forEach((tile, x) => {
+      const left = x * CELL;
+      const top = y * CELL;
+      surface.fillStyle = tile === '#' ? brick : floor[(x + y) % 2];
+      surface.fillRect(left, top, CELL, CELL);
+      stipple(surface, left, top, CELL, CELL, tile === '#' ? '#0E282755' : '#FFF0C966', 6);
+      surface.fillStyle = tile === '#' ? ledge : '#8B807044';
+      if (tile === '#') {
+        surface.fillRect(left + 2, top + 2, 16, 2);
+        surface.fillRect(left + (y % 2 ? 6 : 12), top + 3, 2, 7);
+        surface.fillRect(left + 2, top + 10, 16, 1);
+      } else if ((x + 3 * y) % 4 === 0) surface.fillRect(left + 5, top + 15, 11, 1);
+    }));
+  }));
   const checkpoints = reverse ? REVERSE_GATES : GATES;
   const destination = reverse ? [1, 1] : EXIT;
 
@@ -75,11 +97,12 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
       player: reverse ? [13, 8] : [1, 8], guards: [[13, 1], [7, 5]], gates: checkpoints.slice(), direction: [1, 0],
       decoys: [], charges: 2, lane: null, elapsed: 0, last: 0, moveAt: 0, patrolAt: 1.4,
       laneAt: 5, hitUntil: 0, hits: 0, ended: false, swerve: null,
-      sweepAt: 0, sweepUntil: 0, downUntil: [0, 0], contactAt: null
+      sweepAt: 0, sweepUntil: 0, downUntil: [0, 0], contactAt: null, phase: 0
     };
     held = null;
     keys.clear();
     retry.hidden = true;
+    onPhase?.(0);
     view.status.textContent = 'Go! The green exit opens after the last pickup.';
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(draw);
@@ -106,7 +129,13 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
     const gate = game.gates.findIndex((spot) => same(spot, next));
     if (gate !== -1) {
       game.gates.splice(gate, 1);
-      if (patrol && game.gates.length % 2 === 1) game.charges = Math.min(3, game.charges + 1);
+      if (patrol && game.gates.length % 2 === 1) {
+        game.charges = Math.min(3, game.charges + 1);
+        game.phase = game.gates.length === 3 ? 1 : 2;
+        onPhase?.(game.phase);
+        view.status.textContent = game.phase === 1 ? 'Patrol alert. Decoy restocked.'
+          : 'Final pickup. Expect shorter gaps between throws.';
+      }
       sound?.();
     }
     if (!game.gates.length && same(next, destination)) finish(true);
@@ -150,7 +179,7 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
     if (!patrol || game.ended) return;
     game.decoys = game.decoys.filter(({ until }) => until > elapsed);
     if (elapsed >= game.patrolAt) {
-      game.patrolAt = elapsed + (game.gates.length < 3 ? 0.25 : 0.33);
+      game.patrolAt = elapsed + [0.33, 0.28, 0.24][game.phase];
       const bait = game.decoys.at(-1);
       game.guards = game.guards.map((guard, index) => elapsed < game.downUntil[index] ? guard : nextStep(guard, bait?.at
         || (index && game.gates.length ? game.gates[Math.floor(elapsed / 4) % game.gates.length] : game.player)));
@@ -164,7 +193,7 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
         for (let cell = advance(guard, step); walkable(cell); cell = advance(cell, step)) cells.push(cell);
         game.lane = { cells, fire: elapsed + 0.68 };
       }
-      game.laneAt = elapsed + 2.8;
+      game.laneAt = elapsed + [2.8, 2.3, 1.85][game.phase];
     }
     const lane = game.lane;
     game.swerve = null;
@@ -191,15 +220,13 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
     if (game.last && !document.hidden) game.elapsed += Math.min(0.05, (now - game.last) / 1000);
     game.last = now;
     update();
-    MAP.forEach((row, y) => [...row].forEach((tile, x) => {
-      g.fillStyle = tile === '#' ? walls : (x + y) % 2 ? '#DFCFA7' : '#D8C59E';
-      g.fillRect(x * CELL, y * CELL, CELL, CELL);
-    }));
+    g.drawImage(surfaces[game.phase], 0, 0);
     function mark([x, y], fill, size) {
       g.fillStyle = fill;
       g.fillRect(x * CELL + (CELL - size) / 2, y * CELL + (CELL - size) / 2, size, size);
     }
-    game.gates.forEach((gate) => mark(gate, color, 9));
+    const pulse = reduced ? 0 : Math.round(2 * (1 + Math.sin(game.elapsed * Math.PI * 4)));
+    game.gates.forEach((gate) => { mark(gate, '#253732', 11 + pulse); mark(gate, color, 7 + pulse); });
     mark(destination, game.gates.length ? '#777D77' : '#39FF14', 16);
     game.decoys.forEach(({ at }) => mark(at, '#ECECF0', 8));
     if (game.swerve) mark(game.swerve, '#9C4130', 13);
@@ -229,6 +256,7 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
       g.arc(game.player[0] * CELL + 10, game.player[1] * CELL + 10, 17, 0, Math.PI * 2);
       g.stroke();
     }
+    canvas.dataset.phase = String(game.phase);
     canvas.dataset.x = String(game.player[0]);
     canvas.dataset.y = String(game.player[1]);
     const label = `${Math.max(0, Math.ceil(seconds - game.elapsed))}s · ${5 - game.gates.length}/5 ${token}`

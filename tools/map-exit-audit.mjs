@@ -256,6 +256,8 @@ try {
     await keys.keyboard.press('Enter');
     await keys.locator('.cast-select-overlay').waitFor({ state: 'detached' });
     await keys.locator(game.destination).waitFor();
+    const desktopWidth = (await keys.locator(game.destination).boundingBox()).width;
+    record(game.path + ' uses a wide play surface on desktop', desktopWidth >= 1100, String(desktopWidth));
     await keys.keyboard.press(game.path === 'tunis' ? 'ArrowDown' : 'ArrowRight');
     await keys.getByText(new RegExp((game.path === 'tunis' ? 'La Marsa' : 'DIMM') + ' · (Optional encounter · )?Space or Enter to visit')).waitFor();
     await keys.keyboard.press(game.path === 'tunis' ? 'ArrowUp' : 'ArrowLeft');
@@ -313,6 +315,8 @@ try {
     await touch.locator('.cast-select-overlay').waitFor({ state: 'detached' });
     await touch.locator(game.destination).waitFor();
     record(game.path + ' can start with taps on a mobile viewport', true);
+    const mobileWidth = (await touch.locator(game.destination).boundingBox()).width;
+    record(game.path + ' play surface fills the phone width', mobileWidth >= 350 && mobileWidth <= 390, String(mobileWidth));
     const guide = touch.getByRole('complementary', { name: 'Game controls' });
     const guideInView = () => guide.evaluate((node) => {
       const rect = node.getBoundingClientRect();

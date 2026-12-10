@@ -154,3 +154,28 @@ button.game-keycap > span {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+dialog.wide-quest {
+  width: min(calc(100% - 12px), 1080px);
+  max-width: none;
+  max-height: 94vh;
+  max-height: 94dvh;
+  padding: clamp(8px, 2vw, 18px);
+}
+.wide-quest canvas {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  max-height: 55vh;
+  max-height: 55dvh;
+  height: auto;
+  object-fit: contain;
+  background: #172920;
+}
+.wide-quest .quest-controls {
+  position: sticky;
+  bottom: 0;
+  padding: 4px 0;
+  background: #102416;
+  border-top: 1px solid #52705d;
+}

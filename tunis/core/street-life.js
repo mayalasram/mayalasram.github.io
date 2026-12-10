@@ -388,6 +388,7 @@ export function createStreet({ district, state, hooks, scene }) {
       activity = rideBicycle({
         character: state.character,
         onStart: () => hooks.challengeMusic?.('BIKE'),
+        onBeat: () => { if (hooks.allowSound?.()) hooks.audio.blip(); },
         onWin({ bumps }) {
           hooks.challengeMusic?.(null);
           finishQuest(bag, 'bike');

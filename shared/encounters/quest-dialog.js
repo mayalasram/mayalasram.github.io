@@ -1,8 +1,10 @@
 import { modalSoundToggle } from '../shell/sound-toggle.js';
-export function openQuestDialog({ title, instructions, color, onClose }) {
+export function openQuestDialog({ title, instructions, color, onClose, wide = false }) {
   const dialog = document.createElement('dialog');
   dialog.setAttribute('aria-label', title);
-  dialog.style.cssText = 'box-sizing:border-box;width:min(92vw,480px);max-height:85vh;overflow:auto;background:#102416;color:#D0D2CC;border:3px solid ' + color + ';font:14px monospace;padding:16px';
+  if (wide) dialog.classList.add('wide-quest');
+  dialog.style.cssText = 'box-sizing:border-box;overflow:auto;background:#102416;color:#D0D2CC;border:3px solid ' + color + ';font:14px monospace'
+    + (wide ? '' : ';width:min(92vw,480px);max-height:85vh;padding:16px');
   const heading = document.createElement('h2');
   heading.textContent = title;
   const help = document.createElement('p');
@@ -12,6 +14,7 @@ export function openQuestDialog({ title, instructions, color, onClose }) {
   status.setAttribute('role', 'status');
   const controls = document.createElement('div');
   controls.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px';
+  controls.className = 'quest-controls';
   const leave = document.createElement('button');
   leave.type = 'button';
   leave.textContent = 'Back to the street';

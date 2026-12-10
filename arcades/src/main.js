@@ -39,7 +39,7 @@ let input;
 let audio;
 let world;
 let mode = 'menu';
-let patrolMusic = false;
+let patrolMusic = '';
 const challengeThemes = { escape: 'escape', freq: 'puzzle', stage: 'underpass', tower: 'underpass' };
 let cancelMode = () => {};
 let selectStop = () => {};
@@ -591,7 +591,7 @@ function startEscape() {
     say,
     audio,
     persist,
-    done(won, hp) {
+    done(won, hp, bolts) {
       cancelMode = () => {};
       if (won) {
         state.hearts = hp;
@@ -599,7 +599,12 @@ function startEscape() {
         if (state.flags['BL-FREQ']) state.quests.clubs = 'done';
         grant('BL-ESCAPE', null, 'french');
         if (!state.passport.includes('machines')) state.passport.push('machines');
-        resume('Concrete Escape complete. Your other progress is still here.');
+        if (bolts === 3 && !state.flags['escape-brass']) {
+          state.flags['escape-brass'] = true;
+          note(state, 'Concrete Escape: all three brass bolts collected.');
+          persist();
+        }
+        resume('Concrete Escape complete. Brass bolts: ' + bolts + '/3.');
       } else resume('You leave the route. Story hearts and quests stay as they were.');
     }
   });
@@ -620,7 +625,7 @@ function paintSoundButton() {
 }
 
 function playChallengeTheme() {
-  const theme = patrolMusic ? 'escape' : challengeThemes[mode];
+  const theme = patrolMusic || challengeThemes[mode];
   if (!theme || !allowSound || holdQuiet || state?.settings.mute || !audio) return false;
   audio.startMusic(theme);
   return true;
@@ -1025,15 +1030,14 @@ function openMap(view = 'overview', preferredId, resumeSaved = false) {
   say(side ? 'You are on the city map. Walk to an entrance or choose a destination below.'
     : 'You are on the city map. Choose a district on the map or from the buttons below.');
   const patrol = control('Sava Patrol', () => {
-    patrolMusic = true;
-    playChallengeTheme();
     openMapRun({
       title: 'Sava Patrol', character: state.character, color: '#729DDD', token: 'tram passes',
       reverse: true, walls: '#514B62', seconds: 50,
       sound: () => allowSound && !state.settings.mute && audio.blip(),
+      onPhase(phase) { patrolMusic = phase === 2 ? 'sprint' : 'escape'; playChallengeTheme(); },
       onWin() { finishQuest(state.urban, 'sava-patrol'); persist(); },
       onClose() {
-        patrolMusic = false;
+        patrolMusic = '';
         if (allowSound && !holdQuiet && !state.settings.mute) audio.startMusic('map');
         board.focus();
       }

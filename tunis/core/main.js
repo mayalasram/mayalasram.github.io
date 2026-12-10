@@ -140,9 +140,9 @@ function showMap(view = 'overview', startId = state.focus) {
     openDjerba: () => showDjerba(),
     showFinale,
     openPatrol() {
-      challengeMusic('CHASE');
       openMapRun({
         title: 'Petite Sicile Patrol', character: state.character, color: '#E4659C', sound: () => allowSound && audio.blip(),
+        onPhase: (phase) => challengeMusic(phase === 2 ? 'SPRINT' : 'CHASE'),
         onWin() { finishQuest(state.urban, 'coastal-patrol'); save(); },
         onClose() { challengeMusic(null); scene.querySelector('canvas')?.focus(); }
       });

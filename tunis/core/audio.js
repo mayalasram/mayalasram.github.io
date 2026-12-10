@@ -226,6 +226,7 @@ export function createAudio(getMix) {
     RACE: { scale: [0, 2, 3, 7, 10], root: 123.47, beat: 0.24, wave: 'sawtooth' },
     MIX: { scale: [0, 5, 7, 10, 12], root: 82.41, beat: 0.42, wave: 'triangle' },
     HOPPER: { scale: [0, 2, 4, 7, 9], root: 130.81, beat: 0.31, wave: 'triangle' },
+    SPRINT: { scale: [0, 3, 5, 8, 10], root: 123.47, beat: 0.15, wave: 'triangle' },
     CHASE: { scale: [0, 3, 5, 7, 10], root: 110, beat: 0.19, wave: 'square' }
   };
 
@@ -268,8 +269,8 @@ export function createAudio(getMix) {
       osc.start(now);
       osc.stop(now + profile.beat * 0.9);
       osc.onended = () => { osc.disconnect(); filter.disconnect(); amp.disconnect(); };
-      if (place === 'CHASE' || place === 'GLT') {
-        const isChase = place === 'CHASE';
+      const isChase = place === 'CHASE' || place === 'SPRINT';
+      if (isChase || place === 'GLT' || (place === 'BIKE' && musicStep % 4 === 0)) {
         const kick = ctx.createOscillator();
         const kickAmp = ctx.createGain();
         kick.type = 'sine';

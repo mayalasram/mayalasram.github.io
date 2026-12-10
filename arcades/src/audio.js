@@ -4,6 +4,7 @@ const THEMES = {
   street: { beat: 350, root: 130.81, notes: [0, 3, 7, 10, 7, 3, 5, -1, 2, 5, 8, 12, 8, 5, 3, -1] },
   club: { beat: 235, root: 110, notes: [0, 0, 7, 3, 10, 7, 3, -1, 0, 0, 7, 3, 12, 10, 7, -1] },
   escape: { beat: 180, root: 98, notes: [0, 7, 0, 10, 8, 7, 3, -1, 0, 12, 7, 10, 3, 8, 7, -1] },
+  sprint: { beat: 142, root: 110, notes: [0, 3, 0, 7, 8, 10, 7, 3, 0, 5, 10, 12, 10, 5, 3, -1] },
   puzzle: { beat: 410, root: 110, notes: [0, -1, 7, 5, 3, -1, 8, -1, 2, 5, 7, -1, 3, 5, 2, -1] },
   underpass: { beat: 290, root: 146.83, notes: [0, 3, 7, 3, 10, 7, 5, -1, 3, 5, 10, 12, 7, 5, 3, -1] },
   map: { beat: 495, root: 146.83, notes: [0, 7, 12, -1, 10, 7, 5, -1, 3, 5, 7, -1, 2, 5, 3, -1] }
@@ -141,6 +142,9 @@ export function createAudio(getMix) {
         const note = notes[index % notes.length];
         if (note !== -1) tone('music', { type: 'triangle', freq: root * 2 ** (1 + note / 12), dur: beat / 1150, gain: 0.064 });
         if (index % 4 === 0) tone('music', { freq: index % 16 < 8 ? root : root * 0.75, dur: beat / 700, gain: 0.054 });
+        if ((kind === 'escape' || kind === 'sprint') && index % 4 === 2) {
+          tone('music', { type: 'square', freq: 240, to: 80, dur: 0.055, gain: 0.018 });
+        }
         index += 1;
       }
       musicTimer = setTimeout(tick, beat);
