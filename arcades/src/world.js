@@ -24,6 +24,10 @@ export function mountWorld(opts) {
   const scene = () => opts.content.scenes[opts.state.room];
   let px = opts.state.px >= 0 ? opts.state.px : scene().spawn[0];
   let py = opts.state.py >= 0 ? opts.state.py : scene().spawn[1];
+  if (!Number.isFinite(px) || !Number.isFinite(py) || blocked(scene(), px, py) || px<12 || px>468 || py<20 || py>246) {
+    [px,py]=scene().spawn;
+    opts.state.px=px;opts.state.py=py;
+  }
   let walk = 0;
   let last = 0;
   let flash = 0;
