@@ -23,19 +23,16 @@
     .arcades-slot { padding: 1.25rem 0 0.25rem; }
     .arcades-slot h2 { font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.2; margin: 0 0 0.75rem; }
     .ga-worlds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-    .ga-card { border: 2px solid #626862; color: #303934; padding: 0 0 0.8rem; background: #CDD0C7; }
-    .ga-card.tunis { background:
-      linear-gradient(#7f9c98 0 28%, transparent 28%),
-      repeating-linear-gradient(90deg, #F4F1EA 0 18px, #d7efe4 18px 22px);
-    }
-    .ga-card.belgrade { background:
-      repeating-linear-gradient(115deg, #CDD0C7 0 3px, #C7CAC2 3px 4px); }
-    .ga-cover { height: 92px; image-rendering: pixelated; border-bottom: 2px solid #626862; }
-    .ga-card h3 { margin: 0.7rem 0.8rem 0.25rem; letter-spacing: 0.06em; }
-    .ga-card p { margin: 0.25rem 0.8rem 0.55rem; }
-    .ga-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0.8rem; }
-    .ga-actions a { min-height: 44px; display: inline-flex; align-items: center; padding: 0.4rem 0.7rem; border: 2px solid #626862; color: #303934; text-decoration: none; background: #F4F1EA; }
-    .ga-actions a:hover { box-shadow: 0 0 0 2px var(--electric); }
+    .ga-card { border: 2px solid #626862; color: #303934; padding: 0 0 1rem; background: #D0D2CC; display:flex; flex-direction:column; box-shadow: 3px 3px 0 #777D77; min-width:0; }
+    .ga-cover { aspect-ratio: 16/9; overflow:hidden; position:relative; border-bottom:2px solid #626862; background:#777D77; }
+    .ga-cover svg { display:block; width:100%; height:100%; shape-rendering:crispEdges; }
+    .ga-cover::after { content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(16,36,22,.07) 3px 4px); }
+    .ga-card h3 { margin: .85rem 1rem .25rem; letter-spacing:.07em; font-size:clamp(1.05rem,2.3vw,1.45rem); }
+    .ga-card p { margin:.25rem 1rem 1rem; flex:1; }
+    .ga-actions { display:grid; grid-template-columns:1fr 1fr; gap:.65rem; margin:0 1rem; }
+    .ga-actions a { min-height:44px; display:flex; justify-content:center; align-items:center; padding:.5rem; border:2px solid #626862; border-top-color:#F4F1EA; border-left-color:#F4F1EA; box-shadow:2px 2px 0 #454B47; color:#303934; text-decoration:none; background:#C7CAC2; font-family:'IBM Plex Mono',monospace; font-weight:600; text-transform:uppercase; }
+    .ga-actions a:hover,.ga-actions a:focus-visible { outline:2px solid #39FF14; outline-offset:2px; }
+    .ga-actions a:active { box-shadow:none; transform:translate(2px,2px); }
     .mint-heart { color: var(--electric); }
     .pink-heart { color: #F49BC2; }
     @media (max-width: 700px) { .ga-worlds { grid-template-columns: 1fr; } }
@@ -74,7 +71,7 @@
         <h2 id="arcades-heading">Girvinia's Arcades</h2>
         <div class="ga-worlds">
           <article class="ga-card tunis">
-            <div class="ga-cover" aria-hidden="true"></div>
+            <div class="ga-cover" aria-hidden="true"><svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg"><path fill="#91B8C0" d="M0 0h320v180H0z"/><path fill="#E5DFCF" d="M0 65h320v115H0z"/><path fill="#739BA8" d="M0 52h320v17H0z"/><path fill="#F4F1EA" d="M8 38h95v94H8zM120 18h100v114H120zM239 49h81v83h-81z"/><path fill="#D0D2CC" d="M98 38h9v94h-9zM215 18h9v114h-9z"/><path fill="#477E9B" d="M25 58h24v25H25zM64 58h24v25H64zM137 38h24v26h-24zM179 38h24v26h-24zM253 68h22v24h-22zM289 68h22v24h-22zM150 91h39v41h-39z"/><path fill="#102416" d="M169 91h3v41h-3z"/><path fill="#B9B5A7" d="M0 132h320v48H0z"/><path stroke="#D8C9AA" stroke-width="3" d="M0 148h320M0 165h320M40 132l-18 48m100-48-6 48m90-48 6 48m72-48 18 48"/><path fill="#527D5D" d="M110 83h6v49h-6zM97 78h32v9H97zM102 70h22v9h-22z"/><path fill="#FF69B4" d="M145 10h8v8h-8zM161 10h8v8h-8zM145 18h24v8h-24zM153 26h8v8h-8z"/></svg></div>
             <h3><span class="pink-heart" aria-hidden="true">♥</span> Love Tunis</h3>
             <p>Blue doors, a radio, and a road that does not explain itself.</p>
             <div class="ga-actions">
@@ -83,7 +80,7 @@
             </div>
           </article>
           <article class="ga-card belgrade">
-            <div class="ga-cover" aria-hidden="true"></div>
+            <div class="ga-cover" aria-hidden="true"><svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg"><path fill="#A8B4AA" d="M0 0h320v180H0z"/><path fill="#777D77" d="M0 130h320v50H0z"/><path fill="#B9BDB4" d="M0 48h84v82H0zM95 18h125v112H95zM231 39h89v91h-89z"/><path fill="#626862" d="M76 48h8v82h-8zM210 18h10v112h-10zM310 39h10v91h-10z"/><path fill="#454B47" d="M10 60h14v9H10zM32 60h14v9H32zM54 60h14v9H54zM10 82h14v9H10zM32 82h14v9H32zM54 82h14v9H54zM108 33h22v12h-22zM142 33h22v12h-22zM176 33h22v12h-22zM108 57h22v12h-22zM142 57h22v12h-22zM176 57h22v12h-22zM108 81h22v12h-22zM142 81h22v12h-22zM176 81h22v12h-22zM240 52h24v12h-24zM277 52h24v12h-24zM240 77h24v12h-24zM277 77h24v12h-24zM145 108h25v22h-25z"/><path fill="#D0D2CC" d="M0 142h320v5H0zM0 168h320v3H0z"/><path fill="#39FF14" d="M145 4h8v8h-8zM161 4h8v8h-8zM145 12h24v8h-24zM153 20h8v8h-8z"/><path fill="#102416" d="M30 116h4v14h-4zM23 105h18v12H23zM283 116h4v14h-4zM276 105h18v12h-18z"/></svg></div>
             <h3><span class="mint-heart" aria-hidden="true">♥</span> Love Belgrade</h3>
             <p>Concrete, a mint heart, and two ways of noticing the same street.</p>
             <div class="ga-actions">
