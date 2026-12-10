@@ -44,5 +44,6 @@ jobs:
         run: |
           node tools/map-exit-audit.mjs
           node tools/urban-audit.mjs
+          node tools/player-audit.mjs
           node tools/audio-audit.mjs
           node tools/climate-audit.mjs

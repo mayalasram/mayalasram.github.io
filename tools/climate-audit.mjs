@@ -60,7 +60,7 @@ try {
   const errors = await boot(page, base + '/tunis/index.html');
   await page.locator('.cast-card').first().click();
   await page.locator('#cast-display-name').fill('Zoufri');
-  await page.getByRole('button', { name: 'Confirm character & start' }).click();
+  await page.locator('#cast-start').click();
   await page.getByRole('button', { name: 'La Marsa' }).click();
   await page.waitForFunction(() => window.__girviniaClimate && document.querySelector('#scene canvas'));
   for (const [time, weather, label] of shots) {
@@ -92,7 +92,7 @@ try {
   const belgradeErrors = await boot(belgrade, base + '/arcades/index.html');
   await belgrade.locator('.cast-card').first().click();
   await belgrade.locator('#cast-display-name').fill('Nika');
-  await belgrade.getByRole('button', { name: 'Confirm character & start' }).click();
+  await belgrade.locator('#cast-start').click();
   await belgrade.locator('#screen').waitFor();
   await belgrade.waitForFunction(() => window.__girviniaClimate);
   for (const [time, weather, label] of shots) {
@@ -105,7 +105,7 @@ try {
   const mobileErrors = await boot(mobile, base + '/tunis/index.html');
   await mobile.locator('.cast-card').first().click();
   await mobile.locator('#cast-display-name').fill('Zoufri');
-  await mobile.getByRole('button', { name: 'Confirm character & start' }).click();
+  await mobile.locator('#cast-start').click();
   await mobile.getByRole('button', { name: 'Sidi B. Said' }).click();
   await mobile.waitForFunction(() => window.__girviniaClimate);
   await mobile.evaluate(() => window.__girviniaClimate.force({ time: 'sunset', weather: 'wind', blend: 0 }));

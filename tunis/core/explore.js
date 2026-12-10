@@ -27,15 +27,14 @@ export function mountDistrict(scene, district, state, hooks) {
   canvas.height = 180;
   canvas.tabIndex = 0;
   canvas.draggable = false;
-  canvas.setAttribute('aria-label', district.name + '. Arrows or W A S D to walk. Space or Enter to talk, take, or use a door.');
+  canvas.setAttribute('aria-label', district.name + '. Arrows, WASD, or ZQSD to walk. Space or Enter to talk, take, or use a door. The buttons below do the same.');
   scene.append(canvas);
   const gfx = canvas.getContext('2d');
   gfx.imageSmoothingEnabled = false;
 
   const status = document.createElement('p');
   status.setAttribute('aria-live', 'polite');
-  status.textContent = 'Move toward ' + district.ally + ', then the arcade door.';
-  scene.append(status);
+  status.textContent = 'Move toward ' + district.ally + ', then the arcade door. Arrows, WASD, or ZQSD. Hold a direction button.';
 
   const player = { x: district.spawn.x, y: district.spawn.y };
   let facing = 1;
@@ -62,7 +61,10 @@ export function mountDistrict(scene, district, state, hooks) {
   const secret=district.id==='LMS'?{x:96,y:158}:null;
   const controls = document.createElement('div');
   controls.className = 'controls';
-  scene.append(controls);
+  const dock = document.createElement('div');
+  dock.className = 'play-dock';
+  dock.append(status, controls);
+  scene.append(dock);
 
   function say(text) {
     if (status.textContent !== text) status.textContent = text;
@@ -177,13 +179,14 @@ export function mountDistrict(scene, district, state, hooks) {
   }
 
   function hint() {
-    if(hiddenRoom){if(near({x:248,y:74},28)&&!state.items.includes('sea-glass'))say('Space: examine the glass.');else if(near({x:20,y:136},30))say('Space: return to the street.');return;}
+    if(hiddenRoom){if(near({x:248,y:74},28)&&!state.items.includes('sea-glass'))say('Space or Enter: examine the glass.');else if(near({x:20,y:136},30))say('Space or Enter: return to the street.');else say('Look around the cellar. The exit is on the left.');return;}
     const streetHint = street.hint(player);
     if (streetHint) { say(streetHint); return; }
     if(secret&&near(secret,26)){say('A low opening beneath the pavement. C: crouch.');return;}
     if (music && near(music, 42)) say('Space: open the radio.');
     else if (near(district.npc, 36)) say('Space: talk to ' + district.ally + '.');
-    else if (near(district.door, 40)) say(district.game || district.platform ? 'Space: open the arcade.' : 'Space: the cabinet is shut.');
+    else if (near(district.door, 40)) say(district.game || district.platform ? 'Space or Enter: open the arcade. M returns to the map.' : 'The cabinet is shut. M returns to the map.');
+    else say('Walk with the arrows, WASD, ZQSD, or hold a direction button. M returns to the map.');
   }
 
   function move(dx, dy) {
