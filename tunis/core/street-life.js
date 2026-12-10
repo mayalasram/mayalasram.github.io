@@ -126,7 +126,7 @@ export function createStreet({ district, state, hooks, scene }) {
   function returnFromActivity() {
     activity = null;
     if (disposed) return;
-    if (hooks.allowSound?.()) hooks.audio.startMusic(district.id);
+    hooks.challengeMusic?.(null);
     scene.querySelector('canvas')?.focus();
   }
 
@@ -139,11 +139,11 @@ export function createStreet({ district, state, hooks, scene }) {
         bag.helped += 1;
         openQuest(bag, duoRun ? 'duo-run' : 'run');
         remember(bag, district.id + (duoRun ? ':duo-help' : ':help'));
-        if (hooks.allowSound?.()) hooks.audio.startMusic('CHASE');
+        hooks.challengeMusic?.('CHASE');
         save();
       },
       onResult(won) {
-        if (hooks.allowSound?.()) hooks.audio.stopMusic();
+        hooks.challengeMusic?.(null);
         finishChase(won, duoRun);
       },
       onClose: returnFromActivity
@@ -153,7 +153,7 @@ export function createStreet({ district, state, hooks, scene }) {
   function playDuo() {
     const soundOn = hooks.allowSound?.();
     const audible = Boolean(soundOn && hooks.audio.snapshot().targets.sfx > 0);
-    if (soundOn) hooks.audio.stopMusic();
+    hooks.challengeMusic?.('silent');
     activity = playGouletteDuo({
       audio: hooks.audio, audible, onClose: returnFromActivity, enableSound: hooks.enablePerformanceSound
     });
@@ -385,15 +385,19 @@ export function createStreet({ district, state, hooks, scene }) {
   function interact(player) {
     if (scene.querySelector('.lcd-dialogue')) return true;
     if (bike.shown && near(player, bike, 28)) {
-      rideBicycle({
-        onWin() {
+      activity = rideBicycle({
+        character: state.character,
+        onStart: () => hooks.challengeMusic?.('BIKE'),
+        onBeat: () => { if (hooks.allowSound?.()) hooks.audio.blip(); },
+        onWin({ bumps }) {
+          hooks.challengeMusic?.(null);
           finishQuest(bag, 'bike');
           bike.shown = false;
           remember(bag, district.id + ':bike');
           save();
-          say("You returned Hamma's bicycle to the café.");
+          say(bumps ? "You returned Hamma's bicycle to the café." : "Clean ride! Hamma’s bicycle is back without a scratch.");
         },
-        onClose: () => scene.querySelector('canvas')?.focus()
+        onClose: returnFromActivity
       });
       return true;
     }

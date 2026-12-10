@@ -1,4 +1,4 @@
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:var(--phosphor);color:var(--concrete-light);font:16px monospace}main{max-width:850px;margin:auto;padding:20px}header,section{border:2px solid var(--concrete-dark);padding:18px;background:var(--deep)}h1{color:var(--electric);font-size:clamp(20px,4vw,34px)}button{font:inherit;color:#102416;background-color:#b7b9b3;background-image:radial-gradient(#fff4 0.6px,transparent 0.6px);background-size:3px 3px;border-style:solid;border-width:3px;border-color:#f4f1ea #454b47 #454b47 #f4f1ea;border-radius:0;padding:12px;margin:5px;cursor:pointer;box-shadow:inset 1px 1px 0 #ffffff88}button:active{border-color:#454b47 #f4f1ea #f4f1ea #454b47;transform:translate(1px,1px)}button:focus-visible,input:focus-visible{outline:3px solid var(--electric);outline-offset:2px}button:disabled{color:#626862;background:#9ba19a;border-color:#d0d2cc #626862 #626862 #d0d2cc}canvas{display:block;width:100%;max-width:480px;height:auto;image-rendering:pixelated;background:var(--concrete-light);touch-action:none}label{display:block;margin:12px 0}input[type=range]{width:100%;accent-color:var(--electric)}footer{padding:15px;font-size:12px}#scene canvas{user-select:none}nav{margin:10px 0}.controls{display:flex;flex-wrap:wrap}
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:var(--phosphor);color:var(--concrete-light);font:16px monospace}main{max-width:1200px;margin:auto;padding:20px}header,section{border:2px solid var(--concrete-dark);padding:18px;background:var(--deep)}h1{color:var(--electric);font-size:clamp(20px,4vw,34px)}button{font:inherit;color:#102416;background-color:#b7b9b3;background-image:radial-gradient(#fff4 0.6px,transparent 0.6px);background-size:3px 3px;border-style:solid;border-width:3px;border-color:#f4f1ea #454b47 #454b47 #f4f1ea;border-radius:0;padding:12px;margin:5px;cursor:pointer;box-shadow:inset 1px 1px 0 #ffffff88}button:active{border-color:#454b47 #f4f1ea #f4f1ea #454b47;transform:translate(1px,1px)}button:focus-visible,input:focus-visible{outline:3px solid var(--electric);outline-offset:2px}button:disabled{color:#626862;background:#9ba19a;border-color:#d0d2cc #626862 #626862 #d0d2cc}canvas{display:block;width:100%;max-width:480px;height:auto;image-rendering:pixelated;background:var(--concrete-light);touch-action:none}label{display:block;margin:12px 0}input[type=range]{width:100%;accent-color:var(--electric)}footer{padding:15px;font-size:12px}#scene canvas{user-select:none}nav{margin:10px 0}.controls{display:flex;flex-wrap:wrap}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea{user-select:text;-webkit-user-select:text}
 img,canvas,video,audio{-webkit-user-drag:none}
@@ -40,7 +40,7 @@ footer p{margin:6px 0}
 #arcade button[aria-pressed=true]{box-shadow:inset 0 -3px #39FF14}
 #scene>canvas {max-width:100%;border:2px solid #777D77}
 .lcd-dialogue canvas {background:transparent;border:1px solid #527D5D}
-@media(max-width:480px){main{padding:8px}header,section{padding:10px}#arcade nav button{flex-basis:40%;font-size:13px}.lcd-dialogue{font-size:13px}}
+@media(max-width:480px){main{padding:3px}header,section{padding:6px}#arcade nav button{flex-basis:40%;font-size:13px}.lcd-dialogue{font-size:13px}}
 
 .inventory-panel{border:2px solid #777D77;padding:8px;background:#102416}.inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}.inventory-card{border:2px solid #777D77;background:#080E09;color:#D0D2CC;padding:10px;overflow-wrap:anywhere;text-align:left}.inventory-card small{display:block;color:#D9F3D5;margin-top:4px}
 .play-dock{position:sticky;bottom:0;z-index:5;background:#102416;border-top:2px solid #777D77}#scene:has(.lcd-dialogue) .play-dock,#scene:has(dialog) .play-dock{position:static}
@@ -64,9 +64,9 @@ footer p{margin:6px 0}
 .chase-dialog { margin: auto; }
 .chase-dialog canvas {
   width: 100%;
-  max-width: min(100%, 820px);
-  max-height: 49vh;
-  max-height: 49dvh;
+  max-width: 100%;
+  max-height: 55vh;
+  max-height: 55dvh;
   object-fit: contain;
   margin: auto;
 }

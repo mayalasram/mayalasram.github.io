@@ -1,3 +1,4 @@
+import { keycap } from '../../shared/shell/keycap.js';
 import { direction } from '../../assets/controls.js';
 import { createActor } from '../../shared/characters/sprites.js';
 import { freshChase, stepChase } from '../../shared/encounters/chase.js';
@@ -57,6 +58,7 @@ function paintObstacle(g, x, obstacle) {
 
 export function openChase({ route, character, onStart, onResult, onClose }) {
   const view = openQuestDialog({
+    wide: true,
     title: route.title,
     instructions: 'Hold Right to sprint or Left to brake. Jump with Space, Up, or the Jump button. Grab the blue tickets and reach the ' +
       route.destination.toLowerCase() + '.',
@@ -64,7 +66,6 @@ export function openChase({ route, character, onStart, onResult, onClose }) {
     onClose: dispose
   });
   view.dialog.classList.add('chase-dialog');
-  view.dialog.style.width = 'min(96vw, 920px)';
   view.dialog.style.maxHeight = '94dvh';
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;
@@ -85,9 +86,9 @@ export function openChase({ route, character, onStart, onResult, onClose }) {
   let closed = false;
 
   const start = view.button('Start chase', startRun);
-  const brake = holdButton('Left', 'brake');
-  const sprint = holdButton('Right', 'sprint');
-  const hop = view.button('Jump', (event) => { if (event.detail === 0) jump = true; });
+  const brake = keycap(holdButton('Left', 'brake'), '←');
+  const sprint = keycap(holdButton('Right', 'sprint'), '→');
+  const hop = keycap(view.button('Jump', (event) => { if (event.detail === 0) jump = true; }), 'SPACE');
   hop.addEventListener('pointerdown', (event) => {
     event.preventDefault();
     jump = true;

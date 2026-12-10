@@ -15,7 +15,7 @@ body {
 }
 body.reduced * { scroll-behavior: auto; }
 a { color: var(--mint); }
-main { max-width: 920px; margin: 0 auto; padding: 12px; }
+main { max-width: 1200px; margin: 0 auto; padding: 12px; }
 .back { display: inline-block; margin: 8px 12px; }
 header p { margin: 0.2rem 0; }
 .credit { color: var(--mint); letter-spacing: 0.08em; }
@@ -100,3 +100,8 @@ input[type="range"] { width: min(100%, 220px); }
 .lcd-dialogue button { background:#D0D2CC; color:#102416; border:2px solid #777D77; border-top-color:#F4F1EA; border-left-color:#F4F1EA; border-radius:0; min-height:44px; padding:5px 12px; margin:3px 5px 3px 0; font-family:inherit; cursor:pointer; }
 .lcd-dialogue button:focus-visible,.lcd-dialogue button:hover { outline:2px solid #39FF14; outline-offset:2px; }
 .lcd-dialogue[hidden] { display:none; }
+
+@media (max-width: 480px) {
+  main { padding: 3px; }
+  body[data-view="map"] #panel { padding-inline: 4px; }
+}

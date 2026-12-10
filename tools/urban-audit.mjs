@@ -276,18 +276,68 @@ try {
   await desktop.keyboard.press('Space');
   const bicycle = desktop.getByRole('dialog', { name: "Hamma's Bicycle" });
   await bicycle.getByRole('button', { name: 'Pedal' }).click();
+  await bicycle.getByRole('status').filter({ hasText: 'Stretch 2 of 9' }).waitFor();
   await bicycle.getByRole('button', { name: 'Left' }).click();
   await bicycle.getByRole('button', { name: 'Pedal' }).click();
   await bicycle.getByRole('status').filter({ hasText: 'ride is over' }).waitFor();
   const bikeState = () => desktop.evaluate(() => JSON.parse(localStorage.getItem('girvinia.tunis.v1')).urban.quests.bike);
   record('tunis collisions leave the bicycle quest open', await bikeState() === 'open');
   await bicycle.getByRole('button', { name: 'Try again' }).click();
-  for (const lane of ['Left', 'Middle', 'Middle', 'Right', 'Right', 'Middle']) {
-    await bicycle.getByRole('button', { name: lane }).click();
-    await bicycle.getByRole('button', { name: 'Pedal' }).click();
+  let lane = 1;
+  for (const [index, nextLane] of [0, 1, 2, 1, 2, 1, 0, 1, 1].entries()) {
+    if (nextLane !== lane) await desktop.keyboard.press(nextLane < lane ? 'ArrowLeft' : 'ArrowRight');
+    lane = nextLane;
+    await desktop.keyboard.press('Space');
+    if (index < 8) await bicycle.getByRole('status').filter({ hasText: 'Stretch ' + (index + 2) + ' of 9' }).waitFor();
   }
   await bicycle.getByRole('status').filter({ hasText: 'Bicycle returned' }).waitFor();
   record('tunis retry returns the bicycle and saves it', await bikeState() === 'done');
+
+  const bikePhone = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await bikePhone.addInitScript(() => {
+    localStorage.setItem('girvinia.tunis.v1', JSON.stringify({
+      character: 'Zoufri', focus: 'LMS', urban: { quests: { run: 'done', bike: 'open' } }
+    }));
+  });
+  await boot(bikePhone, base + '/tunis/index.html', 'SOUND ON');
+  await bikePhone.getByRole('button', { name: /Continue as/ }).tap();
+  await bikePhone.getByRole('button', { name: 'La Marsa', exact: true }).tap();
+  await walkToward(bikePhone, () => {
+    const { x, y } = document.querySelector('#scene canvas[data-x]').dataset;
+    const dx = 146 - Number(x);
+    const dy = 158 - Number(y);
+    return { dx, dy, dist: Math.hypot(dx, dy) };
+  });
+  await bikePhone.getByRole('button', { name: 'Interact', exact: true }).tap();
+  const phoneRide = bikePhone.getByRole('dialog', { name: "Hamma's Bicycle" });
+  await bikePhone.waitForFunction(() => window.__girviniaAudio().musicTheme === 'BIKE');
+  const phonePedal = phoneRide.getByRole('button', { name: 'Pedal', exact: true });
+  record('bicycle exposes a Space keycap on a phone', await phonePedal.getAttribute('data-keycap') === 'SPACE');
+  lane = 1;
+  for (const [index, nextLane] of [0, 1, 2, 2, 2, 1, 0, 1, 1].entries()) {
+    if (nextLane !== lane) await phoneRide.getByRole('button', { name: nextLane < lane ? 'Left' : 'Right', exact: true }).tap();
+    lane = nextLane;
+    if (index < 3) {
+      await phonePedal.scrollIntoViewIfNeeded();
+      await bikePhone.waitForFunction(() => {
+        const beat = document.querySelector('dialog progress');
+        return beat && beat.value >= 12 && beat.value < 78;
+      });
+    }
+    if (index === 3) await phoneRide.getByText('Spare heart ready.', { exact: true }).waitFor();
+    await phonePedal.tap();
+    if (index < 8) await phoneRide.getByRole('status').filter({ hasText: 'Stretch ' + (index + 2) + ' of 9' }).waitFor();
+    if (index === 3) {
+      await phoneRide.getByRole('status').filter({ hasText: 'Spare heart absorbed the bump' }).waitFor();
+      record('three rhythmic pedals earn a spare heart that absorbs a bump', true);
+    }
+  }
+  await phoneRide.getByRole('status').filter({ hasText: 'Bicycle returned' }).waitFor();
+  await phoneRide.getByRole('button', { name: 'Back to the street' }).tap();
+  await bikePhone.waitForFunction(() => window.__girviniaAudio().musicTheme === 'LMS');
+  record('bicycle finishes with touch and restores the street theme', await bikePhone.evaluate(() =>
+    JSON.parse(localStorage.getItem('girvinia.tunis.v1')).urban.quests.bike === 'done'));
+  await bikePhone.close();
 
   const coast = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const coastErrors = await boot(coast, base + '/tunis/index.html', 'SOUND OFF');

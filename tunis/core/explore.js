@@ -1,3 +1,4 @@
+import { keycap } from '../../shared/shell/keycap.js';
 import { tunisCast } from '../../shared/audio/voices.js';
 import { namePlate, playerMarker } from '../../shared/characters/visibility.js';
 import { color, heart, neon } from './visual.js';
@@ -56,6 +57,7 @@ export function mountDistrict(scene, district, state, hooks) {
       save: () => hooks.save(),
       audio: hooks.audio,
       voice: hooks.voice,
+      challengeMusic: hooks.challengeMusic,
       allowSound: hooks.allowSound,
       enablePerformanceSound: hooks.enablePerformanceSound
     }
@@ -299,6 +301,7 @@ export function mountDistrict(scene, district, state, hooks) {
     node.textContent = label;
     node.addEventListener('click', onClick);
     controls.append(node);
+    return node;
   }
 
   function movementControl(label, vector) {
@@ -324,7 +327,7 @@ export function mountDistrict(scene, district, state, hooks) {
   movementControl('↓', [0,1]);
   movementControl('→', [1,0]);
   control('City map', () => hooks.showMap && hooks.showMap());
-  control('Interact', interact);
+  keycap(control('Interact', interact), 'SPACE');
   if(secret)control('Crouch',crouch);
   const tool = state.character === 'Zoufreya' ? 'Radio' : 'Camera';
   control(tool, useTool);

@@ -1,3 +1,4 @@
+import { arcadeSurface, stipple } from '../../shared/render/arcade-texture.js';
 import { qty, take } from './save.js';
 
 function button(label, action) {
@@ -136,7 +137,31 @@ export function openFrequency(opts) {
 export function openEscape(opts) {
   const canvas = opts.canvas;
   const g = canvas.getContext('2d');
-  const blocks = [{ x: 140, w: 14, h: 16 }, { x: 360, w: 14, h: 16 }];
+  const blocks = [{ x: 140, w: 14, h: 16 }, { x: 360, w: 14, h: 16 }, { x: 402, w: 11, h: 20 }];
+  const gap = { from: 230, to: 268 };
+  const bolts = [[148, 144], [250, 141], [366, 144]];
+  const collected = new Set();
+  const sets = ['#9BA19A', '#7C9296', '#8A7C91'].map((sky, index) => arcadeSurface(480, 256, (surface) => {
+    surface.fillStyle = sky;
+    surface.fillRect(0, 0, 480, 256);
+    for (let bx = -16; bx < 480; bx += 48) {
+      const roof = 57 + (bx % 5 + 5) * 7;
+      surface.fillStyle = index === 2 ? '#5D5267' : '#576B70';
+      surface.fillRect(bx + 5, roof, 39, 214 - roof);
+      surface.fillStyle = '#ADC1AA';
+      for (let by = roof + 12; by < 190; by += 17) {
+        surface.fillRect(bx + 14, by, 8, 3);
+        surface.fillRect(bx + 29, by, 6, 3);
+      }
+    }
+    surface.fillStyle = '#626862';
+    surface.fillRect(0, 214, 480, 42);
+    stipple(surface, 0, 214, 480, 42, '#C2B9A56B', 9);
+    for (let x = 4; x < 480; x += 24) {
+      surface.fillStyle = '#858D80';
+      surface.fillRect(x, 225, 14, 1);
+    }
+  }));
   let x = 28;
   let y = 200;
   let vy = 0;
@@ -144,7 +169,8 @@ export function openEscape(opts) {
   let hp = opts.state.hearts;
   let inv = 0;
   let checkpoint = 28;
-  let mote = 430;
+  let elapsed = 0;
+  let jumpBuffer = 0;
   let raf = 0;
   let last = 0;
   let over = false;
@@ -152,7 +178,7 @@ export function openEscape(opts) {
     if (over) return;
     over = true;
     cancelAnimationFrame(raf);
-    opts.done(won, hp);
+    opts.done(won, hp, collected.size);
   };
   const hurt = () => {
     if (inv > 0) return;
@@ -177,9 +203,12 @@ export function openEscape(opts) {
     const dt = Math.min(0.04, (now - last) / 1000 || 0);
     last = now;
     inv = Math.max(0, inv - dt);
+    elapsed += dt;
+    jumpBuffer = opts.input.take('jump') ? 0.12 : Math.max(0, jumpBuffer - dt);
     const intent = opts.input.intent();
     x = Math.max(12, Math.min(468, x + intent.x * 120 * dt));
-    if (ground && opts.input.take('jump')) {
+    if (ground && jumpBuffer > 0) {
+      jumpBuffer = 0;
       vy = -320;
       ground = false;
     }
@@ -192,39 +221,64 @@ export function openEscape(opts) {
       vy = 0;
       ground = true;
     }
-    if (x > 230 && x < 268 && y >= 198) {
+    if (x > gap.from && x < gap.to && y >= 198) {
       x = checkpoint;
       y = 200;
       vy = 0;
       ground = true;
       hurt();
     }
-    if (x > 290) checkpoint = 290;
+    if (x > 290 && checkpoint === 28) {
+      checkpoint = 290;
+      opts.say('Checkpoint reached. Two barriers to the exit.');
+    }
     for (const block of blocks) {
       const top = 214 - block.h;
       if (x + 8 > block.x && x - 8 < block.x + block.w && y > top && y < 220) hurt();
     }
-    mote -= 36 * dt;
-    if (mote < -10) mote = 460;
-    g.fillStyle = '#9BA19A';
-    g.fillRect(0, 0, 480, 256);
-    g.fillStyle = '#626862';
-    g.fillRect(0, 214, 480, 42);
-    g.fillStyle = '#454B47';
-    g.fillRect(210, 214, 38, 42);
-    g.fillStyle = '#777D77';
-    for (const block of blocks) g.fillRect(block.x, 214 - block.h, block.w, block.h);
-    g.fillStyle = '#C6BA9E';
-    g.fillRect(mote, 184, 8, 8);
+    const sector = x < gap.from ? 0 : x < 290 ? 1 : 2;
+    g.drawImage(sets[sector], 0, 0);
+    for (const [index, [bx, by]] of bolts.entries()) {
+      if (collected.has(index)) continue;
+      if (Math.abs(bx - x) < 13 && Math.abs(by - (y - 12)) < 22) {
+        collected.add(index);
+        opts.audio.chime();
+        continue;
+      }
+      g.fillStyle = '#EBC46C';
+      g.fillRect(bx - 3, by - 4, 6, 8);
+      g.fillStyle = '#FFF1B8';
+      g.fillRect(bx - 1, by - 5, 2, 10);
+    }
+    g.fillStyle = '#25292B';
+    g.fillRect(gap.from, 214, gap.to - gap.from, 42);
+    g.fillStyle = '#F0BA7E';
+    g.fillRect(gap.from - 4, 210, 4, 4);
+    g.fillRect(gap.to, 210, 4, 4);
+    for (const block of blocks) {
+      const top = 214 - block.h;
+      g.fillStyle = '#444E50';
+      g.fillRect(block.x, top, block.w, block.h);
+      g.fillStyle = '#D5B16F';
+      for (let offset = 0; offset < block.w; offset += 5) g.fillRect(block.x + offset, top, 2, 3);
+    }
+    g.fillStyle = checkpoint === 290 ? '#39FF14' : '#CDD0C7';
+    g.fillRect(288, 157, 4, 42);
+    g.fillRect(292, 157, 17, 11);
+    g.fillStyle = '#253932';
+    g.fillRect(450, 147, 30, 23);
+    g.fillStyle = '#F8E2A1';
+    g.font = '10px monospace';
+    g.fillText('EXIT', 453, 162);
     g.fillStyle = opts.state.character === 'vuk' ? '#778D9E' : '#7EBB89';
     g.fillRect(x - 7, y - 22, 14, 24);
     g.fillStyle = '#F2F2EE';
     g.font = '12px monospace';
-    g.fillText(`Challenge hearts ${hp}/${opts.state.maxHearts}`, 12, 18);
+    g.fillText(`Challenge hearts ${hp}/${opts.state.maxHearts} · ${elapsed.toFixed(1)}s · Bolts ${collected.size}/3`, 12, 18);
     if (!over && x >= 455 && hp > 0) finish(true);
     if (!over) raf = requestAnimationFrame(frame);
   };
-  opts.say('Reach the right edge. Jump the gap and the blocks. Leaving keeps your story hearts.');
+  opts.say('Reach the exit. Jump the gap and the blocks. Grab the three brass bolts for a bonus result.');
   const controls = [button('Leave', () => finish(false))];
   if (qty(opts.state, 'potion') > 0) {
     controls.unshift(button('Use potion', () => {
