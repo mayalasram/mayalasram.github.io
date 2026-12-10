@@ -421,11 +421,11 @@ function showEcho() {
 }
 
 function startShopping() {
-  if (input) input.setMode('ui');
   if (!state.flags.bakaLeft) {
     say('Baka Zora has the list. Talk to her before the kiosk.');
     return;
   }
+  if (input) input.setMode('ui');
   mode = 'shop';
   cancelMode = openShopping({
     state,
@@ -872,7 +872,16 @@ function openMap() {
     if(hit && hit.d<18) travel(hit.loc.id);
   });
   const later = content.world.locations.filter((loc) => loc.status !== 'playable');
+  let selected=Math.max(0,openPlaces.findIndex(loc=>loc.id===state.room));
   const buttons = openPlaces.map((loc) => control(loc.name, () => travel(loc.id)));
+  const selection=document.createElement('p');
+  function selectPlace(){selection.textContent=openPlaces[selected]?'Selected: '+openPlaces[selected].name+' — Space / Enter to enter':'';buttons.forEach((button,i)=>button.setAttribute('aria-current',i===selected?'true':'false'));}
+  board.addEventListener('keydown',event=>{
+    if(event.repeat||document.body.dataset.paused==='yes'||document.querySelector('dialog[open]')||!openPlaces.length)return;
+    if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(event.key)){event.preventDefault();selected=(selected+openPlaces.length+(['ArrowRight','ArrowDown'].includes(event.key)?1:-1))%openPlaces.length;selectPlace();}
+    else if(event.key===' '||event.key==='Enter'||event.code==='Space'){event.preventDefault();event.stopPropagation();travel(openPlaces[selected].id);}
+  });
+  selectPlace();
   const details = document.createElement('details');
   const summary = document.createElement('summary');
   summary.textContent = 'Later districts';
@@ -883,7 +892,8 @@ function openMap() {
     details.append(el);
   });
   say('Open districts are on the map. The rest are folded away.');
-  byId('panel').replaceChildren(board, ...buttons, details, control('Back', () => resume()));
+  byId('panel').replaceChildren(board, selection, ...buttons, details, control('Back', () => resume()));
+  board.focus({preventScroll:true});
 }
 
 function itemIcon(id) {

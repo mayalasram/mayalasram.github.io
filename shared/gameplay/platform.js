@@ -1045,10 +1045,11 @@ export function mountPlatform(canvas, level, options = {}) {
 
   function tick(now) {
     if (gone) return;
-    const paused = document.body.dataset.paused === 'yes';
+    const paused = document.body.dataset.paused === 'yes' || document.hidden || Boolean(document.querySelector('dialog[open]'));
     const dt = Math.min(0.05, (now - last) / 1000 || 0);
     last = now;
     if (bed) bed.muted(paused || document.hidden || !options.muted || options.muted());
+    if (paused) releaseAll();
     if (!paused && !session.won) {
       stepSession(session, wish(), dt);
       const fx=session.fx||(session.fx=[]);
