@@ -2,6 +2,7 @@ import { districts, playable } from './data.js';
 import { environmentState, markerColor, markerLabel } from '../../shared/map/state.js';
 import { paintTunisMap } from '../../shared/map/illustrated.js';
 import { shownName } from '../../shared/characters/names.js';
+import { direction } from '../../assets/controls.js';
 
 export function mountMap(scene, state, hooks) {
   const title = document.createElement('h2');
@@ -115,12 +116,10 @@ export function mountMap(scene, state, hooks) {
     if(event.repeat || document.body.dataset.paused==='yes' || document.querySelector('dialog[open]')) return;
     const tag = event.target && event.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON' || tag === 'A') return;
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown' || event.key === 'd' || event.key === 'D' || event.key === 's' || event.key === 'S') {
+    const step = direction(event.key);
+    if (step) {
       event.preventDefault();
-      choose(index + 1);
-    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp' || event.key === 'a' || event.key === 'A' || event.key === 'w' || event.key === 'W') {
-      event.preventDefault();
-      choose(index - 1);
+      choose(index + (step[0] > 0 || step[1] > 0 ? 1 : -1));
     } else if ((event.key === 'Enter' || event.key === ' ' || event.code === 'Space')) {
       event.preventDefault();
       enter();
