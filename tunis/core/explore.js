@@ -200,11 +200,11 @@ export function mountDistrict(scene, district, state, hooks) {
   }
 
   function crouch(){
-    if(!secret||hiddenRoom||!near(secret,26)||scene.querySelector('.lcd-dialogue'))return;
+    if(document.body.dataset.paused==='yes'||document.querySelector('dialog[open]')||!secret||hiddenRoom||!near(secret,26)||scene.querySelector('.lcd-dialogue'))return;
     surface={...player};hiddenRoom=true;player.x=52;player.y=140;held.clear();vx=vy=0;say('A quiet cellar. Look around.');draw();
   }
   function interact() {
-    if(scene.querySelector('.lcd-dialogue')) return;
+    if(document.body.dataset.paused==='yes'||document.querySelector('dialog[open]')||scene.querySelector('.lcd-dialogue')) return;
     if(hiddenRoom){
       if(near({x:20,y:136},30)){hiddenRoom=false;Object.assign(player,surface);held.clear();vx=vy=0;say('Back on the street.');draw();}
       else if(near({x:248,y:74},28)&&!state.items.includes('sea-glass')){state.items.push('sea-glass');hooks.save();say('A piece of sea glass.');draw();}
@@ -260,7 +260,8 @@ export function mountDistrict(scene, district, state, hooks) {
   }
 
   function useTool() {
-    if(scene.querySelector('.lcd-dialogue')) return;
+    if(document.body.dataset.paused==='yes'||document.querySelector('dialog[open]')||scene.querySelector('.lcd-dialogue')) return;
+    if(hiddenRoom){if(state.character==='Zoufri'){hooks.audio.shutter();say('The camera catches a glint in the cellar.');}else{hooks.audio.chirp();say('The radio picks up a faint echo beneath the street.');}return;}
     const character = state.character;
     if (character === 'Zoufri') {
       hooks.audio.shutter();
@@ -313,7 +314,7 @@ export function mountDistrict(scene, district, state, hooks) {
   const tool = state.character === 'Zoufreya' ? 'Radio' : 'Camera';
   control(tool, useTool);
   function onKey(event) {
-    if (typingTarget(event)) return;
+    if (document.body.dataset.paused==='yes' || document.querySelector('dialog[open]') || typingTarget(event)) return;
     if (scene.querySelector('.street-hold')) {
       const chaseStepKey = direction(event.key);
       if (chaseStepKey) {
@@ -366,13 +367,13 @@ export function mountDistrict(scene, district, state, hooks) {
     for (const d of held.values()) { x += d[0]; y += d[1]; }
     const length = Math.hypot(x,y) || 1;
     street.step(dt);
-    const blocked = document.hidden || !!scene.querySelector('.lcd-dialogue') || typingTarget({target:document.activeElement});
-    if (blocked) clearHeld();
+    const blocked = document.hidden || document.body.dataset.paused==='yes' || !!document.querySelector('dialog[open]') || !!scene.querySelector('.lcd-dialogue') || typingTarget({target:document.activeElement});
+    if (blocked) { clearHeld(); vx = 0; vy = 0; }
     const blend = 1-Math.exp(-18*dt);
     vx += ((blocked ? 0 : x/length*85)-vx)*blend;
     vy += ((blocked ? 0 : y/length*85)-vy)*blend;
     posed = 'idle';
-    if (Math.hypot(vx,vy)>0.5) move(vx*dt,vy*dt);
+    if (!blocked && Math.hypot(vx,vy)>0.5) move(vx*dt,vy*dt);
     actor.set(posed); actor.step(dt);
     npcActor.set(near(district.npc,36) ? 'talk' : 'idle');
     npcActor.step(dt); draw();

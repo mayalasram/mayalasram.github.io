@@ -58,10 +58,14 @@ export function validate(raw, balance) {
   next.hearts = clamp(raw.hearts, 0, balance.maxHearts, balance.maxHearts);
   next.maxHearts = balance.maxHearts;
   if (Array.isArray(raw.items)) {
-    next.items = raw.items.filter((item) => item && typeof item.id === 'string').slice(0, balance.inventorySlots).map((item) => ({
-      id: item.id,
-      qty: clamp(item.qty, 1, 99, 1)
-    }));
+    const stacks = new Map();
+    for (const item of raw.items) {
+      if (!item || typeof item.id !== 'string' || !item.id.trim()) continue;
+      const qty = Math.floor(clamp(item.qty, 1, 99, 1));
+      if (stacks.has(item.id)) stacks.set(item.id, Math.min(99, stacks.get(item.id) + qty));
+      else if (stacks.size < balance.inventorySlots) stacks.set(item.id, qty);
+    }
+    next.items = Array.from(stacks, ([id, qty]) => ({ id, qty }));
   }
   if(Array.isArray(raw.quickItems)) next.quickItems=[...new Set(raw.quickItems.filter(id=>typeof id==='string'&&next.items.some(item=>item.id===id)))].slice(0,balance.quickSlots);
   if (Array.isArray(raw.collected)) next.collected = raw.collected.filter((id) => typeof id === 'string').slice(0, 80);
@@ -187,17 +191,19 @@ export function qty(state, id) {
 }
 
 export function give(state, id, balance, amount = 1) {
+  if(typeof id !== 'string' || !id.trim() || !Number.isSafeInteger(amount) || amount <= 0) return false;
   const found = state.items.find((item) => item.id === id);
   if (found) {
     found.qty = Math.min(99, found.qty + amount);
     return true;
   }
   if (state.items.length >= balance.inventorySlots) return false;
-  state.items.push({ id, qty: amount });
+  state.items.push({ id, qty: Math.min(99, amount) });
   return true;
 }
 
 export function take(state, id, amount = 1) {
+  if(!Number.isSafeInteger(amount) || amount <= 0) return false;
   const found = state.items.find((item) => item.id === id);
   if (!found || found.qty < amount) return false;
   found.qty -= amount;

@@ -52,6 +52,7 @@ export function mountRadio(host, hooks) {
   let current = artists[0] || null;
   let widget = null;
   let ready = false;
+  let audible = false;
   let pending = false;
   let playing = false;
   let resumeExternal = false;
@@ -129,21 +130,26 @@ export function mountRadio(host, hooks) {
     frameWrap.append(iframe);
     try {
       await loadWidgetApi();
+      if (!iframe.isConnected || !frameWrap.contains(iframe)) return;
       widget = window.SC.Widget(iframe);
       widget.bind(window.SC.Widget.Events.READY, () => {
+        if (!frameWrap.contains(iframe)) return;
         ready = true;
         widget.setVolume(Number(volume.value));
-        if (pending) {
+        if (pending && audible && open) {
           widget.play();
           hooks.duckMusic(true);
         }
       });
       widget.bind(window.SC.Widget.Events.PLAY, () => {
+        if (!frameWrap.contains(iframe)) return;
+        if (!audible || !open) { widget.pause(); return; }
         playing = true;
+        hooks.duckMusic(true);
         widget.getCurrentSound((sound) => paintTrack(sound));
       });
       if (window.SC.Widget.Events.PAUSE) {
-        widget.bind(window.SC.Widget.Events.PAUSE, () => { playing = false; });
+        widget.bind(window.SC.Widget.Events.PAUSE, () => { if (!frameWrap.contains(iframe)) return; playing = false; hooks.duckMusic(false); });
       }
     } catch {
       ready = false;
@@ -152,12 +158,12 @@ export function mountRadio(host, hooks) {
   }
 
   async function play() {
-    if (!current) return;
+    if (!current || !audible || !open) { status.textContent = 'Enable game sound before playing the radio.'; return; }
     hooks.onDiscover(current);
     stamp();
     pending = true;
     await ensurePlayer();
-    if (ready && widget) {
+    if (pending && audible && open && ready && widget) {
       widget.play();
       hooks.duckMusic(true);
     }
@@ -172,15 +178,16 @@ export function mountRadio(host, hooks) {
   }
 
   function setAudible(on) {
+    audible = Boolean(on);
     if (!on) {
       if (playing) resumeExternal = true;
       pending = false;
-      if (widget && ready && playing) widget.pause();
+      if (widget && ready) widget.pause();
       playing = false;
       hooks.duckMusic(false);
       return;
     }
-    if (resumeExternal && widget && ready) {
+    if (open && resumeExternal && widget && ready) {
       resumeExternal = false;
       widget.play();
       hooks.duckMusic(true);

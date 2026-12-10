@@ -43,7 +43,7 @@ export function createSession(level, saved = {}) {
     roomId: 'main',
     room: null,
     body: null,
-    collected: new Set(saved.collected || []),
+    collected: new Set(saved.done === true ? [] : (saved.collected || [])),
     sides: new Set(saved.sides || []),
     rewards: Array.isArray(saved.rewards) ? saved.rewards.slice() : [],
     tutorials: { ...(saved.tutorials || {}) },
@@ -255,8 +255,8 @@ export function stepSession(session, wish, dt) {
     if (body.groundId === mover.id) {
       const nx = body.x + mover.dx;
       const ny = body.y + mover.dy;
-      const walls = room.solids.filter((solid) => solid.kind !== 'oneway' && solid.kind !== 'ceiling');
-      if (!blocked(nx, body.y, body.w, body.h, walls) && !blocked(body.x, ny, body.w, body.h, walls)) {
+      const walls = [...room.solids.filter(solid => solid.kind !== 'oneway'), ...room.crates];
+      if (!blocked(nx, body.y, body.w, body.h, walls) && !blocked(body.x, ny, body.w, body.h, walls) && !blocked(nx, ny, body.w, body.h, walls)) {
         body.x = nx;
         body.y = ny;
       } else {
@@ -508,7 +508,7 @@ export function stepSession(session, wish, dt) {
   }
 
   for (const flag of room.checkpoints) {
-    if (overlaps(bodyRect(body), flag)) {
+    if (overlaps(bodyRect(body), flag) && flag.spawn && Number.isFinite(flag.spawn.x) && Number.isFinite(flag.spawn.y) && (!Number.isFinite(room.kill) || flag.spawn.y + FEEL.standH < room.kill) && !blocked(flag.spawn.x, flag.spawn.y, FEEL.width, FEEL.standH, [...room.solids, ...room.crates])) {
       body.checkpoint = { x: flag.spawn.x, y: flag.spawn.y, room: session.roomId };
     }
   }
@@ -1085,12 +1085,14 @@ export function mountPlatform(canvas, level, options = {}) {
         const pan=session.camera?(session.body.x-session.camera.x)/canvas.width-.5:0;
         for(const event of new Set(session.events))bed.effect(event,pan);
       }
-      if (session.events.includes('win') && options.onWin) options.onWin(snapshot(session));
+      const wonNow = session.events.includes('win');
       if (session.events.includes('hint') && options.onJournal) options.onJournal(session.journal[session.journal.length - 1]);
       for (const reward of session.events.filter(event=>event.startsWith('reward:'))) {
         if(options.onReward) options.onReward(reward.slice(7),snapshot(session));
       }
       if (options.onProgress) options.onProgress(snapshot(session));
+      if (wonNow && options.onWin) options.onWin(snapshot(session));
+      if (gone) return;
     }
     if (options.muted) session.muted = options.muted();
     session.renderDt = dt;

@@ -82,6 +82,7 @@ export function createAudio(getMix) {
     osc.connect(amp);
     amp.connect(buses[bus]);
     osc.start();
+    osc.onended = () => { osc.disconnect(); amp.disconnect(); };
     osc.stop(ctx.currentTime + dur + 0.02);
   }
 
@@ -107,6 +108,7 @@ export function createAudio(getMix) {
       osc.connect(amp);
       amp.connect(buses.music);
       osc.start(t);
+      osc.onended = () => { osc.disconnect(); amp.disconnect(); };
       osc.stop(t + 0.4);
     });
   }
@@ -144,6 +146,7 @@ export function createAudio(getMix) {
     const now = ctx.currentTime;
     gain.gain.linearRampToValueAtTime(kind === 'club' ? 0.08 : 0.05, now + 0.6);
     src.start();
+    src.onended = () => { src.disconnect(); filter.disconnect(); gain.disconnect(); };
     bed = { src, gain };
     bedKind = kind;
   }
@@ -188,6 +191,7 @@ export function createAudio(getMix) {
     if (ctx && ctx.state !== 'closed') ctx.close().catch(() => {});
     ctx = null;
     buses = null;
+    motifAt = -10;
   }
 
   function eqChain() {
