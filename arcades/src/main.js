@@ -12,6 +12,7 @@ import { belgradeLevels } from '../../shared/gameplay/levels.js';
 import { bindPauseKey, configurePause, openPause as openShellPause } from '../../shared/shell/pause.js';
 import { BELGRADE_CAST } from '../../shared/characters/cast.js';
 import { mountCharacterSelect } from '../../shared/characters/select.js';
+import { installModalGuard } from '../../shared/shell/modal-guard.js';
 import { cleanName, shownName } from '../../shared/characters/names.js';
 import { start, objectives, completeTask, advance, dialogue, choose, rename } from './studio-reunion.js';
 import { environmentState, markerColor, markerLabel } from '../../shared/map/state.js';
@@ -19,6 +20,7 @@ import { mountPlatform } from '../../shared/gameplay/platform.js';
 import { towerLevel } from '../../shared/gameplay/lots-01c.js';
 
 const demo = location.pathname.includes('/demo/');
+const removeModalGuard = installModalGuard();
 const byId = (id) => document.getElementById(id);
 const say = (text) => { byId('status').textContent = text; };
 
@@ -1143,6 +1145,7 @@ function showMenu(message) {
   const host = document.createElement('div');
   byId('panel').replaceChildren(host);
   selectStop = mountCharacterSelect(host, {
+    title: 'LOVE BELGRADE — CHOOSE YOUR PERSPECTIVE',
     cast: BELGRADE_CAST,
     names: state.names,
     continueId: !demo && state.character ? state.character : '',
