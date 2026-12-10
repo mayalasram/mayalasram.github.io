@@ -66,10 +66,10 @@ export function loadState() {
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return state;
     if (NAMES.includes(parsed.character)) state.character = parsed.character;
     if (Array.isArray(parsed.items)) {
-      state.items = parsed.items.filter((id) => typeof id === 'string' && ITEM_IDS.has(id)).slice(0, 32);
+      state.items = [...new Set(parsed.items.filter((id) => typeof id === 'string' && ITEM_IDS.has(id)))].slice(0, 32);
     }
     if (Array.isArray(parsed.done)) {
-      state.done = parsed.done.filter((id) => typeof id === 'string' && DONE_IDS.has(id)).slice(0, 32);
+      state.done = [...new Set(parsed.done.filter((id) => typeof id === 'string' && DONE_IDS.has(id)))].slice(0, 32);
     }
     state.audio = readAudio(parsed.audio);
     state.djerba = readDjerba(parsed.djerba);
@@ -89,8 +89,8 @@ export function loadState() {
 export function writeState(state) {
   const clean = {
     character: NAMES.includes(state.character) ? state.character : 'Zoufri',
-    items: (state.items || []).filter((id) => ITEM_IDS.has(id)).slice(0, 32),
-    done: (state.done || []).filter((id) => DONE_IDS.has(id)).slice(0, 32),
+    items: [...new Set((state.items || []).filter((id) => ITEM_IDS.has(id)))].slice(0, 32),
+    done: [...new Set((state.done || []).filter((id) => DONE_IDS.has(id)))].slice(0, 32),
     audio: readAudio(state.audio),
     introSeen: state.introSeen === true,
     names: readNames(state.names, NAMES),
