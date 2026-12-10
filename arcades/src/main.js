@@ -1,3 +1,4 @@
+import { drawItem } from './sprites.js';
 import { createActor } from '../../shared/characters/sprites.js';
 import { createAudio } from './audio.js';
 import { loadContent } from './content.js';
@@ -73,7 +74,8 @@ function hud() {
   const slots = byId('slots');
   slots.replaceChildren();
   state.items.slice(0, content.balance.quickSlots).forEach((item) => {
-    slots.append(control(itemName(item.id), () => useItem(item.id)));
+    const slot=control(itemName(item.id)+' ×'+item.qty,()=>useItem(item.id));
+    slot.prepend(itemIcon(item.id));slots.append(slot);
   });
   const tool = person ? person.tool : 'tool';
   slots.append(control(tool, () => { if (mode === 'world') onTool(); }));
@@ -774,6 +776,12 @@ function openMap() {
   byId('panel').replaceChildren(board, ...buttons, details, control('Back', () => resume()));
 }
 
+function itemIcon(id) {
+  const canvas=document.createElement('canvas');canvas.width=24;canvas.height=24;
+  canvas.className='item-icon';canvas.setAttribute('aria-hidden','true');
+  drawItem(canvas.getContext('2d'),id,12,20);return canvas;
+}
+
 function openInventory() {
   const lines = state.items.length
     ? state.items.map((item) => {
@@ -792,7 +800,16 @@ function openInventory() {
     resume(`${itemName(item.id)} dropped.`);
   }));
   const potion = qty(state, 'potion') > 0 ? [control('Use potion', () => { useItem('potion'); openInventory(); })] : [];
-  panel('Inventory', paragraphs(lines), [...potion, ...drops]);
+  const grid=document.createElement('div');grid.className='inventory-grid';
+  state.items.forEach((item,index)=>{
+    const card=document.createElement('div');card.className='inventory-card';
+    const label=document.createElement('strong');label.textContent=itemName(item.id)+' ×'+item.qty;
+    const desc=document.createElement('small');desc.textContent=content.items[item.id]?.note||'';
+    card.append(itemIcon(item.id),label,desc);
+    if(index<content.balance.quickSlots){const quick=document.createElement('small');quick.textContent='QUICK '+(index+1);card.append(quick);}
+    grid.append(card);
+  });
+  panel('Inventory',state.items.length?[grid]:paragraphs(lines),[...potion,...drops]);
 }
 
 function openJournal() {
