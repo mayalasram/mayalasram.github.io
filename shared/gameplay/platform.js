@@ -942,6 +942,22 @@ function startBed(levelId, sharedOutput) {
         return false;
       }
     },
+    effect(event, pan=0) {
+      if(!ctx || ctx.state!=='running' || !gain || wanted!==0.08) return;
+      const key=event.startsWith('collect:')?'collect':event;
+      const notes={jump:[220,440,.09],land:[95,48,.055],hurt:[180,65,.16],stomp:[140,75,.09],break:[120,55,.08],collect:[660,990,.12],win:[440,880,.28]};
+      const spec=notes[key];if(!spec)return;
+      try {
+        const t=ctx.currentTime,osc=ctx.createOscillator(),env=ctx.createGain();
+        osc.type=key==='hurt'?'triangle':'sine';
+        osc.frequency.setValueAtTime(spec[0],t);osc.frequency.exponentialRampToValueAtTime(spec[1],t+spec[2]);
+        env.gain.setValueAtTime(.001,t);env.gain.linearRampToValueAtTime(.24,t+.008);env.gain.exponentialRampToValueAtTime(.001,t+spec[2]);
+        osc.connect(env);const stereo=ctx.createStereoPanner?ctx.createStereoPanner():null;
+        if(stereo){stereo.pan.value=Math.max(-.5,Math.min(.5,pan));env.connect(stereo);stereo.connect(gain);}else env.connect(gain);
+        osc.onended=()=>{osc.disconnect();env.disconnect();if(stereo)stereo.disconnect();};
+        osc.start(t);osc.stop(t+spec[2]+.01);
+      }catch{/* Audio is optional. */}
+    },
     muted(off) {
       try { level(off ? 0 : 0.08); } catch { /* A blocked audio device leaves the picture and the captions. */ }
     },
@@ -1034,6 +1050,10 @@ export function mountPlatform(canvas, level, options = {}) {
         if(!collect&&!['land','hurt','stomp','break','jump'].includes(event))continue;
         const color=collect?'#39FF14':event==='hurt'?'#FF69B4':'#D0D2CC';
         for(let i=0;i<6&&session.fx.length<48;i++)session.fx.push({x:session.body.x+session.body.w/2,y:session.body.y+session.body.h,vx:(i-2.5)*22,vy:-20-(i%3)*18,life:.28+i*.025,color});
+      }
+      if(bed && !document.hidden && options.muted && !options.muted() && options.audible && options.audible()){
+        const pan=session.camera?(session.body.x-session.camera.x)/canvas.width-.5:0;
+        for(const event of new Set(session.events))bed.effect(event,pan);
       }
       if (session.events.includes('win') && options.onWin) options.onWin(snapshot(session));
       if (session.events.includes('hint') && options.onJournal) options.onJournal(session.journal[session.journal.length - 1]);
