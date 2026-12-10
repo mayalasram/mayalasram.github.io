@@ -254,6 +254,13 @@ try {
     await touch.locator('.cast-select-overlay').waitFor({ state: 'detached' });
     await touch.locator(game.destination).waitFor();
     record(game.path + ' can start with taps on a mobile viewport', true);
+    const guide = touch.getByRole('complementary', { name: 'Game controls' });
+    const guideInView = () => guide.evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      return rect.top >= 0 && rect.bottom <= innerHeight + 1;
+    });
+    record(game.path + ' keeps controls inside the mobile viewport', await guideInView());
+
 
     if (game.path === 'tunis') {
       await touch.getByRole('button', { name: 'Explore the city on foot' }).tap();
@@ -309,6 +316,73 @@ try {
     }
     await touch.close();
   }
+
+  const escape = await browser.newPage({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
+  await escape.addInitScript(() => {
+    if (!localStorage.getItem('girvinia.belgrade.v1')) {
+      localStorage.setItem('girvinia.belgrade.v1', JSON.stringify({
+        schema: 1, character: 'nika', room: 'drugstore', px: 399, py: 167,
+        hearts: 5, items: [{ id: 'potion', qty: 1 }]
+      }));
+    }
+  });
+  await escape.goto(base + '/arcades/index.html');
+  await escape.getByRole('button', { name: 'SOUND OFF' }).tap();
+  await escape.locator('.gsb-play').tap();
+  await escape.getByRole('button', { name: /Continue as/ }).tap();
+  await escape.getByRole('button', { name: 'Interact' }).tap();
+  const leave = escape.getByRole('button', { name: 'Leave', exact: true });
+  await leave.waitFor();
+  await escape.getByRole('button', { name: 'Use potion' }).tap();
+  const keptPotion = await escape.evaluate(() => JSON.parse(localStorage.getItem('girvinia.belgrade.v1'))
+    .items.some(item => item.id === 'potion' && item.qty === 1));
+  record('full challenge hearts preserve the potion', keptPotion);
+  const right = escape.getByRole('button', { name: 'Right', exact: true });
+  await right.scrollIntoViewIfNeeded();
+  const bounds = await right.boundingBox();
+  const touchInput = await escape.context().newCDPSession(escape);
+  await touchInput.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [{ x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }]
+  });
+  try {
+    await escape.waitForFunction(() => {
+      const pixel = document.querySelector('#screen').getContext('2d').getImageData(80, 190, 1, 1).data;
+      return pixel[0] === 126 && pixel[1] === 187 && pixel[2] === 137;
+    }, null, { timeout: 5000 });
+  } finally {
+    await touchInput.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+  record('Concrete Escape responds to held touch movement', true);
+  await leave.focus();
+  await escape.keyboard.press('Enter');
+  await escape.getByRole('status').filter({ hasText: 'You leave the route' }).waitFor();
+  record('Concrete Escape can be left by keyboard', true);
+  await escape.locator('#btn-bag').focus();
+  await escape.keyboard.press('Enter');
+  await escape.getByRole('status').filter({ hasText: 'Inventory' }).waitFor();
+  await escape.getByRole('button', { name: 'Back', exact: true }).focus();
+  await escape.keyboard.press('Enter');
+  record('Belgrade opens and closes inventory with the keyboard', true);
+
+  await escape.keyboard.press('Enter');
+  await leave.waitFor();
+  await escape.keyboard.down('ArrowRight');
+  try {
+    for (const x of [120, 213, 337]) {
+      await escape.waitForFunction((x) => {
+        const pixel = document.querySelector('#screen').getContext('2d').getImageData(x, 190, 1, 1).data;
+        return pixel[0] === 126 && pixel[1] === 187 && pixel[2] === 137;
+      }, x, { timeout: 5000 });
+      await escape.keyboard.press('Space');
+    }
+    await escape.getByRole('status').filter({ hasText: 'Concrete Escape complete' }).waitFor();
+  } finally {
+    await escape.keyboard.up('ArrowRight');
+  }
+  const escapeSaved = await escape.evaluate(() => JSON.parse(localStorage.getItem('girvinia.belgrade.v1')).quests.escape);
+  record('Concrete Escape keyboard victory is saved', escapeSaved === 'done');
+  await escape.close();
 } finally {
   await browser.close();
   server.close();

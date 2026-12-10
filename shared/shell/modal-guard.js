@@ -5,7 +5,7 @@ const MODAL_SELECTORS = [
   '.cast-select-overlay',
   '#talk:not([hidden])',
   '.lcd-dialogue:not([hidden])',
-  '#panel:not(:empty)',
+  '#panel:not(:empty):not([data-game-controls])',
   '#mix[open]'
 ];
 

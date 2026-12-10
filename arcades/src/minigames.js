@@ -220,7 +220,7 @@ export function openEscape(opts) {
     g.fillRect(x - 7, y - 22, 14, 24);
     g.fillStyle = '#F2F2EE';
     g.font = '12px monospace';
-    g.fillText(`Challenge hearts ${hp}/5`, 12, 18);
+    g.fillText(`Challenge hearts ${hp}/${opts.state.maxHearts}`, 12, 18);
     if (!over && x >= 455 && hp > 0) finish(true);
     if (!over) raf = requestAnimationFrame(frame);
   };
@@ -228,8 +228,12 @@ export function openEscape(opts) {
   const controls = [button('Leave', () => finish(false))];
   if (qty(opts.state, 'potion') > 0) {
     controls.unshift(button('Use potion', () => {
+      if (hp >= opts.state.maxHearts) {
+        opts.say('Challenge hearts are already full.');
+        return;
+      }
       if (take(opts.state, 'potion')) {
-        hp = Math.min(5, hp + 1);
+        hp += 1;
         opts.persist();
       }
     }));
