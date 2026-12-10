@@ -675,8 +675,15 @@ export function drawSession(g, session, width, height) {
   const room = session.room;
   const body = session.body;
   const palette = PALETTES[room.palette] || PALETTES.marsa;
-  const camX = Math.max(0, Math.min(room.w - width, body.x - width * 0.4));
-  const camY = Math.max(0, Math.min(Math.max(0, room.h - height), body.y - height * 0.55));
+  const targetX = Math.max(0, Math.min(room.w - width, body.x - width * 0.4));
+  const targetY = Math.max(0, Math.min(room.h - height, body.y - height * 0.55));
+  const previous = session.camera;
+  const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const snap = reduced || !previous || previous.room !== session.roomId || Math.abs(previous.x-targetX)>width || Math.abs(previous.y-targetY)>height;
+  const blend = 1-Math.exp(-12*(session.renderDt || 1/60));
+  session.camera = {room:session.roomId,x:snap?targetX:previous.x+(targetX-previous.x)*blend,y:snap?targetY:previous.y+(targetY-previous.y)*blend};
+  const camX = Math.round(session.camera.x), camY = Math.round(session.camera.y);
+  g.imageSmoothingEnabled = false;
   g.fillStyle = palette.sky;
   g.fillRect(0, 0, width, height);
   g.fillStyle = palette.sea;
@@ -689,7 +696,7 @@ export function drawSession(g, session, width, height) {
     if (solid.kind === 'ceiling') drawRect(solid, '#D8D4CC');
     else if (solid.breakable) drawRect(solid, solid.warn ? '#C47A4A' : palette.wall);
     else drawRect(solid, palette.wall);
-    g.strokeStyle = '#39FF14';
+    g.strokeStyle = '#626862';
     g.strokeRect(solid.x - camX, solid.y - camY, solid.w, solid.h);
   }
   for (const water of room.waters || []) {
@@ -881,6 +888,7 @@ export function mountPlatform(canvas, level, options = {}) {
       if (options.onProgress) options.onProgress(snapshot(session));
     }
     if (options.muted) session.muted = options.muted();
+    session.renderDt = dt;
     drawSession(g, session, canvas.width, canvas.height);
     canvas.dataset.x = String(Math.round(session.body.x));
     canvas.dataset.y = String(Math.round(session.body.y));
@@ -889,6 +897,9 @@ export function mountPlatform(canvas, level, options = {}) {
     raf = requestAnimationFrame(tick);
   }
 
+  function releaseAll() { keys.clear(); for (const name of Object.keys(pads)) pads[name] = false; jumpWas = false; }
+  window.addEventListener('blur', releaseAll);
+  document.addEventListener('visibilitychange', releaseAll);
   window.addEventListener('keydown', onKey);
   window.addEventListener('keyup', onKey);
   const pad = document.createElement('div');
@@ -902,6 +913,7 @@ export function mountPlatform(canvas, level, options = {}) {
     button.addEventListener('pointerdown', on);
     button.addEventListener('pointerup', off);
     button.addEventListener('pointerleave', off);
+    button.addEventListener('pointercancel', off);
     pad.append(button);
   }
   canvas.insertAdjacentElement('afterend', pad);
@@ -915,8 +927,10 @@ export function mountPlatform(canvas, level, options = {}) {
       cancelAnimationFrame(raf);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('keyup', onKey);
+      window.removeEventListener('blur', releaseAll);
+      document.removeEventListener('visibilitychange', releaseAll);
       pad.remove();
-      keys.clear();
+      releaseAll();
     }
   };
 }
