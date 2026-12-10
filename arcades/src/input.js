@@ -16,6 +16,8 @@ export function createInput() {
   }
 
   function down(event) {
+    const talk = document.querySelector('#talk');
+    if (talk && !talk.hidden && (event.key === 'Enter' || event.key === ' ')) return;
     if (typing(event)) return;
     const dir = MAP[event.key];
     if (dir) {

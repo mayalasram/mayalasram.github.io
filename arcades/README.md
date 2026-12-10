@@ -9,3 +9,5 @@ Five districts can be walked: Trg Republike, DIMM, Drugstore, Zemun, and Čukari
 Story saves stay in `localStorage` under `girvinia.belgrade.v1`. Tunis uses `girvinia.tunis.v1`. Neither game imports the other.
 
 `docs/MASTER_V2.3.md` is the status of this slice. `docs/TEST_REPORT.md` records what was actually run.
+
+Interface color comes from `../assets/girvinia-tokens.css`. The streets stay concrete. GSB-01 is the welcome phosphor mark described in `../assets/VISUAL_REFERENCE.md`.

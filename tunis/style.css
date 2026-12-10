@@ -1,27 +1,27 @@
-:root{color-scheme:dark;--mint:#a9e5c6;--concrete:#b8bdb5;--dark:#303934}*{box-sizing:border-box}body{margin:0;background:#262d29;color:#e1e5df;font:16px monospace}main{max-width:850px;margin:auto;padding:20px}header,section{border:2px solid #77877c;padding:18px;background:#39443d}h1{color:var(--mint);font-size:clamp(20px,4vw,34px)}button{font:inherit;background:var(--mint);color:#26372d;border:2px solid #647b6b;padding:12px;margin:5px;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid white}button:disabled{opacity:.5}canvas{display:block;width:100%;max-width:480px;height:auto;image-rendering:pixelated;background:var(--concrete);touch-action:none}label{display:block;margin:12px 0}input[type=range]{width:100%;accent-color:var(--mint)}footer{padding:15px;font-size:12px}#scene canvas{user-select:none}nav{margin:10px 0}.controls{display:flex;flex-wrap:wrap}
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:var(--phosphor);color:var(--concrete-light);font:16px monospace}main{max-width:850px;margin:auto;padding:20px}header,section{border:2px solid var(--concrete-dark);padding:18px;background:var(--deep)}h1{color:var(--electric);font-size:clamp(20px,4vw,34px)}button{font:inherit;background:var(--deep);color:var(--electric);border:2px solid var(--electric);padding:12px;margin:5px;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--acid)}button:disabled{opacity:.5}canvas{display:block;width:100%;max-width:480px;height:auto;image-rendering:pixelated;background:var(--concrete-light);touch-action:none}label{display:block;margin:12px 0}input[type=range]{width:100%;accent-color:var(--electric)}footer{padding:15px;font-size:12px}#scene canvas{user-select:none}nav{margin:10px 0}.controls{display:flex;flex-wrap:wrap}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea{user-select:text;-webkit-user-select:text}
 img,canvas,video,audio{-webkit-user-drag:none}
 button{min-height:44px;min-width:44px}
 #mix{border:2px solid #77877c;margin:12px 0;padding:12px}
-.welcome{min-height:180px}
+.welcome{min-height:180px} .welcome h2{color:var(--electric)}
 .welcome-heart{animation:heart-pop 1.6s ease-in-out infinite}
 body.reduced .welcome-heart{animation:none}
 #scene{position:relative}
-.lcd-dialogue{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;padding:10px;background:#b8d4a1;color:#263b2b;border:4px double #334d38}
+.lcd-dialogue{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;padding:10px}
 .lcd-name{font-weight:700;margin:0 0 6px}
 .stage{position:relative}
 #radio-host{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;pointer-events:none}
-.radio-panel{pointer-events:auto;border:2px solid #a9e5c6;padding:10px;background:#303934;color:#F2F2EE}
+.radio-panel{pointer-events:auto;border:2px solid var(--electric);padding:10px;background:var(--deep);color:var(--concrete-light)}
 .radio-panel[hidden]{display:none}
 .radio-art{image-rendering:pixelated;width:96px;height:64px}
-.artist-card{border:2px solid #a9e5c6;padding:8px;margin:8px 0}
-.real-label{color:#a9e5c6;font-size:0.8rem;margin:0 0 4px}
+.artist-card{border:2px solid var(--electric);padding:8px;margin:8px 0}
+.real-label{color:var(--acid);font-size:0.8rem;margin:0 0 4px}
 .radio-frame iframe{border:0;max-width:100%}
 summary{cursor:pointer;min-height:44px}
 #mix label{display:block;margin:10px 0 0}
-.demo-link a,.play-demo{display:inline-block;background:var(--mint);color:#26372d;text-decoration:none;border:2px solid #647b6b;padding:12px 16px;margin:6px 0}
+.demo-link a,.play-demo{display:inline-block;background:var(--deep);color:var(--electric);text-decoration:none;border:2px solid var(--electric);padding:12px 16px;margin:6px 0}
 .catalog-card,.dossier{border:2px solid #77877c;margin:12px 0;padding:12px}
-.catalog-card h2,.dossier h2,h3{color:var(--mint);font-size:1.05rem;margin:12px 0 6px}
+.catalog-card h2,.dossier h2,h3{color:var(--electric);font-size:1.05rem;margin:12px 0 6px}
 ul{margin:0 0 8px 1.2rem;padding:0}
 footer p{margin:6px 0}

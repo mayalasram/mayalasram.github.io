@@ -193,6 +193,10 @@ function showWelcome() {
   heart.className = 'pixel-heart welcome-heart';
   const heading = document.createElement('h2');
   heading.textContent = "GIRVINIA'S WORLD";
+  const gsb = document.createElement('p');
+  gsb.className = 'gsb';
+  gsb.setAttribute('aria-hidden', 'true');
+  gsb.append(document.createTextNode('GSB-01 '), Object.assign(document.createElement('span'), { textContent: '48101' }));
   const sub = document.createElement('p');
   sub.textContent = 'Love Tunis';
   const row = document.createElement('div');
@@ -205,7 +209,7 @@ function showWelcome() {
     sub.textContent = 'Love Tunis';
     setTimeout(showSelect, muted ? 200 : 4200);
   }), make('Skip', () => { clip.stop(); showSelect(); }), make('Replay', () => { clip.play({ muted }); }), make('Mute intro', () => { muted = !muted; clip.stop(); }));
-  box.append(heart, heading, sub, row);
+  box.append(heart, heading, gsb, sub, row);
   scene.append(box);
 }
 

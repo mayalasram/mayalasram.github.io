@@ -77,7 +77,11 @@ function clearPanel() {
   byId('panel').replaceChildren();
 }
 
+let talkKey = null;
+
 function resume(message) {
+  if (talkKey) window.removeEventListener('keydown', talkKey);
+  talkKey = null;
   const cancel = cancelMode;
   cancelMode = () => {};
   cancel();
@@ -264,6 +268,15 @@ function openDialogue(speaker, lines, actions) {
     box.hidden = true;
     resume();
   });
+  function onTalkKey(event) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if (event.target && event.target.closest && event.target.closest('button')) return;
+    event.preventDefault();
+    next.click();
+  }
+  if (talkKey) window.removeEventListener('keydown', talkKey);
+  talkKey = onTalkKey;
+  window.addEventListener('keydown', onTalkKey);
   box.append(name, body, next, ...actions);
 }
 
@@ -429,7 +442,7 @@ function openMap() {
   g.fillRect(0, 0, 480, 200);
   g.fillStyle = '#778D9E';
   g.fillRect(0, 0, 480, 26);
-  g.fillStyle = '#7EBB89';
+  g.fillStyle = '#00C853';
   g.fillRect(12, 8, 10, 10);
   g.fillStyle = '#454B47';
   g.font = '11px monospace';

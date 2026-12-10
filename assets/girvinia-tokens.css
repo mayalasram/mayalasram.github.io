@@ -1,0 +1,59 @@
+/* Girvinia Neon Concrete. Shared by Love Tunis and Love Belgrade. */
+:root {
+  --electric: #39FF14;
+  --acid: #B6FF00;
+  --signal: #00C853;
+  --deep: #102416;
+  --phosphor: #080E09;
+  --concrete-light: #D0D2CC;
+  --concrete-dark: #777D77;
+  --narrative-pink: #FF69B4;
+  --side-blue: #42A5FF;
+  --contour: var(--electric);
+}
+
+.lcd-dialogue {
+  background: var(--phosphor);
+  color: var(--acid);
+  border: 4px solid var(--electric);
+  box-shadow: 0 0 0 2px var(--deep), 0 0 12px rgba(57, 255, 20, 0.28);
+}
+
+.lcd-name { color: var(--electric); }
+
+.gsb {
+  margin: 0;
+  color: var(--signal);
+  font: 12px ui-monospace, monospace;
+  letter-spacing: 0.18em;
+}
+
+.gsb span {
+  color: var(--electric);
+  animation: gsb-flicker 1.6s steps(2, end) infinite;
+}
+
+.stage.ga-crt::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 3px,
+    rgba(8, 14, 9, 0.16) 3px 4px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gsb span { animation: none; }
+  .stage.ga-crt::before { display: none; }
+}
+
+body.reduced .gsb span { animation: none; }
+body.reduced .stage.ga-crt::before { display: none; }
+
+@keyframes gsb-flicker {
+  50% { opacity: 0.45; }
+}

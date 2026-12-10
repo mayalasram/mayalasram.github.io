@@ -45,9 +45,9 @@ export function drive(root, finish) {
         gfx.strokeRect(lanes[item.l] - 13, item.y, 26, 40);
       }
     }
-    gfx.fillStyle = color('--mint');
+    gfx.fillStyle = '#C6BA9E';
     gfx.fillRect(lanes[lane] - 13, 260, 26, 40);
-    gfx.strokeStyle = '#435249';
+    gfx.strokeStyle = color('--electric');
     gfx.strokeRect(lanes[lane] - 13, 260, 26, 40);
     heart(gfx, 8, 8, 2);
     status.textContent = 'Distance ' + Math.floor(t * 20) + ' / 500';

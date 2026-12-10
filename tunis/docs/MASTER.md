@@ -2,6 +2,10 @@
 
 Creator: Maja Lasram. Developer alias: Girvinia_Floow. Love Belgrade is a separate project and is not edited here.
 
+## Neon Concrete, 10 December 2026
+
+Interface colors come from `assets/girvinia-tokens.css`. Districts keep their own sand, sea, and walls. GSB-01 on the welcome screen is a phosphor label, not a personal code and not a sound. See `assets/VISUAL_REFERENCE.md`. This pass is not a merge approval.
+
 ## Approved
 
 - An independent Tunis project on the free static site.

@@ -59,14 +59,14 @@ export function mountMap(scene, state, hooks) {
     gfx.fillRect(168, 0, 4, 180);
     districts.forEach((district, i) => {
       const done = state.done.includes(district.id);
-      gfx.fillStyle = done ? color('--mint') : (district.game ? color('--pink') : '#8d978c');
+      gfx.fillStyle = done ? color('--signal') : (district.game ? color('--pink') : '#8d978c');
       gfx.fillRect(district.map.x, district.map.y, 14, 14);
       gfx.strokeStyle = dark;
       gfx.strokeRect(district.map.x, district.map.y, 14, 14);
       if (i === index) neon(gfx, district.map.x - 3, district.map.y - 3, 20, 20);
       if (done) heart(gfx, district.map.x + 16, district.map.y, 1);
       if (district.id === 'T01') {
-        gfx.fillStyle = color('--mint');
+        gfx.fillStyle = color('--electric');
         gfx.font = '12px monospace';
         gfx.fillText('♪', district.map.x + 16, district.map.y + 10);
       }

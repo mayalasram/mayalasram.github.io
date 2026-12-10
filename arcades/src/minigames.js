@@ -105,7 +105,7 @@ export function openFrequency(opts) {
     const levels = chain ? chain.levels() : [0.2, 0.2, 0.2];
     levels.forEach((level, index) => {
       const x = 70 + index * 140;
-      g.fillStyle = '#7EBB89';
+      g.fillStyle = '#39FF14';
       g.fillRect(x, 70 - level * 60, 36, level * 60);
       g.fillStyle = '#C6BA9E';
       g.fillRect(x - 8, 70 - ((target[index] + 12) / 24) * 60, 52, 3);

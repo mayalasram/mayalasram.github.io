@@ -2,6 +2,10 @@
 
 Status of the playable slice on the development branch. This file is not a claim that the twenty-game catalogue is finished, and it is not approval to merge.
 
+## Neon Concrete
+
+10 December 2026. Buttons, dialogue, and contours use `assets/girvinia-tokens.css`. Trg stays a concrete street. Pink marks a main lead. Blue marks a side lead. GSB-01 is a welcome label, not a code the player must enter. Not approved for a further merge until the creator looks at the screenshots.
+
 ## What this build is
 
 A browser game in `arcades/`: HTML, CSS, modular JavaScript, Canvas 2D, Web Audio, and `localStorage`. No Phaser, Vite, backend, account, or analytics. Created and developed by Girvinia_Floow.

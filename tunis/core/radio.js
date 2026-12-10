@@ -30,9 +30,9 @@ function drawRadio(canvas) {
   pen.clearRect(0, 0, 96, 64);
   pen.fillStyle = '#454B47';
   pen.fillRect(8, 18, 80, 38);
-  pen.strokeStyle = '#A9E5C6';
+  pen.strokeStyle = '#39FF14';
   pen.strokeRect(8.5, 18.5, 79, 37);
-  pen.fillStyle = '#A9E5C6';
+  pen.fillStyle = '#39FF14';
   pen.fillRect(16, 26, 30, 16);
   pen.fillStyle = '#303934';
   pen.fillRect(20, 30, 8, 8);

@@ -12,6 +12,7 @@ Serve this folder over HTTP (`python3 -m http.server`), not as a `file://` page.
 - Gammarth and Relais → Carrefour have arcades: Frequency Control and Relais Run.
 - La Marsa, Sidi Bou Said, Carthage, Le Kram, and La Goulette can be walked. Their arcade doors are not open.
 - Story progress stays in `localStorage` under `girvinia.tunis.v1`.
+- Interface color comes from `../assets/girvinia-tokens.css`. The coast and the island stay their own colors.
 - Standalone demos live in `demo/` and do not read or write that save.
 
 Echoes are not implemented. Love Belgrade is not in this folder.

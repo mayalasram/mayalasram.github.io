@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="data:,">
   <title>Love Belgrade</title>
+  <link rel="stylesheet" href="../assets/girvinia-tokens.css">
   <link rel="stylesheet" href="css/game.css">
   <link rel="stylesheet" href="css/hud.css">
 </head>
@@ -17,12 +18,13 @@
     </header>
     <div id="hud"></div>
     <div id="slots" aria-label="Quick slots"></div>
-    <div class="stage">
+    <div class="stage ga-crt">
       <canvas id="screen" width="480" height="256" tabindex="0" aria-label="Love Belgrade world"></canvas>
       <div id="talk" class="lcd-dialogue" hidden></div>
       <div id="welcome" class="welcome" hidden>
         <span class="pixel-heart welcome-heart" aria-hidden="true"></span>
         <p class="welcome-title">GIRVINIA'S WORLD</p>
+        <p class="gsb" aria-hidden="true">GSB-01 <span>48101</span></p>
         <p id="welcome-sub">Love Belgrade</p>
         <div class="controls">
           <button type="button" id="welcome-start">Start</button>

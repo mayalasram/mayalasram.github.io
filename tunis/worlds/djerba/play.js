@@ -1,5 +1,6 @@
 import locations from './locations.json' with { type: 'json' };
 import references from '../../data/references.json' with { type: 'json' };
+import { speechBubble } from '../../../assets/speech.js';
 import { ORDERS, TERRACE_BEATS, ensureDjerba, judgeTap, orderMatches, project, remember, terraceBeat } from './logic.js';
 
 const MAPS = 'https://www.google.com/maps/search/?api=1&query=Hands%20and%20Plants%20Djerba&query_place_id=ChIJ-4hTdciXqhMRLswgWSGWrNo';
@@ -28,17 +29,48 @@ function dialogue(scene, speaker, lines, actions) {
   const body = document.createElement('p');
   body.setAttribute('aria-live', 'polite');
   let index = 0;
-  body.textContent = lines[0];
-  const next = button(index < lines.length - 1 ? 'Next' : 'Close', () => {});
-  next.addEventListener('click', () => {
-    if (index < lines.length - 1) {
-      index += 1;
-      body.textContent = lines[index];
-      if (index === lines.length - 1) next.textContent = 'Close';
+  let timer = 0;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function reveal() {
+    const full = lines[index];
+    if (reduced) {
+      body.textContent = full;
       return;
     }
+    let n = 0;
+    clearInterval(timer);
+    timer = setInterval(() => {
+      n += 1;
+      body.textContent = full.slice(0, n);
+      if (n >= full.length) clearInterval(timer);
+    }, 18);
+  }
+  function advance() {
+    const full = lines[index];
+    if (body.textContent !== full) {
+      clearInterval(timer);
+      body.textContent = full;
+      return;
+    }
+    if (index < lines.length - 1) {
+      index += 1;
+      next.textContent = index < lines.length - 1 ? 'Next' : 'Close';
+      reveal();
+      return;
+    }
+    clearInterval(timer);
+    window.removeEventListener('keydown', onKey);
     box.remove();
-  });
+  }
+  const next = button('Next', advance);
+  function onKey(event) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if (event.target && event.target.tagName === 'BUTTON') return;
+    event.preventDefault();
+    advance();
+  }
+  window.addEventListener('keydown', onKey);
+  reveal();
   box.append(name, body, next, ...actions);
   scene.append(box);
   box.scrollIntoView({ block: 'center' });
@@ -72,7 +104,7 @@ function drawIsland(canvas, state) {
       g.stroke();
     } else g.fillRect(spot.x - 4, spot.y - 4, 8, 8);
     if (note) {
-      g.fillStyle = '#A9DDB0';
+      g.fillStyle = '#39FF14';
       g.font = '12px monospace';
       g.fillText('♪', spot.x + 8, spot.y);
     }
@@ -139,6 +171,7 @@ function drawShop(canvas, frame) {
   g.fillRect(372, 76, 8, 3);
   g.fillStyle = '#8a5a3a';
   g.fillRect(348, 132, 52, 10);
+  speechBubble(g, 300, 36, 'Ćao');
 }
 
 export function mountDjerba(scene, state, hooks) {
@@ -469,7 +502,7 @@ export function mountDjerba(scene, state, hooks) {
       g.fillRect(360, 78, 28, 18);
       TERRACE_BEATS.forEach((accent, i) => {
         const x = 24 + i * 52;
-        g.fillStyle = accent ? '#A9DDB0' : '#626862';
+        g.fillStyle = accent ? '#39FF14' : '#626862';
         g.fillRect(x, 24, 36, 28);
         if (i === index) {
           g.strokeStyle = '#F49BC2';

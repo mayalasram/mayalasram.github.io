@@ -1,5 +1,6 @@
 import { collectPickup } from './save.js';
 import { drawCast, drawItem, drawProp } from './sprites.js';
+import { contour, speechBubble } from '../../assets/speech.js';
 
 const GRAIN = Array.from({ length: 70 }, (_, i) => [(i * 97) % 480, (i * 53) % 256, (i * 17) % 5]);
 
@@ -114,11 +115,11 @@ export function mountWorld(opts) {
   function marker(x, y, kind) {
     g.font = 'bold 16px monospace';
     if (kind === 'main') {
-      g.fillStyle = '#C2A19A';
+      g.fillStyle = '#FF69B4';
       g.fillText('!', x - 4, y - 46);
     } else if (kind === 'side') {
       g.font = 'bold 11px monospace';
-      g.fillStyle = '#778D9E';
+      g.fillStyle = '#42A5FF';
       g.fillText('!', x - 3, y - 46);
       g.fillRect(x - 5, y - 42, 10, 2);
     } else if (kind === 'talk') {
@@ -134,6 +135,7 @@ export function mountWorld(opts) {
     drawTiles();
     for (const door of scene().exits) {
       drawProp(g, 'door', door.x, door.y, 16, 16);
+      contour(g, door.x - 2, door.y - 2, 20, 20);
       g.fillStyle = '#454B47';
       g.font = '10px monospace';
       g.fillText(door.label, door.x, door.y - 2);
@@ -143,6 +145,7 @@ export function mountWorld(opts) {
       if (opts.state.collected.includes(pickup.id)) continue;
       const itemId = pickup.item || pickup.id;
       const drawn = drawItem(g, itemId, pickup.x, pickup.y);
+      contour(g, pickup.x - 10, pickup.y - 18, 20, 20);
       if (!drawn) {
         g.fillStyle = '#C6BA9E';
         g.fillRect(pickup.x - 4, pickup.y - 4, 8, 8);
@@ -159,6 +162,7 @@ export function mountWorld(opts) {
       g.fillStyle = '#454B47';
       g.font = '10px monospace';
       g.fillText(npc.name, nx - npc.name.length * 2.6, npc.y - 50);
+      if (Math.hypot(px - nx, py - npc.y) < 64) speechBubble(g, nx - 8, npc.y - 70, '…');
       marker(nx, npc.y, npc.marker);
       if (depart && depart.id === npc.id) {
         g.fillStyle = '#454B47';

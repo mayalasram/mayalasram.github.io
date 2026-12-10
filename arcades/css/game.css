@@ -1,15 +1,15 @@
 :root {
-  --concrete: #CDD0C7;
-  --concrete-2: #B7B9B3;
-  --ink: #454B47;
-  --mint: #7EBB89;
+  --concrete: var(--concrete-light);
+  --concrete-2: var(--concrete-dark);
+  --ink: var(--deep);
+  --mint: var(--electric);
   --paper: #C6BA9E;
-  --rose: #C2A19A;
+  --rose: var(--narrative-pink);
 }
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  background: #303934;
+  background: var(--phosphor);
   color: #F2F2EE;
   font: 16px/1.45 ui-monospace, "IBM Plex Mono", monospace;
 }
@@ -50,23 +50,23 @@ button {
   min-height: 44px;
   min-width: 44px;
   padding: 10px 12px;
-  background: #454B47;
-  color: #F2F2EE;
-  border: 1px solid #9BA19A;
+  background: var(--deep);
+  color: var(--electric);
+  border: 1px solid var(--electric);
   cursor: pointer;
 }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
 button:disabled { opacity: 0.55; }
 body:not([data-live]) #pad { display: none; }
 .heart { display: inline-block; width: 12px; height: 12px; margin-right: 3px; background: #626862; clip-path: polygon(0 20%, 14% 20%, 14% 0, 43% 0, 43% 20%, 57% 20%, 57% 0, 86% 0, 86% 20%, 100% 20%, 100% 57%, 86% 57%, 86% 71%, 71% 71%, 71% 86%, 57% 86%, 57% 100%, 43% 100%, 43% 86%, 29% 86%, 29% 71%, 14% 71%, 14% 57%, 0 57%); }
-.heart.on { background: #F49BC2; }
-.lcd-dialogue { position: absolute; left: 3%; right: 3%; bottom: 8px; z-index: 3; padding: 10px; background: #b8d4a1; color: #263b2b; border: 4px double #334d38; }
+.heart.on { background: var(--narrative-pink); }
+.lcd-dialogue { position: absolute; left: 3%; right: 3%; bottom: 8px; z-index: 3; padding: 10px; }
 .lcd-dialogue[hidden] { display: none; }
 .lcd-name { margin: 0 0 4px; font-weight: 700; }
-.welcome { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; gap: 8px; background: #303934; color: #F2F2EE; text-align: center; }
+.welcome { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; gap: 8px; background: var(--phosphor); color: var(--concrete-light); text-align: center; }
 .welcome[hidden] { display: none; }
-.welcome-title { color: #A9DDB0; letter-spacing: 0.08em; }
-.pixel-heart { display: inline-block; width: 18px; height: 18px; margin: 0 auto; background: #F49BC2; clip-path: polygon(0 20%, 14% 20%, 14% 0, 43% 0, 43% 20%, 57% 20%, 57% 0, 86% 0, 86% 20%, 100% 20%, 100% 57%, 86% 57%, 86% 71%, 71% 71%, 71% 86%, 57% 86%, 57% 100%, 43% 100%, 43% 86%, 29% 86%, 29% 71%, 14% 71%, 14% 57%, 0 57%); }
+.welcome-title { color: var(--electric); letter-spacing: 0.08em; }
+.pixel-heart { display: inline-block; width: 18px; height: 18px; margin: 0 auto; background: var(--narrative-pink); clip-path: polygon(0 20%, 14% 20%, 14% 0, 43% 0, 43% 20%, 57% 20%, 57% 0, 86% 0, 86% 20%, 100% 20%, 100% 57%, 86% 57%, 86% 71%, 71% 71%, 71% 86%, 57% 86%, 57% 100%, 43% 100%, 43% 86%, 29% 86%, 29% 71%, 14% 71%, 14% 57%, 0 57%); }
 .welcome-heart { animation: pulse 1.6s ease-in-out infinite; }
 body.reduced .welcome-heart { animation: none; }
 @keyframes pulse { 50% { transform: scale(1.15); } }

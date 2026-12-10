@@ -1,4 +1,5 @@
 import { color, heart, neon } from './visual.js';
+import { contour, speechBubble } from '../../assets/speech.js';
 import { clips } from './data.js';
 
 function overlaps(a, b) {
@@ -46,14 +47,13 @@ export function mountDistrict(scene, district, state, hooks) {
   }
 
   function draw() {
-    const mint = color('--mint');
     const dark = color('--dark');
     const pink = color('--pink');
     gfx.fillStyle = color('--concrete');
     gfx.fillRect(0, 0, 320, 180);
     gfx.fillStyle = '#9aa79c';
     gfx.fillRect(0, 0, 320, 34);
-    gfx.fillStyle = mint;
+    gfx.fillStyle = '#D0D2CC';
     gfx.globalAlpha = 0.45;
     gfx.fillRect(0, 32, 320, 3);
     gfx.globalAlpha = 1;
@@ -62,7 +62,7 @@ export function mountDistrict(scene, district, state, hooks) {
       gfx.fillRect(block.x, block.y, block.w, block.h);
       gfx.strokeStyle = dark;
       gfx.strokeRect(block.x + 1, block.y + 1, block.w - 2, block.h - 2);
-      gfx.fillStyle = mint;
+      gfx.fillStyle = '#F4F1EA';
       gfx.fillRect(block.x + 8, block.y + 10, 8, 8);
       if (block.sign) {
         gfx.fillStyle = color('--neon-pink');
@@ -88,7 +88,8 @@ export function mountDistrict(scene, district, state, hooks) {
     gfx.strokeStyle = dark;
     gfx.strokeRect(district.door.x, district.door.y, 18, 24);
     if (district.game) neon(gfx, district.door.x - 2, district.door.y - 2, 22, 28);
-    gfx.fillStyle = state.character === 'Zoufreya' ? pink : mint;
+    else contour(gfx, district.door.x - 2, district.door.y - 2, 22, 28);
+    gfx.fillStyle = state.character === 'Zoufreya' ? pink : '#C6BA9E';
     gfx.fillRect(player.x, player.y, 12, 16);
     gfx.strokeStyle = dark;
     gfx.strokeRect(player.x, player.y, 12, 16);
@@ -100,11 +101,12 @@ export function mountDistrict(scene, district, state, hooks) {
       gfx.fillRect(player.x + 5, player.y - 4, 2, 5);
     }
     if (talked) heart(gfx, district.npc.x + 14, district.npc.y - 2, 1);
+    if (near(district.npc, 52)) speechBubble(gfx, district.npc.x - 8, district.npc.y - 28, '…');
     if (music) {
-      gfx.fillStyle = mint;
+      gfx.fillStyle = color('--electric');
       gfx.font = '14px monospace';
       gfx.fillText('♪', music.x, music.y);
-      gfx.strokeStyle = mint;
+      gfx.strokeStyle = color('--electric') || '#39FF14';
       gfx.strokeRect(music.x - 4, music.y - 12, 16, 16);
       if (near(music, 42)) {
         gfx.fillStyle = dark;
@@ -120,7 +122,7 @@ export function mountDistrict(scene, district, state, hooks) {
     if (canStand(player.x + dx, player.y)) player.x += dx;
     if (canStand(player.x, player.y + dy)) player.y += dy;
     draw();
-    if (music && near(music, 42)) say('Mint note. Interact to open the radio. Leaving the game is optional.');
+    if (music && near(music, 42)) say('Music note. Interact to open the radio. Leaving the game is optional.');
   }
 
   function near(point, reach) {
@@ -129,7 +131,7 @@ export function mountDistrict(scene, district, state, hooks) {
 
   function interact() {
     if (music && near(music, 42)) {
-      say('A mint note. The public page can open here. The street recording stays on the ambience bus.');
+      say('A music note. The public page can open here. The street recording stays on the ambience bus.');
       if (hooks.openRadio) hooks.openRadio();
       return;
     }
@@ -213,7 +215,14 @@ export function mountDistrict(scene, district, state, hooks) {
       move(step[0], step[1]);
       return;
     }
-    if (event.key === 'Enter' || event.key === 'e' || event.key === 'E') {
+    if (event.key === 'Enter' || event.key === ' ' || event.key === 'e' || event.key === 'E') {
+      const line = scene.querySelector('.lcd-dialogue button');
+      if (line) {
+        event.preventDefault();
+        line.click();
+        return;
+      }
+      if (event.key === ' ') return;
       event.preventDefault();
       interact();
     }
