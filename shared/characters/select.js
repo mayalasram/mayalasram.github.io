@@ -29,7 +29,7 @@ style.textContent = `
 .cast-copy { margin-top:4px; }
 .cast-traits { color:#354F3D; }
 .cast-bio { color:#354F3D; }
-.cast-name-form { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:10px; align-items:end; padding:14px 0 4px; border-top:1px solid #77877C; }
+.cast-name-form { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:10px; align-items:end; position:sticky; bottom:0; z-index:2; padding:14px 0 8px; border-top:1px solid #77877C; background:#263D2B; }
 .cast-name-form[hidden] { display:none; }
 .cast-name-field { display:grid; gap:6px; min-width:0; }
 .cast-name-field label { font-size:.8rem; color:#D9E2D6; }
@@ -75,6 +75,9 @@ export function mountCharacterSelect(parent, options) {
   const cards = [];
   let focusedIndex = 0;
   let selectedIndex = -1;
+  let fromPointer = false;
+  let lastSelectAt = 0;
+  let pointerLockUntil = 0;
 
   options.cast.forEach((person,index) => {
     const card = document.createElement('button');
@@ -94,7 +97,20 @@ export function mountCharacterSelect(parent, options) {
     const bio = document.createElement('p'); bio.className='cast-bio'; bio.textContent=person.bio;
     card.append(canvas,name,role,copy,traits,bio);
     card.addEventListener('focus',()=>{focusedIndex=index;cards.forEach((item,i)=>item.tabIndex=i===index?0:-1);});
-    card.addEventListener('click',()=>select(index,true));
+    card.addEventListener('pointerup',(event)=>{
+      if(event.pointerType==='mouse'&&event.button!==0)return;
+      const now=performance.now();
+      if(now<pointerLockUntil&&index!==selectedIndex)return;
+      fromPointer=true;
+      if(index===selectedIndex&&now-lastSelectAt<700&&now-lastSelectAt>40){form.requestSubmit();return;}
+      select(index,false);
+      lastSelectAt=now;
+      pointerLockUntil=now+450;
+    });
+    card.addEventListener('click',(event)=>{
+      if(fromPointer){fromPointer=false;return;}
+      select(index,event.detail===0);
+    });
     grid.append(card); cards.push(card); actors[index].canvas=canvas;
   });
 
@@ -103,11 +119,16 @@ export function mountCharacterSelect(parent, options) {
   form.hidden=true;
   const fieldWrap=document.createElement('div'); fieldWrap.className='cast-name-field';
   const label=document.createElement('label'); label.htmlFor='cast-display-name'; label.textContent='Your display name';
-  const field=document.createElement('input'); field.id='cast-display-name'; field.type='text'; field.maxLength=20; field.autocomplete='nickname';
+  const field=document.createElement('input'); field.id='cast-display-name'; field.type='text'; field.maxLength=20; field.autocomplete='nickname'; field.enterKeyHint='go';
   fieldWrap.append(label,field);
-  const play=document.createElement('button'); play.type='submit'; play.textContent='Confirm character & start';
+  const play=document.createElement('button'); play.type='submit'; play.id='cast-start'; play.textContent='Confirm character & start';
   const reset=document.createElement('button'); reset.type='button'; reset.textContent='Default name';
-  reset.addEventListener('click',()=>{if(selectedIndex>=0)field.value=options.cast[selectedIndex].name;field.focus();});
+  reset.addEventListener('click',()=>{
+    if(selectedIndex<0)return;
+    field.value=options.cast[selectedIndex].name;
+    play.textContent='Start as '+field.value;
+    field.focus({preventScroll:true});
+  });
   form.append(fieldWrap,play,reset);
   form.addEventListener('submit',event=>{
     event.preventDefault();
@@ -126,21 +147,39 @@ export function mountCharacterSelect(parent, options) {
   }
   panel.append(actions);
   const hint=document.createElement('p'); hint.className='cast-select-hint';
-  hint.textContent='CONTROLS: ← / → or ↑ / ↓ to move · SPACE / ENTER to select · TAB to move through controls · Mouse click also works.';
+  hint.textContent='CONTROLS: tap a portrait, then Start. A second tap on the same portrait also starts. ← / → to move · SPACE / ENTER to select · the name stays above the keyboard.';
   panel.append(hint);
   root.append(panel);
   parent.append(root);
 
+  function placeDock() {
+    const view=window.visualViewport;
+    const overlap=view?Math.max(0,window.innerHeight-(view.height+view.offsetTop)):0;
+    form.style.paddingBottom=overlap?overlap+'px':'';
+  }
   function select(index,focusName=false) {
     selectedIndex=(index+options.cast.length)%options.cast.length;
     cards.forEach((card,i)=>card.setAttribute('aria-pressed',String(i===selectedIndex)));
     const person=options.cast[selectedIndex];
     field.value=(options.names&&options.names[person.id])||person.name;
+    play.textContent='Start as '+cleanName(field.value,person.name);
     form.hidden=false;
-    if(focusName) field.focus();
+    placeDock();
+    if(focusName) field.focus({preventScroll:true});
+    requestAnimationFrame(()=>play.scrollIntoView({block:'nearest'}));
   }
+  field.addEventListener('input',()=>{
+    if(selectedIndex<0)return;
+    play.textContent='Start as '+cleanName(field.value,options.cast[selectedIndex].name);
+  });
   function onKey(event) {
     if(!root.isConnected)return;
+    if((event.key===' '||event.key==='Enter')&&cards.includes(event.target)) {
+      event.preventDefault();
+      event.stopPropagation();
+      select(cards.indexOf(event.target),true);
+      return;
+    }
     if(event.key===' '||event.key==='Enter') { event.stopPropagation(); return; }
     if(event.key==='Tab') {
       const items=[...root.querySelectorAll('button:not(:disabled),input:not(:disabled)')].filter(el=>!el.hidden&&el.offsetParent!==null);
@@ -161,6 +200,10 @@ export function mountCharacterSelect(parent, options) {
   root.addEventListener('keydown',onKey);
   const onKeyUp = event => { if([' ','Enter','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) event.stopPropagation(); };
   root.addEventListener('keyup',onKeyUp);
+  if(window.visualViewport){
+    visualViewport.addEventListener('resize',placeDock);
+    visualViewport.addEventListener('scroll',placeDock);
+  }
   const first=cards[0]; if(first)first.focus();
   let last=performance.now(),raf=0,disposed=false;
   function tick(now) {
@@ -176,5 +219,15 @@ export function mountCharacterSelect(parent, options) {
     raf=requestAnimationFrame(tick);
   }
   raf=requestAnimationFrame(tick);
-  return ()=>{disposed=true;cancelAnimationFrame(raf);root.removeEventListener('keydown',onKey);root.removeEventListener('keyup',onKeyUp);root.remove();};
+  return ()=>{
+    disposed=true;
+    cancelAnimationFrame(raf);
+    root.removeEventListener('keydown',onKey);
+    root.removeEventListener('keyup',onKeyUp);
+    if(window.visualViewport){
+      visualViewport.removeEventListener('resize',placeDock);
+      visualViewport.removeEventListener('scroll',placeDock);
+    }
+    root.remove();
+  };
 }

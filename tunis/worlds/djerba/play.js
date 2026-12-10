@@ -416,8 +416,8 @@ export function mountDjerba(scene, state, hooks) {
       raf = requestAnimationFrame(frame);
     }
     const onKey = (event) => {
-      if (event.key === 'ArrowRight' || event.key === 'd') keys.add('r');
-      if (event.key === 'ArrowLeft' || event.key === 'a') keys.add('l');
+      if (event.key === 'ArrowRight' || event.key === 'd' || event.key === 'D') keys.add('r');
+      if (event.key === 'ArrowLeft' || event.key === 'a' || event.key === 'A') keys.add('l');
       if (event.key === 'ArrowUp' || event.key === 'w' || event.key === 'z' || event.key === 'Z') keys.add('u');
       if (event.key === 'ArrowDown' || event.key === 's' || event.key === 'S') keys.add('d');
       if (event.key === 'q' || event.key === 'Q') keys.add('l');

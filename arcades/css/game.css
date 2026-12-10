@@ -67,6 +67,12 @@ button:active { border-color: #454b47 #f4f1ea #f4f1ea #454b47; transform: transl
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--electric); outline-offset: 2px; }
 button:disabled { color: #626862; background: #9ba19a; border-color: #d0d2cc #626862 #626862 #d0d2cc; }
 body:not([data-live]) #pad { display: none; }
+#play-dock { position: sticky; bottom: 0; z-index: 6; background: #102416; border-top: 2px solid #777D77; }
+body:has(#talk:not([hidden])) #play-dock,
+body:has(dialog[open]) #play-dock,
+body:has(#panel:not(:empty)) #play-dock { position: static; }
+#play-dock #status { min-height: 0; margin: 0; padding: 8px 10px; background: #102416; }
+#play-dock #pad { margin: 0; padding: 6px 6px 8px; background: #102416; }
 .heart { display: inline-block; width: 12px; height: 12px; margin-right: 3px; background: #626862; clip-path: polygon(0 20%, 14% 20%, 14% 0, 43% 0, 43% 20%, 57% 20%, 57% 0, 86% 0, 86% 20%, 100% 20%, 100% 57%, 86% 57%, 86% 71%, 71% 71%, 71% 86%, 57% 86%, 57% 100%, 43% 100%, 43% 86%, 29% 86%, 29% 71%, 14% 71%, 14% 57%, 0 57%); }
 .heart.on { background: var(--narrative-pink); }
 .lcd-dialogue { position: absolute; left: 3%; right: 3%; bottom: 8px; z-index: 3; padding: 10px; }

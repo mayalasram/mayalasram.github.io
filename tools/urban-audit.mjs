@@ -58,7 +58,7 @@ async function chooseCharacter(page, index, name, method = 'keyboard') {
     throw new Error('Character was not selected before name entry.');
   }
   await page.locator('#cast-display-name').fill(name);
-  if (method === 'mouse') await page.getByRole('button', { name: 'Confirm character & start' }).click();
+  if (method === 'mouse') await page.locator('#cast-start').click();
   else await page.keyboard.press('Enter');
   await page.locator('.cast-select-overlay').waitFor({ state: 'detached' });
 }
