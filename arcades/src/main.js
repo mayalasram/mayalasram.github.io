@@ -171,6 +171,13 @@ function useItem(id) {
 function onTool() {
   audio.tone('sfx', { type: 'sine', freq: state.character === 'vuk' ? 740 : 420, dur: 0.12, gain: 0.03 });
   const place = content.scenes[state.room]?.name || 'the city';
+  const localClues={
+    cukarica:{vuk:'Camera: a low rectangular shadow interrupts the concrete wall.',nika:'Radio: a faint signal seems to come from below street level.'},
+    'cuka-service-room':{vuk:'Camera: a small metallic reflection catches the light.',nika:'Radio: the signal grows clearer near a small power source.'}
+  };
+  const clue=localClues[state.room]?.[state.character];
+  if(clue){note(state,clue);if(state.character==='vuk'&&!state.photos.includes(clue))state.photos.push(clue);persist();say(clue);return;}
+
   if (state.character === 'vuk') {
     const line = `Photo, ${place}: concrete, a window, and something left in the frame.`;
     if (!state.photos.includes(line)) state.photos.push(line);
@@ -332,7 +339,7 @@ function onExit(door) {
     return;
   }
   if (door.needs === 'has-key' && qty(state, 'key') < 1) {
-    say('The alcove is locked.');
+    say('The alcove is locked. Someone in the city may know this door.');
     return;
   }
   if (door.to === 'studio-task') {
@@ -342,6 +349,11 @@ function onExit(door) {
   if (door.to === 'studio-side') {
     runStudioSide(door.id);
     return;
+  }
+  if(door.to==='cuka-service-room'&&!state.flags.cukaServiceDiscovered){
+    state.flags.cukaServiceDiscovered=true;
+    note(state,'Discovered a hidden service room beneath Čukarica.');
+    persist();
   }
   if (content.scenes[door.to] && door.to !== 'map') {
     travel(door.to);
