@@ -17,6 +17,7 @@ export function emptyState() {
     hearts: 5,
     maxHearts: 5,
     items: [],
+    quickItems: [],
     collected: [],
     flags: {},
     journal: [],
@@ -62,6 +63,7 @@ export function validate(raw, balance) {
       qty: clamp(item.qty, 1, 99, 1)
     }));
   }
+  if(Array.isArray(raw.quickItems)) next.quickItems=[...new Set(raw.quickItems.filter(id=>typeof id==='string'&&next.items.some(item=>item.id===id)))].slice(0,balance.quickSlots);
   if (Array.isArray(raw.collected)) next.collected = raw.collected.filter((id) => typeof id === 'string').slice(0, 80);
   if (raw.flags && typeof raw.flags === 'object') {
     for (const [key, value] of Object.entries(raw.flags)) {
@@ -150,6 +152,7 @@ export function writeStory(state) {
     py: state.py,
     hearts: state.hearts,
     items: state.items,
+    quickItems: state.quickItems || [],
     collected: state.collected,
     flags: state.flags,
     journal: state.journal,

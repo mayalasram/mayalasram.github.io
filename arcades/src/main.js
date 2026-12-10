@@ -73,8 +73,8 @@ function hud() {
   document.body.classList.toggle('reduced', state.settings.reduced === true);
   const slots = byId('slots');
   slots.replaceChildren();
-  state.items.slice(0, content.balance.quickSlots).forEach((item) => {
-    const slot=control(itemName(item.id)+' ×'+item.qty,()=>useItem(item.id));
+  quickItems().forEach((item) => {
+    const slot=control(itemName(item.id)+' ×'+item.qty,()=>{if(mode==='world')useItem(item.id);});
     slot.prepend(itemIcon(item.id));slots.append(slot);
   });
   const tool = person ? person.tool : 'tool';
@@ -149,7 +149,8 @@ function paragraphs(lines) {
 
 function useItem(id) {
   const def = content.items[id];
-  if (!def) return;
+  if (!def || qty(state,id)<1) return;
+  if(document.body.dataset.paused==='yes') return;
   if (def.use === 'heal') {
     if (state.hearts >= state.maxHearts) {
       say('Hearts are already full.');
@@ -170,6 +171,13 @@ function useItem(id) {
 function onTool() {
   audio.tone('sfx', { type: 'sine', freq: state.character === 'vuk' ? 740 : 420, dur: 0.12, gain: 0.03 });
   const place = content.scenes[state.room]?.name || 'the city';
+  const localClues={
+    cukarica:{vuk:'Camera: a low rectangular shadow interrupts the concrete wall.',nika:'Radio: a faint signal seems to come from below street level.'},
+    'cuka-service-room':{vuk:'Camera: a small metallic reflection catches the light.',nika:'Radio: the signal grows clearer near a small power source.'}
+  };
+  const clue=localClues[state.room]?.[state.character];
+  if(clue){note(state,clue);if(state.character==='vuk'&&!state.photos.includes(clue))state.photos.push(clue);persist();say(clue);return;}
+
   if (state.character === 'vuk') {
     const line = `Photo, ${place}: concrete, a window, and something left in the frame.`;
     if (!state.photos.includes(line)) state.photos.push(line);
@@ -267,13 +275,25 @@ function onTalk(npc) {
   const actions = [];
   if (npc.id === 'neda' && qty(state, 'cigarette') > 0 && !state.flags.nedaTrade) {
     actions.push(control('Trade the cigarette', () => {
-      if (take(state, 'cigarette')) {
+      if (!state.flags.nedaTrade && document.body.dataset.paused!=='yes' && take(state, 'cigarette')) {
         state.flags.nedaTrade = true;
         state.photos.push('Neda’s photograph: a wall, a bicycle, and a light left on.');
         note(state, 'Neda traded a photograph for the cigarette.');
         persist();
         resume('The photograph is saved under Photos.');
       }
+    }));
+  }
+  const gifts=[
+    {npc:'ana',item:'flower',flag:'anaFlower',label:'Offer a flower',line:'Ana accepts the flower. A small kindness, without a debt.'},
+    {npc:'marko',item:'earplugs',flag:'markoEarplugs',label:'Offer earplugs',line:'Marko thanks you for thinking about hearing protection.'}
+  ];
+  for(const gift of gifts){
+    if(npc.id!==gift.npc||state.flags[gift.flag]||qty(state,gift.item)<1)continue;
+    if(gift.item==='flower'&&!state.flags['BL-SHOP'])continue;
+    actions.push(control(gift.label,()=>{
+      if(state.flags[gift.flag]||document.body.dataset.paused==='yes'||!take(state,gift.item))return;
+      state.flags[gift.flag]=true;note(state,gift.line);persist();hud();resume(gift.line);
     }));
   }
   if (npc.id === 'marko') actions.push(control('Open Frequency Control', () => startFrequency()));
@@ -350,7 +370,7 @@ function onExit(door) {
     return;
   }
   if (door.needs === 'has-key' && qty(state, 'key') < 1) {
-    say('The alcove is locked.');
+    say('The alcove is locked. Someone in the city may know this door.');
     return;
   }
   if (door.to === 'studio-task') {
@@ -360,6 +380,11 @@ function onExit(door) {
   if (door.to === 'studio-side') {
     runStudioSide(door.id);
     return;
+  }
+  if(door.to==='cuka-service-room'&&!state.flags.cukaServiceDiscovered){
+    state.flags.cukaServiceDiscovered=true;
+    note(state,'Discovered a hidden service room beneath Čukarica.');
+    persist();
   }
   if (content.scenes[door.to] && door.to !== 'map') {
     travel(door.to);
@@ -863,6 +888,11 @@ function itemIcon(id) {
   drawItem(canvas.getContext('2d'),id,12,20);return canvas;
 }
 
+function quickItems(){
+  const ids=[...new Set([...(state.quickItems||[]),...state.items.map(item=>item.id)])];
+  return ids.map(id=>state.items.find(item=>item.id===id)).filter(Boolean).slice(0,content.balance.quickSlots);
+}
+
 function openInventory() {
   const lines = state.items.length
     ? state.items.map((item) => {
@@ -887,10 +917,31 @@ function openInventory() {
     const label=document.createElement('strong');label.textContent=itemName(item.id)+' ×'+item.qty;
     const desc=document.createElement('small');desc.textContent=content.items[item.id]?.note||'';
     card.append(itemIcon(item.id),label,desc);
-    if(index<content.balance.quickSlots){const quick=document.createElement('small');quick.textContent='QUICK '+(index+1);card.append(quick);}
+    const quickIndex=quickItems().findIndex(entry=>entry.id===item.id);
+    if(quickIndex>=0){const quick=document.createElement('small');quick.textContent='QUICK '+(quickIndex+1);card.append(quick);}
+    card.append(control('Pin first',()=>{if(document.body.dataset.paused==='yes'||!qty(state,item.id))return;state.quickItems=[item.id,...quickItems().map(entry=>entry.id).filter(id=>id!==item.id)].slice(0,content.balance.quickSlots);persist();hud();openInventory();}));
+    const action=control(content.items[item.id]?.use==='heal'?'Use':'Inspect',()=>{useItem(item.id);if(content.items[item.id]?.use==='heal')openInventory();});
+    card.append(action);
     grid.append(card);
   });
-  panel('Inventory',state.items.length?[grid]:paragraphs(lines),[...potion,...drops]);
+  const combinations=[];
+  if(qty(state,'battery')&&qty(state,'cable')&&!state.flags.signalKitChecked){
+    combinations.push(control('Inspect battery + audio cable',()=>{
+      if(document.body.dataset.paused==='yes'||!qty(state,'battery')||!qty(state,'cable')||state.flags.signalKitChecked)return;
+      state.flags.signalKitChecked=true;
+      note(state,'Signal kit check: a battery supplies power; an audio cable carries a signal. They are not interchangeable.');
+      persist();resume('Signal kit checked. Both objects remain in your bag.');
+    }));
+  }
+  if(qty(state,'cassette')&&qty(state,'earplugs')&&!state.flags.listeningKitChecked){
+    combinations.push(control('Inspect cassette + earplugs',()=>{
+      if(document.body.dataset.paused==='yes'||!qty(state,'cassette')||!qty(state,'earplugs')||state.flags.listeningKitChecked)return;
+      state.flags.listeningKitChecked=true;
+      note(state,'Listening kit: a cassette stores recorded audio; earplugs reduce sound exposure.');
+      persist();resume('Listening kit checked. Both objects remain in your bag.');
+    }));
+  }
+  panel('Inventory',state.items.length?[grid]:paragraphs(lines),[...potion,...combinations,...drops]);
 }
 
 function openJournal() {
