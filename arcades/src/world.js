@@ -28,6 +28,7 @@ export function mountWorld(opts) {
   let flash = 0;
   let depart = null;
   let grateHeld = false;
+  const hintedOpenings = new Set();
   let raf = 0;
   let posed = 'idle';
   let vx = 0, vy = 0, facing = 1;
@@ -74,10 +75,15 @@ export function mountWorld(opts) {
     const grate = scene().exits.find((door) => door.action === 'crouch'
       && px > door.x - 8 && px < door.x + door.w + 8
       && py > door.y - 8 && py < door.y + door.h + 8);
-    if (grate && (intent.y > 0 || opts.input.take('crouch'))) {
-      if (!grateHeld) opts.onExit(grate);
-      grateHeld = true;
-    } else grateHeld = false;
+    const crouchPressed=opts.input.take('crouch');
+    if(grate){
+      const key=opts.state.room+':'+grate.x+':'+grate.y;
+      if(!hintedOpenings.has(key)){hintedOpenings.add(key);opts.onStatus('A low opening. Try C or Down to crouch.');}
+      if(intent.y>0 || crouchPressed){
+        actor.set('crouch');
+        if(!grateHeld){grateHeld=true;opts.onExit(grate);return;}
+      }else grateHeld=false;
+    }else grateHeld=false;
     if (opts.input.take('interact')) {
       const npc = nearest(scene().npcs.filter((person) => !opts.state.flags[`${person.id}Left`]), 36);
       const exit = nearest(scene().exits.map((door) => ({ ...door, x: door.x + door.w / 2, y: door.y + door.h / 2 })), 34);
@@ -176,7 +182,10 @@ export function mountWorld(opts) {
     g.clearRect(0, 0, 480, 256);
     drawTiles();
     for (const door of scene().exits) {
-      drawProp(g, 'door', door.x, door.y, 16, 16);
+      if(door.action==='crouch'){
+        g.fillStyle='#454B47';g.fillRect(door.x,door.y+6,door.w,Math.max(4,door.h-6));
+        g.fillStyle='#777D77';for(let x=2;x<door.w-1;x+=4)g.fillRect(door.x+x,door.y+7,1,Math.max(2,door.h-8));
+      }else drawProp(g, 'door', door.x, door.y, 16, 16);
       if (Math.hypot(px-door.x-door.w/2,py-door.y-door.h/2)<40) contour(g, door.x - 2, door.y - 2, 20, 20);
       if (door.to === 'studio-side') {
         g.strokeStyle = '#42A5FF';
