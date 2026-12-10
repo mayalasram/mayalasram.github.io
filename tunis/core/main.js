@@ -26,8 +26,33 @@ const state = loadState();
 let cleanup = () => {};
 let armedReset = false;
 let allowSound = false;
+let holdQuiet = false;
+let liveRun = null;
+let startupQuiet = Promise.resolve();
 
-const audio = createAudio(() => ({ ...state.audio, mute: Object.fromEntries(['music','ambience','sfx'].map(bus => [bus, !allowSound || state.audio.mute[bus]])) }));
+const audio = createAudio(() => ({ ...state.audio, mute: Object.fromEntries(['music','ambience','sfx'].map(bus => [bus, !allowSound || holdQuiet || state.audio.mute[bus]])) }));
+
+function publishSound(options = {}) {
+  const live = allowSound && !holdQuiet;
+  document.body.dataset.sound = live ? 'on' : 'off';
+  window.dispatchEvent(new CustomEvent('girvinia-sound', { detail: { on: live } }));
+  if (live) audio.prime();
+  audio.applyMix();
+  if (liveRun && liveRun.armAudio) liveRun.armAudio(live);
+  if (live) {
+    const place = activeDistrict;
+    startupQuiet.then(() => {
+      if (!allowSound || holdQuiet || activeDistrict !== place || liveRun) return;
+      if (place && place.clip && clips[place.clip]) audio.playClip(clips[place.clip].src);
+    });
+    if (radio && radio.setAudible) radio.setAudible(true);
+    if (options.blip) audio.blip();
+  } else if (radio && radio.setAudible) {
+    radio.setAudible(false);
+  }
+  soundButton.textContent = allowSound ? 'Sound: on' : 'Sound: off';
+  soundButton.setAttribute('aria-pressed', String(allowSound));
+}
 
 function save() {
   writeState(state);
@@ -65,7 +90,7 @@ function showMap() {
 
 function showDjerba() {
   audio.stopAmbience(0.2);
-  audio.unlock();
+  if (allowSound && !holdQuiet) audio.prime();
   clearScene();
   ensureDjerba(state);
   cleanup = mountDjerba(scene, state, {
@@ -77,8 +102,8 @@ function showDjerba() {
 }
 
 function showDistrict(district) {
-  audio.stopAmbience(0.25);
-  audio.unlock();
+  audio.stopAmbience(0.05);
+  if (allowSound && !holdQuiet) audio.prime();
   clearScene();
   activeDistrict = district;
   cleanup = mountDistrict(scene, district, state, {
@@ -130,7 +155,10 @@ function launchPlatform(district) {
   const who = shownName(state);
   const run = mountPlatform(canvas, harbourLevel(), {
     saved: (state.platform && state.platform.T15) || {},
-    muted: () => !allowSound || (state.audio.mute.ambience && state.audio.mute.sfx),
+    output: () => audio.output('ambience'),
+    actorId: state.character,
+    audible: () => allowSound && !holdQuiet && !state.audio.mute.ambience,
+    muted: () => !allowSound || holdQuiet || state.audio.mute.ambience,
     intro: state.character === 'Zoufri'
       ? who + ' frames the port as a day of work. The gear is the proof.'
       : who + ' listens for the tide. Bringing the gear back is the point of the walk.',
@@ -152,12 +180,19 @@ function launchPlatform(district) {
       el('p', 'The fisherman has the five pieces. La Goulette stays open.', scene);
       const letter = (state.platform.T15.journal || []).find((line) => line.includes('letter'));
       if (letter) el('p', letter, scene);
+      const again = el('button', 'Play again', scene);
+      again.type = 'button';
+      again.addEventListener('click', () => launchPlatform(district));
       const back = el('button', 'Return to map', scene);
       back.type = 'button';
       back.addEventListener('click', showMap);
     }
   });
-  cleanup = () => run.stop();
+  liveRun = run;
+  cleanup = () => {
+    if (liveRun === run) liveRun = null;
+    run.stop();
+  };
 }
 
 function launch(district) {
@@ -178,11 +213,14 @@ function launch(district) {
     heading.append(mark);
     el('p', 'Echo: reserved for a future narrative update.', scene);
     el('p', state.done.length + '/' + playable.length + ' arcades completed. Districts can be walked again.', scene);
+    const again = el('button', 'Play again', scene);
+    again.type = 'button';
+    again.addEventListener('click', () => launch(district));
     const back = el('button', 'Return to map', scene);
     back.type = 'button';
     back.addEventListener('click', showMap);
   };
-  cleanup = engine(scene, finish);
+  cleanup = engine(scene, finish, { context: () => audio.output('sfx') });
 }
 
 function bindMix() {
@@ -194,13 +232,13 @@ function bindMix() {
     slider.value = String(state.audio.volume[bus]);
     mute.setAttribute('aria-pressed', state.audio.mute[bus] ? 'true' : 'false');
     slider.addEventListener('input', () => {
-      audio.unlock();
+      if (allowSound) audio.prime();
       state.audio.volume[bus] = Number(slider.value);
       save();
       audio.applyMix();
     });
     mute.addEventListener('click', () => {
-      audio.unlock();
+      if (allowSound) audio.prime();
       state.audio.mute[bus] = !state.audio.mute[bus];
       mute.setAttribute('aria-pressed', state.audio.mute[bus] ? 'true' : 'false');
       save();
@@ -238,19 +276,11 @@ function bindMix() {
 
 const soundButton = el('button', 'Sound: off', nav);
 soundButton.type = 'button';
+soundButton.id = 'sound-toggle';
 soundButton.addEventListener('click', () => {
+  if (document.querySelector('.gsb-boot') && !document.querySelector('.gsb-boot').hidden) return;
   allowSound = !allowSound;
-  if (allowSound) {
-    audio.unlock();
-    if (activeDistrict?.clip && clips[activeDistrict.clip]) audio.playClip(clips[activeDistrict.clip].src);
-    audio.blip();
-  } else {
-    audio.stopAmbience(0.1);
-    radio.close();
-  }
-  audio.applyMix();
-  soundButton.textContent = allowSound ? 'Sound: on' : 'Sound: off';
-  soundButton.setAttribute('aria-pressed', String(allowSound));
+  publishSound({ blip: true });
 });
 
 const mapButton = el('button', 'MAP [M]', nav);
@@ -337,13 +367,12 @@ function showWelcome() {
     async validate() {
       return Array.isArray(playable) && playable.length >= 2 && typeof save === 'function';
     },
-    onPlay({ sound }) {
+    onPlay({ sound, audioContext, startupDone }) {
       allowSound = Boolean(sound);
-      soundButton.textContent = allowSound ? 'Sound: on' : 'Sound: off';
-      soundButton.setAttribute('aria-pressed', String(allowSound));
-      if (allowSound) audio.unlock();
-      audio.applyMix();
+      startupQuiet = startupDone || Promise.resolve();
+      if (audioContext) audio.adopt(audioContext);
       host.remove();
+      publishSound();
       showSelect();
     }
   });
@@ -388,7 +417,14 @@ configurePause({
     const boot = document.querySelector('.gsb-boot');
     return !boot || boot.hidden;
   },
-  onFreeze() {},
+  onFreeze() {
+    holdQuiet = true;
+    publishSound();
+  },
+  onResume() {
+    holdQuiet = false;
+    publishSound();
+  },
   onSettings() {
     const mix = document.querySelector('#mix');
     if (mix) mix.open = true;
@@ -398,4 +434,11 @@ configurePause({
   onExit: showMap
 });
 bindPauseKey();
+window.__girviniaAudio = () => ({
+  ...audio.snapshot(),
+  allowSound,
+  holdQuiet,
+  label: soundButton.textContent,
+  platform: Boolean(liveRun)
+});
 showWelcome();

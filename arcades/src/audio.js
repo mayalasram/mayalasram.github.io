@@ -1,21 +1,51 @@
+import { resumeInGesture } from '../../shared/audio/resume.js';
+
 /** Stereo buses. Music is a four-note synthesized motif. No samples. */
 export function createAudio(getMix) {
   let ctx = null;
   let buses = null;
-  let motifTimer = 0;
+  let motifAt = -10;
   const mix = () => getMix();
 
-  function ensure() {
-    if (ctx) return true;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return false;
-    ctx = new AC();
+  function buildBuses() {
+    if (buses || !ctx) return;
     const master = ctx.createGain();
+    master.gain.value = 1;
     master.connect(ctx.destination);
     buses = { music: ctx.createGain(), ambience: ctx.createGain(), sfx: ctx.createGain() };
     for (const gain of Object.values(buses)) gain.connect(master);
     apply();
+  }
+
+  function ensure() {
+    if (ctx && ctx.state !== 'closed') {
+      buildBuses();
+      return true;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    ctx = new AC();
+    buses = null;
+    buildBuses();
     return true;
+  }
+
+  function adopt(existing) {
+    if (!existing || existing.state === 'closed') return false;
+    if (ctx && ctx !== existing && ctx.state !== 'closed') return false;
+    ctx = existing;
+    if (!buses) buildBuses();
+    return true;
+  }
+
+  function prime() {
+    if (!ensure()) return Promise.resolve(false);
+    return resumeInGesture(ctx);
+  }
+
+  function output(bus = 'ambience') {
+    if (!ensure()) return null;
+    return { ctx, destination: buses[bus] || buses.ambience };
   }
 
   function level(name) {
@@ -26,24 +56,22 @@ export function createAudio(getMix) {
   }
 
   function apply() {
-    if (!buses) return;
+    if (!buses || !ctx) return;
     const now = ctx.currentTime;
     for (const name of ['music', 'ambience', 'sfx']) {
       const p = buses[name].gain;
       p.cancelScheduledValues(now);
-      p.setValueAtTime(p.value, now);
-      p.linearRampToValueAtTime(level(name), now + 0.05);
+      p.setValueAtTime(level(name), now);
     }
   }
 
   function unlock() {
-    if (!ensure()) return false;
-    if (ctx.state === 'suspended') ctx.resume();
-    return true;
+    return prime();
   }
 
   function tone(bus, { type = 'sine', freq = 440, dur = 0.08, gain = 0.04, to = 0 }) {
-    if (!unlock()) return;
+    if (!ensure()) return;
+    resumeInGesture(ctx);
     const osc = ctx.createOscillator();
     const amp = ctx.createGain();
     osc.type = type;
@@ -62,7 +90,10 @@ export function createAudio(getMix) {
   function chime() { tone('sfx', { type: 'triangle', freq: 523, dur: 0.2, gain: 0.05 }); }
 
   function motif() {
-    if (!unlock()) return;
+    if (!ensure()) return;
+    resumeInGesture(ctx);
+    if (ctx.currentTime - motifAt < 1.7) return;
+    motifAt = ctx.currentTime;
     const notes = [220, 261.63, 329.63, 392];
     notes.forEach((freq, i) => {
       const osc = ctx.createOscillator();
@@ -81,9 +112,18 @@ export function createAudio(getMix) {
   }
 
   let bed = null;
+  let bedKind = '';
   function ambience(kind) {
-    if (!unlock()) return;
-    stopBed(0.2);
+    if (!ensure()) return;
+    resumeInGesture(ctx);
+    if (bed && bedKind === kind) {
+      const now = ctx.currentTime;
+      bed.gain.gain.cancelScheduledValues(now);
+      bed.gain.gain.setValueAtTime(bed.gain.gain.value, now);
+      bed.gain.gain.linearRampToValueAtTime(kind === 'club' ? 0.08 : 0.05, now + 0.2);
+      return;
+    }
+    stopBed(0);
     const src = ctx.createBufferSource();
     const len = ctx.sampleRate;
     const buffer = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -105,27 +145,54 @@ export function createAudio(getMix) {
     gain.gain.linearRampToValueAtTime(kind === 'club' ? 0.08 : 0.05, now + 0.6);
     src.start();
     bed = { src, gain };
+    bedKind = kind;
   }
 
   function stopBed(fade = 0.4) {
     if (!bed || !ctx) return;
     const now = ctx.currentTime;
+    const seconds = Math.max(0, fade);
     bed.gain.gain.cancelScheduledValues(now);
     bed.gain.gain.setValueAtTime(bed.gain.gain.value, now);
-    bed.gain.gain.linearRampToValueAtTime(0, now + fade);
-    try { bed.src.stop(now + fade + 0.05); } catch { /* already stopped */ }
+    bed.gain.gain.linearRampToValueAtTime(0, now + seconds);
+    try { bed.src.stop(now + seconds + 0.02); } catch { /* already stopped */ }
     bed = null;
+    bedKind = '';
+  }
+
+  function snapshot() {
+    const m = mix();
+    return {
+      state: ctx ? ctx.state : 'none',
+      channels: ctx ? ctx.destination.channelCount : 0,
+      bed: Boolean(bed),
+      url: bedKind,
+      sources: bed ? 1 : 0,
+      gains: buses ? {
+        music: buses.music.gain.value,
+        ambience: buses.ambience.gain.value,
+        sfx: buses.sfx.gain.value
+      } : null,
+      targets: {
+        music: level('music'),
+        ambience: level('ambience'),
+        sfx: level('sfx')
+      },
+      volumes: m && m.volume ? { ...m.volume } : null,
+      mute: m && m.mute ? { ...m.mute } : null
+    };
   }
 
   function dispose() {
-    clearTimeout(motifTimer);
     stopBed(0.15);
-    if (ctx) ctx.close().catch(() => {});
+    if (ctx && ctx.state !== 'closed') ctx.close().catch(() => {});
     ctx = null;
+    buses = null;
   }
 
   function eqChain() {
-    if (!unlock()) return null;
+    if (!ensure()) return null;
+    resumeInGesture(ctx);
     const voices = [100, 1000, 6000].map((freq) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -174,5 +241,5 @@ export function createAudio(getMix) {
     };
   }
 
-  return { unlock, apply, blip, glass, chime, motif, ambience, stopBed, dispose, tone, eqChain };
+  return { unlock, prime, adopt, output, apply, blip, glass, chime, motif, ambience, stopBed, dispose, tone, eqChain, snapshot };
 }

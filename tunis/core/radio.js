@@ -53,6 +53,8 @@ export function mountRadio(host, hooks) {
   let widget = null;
   let ready = false;
   let pending = false;
+  let playing = false;
+  let resumeExternal = false;
   let open = false;
   let minimized = false;
   const panel = document.createElement('section');
@@ -137,8 +139,12 @@ export function mountRadio(host, hooks) {
         }
       });
       widget.bind(window.SC.Widget.Events.PLAY, () => {
+        playing = true;
         widget.getCurrentSound((sound) => paintTrack(sound));
       });
+      if (window.SC.Widget.Events.PAUSE) {
+        widget.bind(window.SC.Widget.Events.PAUSE, () => { playing = false; });
+      }
     } catch {
       ready = false;
       status.textContent = 'The embedded player did not load. The profile link still opens SoundCloud.';
@@ -159,8 +165,26 @@ export function mountRadio(host, hooks) {
 
   function pause() {
     pending = false;
+    playing = false;
+    resumeExternal = false;
     if (widget && ready) widget.pause();
     hooks.duckMusic(false);
+  }
+
+  function setAudible(on) {
+    if (!on) {
+      if (playing) resumeExternal = true;
+      pending = false;
+      if (widget && ready && playing) widget.pause();
+      playing = false;
+      hooks.duckMusic(false);
+      return;
+    }
+    if (resumeExternal && widget && ready) {
+      resumeExternal = false;
+      widget.play();
+      hooks.duckMusic(true);
+    }
   }
 
   function hide(full) {
@@ -234,6 +258,7 @@ export function mountRadio(host, hooks) {
         stamp();
       } else pause();
     },
-    close() { hide(true); }
+    close() { hide(true); },
+    setAudible
   };
 }

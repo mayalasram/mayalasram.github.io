@@ -128,32 +128,56 @@ export function mountWorld(opts) {
         const cell = rows[row][col];
         const x = col * 16;
         const y = row * 16;
+        const room = opts.state.room;
         if (cell === '#') {
           if (row < 3) {
-            const club = ['dimm','drugstore'].includes(opts.state.room);
-            g.fillStyle=club?'#535B59':'#B7B9B3';g.fillRect(x,y,16,16);
-            g.fillStyle=club?'#717976':'#D5D6CF';g.fillRect(x,y,16,2);
-            g.fillStyle='#454B47';g.fillRect(x+3,y+4,10,10);
-            g.fillStyle=club?'#776A8D':'#7796A7';g.fillRect(x+4,y+5,8,8);
-            g.fillStyle='#D0D2CC';g.fillRect(x+7,y+5,1,8);g.fillRect(x+4,y+8,8,1);
-            g.fillStyle='#777D77';g.fillRect(x+2,y+14,12,2);
-          } else if (!drawProp(g, 'wall', x, y)) {
-            g.fillStyle = '#B7B9B3';
+            const club = room === 'dimm' || room === 'drugstore';
+            g.fillStyle = club ? '#535B59' : '#B7B9B3';
             g.fillRect(x, y, 16, 16);
+            g.fillStyle = club ? '#717976' : '#D5D6CF';
+            g.fillRect(x, y, 16, 2);
+            g.fillStyle = '#454B47';
+            g.fillRect(x + 3, y + 4, 10, 10);
+            g.fillStyle = club ? '#FF69B4' : '#7796A7';
+            g.fillRect(x + 4, y + 5, 8, 8);
+            g.fillStyle = '#D0D2CC';
+            g.fillRect(x + 7, y + 5, 1, 8);
+            g.fillRect(x + 4, y + 8, 8, 1);
+            g.fillStyle = '#777D77';
+            g.fillRect(x + 2, y + 14, 12, 2);
+          } else if (!drawProp(g, 'wall', x, y)) {
+            g.fillStyle = room === 'zemun' ? '#C9B59A' : '#B7B9B3';
+            g.fillRect(x, y, 16, 16);
+            g.fillStyle = 'rgba(255,255,255,0.16)';
+            g.fillRect(x, y, 16, 2);
           }
         } else if (cell === '~') {
           if (!drawProp(g, 'water', x, y)) {
-            g.fillStyle = '#778D9E';
+            g.fillStyle = '#6E93A8';
             g.fillRect(x, y, 16, 16);
           }
+          g.fillStyle = 'rgba(255,255,255,0.35)';
+          g.fillRect(x, y + ((col + row) % 2) * 4, 8, 2);
         } else {
-          g.fillStyle = opts.state.room === 'dimm' || opts.state.room === 'drugstore' ? '#9BA19A' : '#CDD0C7';
+          const floor = room === 'dimm' || room === 'drugstore' ? '#3A4440' : room === 'zemun' ? '#C6B89A' : '#C5C8C0';
+          g.fillStyle = floor;
           g.fillRect(x, y, 16, 16);
-          g.fillStyle = 'rgba(69,75,71,0.09)';
-          if ((row+col)%3===0) g.fillRect(x+2,y+5,4,1);
-          if (row%2===0) g.fillRect(x,y+15,16,1);
-          if ((col+row*7)%11===0) {g.fillStyle='#A5AAA0';g.fillRect(x+4,y+9,3,1);g.fillRect(x+7,y+10,2,1);}
-          if(row===3 && rows[row-1]?.[col]==='#'){g.fillStyle='rgba(16,36,22,0.16)';g.fillRect(x,y,16,5);}
+          g.fillStyle = room === 'dimm' || room === 'drugstore' ? 'rgba(57,255,20,0.08)' : 'rgba(69,75,71,0.12)';
+          if ((row + col) % 3 === 0) g.fillRect(x + 2, y + 5, 4, 1);
+          if (row % 2 === 0) g.fillRect(x, y + 15, 16, 1);
+          if ((col + row * 7) % 11 === 0) {
+            g.fillStyle = '#A5AAA0';
+            g.fillRect(x + 4, y + 9, 3, 1);
+            g.fillRect(x + 7, y + 10, 2, 1);
+          }
+          if (row === 3 && rows[row - 1]?.[col] === '#') {
+            g.fillStyle = 'rgba(16,36,22,0.16)';
+            g.fillRect(x, y, 16, 5);
+          }
+          if (room === 'trg' && row === 8) {
+            g.fillStyle = '#777D77';
+            g.fillRect(x, y + 6, 16, 2);
+          }
         }
       }
     }

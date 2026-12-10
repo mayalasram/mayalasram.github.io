@@ -79,9 +79,23 @@ export function createStartup(file = GSB.file) {
       source.start();
       return startupStatus();
     },
-    fadeOut(ms = GSB.fadeMs) {
+    context() {
+      return ctx && ctx.state !== 'closed' ? ctx : null;
+    },
+    fadeOut(ms = GSB.fadeMs, { keepContext = false } = {}) {
       if (!ctx || !gain || !source) {
         halt();
+        if (ctx && !keepContext) {
+          const current = ctx;
+          ctx = null;
+          buffer = null;
+          loading = null;
+          current.close().catch(() => {});
+        } else if (keepContext) {
+          ctx = null;
+          buffer = null;
+          loading = null;
+        }
         return Promise.resolve();
       }
       const seconds = Math.max(0.05, ms / 1000);
@@ -97,7 +111,7 @@ export function createStartup(file = GSB.file) {
             ctx = null;
             buffer = null;
             loading = null;
-            current.close().catch(() => {});
+            if (!keepContext) current.close().catch(() => {});
           }
           resolve();
         }, seconds * 1000 + 30);

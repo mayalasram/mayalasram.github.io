@@ -7,11 +7,12 @@
  * -> BiquadFilter peaking 1000 Hz (Q left at the Web Audio default, 1)
  * -> BiquadFilter highshelf 4000 Hz
  * -> AnalyserNode (fftSize 256, smoothingTimeConstant 0.75) for the meter
- * -> destination
+ * -> destination, or the story sfx bus when a shared context is passed
  * No field recording is used. Sliders are exact integer dB from -12 to 12.
  */
-export function eq(root, finish) {
+export function eq(root, finish, options = {}) {
   let ctx = null;
+  let owns = true;
   let osc = [];
   let filters = [];
   let analyser = null;
@@ -79,14 +80,20 @@ export function eq(root, finish) {
   function silence() {
     for (const node of osc) {
       try { node.stop(); } catch { /* already stopped */ }
+      try { node.disconnect(); } catch { /* already disconnected */ }
     }
     osc = [];
     filters = [];
-    analyser = null;
-    if (ctx) {
-      ctx.close().catch(() => {});
-      ctx = null;
+    if (analyser) {
+      try { analyser.disconnect(); } catch { /* already disconnected */ }
     }
+    analyser = null;
+    if (gain) {
+      try { gain.disconnect(); } catch { /* already disconnected */ }
+      gain = null;
+    }
+    if (ctx && owns) ctx.close().catch(() => {});
+    ctx = null;
   }
 
   function bandEnergy(index) {
@@ -127,6 +134,14 @@ export function eq(root, finish) {
     meter = requestAnimationFrame(draw);
   }
 
+  let gain = null;
+  function onSound(event) {
+    const on = Boolean(event.detail && event.detail.on);
+    if (gain) gain.gain.value = on ? 0.035 : 0;
+    if (on && ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
+  }
+  window.addEventListener('girvinia-sound', onSound);
+
   play.addEventListener('click', async () => {
     if (dead) return;
     if (ctx) {
@@ -134,10 +149,17 @@ export function eq(root, finish) {
       return;
     }
     try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      ctx = new AudioCtx();
-      const gain = ctx.createGain();
-      gain.gain.value = 0.035;
+      const shared = typeof options.context === 'function' ? options.context() : null;
+      if (shared && shared.ctx && shared.ctx.state !== 'closed') {
+        ctx = shared.ctx;
+        owns = false;
+      } else {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        ctx = new AudioCtx();
+        owns = true;
+      }
+      gain = ctx.createGain();
+      gain.gain.value = document.body.dataset.sound === 'off' ? 0 : 0.035;
       let last = gain;
       filters = inputs.map((slider, index) => {
         const filter = ctx.createBiquadFilter();
@@ -152,7 +174,7 @@ export function eq(root, finish) {
       analyser.fftSize = 256;
       analyser.smoothingTimeConstant = 0.75;
       last.connect(analyser);
-      analyser.connect(ctx.destination);
+      analyser.connect(shared && shared.destination ? shared.destination : ctx.destination);
       for (const hz of [100, 1000, 6000]) {
         const node = ctx.createOscillator();
         node.frequency.value = hz;
@@ -204,6 +226,7 @@ export function eq(root, finish) {
     if (dead) return;
     dead = true;
     cancelAnimationFrame(meter);
+    window.removeEventListener('girvinia-sound', onSound);
     silence();
   }
 

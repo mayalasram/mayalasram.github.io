@@ -1,5 +1,13 @@
 # Changelog
 
+## Grok audio and map lot — 10 December 2026
+
+- A Sound on / Sound off button sits beside the mixer. It does not rewrite the volume sliders.
+- Street and club beds stay on the one game context and come back after mute, pause, and a district change.
+- The welcome context is handed to the game instead of being replaced.
+- The city map is illustrated. Playable names stay on it. Locked places stay unnamed on the picture.
+- Tower Climb uses the shared ambience bus and the active character sprite.
+
 ## Lot 01C — 10 December 2026
 
 - Tower Climb at Gardoš. Save field `platform.B34`. Side quest B-SQ03, one Memory Collection photograph.

@@ -95,6 +95,9 @@ function clearPanel() {
 
 let talkKey = null;
 let allowSound = false;
+let holdQuiet = false;
+let liveRun = null;
+let startupQuiet = Promise.resolve();
 
 function resume(message) {
   if (input) input.setMode('world');
@@ -455,8 +458,40 @@ function startEscape() {
 }
 
 function bed() {
-  if (!allowSound || state.settings.mute) { audio.stopBed(0.1); return; }
+  if (!allowSound || state.settings.mute || holdQuiet) return;
+  audio.prime();
   audio.ambience(state.room === 'dimm' || state.room === 'drugstore' ? 'club' : 'street');
+}
+
+function paintSoundButton() {
+  const button = byId('btn-sound');
+  if (!button) return;
+  button.textContent = allowSound ? 'Sound: on' : 'Sound: off';
+  button.setAttribute('aria-pressed', String(allowSound));
+}
+
+function publishSound(options = {}) {
+  const live = allowSound && !holdQuiet && !(state && state.settings.mute);
+  document.body.dataset.sound = live ? 'on' : 'off';
+  window.dispatchEvent(new CustomEvent('girvinia-sound', { detail: { on: live } }));
+  if (live) audio.prime();
+  if (audio) audio.apply();
+  if (liveRun && liveRun.armAudio) liveRun.armAudio(live);
+  if (live) {
+    startupQuiet.then(() => {
+      if (!allowSound || holdQuiet || (state && state.settings.mute)) return;
+      if (mode === 'world' || mode === 'tower') bed();
+      if (options.blip) audio.blip();
+    });
+  }
+  paintSoundButton();
+}
+
+function setAudible(on, options = {}) {
+  allowSound = Boolean(on);
+  if (state) state.settings.mute = !allowSound;
+  publishSound(options);
+  if (options.persist !== false && state) persist();
 }
 
 function enterWorld() {
@@ -466,11 +501,13 @@ function enterWorld() {
   input.setMode('world');
   clearPanel();
   world?.stop();
-  audio.unlock();
-  if (allowSound) {
+  const beginAudio = () => {
+    if (!allowSound || holdQuiet || state.settings.mute) return;
+    audio.prime();
     audio.motif();
     bed();
-  }
+  };
+  startupQuiet.then(beginAudio);
   world = mountWorld({
     canvas: byId('screen'),
     content,
@@ -643,7 +680,10 @@ function startTower() {
   let run = { stop() {} };
   run = mountPlatform(canvas, towerLevel(), {
     saved: (state.platform && state.platform.B34) || {},
-    muted: () => !allowSound || state.settings.mute,
+    output: () => audio.output('ambience'),
+    actorId: state.character,
+    audible: () => allowSound && !holdQuiet && !state.settings.mute,
+    muted: () => !allowSound || holdQuiet || state.settings.mute,
     intro: state.character === 'vuk'
       ? who + ' climbs to have something that holds. The photograph is the proof.'
       : who + ' climbs because the question is at the top, not on the street.',
@@ -665,12 +705,17 @@ function startTower() {
       state.quests.b34 = 'done';
       persist();
       cancelMode = () => {};
+      if (liveRun === run) liveRun = null;
       run.stop();
       resume('The photograph is assembled. Gardoš stays on the map.');
       openMap();
     }
   });
-  cancelMode = () => run.stop();
+  liveRun = run;
+  cancelMode = () => {
+    if (liveRun === run) liveRun = null;
+    run.stop();
+  };
   say('Tower Climb. Five fragments, then the summit. L marks the next one.');
 }
 
@@ -692,12 +737,12 @@ function openMap() {
   const board = document.createElement('canvas');
   board.width = 480;
   board.height = 200;
+  board.tabIndex = 0;
   board.setAttribute('aria-label', 'Illustrated schematic Belgrade map. Choose a destination or use the buttons below.');
   board.style.cssText = 'width:100%;height:auto;image-rendering:pixelated;cursor:pointer;display:block';
   const g = board.getContext('2d');
   g.imageSmoothingEnabled = false;
   g.fillStyle = '#CDD0C7'; g.fillRect(0,0,480,200);
-  // Original schematic cartography, not a geographic survey.
   g.fillStyle='#A8B99A';
   for(const [x,y,w,h] of [[8,42,78,40],[118,50,32,22],[195,145,62,40],[365,32,85,30]]) g.fillRect(x,y,w,h);
   g.strokeStyle='#7796A7'; g.lineWidth=19; g.lineJoin='round';
@@ -751,7 +796,6 @@ function openMap() {
     g.fillRect(x, y, 8, 8);
     if(loc.id===state.room){g.strokeStyle='#39FF14';g.lineWidth=2;g.strokeRect(x-3,y-3,14,14);g.lineWidth=1;}
     const badge = markerLabel(name, done, mandatory);
-    g.fillStyle = '#454B47';
     if(!locked){const label=loc.name+' '+badge;const tx=Math.min(x+12,478-g.measureText(label).width);g.fillStyle='#F0EEE5';g.fillRect(tx-1,y-2,g.measureText(label).width+2,12);g.fillStyle='#454B47';g.fillText(label,tx,y+8);}
   }
   const openPlaces = content.world.locations.filter((loc) => loc.status === 'playable');
@@ -879,12 +923,7 @@ function openSettings() {
     host.append(label);
   }
   host.append(control(state.settings.mute ? 'Unmute' : 'Mute', () => {
-    state.settings.mute = !state.settings.mute;
-    allowSound = !state.settings.mute;
-    if (allowSound) { audio.unlock(); if (world) bed(); audio.blip(); }
-    else audio.stopBed(0.1);
-    audio.apply();
-    persist();
+    setAudible(Boolean(state.settings.mute), { blip: true });
     openSettings();
   }));
   host.append(control(state.settings.reduced ? 'Motion: reduced' : 'Motion: full', () => {
@@ -917,12 +956,19 @@ function openSettings() {
   host.append(control('Back', () => resume()));
 }
 
-function openPause() {
-  if (!state) return;
+function installPause() {
   configurePause({
     enabled: () => mode !== 'menu',
-    onFreeze() { if (input) input.clear(); },
-    onResume() { if (mode === 'world' && input) input.setMode('world'); },
+    onFreeze() {
+      if (input) input.clear();
+      holdQuiet = true;
+      publishSound();
+    },
+    onResume() {
+      holdQuiet = false;
+      publishSound();
+      if (mode === 'world' && input) input.setMode('world');
+    },
     onSettings: openSettings,
     onMap() {
       cancelMode();
@@ -934,6 +980,11 @@ function openPause() {
       showMenu('Saved. The street is still there when you come back.');
     }
   });
+}
+
+function openPause() {
+  if (!state) return;
+  installPause();
   openShellPause();
 }
 
@@ -1006,9 +1057,9 @@ function bind() {
         sfx: state.settings.sfx
       },
       mute: {
-        music: !allowSound || state.settings.mute,
-        ambience: !allowSound || state.settings.mute,
-        sfx: !allowSound || state.settings.mute
+        music: !allowSound || holdQuiet || state.settings.mute,
+        ambience: !allowSound || holdQuiet || state.settings.mute,
+        sfx: !allowSound || holdQuiet || state.settings.mute
       }
     };
   });
@@ -1039,12 +1090,17 @@ function bind() {
   byId('btn-passport').addEventListener('click', () => { if (mode === 'world') openPassport(); });
   byId('btn-stats').addEventListener('click', () => { if (mode === 'world') openStats(); });
   byId('btn-settings').addEventListener('click', () => { if (mode === 'world') openSettings(); });
+  byId('btn-sound').addEventListener('click', () => {
+    if (document.querySelector('.gsb-boot') && !document.querySelector('.gsb-boot').hidden) return;
+    setAudible(!allowSound, { blip: true });
+  });
   byId('btn-map').addEventListener('click', () => { if (mode === 'world') openMap(); });
   byId('btn-pause').addEventListener('click', () => { if (mode === 'world') openPause(); });
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') return;
-    if ((event.key === 'm' || event.key === 'M') && mode === 'world') {
+    if ((event.key === 'm' || event.key === 'M') && (mode === 'world' || mode === 'tower')) {
       event.preventDefault();
+      if (mode === 'tower') cancelMode();
       openMap();
       return;
     }
@@ -1057,9 +1113,14 @@ function bind() {
       }
     }
   });
-  const unlock = () => audio.unlock();
-  window.addEventListener('pointerdown', unlock, { once: true });
-  window.addEventListener('keydown', unlock, { once: true });
+  installPause();
+  window.__girviniaAudio = () => ({
+    ...(audio ? audio.snapshot() : {}),
+    allowSound,
+    holdQuiet,
+    label: byId('btn-sound') ? byId('btn-sound').textContent : '',
+    platform: Boolean(liveRun)
+  });
 }
 
 async function boot() {
@@ -1073,11 +1134,15 @@ async function boot() {
       state.maxHearts = content.balance.maxHearts;
       return Boolean(content.scenes && Object.keys(content.scenes).length > 0 && state.maxHearts > 0);
     },
-    onPlay({ sound }) {
+    onPlay({ sound, audioContext, startupDone }) {
+      startupQuiet = startupDone || Promise.resolve();
+      if (audioContext) audio.adopt(audioContext);
       allowSound = Boolean(sound);
       state.settings.mute = !allowSound;
+      if (!audioContext && allowSound) audio.prime();
       audio.apply();
-      if (allowSound) audio.unlock();
+      paintSoundButton();
+      document.body.dataset.sound = allowSound ? 'on' : 'off';
       showMenu();
     }
   });
