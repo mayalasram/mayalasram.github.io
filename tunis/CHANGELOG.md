@@ -1,5 +1,11 @@
 # Changelog
 
+## Side-view coast — 2026-12-10
+
+- The world map is a street. Walk to a pink door. Space enters it. The district buttons still jump straight in.
+- Back to Journal sits above the page, same place as Love Belgrade.
+- The left edge of a district, marked MAP, returns to that street. So does the City map button under the picture.
+
 ## Pixel plates and weather — 2026-12-10
 
 - Each district has its own cached plate: coast, blue doors, mosaic, harbour, or medina.

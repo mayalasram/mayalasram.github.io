@@ -1,14 +1,13 @@
 import { districts, playable } from './data.js';
-import { environmentState, markerColor, markerLabel } from '../../shared/map/state.js';
-import { paintTunisMap } from '../../shared/map/illustrated.js';
 import { shownName } from '../../shared/characters/names.js';
 import { direction } from '../../assets/controls.js';
+import { mountSideStreet } from '../../shared/map/side-street.js';
 
 export function mountMap(scene, state, hooks) {
   const title = document.createElement('h2');
   title.textContent = 'WORLD MAP';
   scene.append(title);
-  const mapHelp = document.createElement('p'); mapHelp.textContent = 'The coast, the medina, and the harbour are on the map. Click a place or use the buttons. The green outline is where you are headed.'; scene.append(mapHelp);
+  const mapHelp = document.createElement('p'); mapHelp.textContent = 'Walk the coast in side view. Stand at a pink door and press Space, or tap a district below.'; scene.append(mapHelp);
 
   const summary = document.createElement('p');
   const who = state.character === 'Zoufreya' ? 'The radio is out.' : 'The camera is out.';
@@ -48,85 +47,64 @@ export function mountMap(scene, state, hooks) {
   canvas.height = 180;
   canvas.tabIndex = 0;
   canvas.draggable = false;
-  canvas.setAttribute('aria-label', 'Stylized Tunis coast. Arrows choose a district. Space or Enter walks in. Buttons below do the same.');
+  canvas.setAttribute('aria-label', 'Side-view Tunis coast. Arrows walk the street. Space or Enter opens the door in front of you. Buttons below do the same.');
   scene.append(canvas);
-  const gfx = canvas.getContext('2d');
   let index = Math.max(0, districts.findIndex((d) => d.id === state.focus));
   if (index < 0) index = 0;
-
-  function terrain(id) {
-    if (id === 'GLT' || id === 'KRM') return 'harbour';
-    if (id === 'T01' || id === 'CAR') return 'pine';
-    if (id === 'SBS') return 'medina';
-    if (id === 'T08') return 'inland';
-    return 'coast';
-  }
-
-  function draw() {
-    const nodes = districts.map((district, i) => {
+  const sideOpen = state.urban && state.urban.quests && state.urban.quests.run !== 'done';
+  const street = mountSideStreet(canvas, {
+    theme: 'tunis',
+    actorId: state.character || 'Zoufri',
+    startId: districts[index].id,
+    places: districts.map((district) => {
       const lot = district.platform && state.platform ? state.platform[district.platform] : null;
-      const mandatory = district.game || district.platform ? 1 : 0;
-      const done = district.platform ? (lot && lot.done ? 1 : 0) : (state.done.includes(district.id) ? 1 : 0);
-      const sideOpen = district.platform === 'T15' && done === 1 && !(lot && lot.sides && lot.sides.includes('T-SQ03'));
-      const stateName = environmentState({ locked: false, mandatory, done, sideOpen });
-      const badge = markerLabel(stateName, done, mandatory) || (district.id === 'T01' ? '♪' : '');
-      return {
-        x: district.map.x,
-        y: district.map.y,
-        name: district.short,
-        color: markerColor(stateName),
-        badge,
-        badgeColor: stateName === 'SIDE_QUEST_AVAILABLE' ? '#42A5FF' : district.id === 'T01' && !badge ? '#39FF14' : '#FF69B4',
-        selected: i === index,
-        terrain: terrain(district.id)
-      };
-    });
-    paintTunisMap(gfx, nodes, state.character);
-    const side = state.urban && state.urban.quests && state.urban.quests.run !== 'done';
-    if (side) {
-      const marsa = districts.find((place) => place.id === 'LMS');
-      gfx.fillStyle = '#42A5FF';
-      gfx.font = 'bold 12px monospace';
-      gfx.fillText('!', marsa.map.x + 16, marsa.map.y + 6);
-    }
-  }
+      const done = district.platform ? Boolean(lot && lot.done) : state.done.includes(district.id);
+      return { id: district.id, label: district.short, mark: done ? 'done' : district.id === 'LMS' && sideOpen ? 'side' : '' };
+    })
+  });
 
   function choose(i) {
     index = (i + districts.length) % districts.length;
     state.focus = districts[index].id;
-    draw();
+    street.focus(districts[index].id);
   }
 
   function enter() {
-    hooks.enter(districts[index]);
+    const here = street.nearest();
+    const district = districts.find((place) => place.id === (here ? here.id : districts[index].id));
+    state.focus = district.id;
+    hooks.enter(district);
   }
 
   canvas.addEventListener('click', (event) => {
-    const rect = canvas.getBoundingClientRect();
-    const x = (event.clientX - rect.left) * canvas.width / rect.width;
-    const y = (event.clientY - rect.top) * canvas.height / rect.height;
-    const hit = districts.findIndex((d) => Math.hypot(d.map.x + 7 - x, d.map.y + 7 - y) < 22);
-    if (hit >= 0) {
-      choose(hit);
-      enter();
-    }
+    const hit = street.placeAt(event);
+    if (!hit) return;
+    state.focus = hit.id;
+    hooks.enter(districts.find((place) => place.id === hit.id));
   });
 
   function onKey(event) {
-    if(event.repeat || document.body.dataset.paused==='yes' || document.querySelector('dialog[open]')) return;
+    if (document.body.dataset.paused === 'yes' || document.querySelector('dialog[open]')) return;
     const tag = event.target && event.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON' || tag === 'A') return;
     const step = direction(event.key);
     if (step) {
       event.preventDefault();
-      choose(index + (step[0] > 0 || step[1] > 0 ? 1 : -1));
-    } else if ((event.key === 'Enter' || event.key === ' ' || event.code === 'Space')) {
+      street.setAxis(Math.sign(step[0]) || (step[1] > 0 ? 1 : -1));
+      return;
+    }
+    if (event.repeat) return;
+    if (event.key === 'Enter' || event.key === ' ' || event.code === 'Space') {
       event.preventDefault();
       enter();
     }
   }
+  function onKeyUp(event) {
+    if (direction(event.key)) street.setAxis(0);
+  }
 
   window.addEventListener('keydown', onKey);
+  window.addEventListener('keyup', onKeyUp);
 
   const list = document.createElement('div');
   list.className = 'controls';
@@ -169,10 +147,13 @@ export function mountMap(scene, state, hooks) {
   scene.append(bag);
 
   const hint = document.createElement('p');
-  hint.textContent = 'Pink marks an arcade still to finish. A blue exclamation mark on La Marsa is Hamma Guediri, and it is optional. The green ring is only the selection.';
+  hint.textContent = 'A green square marks a finished arcade. A blue exclamation mark on La Marsa is Hamma Guediri, and it is optional. Walk to a pink door to go in.';
   scene.append(hint);
 
-  draw();
   canvas.focus({preventScroll:true});
-  return () => window.removeEventListener('keydown', onKey);
+  return () => {
+    street.stop();
+    window.removeEventListener('keydown', onKey);
+    window.removeEventListener('keyup', onKeyUp);
+  };
 }

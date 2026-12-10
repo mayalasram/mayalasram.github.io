@@ -48,6 +48,7 @@ footer p{margin:6px 0}
 .play-dock .controls{padding:4px;background:#102416}
 .play-dock .controls button{min-height:44px;min-width:44px}
 
+.back { display: inline-block; margin: 8px 12px; color: var(--electric); }
 .journal-back {
   display: inline-flex;
   align-items: center;

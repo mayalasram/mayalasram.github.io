@@ -171,7 +171,10 @@ export function mountDistrict(scene, district, state, hooks) {
       }
     }
     street.draw(gfx, performance.now());
+    gfx.fillStyle = '#FF69B4';
+    gfx.fillRect(0, 132, 12, 32);
     gfx.fillStyle = dark;
+    gfx.fillText('MAP', 0, 128);
     gfx.fillText('ARCADE', district.door.x - 16, district.door.y - 4);
     if(secret){gfx.fillStyle='#454B47';gfx.fillRect(secret.x,secret.y,18,8);gfx.fillStyle='#A4AAA2';for(let x=2;x<18;x+=4)gfx.fillRect(secret.x+x,secret.y,1,8);}
     canvas.dataset.x = String(player.x);
@@ -179,6 +182,7 @@ export function mountDistrict(scene, district, state, hooks) {
   }
 
   function hint() {
+    if (player.x < 28 && !hiddenRoom) { say('City map: Space, Enter, or the City map button.'); return; }
     if(hiddenRoom){if(near({x:248,y:74},28)&&!state.items.includes('sea-glass'))say('Space or Enter: examine the glass.');else if(near({x:20,y:136},30))say('Space or Enter: return to the street.');else say('Look around the cellar. The exit is on the left.');return;}
     const streetHint = street.hint(player);
     if (streetHint) { say(streetHint); return; }
@@ -208,6 +212,7 @@ export function mountDistrict(scene, district, state, hooks) {
   }
   function interact() {
     if(document.body.dataset.paused==='yes'||document.querySelector('dialog[open]')||scene.querySelector('.lcd-dialogue')) return;
+    if (player.x < 28 && !hiddenRoom) { hooks.showMap(); return; }
     if(hiddenRoom){
       if(near({x:20,y:136},30)){hiddenRoom=false;Object.assign(player,surface);held.clear();vx=vy=0;say('Back on the street.');draw();}
       else if(near({x:248,y:74},28)&&!state.items.includes('sea-glass')){state.items.push('sea-glass');hooks.save();say('A piece of sea glass.');draw();}
@@ -313,6 +318,7 @@ export function mountDistrict(scene, district, state, hooks) {
   movementControl('↑', [0,-1]);
   movementControl('↓', [0,1]);
   movementControl('→', [1,0]);
+  control('City map', () => hooks.showMap && hooks.showMap());
   control('Interact', interact);
   if(secret)control('Crouch',crouch);
   const tool = state.character === 'Zoufreya' ? 'Radio' : 'Camera';
@@ -347,6 +353,7 @@ export function mountDistrict(scene, district, state, hooks) {
     if (event.repeat) return;
     if (isConfirm(event.key)) {
       event.preventDefault();
+      event.stopImmediatePropagation();
       if (event.target && event.target.tagName === 'BUTTON' && event.target.blur) event.target.blur();
       interact();
       return;

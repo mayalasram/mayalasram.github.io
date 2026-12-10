@@ -17,7 +17,7 @@ import { mountCharacterSelect } from '../../shared/characters/select.js';
 import { installModalGuard } from '../../shared/shell/modal-guard.js';
 import { cleanName, shownName } from '../../shared/characters/names.js';
 import { start, objectives, completeTask, advance, dialogue, choose, rename } from './studio-reunion.js';
-import { environmentState, markerColor, markerLabel } from '../../shared/map/state.js';
+import { mountSideStreet } from '../../shared/map/side-street.js';
 import { CONTROL_LINE, mountPlatform } from '../../shared/gameplay/platform.js';
 import { towerLevel } from '../../shared/gameplay/lots-01c.js';
 
@@ -45,7 +45,7 @@ function setMode(next) {
   const lines = {
     world: 'Move: arrows or pad · Space / Enter: interact · M: map · Esc: pause.',
     talk: 'Dialogue: tap a choice, or Tab then Enter.',
-    map: 'Choose a district: arrows, then Space / Enter, or tap its button.',
+    map: 'Walk the side street with the arrows. Space or Enter opens the door in front of you.',
     tower: CONTROL_LINE + ' M or MAP: leave.',
     stage: 'Move: arrows or pad · Jump: Space · Esc: pause.',
     panel: 'Choose an action: tap a button, or Tab then Enter.',
@@ -133,9 +133,15 @@ function showPlace(view) {
   if (stage) stage.hidden = view === 'map';
 }
 
+let mapStreet = null;
 function clearMapKeys() {
-  if (mapKey) window.removeEventListener('keydown', mapKey, true);
+  if (mapKey) {
+    window.removeEventListener('keydown', mapKey, true);
+    if (mapKey.up) window.removeEventListener('keyup', mapKey.up);
+  }
+  if (mapStreet) mapStreet.stop();
   mapKey = null;
+  mapStreet = null;
 }
 
 function resume(message) {
@@ -860,8 +866,10 @@ function travel(id) {
 }
 
 function requestMap() {
-  if (mode !== 'world' && mode !== 'tower') return;
-  if (mode === 'tower') cancelMode();
+  if (mode === 'menu' || mode === 'map' || document.body.dataset.paused === 'yes') return;
+  const talk = byId('talk');
+  if (talk) talk.hidden = true;
+  if (mode !== 'world') cancelMode();
   openMap();
 }
 
@@ -874,79 +882,33 @@ function openMap() {
   board.width = 480;
   board.height = 200;
   board.tabIndex = 0;
-  board.setAttribute('aria-label', 'Illustrated schematic Belgrade map. Choose a destination or use the buttons below.');
+  board.setAttribute('aria-label', 'Side-view Belgrade map. Walk to a door, or use the buttons below.');
   board.style.cssText = 'width:100%;height:auto;image-rendering:pixelated;cursor:pointer;display:block';
-  const g = board.getContext('2d');
-  g.imageSmoothingEnabled = false;
-  g.fillStyle = '#CDD0C7'; g.fillRect(0,0,480,200);
-  g.fillStyle='#A8B99A';
-  for(const [x,y,w,h] of [[8,42,78,40],[118,50,32,22],[195,145,62,40],[365,32,85,30]]) g.fillRect(x,y,w,h);
-  g.strokeStyle='#7796A7'; g.lineWidth=19; g.lineJoin='round';
-  g.beginPath(); g.moveTo(0,29); g.lineTo(90,46); g.lineTo(155,29); g.lineTo(240,42); g.lineTo(480,24); g.stroke();
-  g.beginPath(); g.moveTo(155,29); g.lineTo(115,91); g.lineTo(145,133); g.lineTo(100,200); g.stroke();
-  g.strokeStyle='#F0EEE5'; g.lineWidth=4;
-  for(const [x,y,x2,y2] of [[22,105,440,105],[160,45,310,190],[230,65,455,165],[45,145,120,145],[135,92,210,92]]) {g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();}
-  g.lineWidth=1;
-  for(let y=55;y<185;y+=17) for(let x=170;x<460;x+=21) {
-    if((x+y)%5===0 || Math.abs(y-105)<9) continue;
-    g.fillStyle='#A4AAA2';g.fillRect(x,y,12,9);
-    g.fillStyle='#E1E2D9';g.fillRect(x,y,12,2);
-    g.fillStyle='#777D77';g.fillRect(x+3,y+4,2,3);g.fillRect(x+8,y+4,2,3);
-  }
-  g.fillStyle='#6E8F78';g.fillRect(250,118,36,18);
-  g.fillStyle='#D0D2CC';g.fillRect(148,24,28,8);g.fillRect(148,20,3,16);g.fillRect(173,20,3,16);
-  g.fillStyle='#354F5D';g.font='10px monospace';g.fillText('DANUBE',310,37);g.fillText('SAVA',75,110);g.fillText('PARK',252,130);
-  g.fillStyle='#454B47';g.fillText('NOVI BEOGRAD',8,166);g.fillText('BELGRADE',240,185);
-  g.fillStyle='#102416';g.fillRect(0,0,480,25);
-  g.fillStyle='#D9F3D5';g.font='11px monospace';g.fillText('WORLD MAP / SCHEMATIC',12,16);
-  if (!state.urban.quests.late) {
-    g.fillStyle = '#42A5FF';
-    g.font = 'bold 12px monospace';
-    g.fillText('!', 46 * 4.4 + 24, 38 * 1.5 + 28);
-  }
-  const gameDone = {
+  const openPlaces = content.world.locations.filter((loc) => loc.status === 'playable');
+  const donePlace = {
     trg: state.quests.shopping === 'done',
     dimm: state.flags['BL-FREQ'] === true,
     drugstore: state.quests.escape === 'done',
-    gardos: state.platform && state.platform.B34 && state.platform.B34.done === true
+    gardos: state.platform && state.platform.B34 && state.platform.B34.done === true,
+    'studio-reception': Boolean(state.studio && state.studio.finished)
   };
-  for (const loc of content.world.locations) {
-    const x = (loc.x / 100) * 440 + 16;
-    const y = (loc.y / 100) * 150 + 36;
-    const locked = loc.status !== 'playable';
-    let mandatory = loc.id in gameDone ? 1 : 0;
-    let done = gameDone[loc.id] ? 1 : 0;
-    let sideOpen = false;
-    if (loc.id === 'gardos' && done === 1) {
-      const lot = state.platform && state.platform.B34;
-      sideOpen = !(lot && lot.sides && lot.sides.includes('B-SQ03'));
-    }
-    if (loc.id === 'studio-reception') {
-      if (state.studio && state.studio.finished) {
-        mandatory = 1;
-        done = 1;
-        sideOpen = !state.flags.studioSideBattery || !state.flags.studioSideTape;
-      } else if (state.studio && state.studio.done.length) {
-        mandatory = 4;
-        done = state.studio.done.length;
-      } else {
-        mandatory = 1;
-        done = 0;
+  mapStreet = mountSideStreet(board, {
+    theme: 'belgrade',
+    actorId: state.character || 'nika',
+    startId: openPlaces.some((loc) => loc.id === state.room) ? state.room : openPlaces[0].id,
+    places: openPlaces.map((loc) => ({ id: loc.id, label: loc.name, mark: donePlace[loc.id] ? 'done' : '' })),
+    onNear(place) {
+      if (!place) return;
+      const next = openPlaces.findIndex((loc) => loc.id === place.id);
+      if (next >= 0 && next !== selected) {
+        selected = next;
+        selectPlace();
       }
     }
-    const name = environmentState({ locked, mandatory, done, sideOpen });
-    g.fillStyle = markerColor(name);
-    g.fillRect(x, y, 8, 8);
-    if(loc.id===state.room){g.strokeStyle='#39FF14';g.lineWidth=2;g.strokeRect(x-3,y-3,14,14);g.lineWidth=1;}
-    const badge = markerLabel(name, done, mandatory);
-    if(!locked){const label=loc.name+' '+badge;const tx=Math.min(x+12,478-g.measureText(label).width);g.fillStyle='#F0EEE5';g.fillRect(tx-1,y-2,g.measureText(label).width+2,12);g.fillStyle='#454B47';g.fillText(label,tx,y+8);}
-  }
-  const openPlaces = content.world.locations.filter((loc) => loc.status === 'playable');
-  board.addEventListener('click',event=>{
-    const rect=board.getBoundingClientRect();
-    const x=(event.clientX-rect.left)*board.width/rect.width,y=(event.clientY-rect.top)*board.height/rect.height;
-    const hit=openPlaces.map(loc=>({loc,d:Math.hypot(loc.x*4.4+20-x,loc.y*1.5+40-y)})).sort((a,b)=>a.d-b.d)[0];
-    if(hit && hit.d<18) travel(hit.loc.id);
+  });
+  board.addEventListener('click', (event) => {
+    const hit = mapStreet.placeAt(event);
+    if (hit) travel(hit.id);
   });
   const later = content.world.locations.filter((loc) => loc.status !== 'playable');
   let selected=Math.max(0,openPlaces.findIndex(loc=>loc.id===state.room));
@@ -958,10 +920,11 @@ function openMap() {
     const tag = event.target && event.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     if ((event.key === ' ' || event.key === 'Enter' || event.code === 'Space') && tag === 'BUTTON') return;
-    if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(event.key)) {
+    const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' || event.key === 'd' || event.key === 'D' ? 1
+      : event.key === 'ArrowLeft' || event.key === 'ArrowUp' || event.key === 'q' || event.key === 'Q' || event.key === 'a' || event.key === 'A' ? -1 : 0;
+    if (step) {
       event.preventDefault();
-      selected = (selected + openPlaces.length + (event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1)) % openPlaces.length;
-      selectPlace();
+      if (mapStreet) mapStreet.setAxis(step);
     } else if (event.key === ' ' || event.key === 'Enter' || event.code === 'Space') {
       event.preventDefault();
       event.stopPropagation();
@@ -969,6 +932,11 @@ function openMap() {
     }
   };
   window.addEventListener('keydown', mapKey, true);
+  const mapKeyUp = (event) => {
+    if (mapStreet && ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'd', 'D', 'q', 'Q', 'a', 'A', 'w', 'W', 'z', 'Z', 's', 'S'].includes(event.key)) mapStreet.setAxis(0);
+  };
+  window.addEventListener('keyup', mapKeyUp);
+  mapKey.up = mapKeyUp;
   selectPlace();
   const details = document.createElement('details');
   const summary = document.createElement('summary');
@@ -1300,6 +1268,8 @@ function bind() {
     setAudible(!allowSound, { blip: true });
   });
   byId('btn-map').addEventListener('click', requestMap);
+  const actMap = byId('act-map');
+  if (actMap) actMap.addEventListener('click', requestMap);
   byId('btn-pause').addEventListener('click', () => { if (mode === 'world' || mode === 'escape') openPause(); });
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') return;

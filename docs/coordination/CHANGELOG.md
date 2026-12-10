@@ -1,5 +1,9 @@
 # Coordination changelog
 
+## 10 December 2026 — side-view city maps
+
+Love Tunis and Love Belgrade city maps are walkable side streets. Arrows, WASD, and ZQSD move the player. Space or Enter opens the door in front of them, and the place buttons still travel immediately. A player who has not moved still enters the current place. Love Tunis puts Back to Journal above the page, in the same spot as Love Belgrade. A district can be left from the left edge, the City map button under the picture, or M. Love Belgrade’s touch pad has the same City map button, including from a shop, a puzzle, or a conversation. Headless Chromium: 49 map-exit checks passed, and Space at the left edge of Gammarth stayed on the world map.
+
 ## 10 December 2026 — shared onboarding and modal input safety
 
 Both Love Tunis and Love Belgrade now use the same full-screen character selector with explicit character selection followed by display-name confirmation. Arrow keys move between characters; Space/Enter selects the focused card; mouse clicks select cards; the name is entered and separately confirmed. The welcome screen always requires an explicit SOUND ON or SOUND OFF choice; the old Skip button no longer silently selected sound on. The shared boot adds the same full-screen welcome class to both games so their intro layout is consistent. A shared modal pointer guard blocks clicks outside the active welcome, character selector, dialogue, pause, settings, or menu panel. Both game entry points install and clean up the guard. Browser audit scripts were updated to exercise keyboard and mouse selection and outside-click shielding. The first browser run found that the modal guard needed window-capture interception and a Tunis test needed to target the primary canvas rather than the portrait canvas; both have been corrected. Automated browser execution is pending; do not treat these source changes as browser-verified until the new audit run passes.

@@ -1,5 +1,11 @@
 # Changelog
 
+## Side-view city map — 10 December 2026
+
+- The city map is a street with doors, walkers, and a tram. Walk to a blue door, or use the place buttons.
+- Space or Enter still opens the selected place when you have not moved.
+- City map sits on the touch pad and also leaves a shop, a puzzle, a tower, or a conversation.
+
 ## Map exit — 10 December 2026
 
 - Leaving through a City map door closes the street. The schematic is the view, not a strip under the game.

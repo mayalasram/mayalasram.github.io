@@ -104,7 +104,7 @@ function showMap() {
   const nameInput = document.querySelector('#display-name');
   if (nameInput) nameInput.value = shownName(state);
   clearScene();
-  guideControls('Choose a district: arrows, then Space / Enter, or tap its button.');
+  guideControls('Walk the side street with arrows or ZQSD. Space enters the door in front of you.');
   cleanup = mountMap(scene, state, {
     save,
     audio,
@@ -136,7 +136,7 @@ function showDistrict(district) {
   audio.stopAmbience(0.05);
   if (allowSound && !holdQuiet) audio.prime();
   clearScene();
-  guideControls('Move: arrows or pad · Space / Enter: interact · M: map · Esc: pause.');
+  guideControls('Move: arrows or pad · Space / Enter: interact · City map button or the left edge: leave · Esc: pause.');
   activeDistrict = district;
   if (allowSound && !holdQuiet) {
     audio.startMusic(district.id);
@@ -232,6 +232,9 @@ function launchPlatform(district) {
     if (liveRun === run) liveRun = null;
     run.stop();
   };
+  const leave = el('button', 'City map', scene);
+  leave.type = 'button';
+  leave.addEventListener('click', showMap);
 }
 
 function launch(district) {
@@ -264,6 +267,9 @@ function launch(district) {
     back.addEventListener('click', showMap);
   };
   cleanup = engine(scene, finish, { context: () => audio.output('sfx') });
+  const leave = el('button', 'City map', scene);
+  leave.type = 'button';
+  leave.addEventListener('click', showMap);
 }
 
 function bindMix() {
