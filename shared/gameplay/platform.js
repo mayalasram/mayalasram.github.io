@@ -854,6 +854,9 @@ export function drawSession(g, session, width, height) {
     shade.addColorStop(0,'rgba(8,14,9,0)');shade.addColorStop(1,'rgba(8,14,9,0.65)');
     g.fillStyle=shade;g.fillRect(0,0,width,height);
   }
+  if(!reduced)for(const p of session.fx||[]){
+    g.save();g.globalAlpha=Math.min(1,p.life*4);g.fillStyle=p.color;g.fillRect(Math.round(p.x-camX),Math.round(p.y-camY),2,2);g.restore();
+  }
   g.fillStyle = '#102416';
   g.fillRect(0, height - 36, width, 36);
   g.fillStyle = '#F4F1EA';
@@ -1021,6 +1024,17 @@ export function mountPlatform(canvas, level, options = {}) {
     if (bed) bed.muted(paused || document.hidden || !options.muted || options.muted());
     if (!paused && !session.won) {
       stepSession(session, wish(), dt);
+      const fx=session.fx||(session.fx=[]);
+      if(session.fxRoom!==session.roomId){fx.length=0;session.fxRoom=session.roomId;}
+      for(const p of fx){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt;}
+      session.fx=fx.filter(p=>p.life>0);
+      const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(!reduced)for(const event of session.events){
+        const collect=event.startsWith('collect:');
+        if(!collect&&!['land','hurt','stomp','break','jump'].includes(event))continue;
+        const color=collect?'#39FF14':event==='hurt'?'#FF69B4':'#D0D2CC';
+        for(let i=0;i<6&&session.fx.length<48;i++)session.fx.push({x:session.body.x+session.body.w/2,y:session.body.y+session.body.h,vx:(i-2.5)*22,vy:-20-(i%3)*18,life:.28+i*.025,color});
+      }
       if (session.events.includes('win') && options.onWin) options.onWin(snapshot(session));
       if (session.events.includes('hint') && options.onJournal) options.onJournal(session.journal[session.journal.length - 1]);
       for (const reward of session.events.filter(event=>event.startsWith('reward:'))) {
