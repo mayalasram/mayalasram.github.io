@@ -90,3 +90,11 @@ input[type="range"] { width: min(100%, 220px); }
   main { padding: 8px; }
   #pad button { flex: 1 1 30%; }
 }
+
+/* Shared retro dialogue treatment; scoped to gameplay overlays. */
+.lcd-dialogue { background:#102416; color:#D9F3D5; border:3px solid #777D77; outline:1px solid #39FF14; box-shadow:0 0 0 3px #102416, 3px 5px 0 rgba(0,0,0,.35); font-family:monospace; line-height:1.5; max-height:65%; overflow:auto; }
+.lcd-dialogue .lcd-name { color:#B6FF00; font-weight:bold; letter-spacing:.08em; text-transform:uppercase; border-bottom:1px solid #527D5D; padding-bottom:4px; margin:0 0 6px; }
+.lcd-dialogue p { margin:0 0 8px; overflow-wrap:anywhere; }
+.lcd-dialogue button { background:#D0D2CC; color:#102416; border:2px solid #777D77; border-top-color:#F4F1EA; border-left-color:#F4F1EA; border-radius:0; min-height:44px; padding:5px 12px; margin:3px 5px 3px 0; font-family:inherit; cursor:pointer; }
+.lcd-dialogue button:focus-visible,.lcd-dialogue button:hover { outline:2px solid #39FF14; outline-offset:2px; }
+.lcd-dialogue[hidden] { display:none; }
