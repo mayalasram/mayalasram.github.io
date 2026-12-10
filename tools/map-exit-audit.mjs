@@ -383,6 +383,40 @@ try {
   const escapeSaved = await escape.evaluate(() => JSON.parse(localStorage.getItem('girvinia.belgrade.v1')).quests.escape);
   record('Concrete Escape keyboard victory is saved', escapeSaved === 'done');
   await escape.close();
+
+  const frequency = await browser.newPage();
+  await frequency.addInitScript(() => {
+    if (!localStorage.getItem('girvinia.belgrade.v1')) {
+      localStorage.setItem('girvinia.belgrade.v1', JSON.stringify({
+        schema: 1, character: 'nika', room: 'dimm', px: 270, py: 118
+      }));
+    }
+  });
+  await boot(frequency, base + '/arcades/index.html');
+  await frequency.getByRole('button', { name: /Continue as/ }).click();
+  await frequency.keyboard.press('Enter');
+  const mix = frequency.locator('#panel');
+  const checkMix = mix.getByRole('button', { name: 'Check the mix' });
+  await checkMix.waitFor();
+  await frequency.keyboard.press('Enter');
+  await frequency.getByRole('status').filter({ hasText: 'Not there yet' }).waitFor();
+
+  for (const [index, direction] of ['Left', 'Left', 'Right'].entries()) {
+    await mix.getByRole('slider').nth(index).focus();
+    for (let press = 0; press < 6; press += 1) await frequency.keyboard.press('Arrow' + direction);
+  }
+  await frequency.waitForFunction(() => {
+    const ctx = document.querySelector('#panel canvas').getContext('2d');
+    const rgb = (x, y) => [...ctx.getImageData(x, y, 1, 1).data].slice(0, 3).join(',');
+    return rgb(80, 50) === '69,75,71' && rgb(360, 34) === '57,255,20';
+  });
+  record('Frequency Control bars make the puzzle playable without audio', true);
+  await checkMix.focus();
+  await frequency.keyboard.press('Enter');
+  await frequency.getByRole('status').filter({ hasText: 'Echo unlocked' }).waitFor();
+  const flags = await frequency.evaluate(() => JSON.parse(localStorage.getItem('girvinia.belgrade.v1')).flags);
+  record('Frequency Control keyboard victory is saved', flags['BL-FREQ'] === true);
+  await frequency.close();
 } finally {
   await browser.close();
   server.close();
