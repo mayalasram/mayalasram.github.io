@@ -1,3 +1,4 @@
+import { direction } from '../../assets/controls.js';
 import { finishQuest, remember } from '../../shared/encounters/model.js';
 import { deliverRecord } from './lost-record.js';
 import { drawItem } from './sprites.js';
@@ -857,8 +858,11 @@ function startTower() {
   say('Tower Climb. Five fragments, then the summit. L marks the next one.');
 }
 
+let mapReturnPlace = '';
+
 function travel(id) {
   if (id === 'gardos') {
+    mapReturnPlace = id;
     startTower();
     return;
   }
@@ -896,52 +900,51 @@ function openMap() {
     gardos: state.platform && state.platform.B34 && state.platform.B34.done === true,
     'studio-reception': Boolean(state.studio && state.studio.finished)
   };
+  const startId = mapReturnPlace || state.room;
+  mapReturnPlace = '';
+  const buttons = openPlaces.map((loc) => control(loc.name, () => travel(loc.id)));
+  const selection = document.createElement('p');
+  selection.setAttribute('aria-live', 'polite');
   mapStreet = mountSideStreet(board, {
     theme: 'belgrade',
     actorId: state.character || 'nika',
-    startId: openPlaces.some((loc) => loc.id === state.room) ? state.room : openPlaces[0].id,
+    startId,
     places: openPlaces.map((loc) => ({ id: loc.id, label: loc.name, mark: donePlace[loc.id] ? 'done' : '' })),
-    onNear(place) {
-      if (!place) return;
-      const next = openPlaces.findIndex((loc) => loc.id === place.id);
-      if (next >= 0 && next !== selected) {
-        selected = next;
-        selectPlace();
-      }
+    onNear(place, description) {
+      selection.textContent = description;
+      buttons.forEach((button, index) => button.setAttribute('aria-current', String(openPlaces[index].id === place?.id)));
     }
   });
+
+  function enterNearby() {
+    const place = mapStreet?.nearest();
+    if (place) travel(place.id);
+  }
+  const mapControls = mapStreet.controls(enterNearby);
   board.addEventListener('click', (event) => {
     const hit = mapStreet.placeAt(event);
     if (hit) travel(hit.id);
   });
   const later = content.world.locations.filter((loc) => loc.status !== 'playable');
-  let selected=Math.max(0,openPlaces.findIndex(loc=>loc.id===state.room));
-  const buttons = openPlaces.map((loc) => control(loc.name, () => travel(loc.id)));
-  const selection=document.createElement('p');
-  function selectPlace(){selection.textContent=openPlaces[selected]?'Selected: '+openPlaces[selected].name+' — Space / Enter to enter':'';buttons.forEach((button,i)=>button.setAttribute('aria-current',i===selected?'true':'false'));}
   mapKey = (event) => {
-    if (mode !== 'map' || event.repeat || document.body.dataset.paused === 'yes' || document.querySelector('dialog[open]') || !openPlaces.length) return;
-    const tag = event.target && event.target.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-    if ((event.key === ' ' || event.key === 'Enter' || event.code === 'Space') && tag === 'BUTTON') return;
-    const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' || event.key === 'd' || event.key === 'D' ? 1
-      : event.key === 'ArrowLeft' || event.key === 'ArrowUp' || event.key === 'q' || event.key === 'Q' || event.key === 'a' || event.key === 'A' ? -1 : 0;
+    if (mode !== 'map' || document.body.dataset.paused === 'yes' || document.querySelector('dialog[open]')) return;
+    if (event.target?.closest?.('button, a, summary, input, textarea, select')) return;
+    const step = direction(event.key);
     if (step) {
       event.preventDefault();
-      if (mapStreet) mapStreet.setAxis(step);
-    } else if (event.key === ' ' || event.key === 'Enter' || event.code === 'Space') {
+      mapStreet.setAxis(Math.sign(step[0]) || Math.sign(step[1]));
+    } else if (!event.repeat && (event.key === ' ' || event.key === 'Enter')) {
       event.preventDefault();
       event.stopPropagation();
-      travel(openPlaces[selected].id);
+      enterNearby();
     }
   };
   window.addEventListener('keydown', mapKey, true);
   const mapKeyUp = (event) => {
-    if (mapStreet && ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'd', 'D', 'q', 'Q', 'a', 'A', 'w', 'W', 'z', 'Z', 's', 'S'].includes(event.key)) mapStreet.setAxis(0);
+    if (direction(event.key)) mapStreet?.setAxis(0);
   };
   window.addEventListener('keyup', mapKeyUp);
   mapKey.up = mapKeyUp;
-  selectPlace();
   const details = document.createElement('details');
   const summary = document.createElement('summary');
   summary.textContent = 'Later districts';
@@ -951,8 +954,8 @@ function openMap() {
     el.disabled = true;
     details.append(el);
   });
-  say('You are on the city map. The street is closed. Space or Enter walks into the selected place.');
-  byId('panel').replaceChildren(board, selection, ...buttons, details, control('Back', () => resume()));
+  say('You are on the city map. Walk across the Sava from Zemun toward the old centre, or choose a destination below.');
+  byId('panel').replaceChildren(board, selection, mapControls, ...buttons, details, control('Back', () => resume()));
   board.focus({preventScroll:true});
 }
 

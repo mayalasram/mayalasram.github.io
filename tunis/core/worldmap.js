@@ -7,7 +7,7 @@ export function mountMap(scene, state, hooks) {
   const title = document.createElement('h2');
   title.textContent = 'WORLD MAP';
   scene.append(title);
-  const mapHelp = document.createElement('p'); mapHelp.textContent = 'Walk the coast in side view. Stand at a pink door and press Space, or tap a district below.'; scene.append(mapHelp);
+  const mapHelp = document.createElement('p'); mapHelp.textContent = 'Walk from the inland road to La Goulette, then follow the coast north to Gammarth. Distances are shortened.'; scene.append(mapHelp);
 
   const summary = document.createElement('p');
   const who = state.character === 'Zoufreya' ? 'The radio is out.' : 'The camera is out.';
@@ -49,13 +49,15 @@ export function mountMap(scene, state, hooks) {
   canvas.draggable = false;
   canvas.setAttribute('aria-label', 'Side-view Tunis coast. Arrows walk the street. Space or Enter opens the door in front of you. Buttons below do the same.');
   scene.append(canvas);
-  let index = Math.max(0, districts.findIndex((d) => d.id === state.focus));
-  if (index < 0) index = 0;
+  const location = document.createElement('p');
+  location.setAttribute('role', 'status');
+  const index = Math.max(0, districts.findIndex((district) => district.id === state.focus));
   const sideOpen = state.urban && state.urban.quests && state.urban.quests.run !== 'done';
   const street = mountSideStreet(canvas, {
     theme: 'tunis',
     actorId: state.character || 'Zoufri',
     startId: districts[index].id,
+    onNear(_place, description) { location.textContent = description; },
     places: districts.map((district) => {
       const lot = district.platform && state.platform ? state.platform[district.platform] : null;
       const done = district.platform ? Boolean(lot && lot.done) : state.done.includes(district.id);
@@ -63,25 +65,16 @@ export function mountMap(scene, state, hooks) {
     })
   });
 
-  function choose(i) {
-    index = (i + districts.length) % districts.length;
-    state.focus = districts[index].id;
-    street.focus(districts[index].id);
+  function enterPlace(place) {
+    if (!place) return;
+    state.focus = place.id;
+    hooks.enter(districts.find((district) => district.id === place.id));
   }
 
-  function enter() {
-    const here = street.nearest();
-    const district = districts.find((place) => place.id === (here ? here.id : districts[index].id));
-    state.focus = district.id;
-    hooks.enter(district);
-  }
+  function enter() { enterPlace(street.nearest()); }
 
-  canvas.addEventListener('click', (event) => {
-    const hit = street.placeAt(event);
-    if (!hit) return;
-    state.focus = hit.id;
-    hooks.enter(districts.find((place) => place.id === hit.id));
-  });
+  scene.append(location, street.controls(enter));
+  canvas.addEventListener('click', (event) => enterPlace(street.placeAt(event)));
 
   function onKey(event) {
     if (document.body.dataset.paused === 'yes' || document.querySelector('dialog[open]')) return;
@@ -109,15 +102,12 @@ export function mountMap(scene, state, hooks) {
   const list = document.createElement('div');
   list.className = 'controls';
   scene.append(list);
-  districts.forEach((district, i) => {
+  districts.forEach((district) => {
     const button = document.createElement('button');
     button.type = 'button';
     const markDone = state.done.includes(district.id) ? ' ✓' : '';
     button.textContent = district.short + markDone;
-    button.addEventListener('click', () => {
-      choose(i);
-      enter();
-    });
+    button.addEventListener('click', () => enterPlace(district));
     list.append(button);
   });
 

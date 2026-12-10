@@ -192,6 +192,20 @@ try {
   await tunis.screenshot({ path: join(outDir, 'tunis-map-exit.png') });
   record('tunis console', tunisErrors.length === 0, tunisErrors.join(' | '));
 
+  const tunisMap = tunis.locator('#scene canvas');
+  await tunisMap.focus();
+  await tunis.keyboard.down('ArrowLeft');
+  try {
+    await tunis.waitForFunction(() => Number(document.querySelector('#scene canvas').dataset.x) < 2050);
+    record('Tunis cannot enter a district between entrances', await tunis.getByRole('button', { name: 'Enter nearby place' }).isDisabled());
+    await tunis.waitForFunction(() => Number(document.querySelector('#scene canvas').dataset.x) < 1840);
+  } finally {
+    await tunis.keyboard.up('ArrowLeft');
+  }
+  await tunis.keyboard.press('Enter');
+  await tunis.getByRole('heading', { name: 'La Marsa' }).waitFor();
+  record('Tunis walks south from Gammarth and enters La Marsa by keyboard', true);
+
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const phoneErrors = await boot(phone, base + '/arcades/index.html');
   await chooseCharacter(phone, 0, 'Nika');
@@ -339,6 +353,30 @@ try {
     await touch.close();
   }
 
+  const crossing = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await boot(crossing, base + '/arcades/index.html');
+  await chooseCharacter(crossing, 0, 'Nika', 'mouse');
+  await crossing.locator('#btn-map').tap();
+  const left = crossing.getByRole('button', { name: 'Walk left', exact: true });
+  await left.scrollIntoViewIfNeeded();
+  const buttonBounds = await left.boundingBox();
+  const crossingInput = await crossing.context().newCDPSession(crossing);
+  const touchPoint = { x: buttonBounds.x + buttonBounds.width / 2, y: buttonBounds.y + buttonBounds.height / 2 };
+  await crossingInput.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [touchPoint] });
+  try {
+    await crossing.getByText(/Sava · cross to the east bank\. Walk to a marked entrance/).waitFor();
+    record('Belgrade can walk across the Sava by holding touch', await crossing.getByRole('button', { name: 'Enter nearby place' }).isDisabled());
+    await crossing.waitForFunction(() => Number(document.querySelector('#panel canvas').dataset.x) < 382);
+  } finally {
+    await crossingInput.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+  await crossing.getByRole('button', { name: 'Enter nearby place' }).tap();
+  await crossing.getByRole('status').filter({ hasText: 'Arrived: Zemun' }).waitFor();
+  await crossing.locator('#btn-map').tap();
+  await crossing.getByText(/Danube quay\. Enter Zemun/).waitFor();
+  record('Belgrade enters Zemun by touch and returns to its map entrance', true);
+  await crossing.close();
+
   const escape = await browser.newPage({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
   await escape.addInitScript(() => {
     if (!localStorage.getItem('girvinia.belgrade.v1')) {
@@ -465,6 +503,46 @@ try {
       saved.studio.choice === 'professional' && saved.quests.studio === 'done');
     await studio.close();
   }
+
+  const drive = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  await drive.goto(base + '/tunis/demo/T08-relais-run/index.html');
+  await drive.clock.install();
+  await drive.getByRole('button', { name: 'Start / retry' }).tap();
+  await drive.clock.runFor(14000);
+  await drive.getByRole('button', { name: 'Retry from checkpoint' }).waitFor();
+  await drive.getByRole('button', { name: 'Retry from checkpoint' }).tap();
+  const distance = () => drive.locator('#scene canvas').evaluate(canvas => Number(canvas.dataset.distance));
+  record('Relais Run retries from the roadworks checkpoint', Math.abs(await distance() - 220) < 8);
+  const steer = (label) => drive.getByRole('button', { name: 'Steer ' + label, exact: true }).tap();
+  await steer('left');
+  for (const [at, directions] of [
+    [305, ['right']], [350, ['left']], [385, ['right']], [450, ['right']],
+    [526, ['left', 'left']], [566, ['right']], [600, ['right']]
+  ]) {
+    await drive.clock.runFor(Math.max(0, (at - await distance()) / 29 * 1000));
+    for (const direction of directions) await steer(direction);
+  }
+  await drive.clock.runFor(3000);
+  await drive.getByText(/MISSION COMPLETE/).waitFor();
+  record('Relais Run can finish after a touch-controlled checkpoint retry', true);
+  await drive.close();
+
+  const challenge = await browser.newPage();
+  await challenge.goto(base + '/tunis/demo/T01-frequency-control/index.html');
+  await challenge.getByRole('button', { name: 'Challenge mix', exact: true }).click();
+  await challenge.getByRole('button', { name: 'Check', exact: true }).click();
+  await challenge.getByText(/Still to adjust: Low/).waitFor();
+  for (const gains of [[-6, 0, 0], [0, -6, 0], [0, 0, 6], [-6, 0, 3], [0, -6, -3]]) {
+    for (const [index, gain] of gains.entries()) {
+      await challenge.getByRole('slider').nth(index).focus();
+      const key = gain < 0 ? 'ArrowLeft' : 'ArrowRight';
+      for (let press = 0; press < Math.abs(gain); press += 1) await challenge.keyboard.press(key);
+    }
+    await challenge.getByRole('button', { name: 'Check', exact: true }).click();
+  }
+  await challenge.getByText(/MISSION COMPLETE/).waitFor();
+  record('Tunis visual mix challenge can be finished with keyboard sliders and sound off', true);
+  await challenge.close();
 } finally {
   await browser.close();
   server.close();
