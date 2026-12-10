@@ -1,3 +1,4 @@
+import { keycap } from '../shell/keycap.js';
 import { overlaps } from './collision.js';
 import { createActor } from '../characters/sprites.js';
 import { resumeInGesture } from '../audio/resume.js';
@@ -1038,9 +1039,11 @@ export function mountPlatform(canvas, level, options = {}) {
   }
 
   let jumpWas = false;
+  let jumpTap = false;
   function jumpEdge() {
     const down = keys.has('jump') || pads.jump;
-    const edge = down && !jumpWas;
+    const edge = jumpTap || (down && !jumpWas);
+    jumpTap = false;
     jumpWas = down;
     return edge;
   }
@@ -1104,7 +1107,7 @@ export function mountPlatform(canvas, level, options = {}) {
     raf = requestAnimationFrame(tick);
   }
 
-  function releaseAll() { keys.clear(); for (const name of Object.keys(pads)) pads[name] = false; jumpWas = false; }
+  function releaseAll() { keys.clear(); for (const name of Object.keys(pads)) pads[name] = false; jumpWas = false; jumpTap = false; }
   window.addEventListener('blur', releaseAll);
   window.addEventListener('focus', releaseAll);
   document.addEventListener('visibilitychange', releaseAll);
@@ -1112,11 +1115,15 @@ export function mountPlatform(canvas, level, options = {}) {
   window.addEventListener('keyup', onKey);
   const pad = document.createElement('div');
   pad.className = 'controls';
-  for (const [label, name] of [['Left', 'left'], ['Right', 'right'], ['Up', 'up'], ['Jump', 'jump'], ['Down', 'down'], ['Run', 'sprint']]) {
+  for (const [label, name, symbol] of [['Left', 'left', '←'], ['Right', 'right', '→'], ['Up', 'up', '↑'], ['Jump', 'jump', 'SPACE'], ['Down', 'down', '↓'], ['Run', 'sprint', 'SHIFT']]) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = label;
-    const on = (event) => { event.preventDefault(); pads[name] = true; };
+    keycap(button, symbol, label);
+    const on = (event) => {
+      event.preventDefault();
+      pads[name] = true;
+      if (name === 'jump') jumpTap = true;
+    };
     const off = () => { pads[name] = false; };
     button.style.touchAction = 'none';
     button.addEventListener('pointerdown', (event) => { on(event); button.setPointerCapture(event.pointerId); });

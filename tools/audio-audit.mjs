@@ -289,10 +289,12 @@ try {
       record(game.path + ' sound-on mobile boot never waits for the startup recording and keeps the menu below the game', order, '');
       await mobile.getByRole('button', { name: game.patrol, exact: true }).tap();
       const dialogSound = mobile.locator('dialog .game-sound-modal');
+      const musicTheme = game.path === 'tunis' ? 'CHASE' : 'escape';
+      await mobile.waitForFunction((theme) => window.__girviniaAudio().musicTheme === theme, musicTheme);
       await dialogSound.tap();
       await mobile.waitForFunction(() => !window.__girviniaAudio().allowSound);
       await dialogSound.tap();
-      await mobile.waitForFunction(() => window.__girviniaAudio().allowSound);
+      await mobile.waitForFunction((theme) => window.__girviniaAudio().allowSound && window.__girviniaAudio().musicTheme === theme, musicTheme);
       record(game.path + ' can switch sound off and on inside a live challenge', true, '');
     } finally {
       finishSignature();

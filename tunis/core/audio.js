@@ -222,6 +222,10 @@ export function createAudio(getMix) {
     GLT: { scale: [0, 3, 5, 7, 10], root: 92.5, beat: 0.48, wave: 'triangle' },
     KRM: { scale: [0, 2, 5, 7, 10], root: 87.31, beat: 0.52, wave: 'sine' },
     DJB: { scale: [0, 3, 5, 7, 10], root: 65.41, beat: 0.8, wave: 'triangle' },
+    BIKE: { scale: [0, 4, 7, 9, 11], root: 146.83, beat: 0.29, wave: 'triangle' },
+    RACE: { scale: [0, 2, 3, 7, 10], root: 123.47, beat: 0.24, wave: 'sawtooth' },
+    MIX: { scale: [0, 5, 7, 10, 12], root: 82.41, beat: 0.42, wave: 'triangle' },
+    HOPPER: { scale: [0, 2, 4, 7, 9], root: 130.81, beat: 0.31, wave: 'triangle' },
     CHASE: { scale: [0, 3, 5, 7, 10], root: 110, beat: 0.19, wave: 'square' }
   };
 

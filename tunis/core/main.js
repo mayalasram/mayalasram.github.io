@@ -55,9 +55,9 @@ function publishSound(options = {}) {
   if (live) {
     const place = activeDistrict;
     if (!options.performance) startupQuiet.then(() => {
-      if (!allowSound || holdQuiet || activeDistrict !== place || liveRun) return;
-      if (place) audio.startMusic(place.id);
-      if (place && place.clip && clips[place.clip]) audio.playClip(clips[place.clip].src);
+      if (!allowSound || holdQuiet || activeDistrict !== place) return;
+      challengeMusic(gameTrack);
+      if (!gameTrack && place && place.clip && clips[place.clip]) audio.playClip(clips[place.clip].src);
     });
     if (radio && radio.setAudible) radio.setAudible(true);
     if (options.blip) audio.blip();
@@ -81,8 +81,19 @@ function guideControls(text) {
 }
 
 let activeDistrict = null;
+let gameTrack = null;
+
+function challengeMusic(track) {
+  gameTrack = track;
+  if (!allowSound || holdQuiet) return;
+  const next = track || activeDistrict?.id;
+  if (next && next !== 'silent') audio.startMusic(next);
+  else audio.stopMusic();
+}
 function clearScene() {
   voice.stop();
+  gameTrack = null;
+  audio.stopMusic();
   guideControls('');
   activeDistrict = null;
   cleanup();
@@ -128,11 +139,14 @@ function showMap(view = 'overview', startId = state.focus) {
     enter: (district) => showDistrict(district),
     openDjerba: () => showDjerba(),
     showFinale,
-    openPatrol: () => openMapRun({
-      title: 'Petite Sicile Patrol', character: state.character, color: '#E4659C', sound: () => allowSound && audio.blip(),
-      onWin() { finishQuest(state.urban, 'coastal-patrol'); save(); },
-      onClose: () => scene.querySelector('canvas')?.focus()
-    }),
+    openPatrol() {
+      challengeMusic('CHASE');
+      openMapRun({
+        title: 'Petite Sicile Patrol', character: state.character, color: '#E4659C', sound: () => allowSound && audio.blip(),
+        onWin() { finishQuest(state.urban, 'coastal-patrol'); save(); },
+        onClose() { challengeMusic(null); scene.querySelector('canvas')?.focus(); }
+      });
+    },
     openRadio: () => radio.toggle(),
     openOverworld: () => showOverworld()
   }, view, startId);
@@ -172,6 +186,7 @@ function showDistrict(district) {
     save,
     audio,
     voice,
+    challengeMusic,
     launch: (place) => launch(place),
     launchPlatform: (place) => launchPlatform(place),
     openRadio: () => radio.toggle(),
@@ -233,6 +248,7 @@ function showFinale() {
 function launchPlatform(district) {
   audio.stopAmbience();
   clearScene();
+  challengeMusic('HOPPER');
   guideControls(CONTROL_LINE);
   el('h2', 'HARBOUR HOPPER', scene);
   el('p', 'Five pieces of gear. Bring them back to the fisherman. L marks the next piece.', scene);
@@ -293,6 +309,7 @@ function launch(district) {
   if (!engine) return;
   audio.stopAmbience();
   clearScene();
+  challengeMusic(district.game === 'drive' ? 'RACE' : 'MIX');
   guideControls(district.game === 'drive'
     ? 'Steer: Left / Right or tap the arrows · Start / retry: tap or Tab then Enter.'
     : 'Adjust the sliders by touch or with Tab and arrows · Choose Check to validate.');

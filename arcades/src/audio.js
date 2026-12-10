@@ -3,6 +3,9 @@ import { resumeInGesture } from '../../shared/audio/resume.js';
 const THEMES = {
   street: { beat: 350, root: 130.81, notes: [0, 3, 7, 10, 7, 3, 5, -1, 2, 5, 8, 12, 8, 5, 3, -1] },
   club: { beat: 235, root: 110, notes: [0, 0, 7, 3, 10, 7, 3, -1, 0, 0, 7, 3, 12, 10, 7, -1] },
+  escape: { beat: 180, root: 98, notes: [0, 7, 0, 10, 8, 7, 3, -1, 0, 12, 7, 10, 3, 8, 7, -1] },
+  puzzle: { beat: 410, root: 110, notes: [0, -1, 7, 5, 3, -1, 8, -1, 2, 5, 7, -1, 3, 5, 2, -1] },
+  underpass: { beat: 290, root: 146.83, notes: [0, 3, 7, 3, 10, 7, 5, -1, 3, 5, 10, 12, 7, 5, 3, -1] },
   map: { beat: 495, root: 146.83, notes: [0, 7, 12, -1, 10, 7, 5, -1, 3, 5, 7, -1, 2, 5, 3, -1] }
 };
 

@@ -136,3 +136,21 @@ button.game-sound[hidden] { display: none; }
 }
 
 body:has(> .game-sound-fixed:not([hidden])) main > header { padding-right: 52px; }
+
+button.game-keycap {
+  min-width: 48px;
+  min-height: 48px;
+  touch-action: manipulation;
+}
+button.game-keycap::before {
+  content: attr(data-keycap);
+  font-weight: bold;
+}
+button.game-keycap > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

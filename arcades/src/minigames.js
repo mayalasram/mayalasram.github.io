@@ -136,7 +136,8 @@ export function openFrequency(opts) {
 export function openEscape(opts) {
   const canvas = opts.canvas;
   const g = canvas.getContext('2d');
-  const blocks = [{ x: 140, w: 14, h: 16 }, { x: 360, w: 14, h: 16 }];
+  const blocks = [{ x: 140, w: 14, h: 16 }, { x: 360, w: 14, h: 16 }, { x: 402, w: 11, h: 20 }];
+  const gap = { from: 230, to: 268 };
   let x = 28;
   let y = 200;
   let vy = 0;
@@ -144,7 +145,8 @@ export function openEscape(opts) {
   let hp = opts.state.hearts;
   let inv = 0;
   let checkpoint = 28;
-  let mote = 430;
+  let elapsed = 0;
+  let jumpBuffer = 0;
   let raf = 0;
   let last = 0;
   let over = false;
@@ -177,9 +179,12 @@ export function openEscape(opts) {
     const dt = Math.min(0.04, (now - last) / 1000 || 0);
     last = now;
     inv = Math.max(0, inv - dt);
+    elapsed += dt;
+    jumpBuffer = opts.input.take('jump') ? 0.12 : Math.max(0, jumpBuffer - dt);
     const intent = opts.input.intent();
     x = Math.max(12, Math.min(468, x + intent.x * 120 * dt));
-    if (ground && opts.input.take('jump')) {
+    if (ground && jumpBuffer > 0) {
+      jumpBuffer = 0;
       vy = -320;
       ground = false;
     }
@@ -192,35 +197,45 @@ export function openEscape(opts) {
       vy = 0;
       ground = true;
     }
-    if (x > 230 && x < 268 && y >= 198) {
+    if (x > gap.from && x < gap.to && y >= 198) {
       x = checkpoint;
       y = 200;
       vy = 0;
       ground = true;
       hurt();
     }
-    if (x > 290) checkpoint = 290;
+    if (x > 290 && checkpoint === 28) {
+      checkpoint = 290;
+      opts.say('Checkpoint reached. Two barriers to the exit.');
+    }
     for (const block of blocks) {
       const top = 214 - block.h;
       if (x + 8 > block.x && x - 8 < block.x + block.w && y > top && y < 220) hurt();
     }
-    mote -= 36 * dt;
-    if (mote < -10) mote = 460;
     g.fillStyle = '#9BA19A';
     g.fillRect(0, 0, 480, 256);
     g.fillStyle = '#626862';
     g.fillRect(0, 214, 480, 42);
-    g.fillStyle = '#454B47';
-    g.fillRect(210, 214, 38, 42);
+    g.fillStyle = '#25292B';
+    g.fillRect(gap.from, 214, gap.to - gap.from, 42);
+    g.fillStyle = '#F0BA7E';
+    g.fillRect(gap.from - 4, 210, 4, 4);
+    g.fillRect(gap.to, 210, 4, 4);
     g.fillStyle = '#777D77';
     for (const block of blocks) g.fillRect(block.x, 214 - block.h, block.w, block.h);
-    g.fillStyle = '#C6BA9E';
-    g.fillRect(mote, 184, 8, 8);
+    g.fillStyle = checkpoint === 290 ? '#39FF14' : '#CDD0C7';
+    g.fillRect(288, 157, 4, 42);
+    g.fillRect(292, 157, 17, 11);
+    g.fillStyle = '#253932';
+    g.fillRect(450, 147, 30, 23);
+    g.fillStyle = '#F8E2A1';
+    g.font = '10px monospace';
+    g.fillText('EXIT', 453, 162);
     g.fillStyle = opts.state.character === 'vuk' ? '#778D9E' : '#7EBB89';
     g.fillRect(x - 7, y - 22, 14, 24);
     g.fillStyle = '#F2F2EE';
     g.font = '12px monospace';
-    g.fillText(`Challenge hearts ${hp}/${opts.state.maxHearts}`, 12, 18);
+    g.fillText(`Challenge hearts ${hp}/${opts.state.maxHearts} · ${elapsed.toFixed(1)}s`, 12, 18);
     if (!over && x >= 455 && hp > 0) finish(true);
     if (!over) raf = requestAnimationFrame(frame);
   };

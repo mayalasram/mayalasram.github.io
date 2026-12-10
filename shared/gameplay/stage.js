@@ -1,3 +1,4 @@
+import { keycap } from '../shell/keycap.js';
 import { FEEL } from './params.js';
 import { createBody, stepActor } from './movement.js';
 import { overlaps } from './collision.js';
@@ -262,14 +263,14 @@ export function mountStage(canvas, pack, options) {
   document.addEventListener('visibilitychange', clearInput);
 
   const pad = document.createElement('div');
-  pad.className = 'gsb-choice';
+  pad.className = 'controls';
   const buttons = [
-    ['left', 'Left'], ['right', 'Right'], ['jump', 'Jump'], ['crouch', 'Down'], ['sprint', 'Run']
+    ['left', 'Left', '←'], ['right', 'Right', '→'], ['jump', 'Jump', 'SPACE'], ['crouch', 'Down', '↓'], ['sprint', 'Run', 'SHIFT']
   ];
-  for (const [name, label] of buttons) {
+  for (const [name, label, symbol] of buttons) {
     const el = document.createElement('button');
     el.type = 'button';
-    el.textContent = label;
+    keycap(el, symbol, label);
     const on = (event) => {
       event.preventDefault();
       input.holdPad(name, true);

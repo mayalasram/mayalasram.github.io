@@ -1,3 +1,4 @@
+import { keycap } from '../../shared/shell/keycap.js';
 import { direction } from '../../assets/controls.js';
 import { createActor } from '../../shared/characters/sprites.js';
 import { freshChase, stepChase } from '../../shared/encounters/chase.js';
@@ -85,9 +86,9 @@ export function openChase({ route, character, onStart, onResult, onClose }) {
   let closed = false;
 
   const start = view.button('Start chase', startRun);
-  const brake = holdButton('Left', 'brake');
-  const sprint = holdButton('Right', 'sprint');
-  const hop = view.button('Jump', (event) => { if (event.detail === 0) jump = true; });
+  const brake = keycap(holdButton('Left', 'brake'), '←');
+  const sprint = keycap(holdButton('Right', 'sprint'), '→');
+  const hop = keycap(view.button('Jump', (event) => { if (event.detail === 0) jump = true; }), 'SPACE');
   hop.addEventListener('pointerdown', (event) => {
     event.preventDefault();
     jump = true;

@@ -1,3 +1,4 @@
+import { keycap } from '../shell/keycap.js';
 import { direction } from '../../assets/controls.js';
 import { createActor } from '../characters/sprites.js';
 import { openQuestDialog } from './quest-dialog.js';
@@ -149,7 +150,7 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
     if (!patrol || game.ended) return;
     game.decoys = game.decoys.filter(({ until }) => until > elapsed);
     if (elapsed >= game.patrolAt) {
-      game.patrolAt = elapsed + 0.33;
+      game.patrolAt = elapsed + (game.gates.length < 3 ? 0.25 : 0.33);
       const bait = game.decoys.at(-1);
       game.guards = game.guards.map((guard, index) => elapsed < game.downUntil[index] ? guard : nextStep(guard, bait?.at
         || (index && game.gates.length ? game.gates[Math.floor(elapsed / 4) % game.gates.length] : game.player)));
@@ -242,8 +243,11 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
   }
 
   const labels = ['Right', 'Left', 'Down', 'Up'];
+  const arrows = ['→', '←', '↓', '↑'];
   STEPS.forEach((step, index) => {
-    const button = view.button(labels[index], () => move(step));
+    const button = keycap(view.button(labels[index], (event) => {
+      if (event.detail === 0) move(step);
+    }), arrows[index]);
     button.style.cssText = 'min-height:44px;touch-action:none';
     button.onpointerdown = (event) => {
       button.setPointerCapture(event.pointerId);
@@ -252,7 +256,7 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
     };
     button.onlostpointercapture = () => { if (held === step) held = null; };
   });
-  if (patrol) view.button('Throw decoy', throwDecoy).style.minHeight = '44px';
+  if (patrol) keycap(view.button('Throw decoy', throwDecoy), 'SPACE');
   const sweepButton = patrol ? view.button('Sweep [F]', sweep) : null;
   if (sweepButton) sweepButton.style.minHeight = '44px';
   const retry = view.button('Play again', start);

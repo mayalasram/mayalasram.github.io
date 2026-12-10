@@ -1,3 +1,4 @@
+import { keycap } from '../../shared/shell/keycap.js';
 import { updateSoundToggles } from '../../shared/shell/sound-toggle.js';
 import { belgradeCast, belgradeTakes, createVoicePlayer } from '../../shared/audio/voices.js';
 import { openMapRun } from '../../shared/encounters/map-run.js';
@@ -38,6 +39,8 @@ let input;
 let audio;
 let world;
 let mode = 'menu';
+let patrolMusic = false;
+const challengeThemes = { escape: 'escape', freq: 'puzzle', stage: 'underpass', tower: 'underpass' };
 let cancelMode = () => {};
 let selectStop = () => {};
 
@@ -45,7 +48,8 @@ function setMode(next, mapView) {
   mode = next;
   byId('panel').toggleAttribute('data-game-controls', next === 'escape');
   byId('act-e').hidden = next === 'escape';
-  byId('act-space').textContent = next === 'escape' ? 'Jump' : 'Tool';
+  keycap(byId('act-space'), next === 'escape' ? 'SPACE' : 'L', next === 'escape' ? 'Jump' : 'Tool');
+  playChallengeTheme();
   const guide = byId('play-guide');
   if (!guide) return;
   const lines = {
@@ -163,6 +167,7 @@ function closeDialogue() {
 }
 
 function resume(message) {
+  const leavingChallenge = Boolean(challengeThemes[mode]);
   clearMapKeys();
   showPlace('world');
   if (input) input.setMode('world');
@@ -171,6 +176,7 @@ function resume(message) {
   cancelMode = () => {};
   cancel();
   setMode('world');
+  if (leavingChallenge) bed();
   clearPanel();
   if (message) say(message);
   hud();
@@ -613,6 +619,13 @@ function paintSoundButton() {
   updateSoundToggles(allowSound);
 }
 
+function playChallengeTheme() {
+  const theme = patrolMusic ? 'escape' : challengeThemes[mode];
+  if (!theme || !allowSound || holdQuiet || state?.settings.mute || !audio) return false;
+  audio.startMusic(theme);
+  return true;
+}
+
 function publishSound(options = {}) {
   const live = allowSound && !holdQuiet && !(state && state.settings.mute);
   document.body.dataset.sound = live ? 'on' : 'off';
@@ -623,8 +636,10 @@ function publishSound(options = {}) {
   if (live) {
     startupQuiet.then(() => {
       if (!allowSound || holdQuiet || (state && state.settings.mute)) return;
-      if (['world', 'talk', 'panel', 'tower'].includes(mode)) bed();
-      if (mode === 'map') audio.startMusic('map');
+      if (!playChallengeTheme()) {
+        if (['world', 'talk', 'panel'].includes(mode)) bed();
+        if (mode === 'map') audio.startMusic('map');
+      }
       if (options.blip) audio.blip();
     });
   }
@@ -1009,13 +1024,21 @@ function openMap(view = 'overview', preferredId, resumeSaved = false) {
   });
   say(side ? 'You are on the city map. Walk to an entrance or choose a destination below.'
     : 'You are on the city map. Choose a district on the map or from the buttons below.');
-  const patrol = control('Sava Patrol', () => openMapRun({
-    title: 'Sava Patrol', character: state.character, color: '#729DDD', token: 'tram passes',
-    reverse: true, walls: '#514B62', seconds: 50,
-    sound: () => allowSound && !state.settings.mute && audio.blip(),
-    onWin() { finishQuest(state.urban, 'sava-patrol'); persist(); },
-    onClose: () => board.focus()
-  }));
+  const patrol = control('Sava Patrol', () => {
+    patrolMusic = true;
+    playChallengeTheme();
+    openMapRun({
+      title: 'Sava Patrol', character: state.character, color: '#729DDD', token: 'tram passes',
+      reverse: true, walls: '#514B62', seconds: 50,
+      sound: () => allowSound && !state.settings.mute && audio.blip(),
+      onWin() { finishQuest(state.urban, 'sava-patrol'); persist(); },
+      onClose() {
+        patrolMusic = false;
+        if (allowSound && !holdQuiet && !state.settings.mute) audio.startMusic('map');
+        board.focus();
+      }
+    });
+  });
   const back = control(resumeSaved && !openPlaces.some((place) => place.id === state.room) ? 'Resume saved location' : 'Back', () => { bed(); resume(); });
   byId('panel').replaceChildren(views, board, selection, ...mapControls, patrol, ...buttons, details, back);
   board.focus({preventScroll:true});
@@ -1304,7 +1327,9 @@ function bind() {
       }
     };
   });
+  const arrows = { l: '←', u: '↑', d: '↓', r: '→' };
   document.querySelectorAll('[data-dir]').forEach((el) => {
+    keycap(el, arrows[el.dataset.dir]);
     el.style.touchAction = 'none';
     el.addEventListener('pointerdown', (event) => {
       event.preventDefault();
@@ -1326,6 +1351,7 @@ function bind() {
       if (event.detail === 0) action();
     });
   }
+  keycap(byId('act-e'), 'SPACE', 'Interact');
   bindAction('act-e', () => input.press('interact'));
   bindAction('act-space', () => {
     input.press('tool');
