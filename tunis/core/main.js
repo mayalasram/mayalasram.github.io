@@ -413,9 +413,6 @@ function make(label, action) {
 
 function showSelect() {
   clearScene();
-  const heading = document.createElement('h2');
-  heading.textContent = 'Choose a perspective';
-  scene.append(heading);
   cleanup = mountCharacterSelect(scene, {
     title: 'LOVE TUNIS — CHOOSE YOUR PERSPECTIVE',
     cast: TUNIS_CAST,
@@ -435,6 +432,7 @@ function showSelect() {
 }
 window.addEventListener('pagehide', () => {
   cleanup();
+  removeModalGuard();
   audio.dispose();
 });
 if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('reduced');
