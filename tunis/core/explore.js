@@ -368,12 +368,12 @@ export function mountDistrict(scene, district, state, hooks) {
     const length = Math.hypot(x,y) || 1;
     street.step(dt);
     const blocked = document.hidden || document.body.dataset.paused==='yes' || !!document.querySelector('dialog[open]') || !!scene.querySelector('.lcd-dialogue') || typingTarget({target:document.activeElement});
-    if (blocked) clearHeld();
+    if (blocked) { clearHeld(); vx = 0; vy = 0; }
     const blend = 1-Math.exp(-18*dt);
     vx += ((blocked ? 0 : x/length*85)-vx)*blend;
     vy += ((blocked ? 0 : y/length*85)-vy)*blend;
     posed = 'idle';
-    if (Math.hypot(vx,vy)>0.5) move(vx*dt,vy*dt);
+    if (!blocked && Math.hypot(vx,vy)>0.5) move(vx*dt,vy*dt);
     actor.set(posed); actor.step(dt);
     npcActor.set(near(district.npc,36) ? 'talk' : 'idle');
     npcActor.step(dt); draw();
