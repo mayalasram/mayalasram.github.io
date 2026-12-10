@@ -127,9 +127,10 @@ try {
   record('tunis ask dialogue', /cafe card/i.test(asked), asked);
   const saved = await desktop.evaluate(() => JSON.parse(localStorage.getItem('girvinia.tunis.v1')).urban);
   record('tunis save remembers the ask', saved.asked >= 1 && saved.quests.id === 'open', JSON.stringify(saved.quests));
-  await desktop.keyboard.press('Escape');
-  const paused = await desktop.locator('#shell-pause').isVisible();
-  await desktop.getByRole('button', { name: 'Leave your trace' }).click();
+  await desktop.locator('header').getByRole('button', { name: 'Leave your trace' }).focus();
+  await desktop.keyboard.press('Enter');
+  await desktop.locator('dialog[open]').waitFor();
+  record('Tunis opens Leave your trace by keyboard without pausing', await desktop.locator('#shell-pause').isHidden());
   await desktop.getByRole('button', { name: 'Export proposal' }).click();
   await desktop.locator('dialog [role="status"]').filter({ hasText: /name/i }).waitFor();
   const formStatus = await desktop.locator('dialog [role="status"]').textContent();
@@ -141,6 +142,8 @@ try {
   const exported = await desktop.locator('dialog [role="status"]').textContent();
   record('trace exports locally and does not claim publication', /not configured/i.test(exported) && !/published successfully/i.test(exported), exported);
   await desktop.locator('dialog button', { hasText: 'Back' }).click();
+  await desktop.keyboard.press('Escape');
+  const paused = await desktop.locator('#shell-pause').isVisible();
   await desktop.locator('#shell-pause button', { hasText: 'Play' }).click();
   record('pause closed', await desktop.locator('#shell-pause').isHidden(), String(paused));
   await desktop.locator('#sound-toggle').click();
@@ -158,13 +161,17 @@ try {
   record('tunis mobile console', mobileErrors.length === 0, mobileErrors.join(' | '));
   await mobile.screenshot({ path: join(outDir, 'tunis-hamma-mobile.png') });
 
-  const tablet = await browser.newPage({ viewport: { width: 768, height: 1024 } });
+  const tablet = await browser.newPage({ hasTouch: true, viewport: { width: 768, height: 1024 } });
   const tabletErrors = await boot(tablet, base + '/arcades/index.html', 'SOUND ON');
   await chooseCharacter(tablet, 0, 'Nika');
   await tablet.locator('#screen').waitFor();
   await tablet.waitForFunction(() => window.__girviniaStreet && window.__girviniaStreet().miki);
   record('belgrade miki provisional', true, await tablet.evaluate(() => window.__girviniaStreet().staff));
   record('belgrade tablet console', tabletErrors.length === 0, tabletErrors.join(' | '));
+  await tablet.locator('header').getByRole('button', { name: 'Leave your trace' }).tap();
+  await tablet.locator('dialog[open]').waitFor();
+  record('Belgrade opens Leave your trace by touch without pausing', await tablet.locator('#shell-pause').isHidden());
+  await tablet.locator('dialog').getByRole('button', { name: 'Back' }).tap();
   await tablet.locator('#screen').click();
   const miki = await walkToward(tablet, () => {
     const snap = window.__girviniaStreet();

@@ -13,6 +13,7 @@ import { mountRadio } from './radio.js';
 import { mountBoot } from '../../assets/gsb-boot.js';
 import { mountStage } from '../../shared/gameplay/stage.js';
 import { tunisLevels } from '../../shared/gameplay/levels.js';
+import { openCommunity } from '../../shared/shell/community.js';
 import { bindPauseKey, configurePause } from '../../shared/shell/pause.js';
 import { TUNIS_CAST } from '../../shared/characters/cast.js';
 import { mountCharacterSelect } from '../../shared/characters/select.js';
@@ -23,6 +24,7 @@ import { harbourLevel } from '../../shared/gameplay/lots-01c.js';
 
 const scene = document.querySelector('#scene');
 const nav = document.querySelector('#nav');
+document.querySelector('#leave-your-trace').addEventListener('click', openCommunity);
 const engines = { eq, drive };
 const state = loadState();
 const removeModalGuard = installModalGuard();

@@ -33,8 +33,6 @@ async function boot(page, path) {
   await page.goto(path, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'SOUND ON' }).click();
   await page.locator('button.gsb-play').click();
-  await page.locator('.cast-card').nth(0).click();
-  await page.locator('.cast-card').nth(1).click();
   return errors;
 }
 
