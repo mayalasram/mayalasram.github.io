@@ -50,7 +50,7 @@ export function mountWorld(opts) {
     const norm = Math.hypot(intent.x,intent.y) || 1;
     vx += (intent.x / norm * speed - vx) * blend;
     vy += (intent.y / norm * speed - vy) * blend;
-    if (intent.x) facing = Math.sign(intent.x);
+    if (intent.x || intent.y) { actor.face(intent.x,intent.y); facing = intent.x < 0 ? -1 : 1; }
     const nx = Math.max(12, Math.min(468, px + vx * dt));
     const ny = Math.max(20, Math.min(246, py + vy * dt));
     if (!blocked(scene(), nx, py)) px = nx; else vx = 0;
