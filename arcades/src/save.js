@@ -5,7 +5,7 @@ import { readUrban } from '../../shared/encounters/model.js';
 
 const STORY_KEY = 'girvinia.belgrade.v1';
 const CORE_KEY = 'girvinia.belgrade.core.v1';
-const ROOMS = ["tile","cols","rows","trg","dimm","drugstore","zemun","cukarica","cuka-service-room"];
+const ROOMS = ["trg","dimm","drugstore","zemun","cukarica","cuka-service-room"];
 
 export function emptyState() {
   return {
