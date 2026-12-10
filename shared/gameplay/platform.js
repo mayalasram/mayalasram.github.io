@@ -120,7 +120,10 @@ function enterRoom(session, id, keepHp) {
     rope: null,
     groundId: null,
     checkpoint: { x: room.spawn.x, y: room.spawn.y, room: id },
-    oxygen: 10
+    oxygen: 10,
+    sneakers: Boolean(session.body?.sneakers),
+    umbrella: Boolean(session.body?.umbrella),
+    lamp: Boolean(session.body?.lamp)
   };
   session.room = room;
   session.roomId = id;
@@ -152,6 +155,15 @@ function respawn(session) {
   session.body.invuln = FEEL.invuln;
   session.body.h = FEEL.standH;
   session.body.crouching = false;
+  session.body.oxygen = 10;
+  session.body.rope = null;
+  session.body.ledge = false;
+  session.body.groundId = null;
+  session.body.grounded = false;
+  session.body.buffer = 0;
+  session.body.sliding = 0;
+  session.drop = 0;
+  session.holdTrap = 0;
   session.events.push('respawn');
 }
 
