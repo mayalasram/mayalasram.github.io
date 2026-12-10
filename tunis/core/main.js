@@ -2,6 +2,7 @@ import { guard } from './guard.js';
 import { createAudio } from './audio.js';
 import { loadState, writeState, clearState } from './save.js';
 import { mountMap } from './worldmap.js';
+import { mountOverworld } from './overworld.js';
 import { mountDistrict } from './explore.js';
 import { eq } from '../games/eq.js';
 import { drive } from '../games/drive.js';
@@ -76,6 +77,13 @@ function el(tag, text, parent) {
   return node;
 }
 
+function showOverworld() {
+  audio.stopMusic();
+  audio.stopAmbience(0.2);
+  clearScene();
+  cleanup = mountOverworld(scene, state, { save, showMap, enter: (district) => showDistrict(district) });
+}
+
 function showMap() {
   audio.stopMusic();
   audio.stopAmbience();
@@ -88,7 +96,8 @@ function showMap() {
     showMap,
     enter: (district) => showDistrict(district),
     openDjerba: () => showDjerba(),
-    openRadio: () => radio.toggle()
+    openRadio: () => radio.toggle(),
+    openOverworld: () => showOverworld()
   });
 }
 
