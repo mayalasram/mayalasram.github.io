@@ -205,7 +205,8 @@ export function mountBoot(root, options) {
 
   soundOn.addEventListener('click', () => { choose(true, false); });
   soundOff.addEventListener('click', () => { choose(false, false); });
-  skip.addEventListener('click', () => { choose(false, true); });
+  // Skip only skips the intro animation; it must not silently disable game audio.
+  skip.addEventListener('click', () => { choose(true, true); });
   filmSkip.addEventListener('click', () => {
     if (phase === 'WELCOME_ANIMATION' || phase === 'WORLD_TITLE_ANIMATION') {
       clearTimers();
