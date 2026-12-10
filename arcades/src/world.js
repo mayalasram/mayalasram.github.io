@@ -208,9 +208,7 @@ export function mountWorld(opts) {
       const person = npcActors.get(npc.id);
       person.set(leaving?'walk':close?'talk':'idle');
       person.face(leaving?1:0,1);
-      if (leaving || !drawCast(g,npc.id,0,nx,npc.y)) {
-        person.draw(g,nx-8,npc.y-24,1);
-      }
+      person.draw(g,nx-12,npc.y-33,1.5);
       g.fillStyle = '#454B47';
       g.font = '10px monospace';
       g.fillText(npc.name, nx - npc.name.length * 2.6, npc.y - 50);
@@ -224,9 +222,9 @@ export function mountWorld(opts) {
     g.save();
     g.fillStyle = 'rgba(16,36,22,0.22)';
     g.beginPath(); g.ellipse(px,py-2,8,3,0,0,Math.PI*2); g.fill();
-    g.translate(Math.round(px),Math.round(py-24));
+    g.translate(Math.round(px),Math.round(py-33));
     g.scale(facing,1);
-    actor.draw(g,-8,0,1);
+    actor.draw(g,-12,0,1.5);
     g.restore();
     const cueNpc = nearest(visibleNpcs(), 64);
     const cueDoor = nearest(scene().exits.map((door) => ({ ...door, x: door.x + door.w / 2, y: door.y + door.h / 2 })), 40);
