@@ -43,3 +43,15 @@ footer p{margin:6px 0}
 @media(max-width:480px){main{padding:8px}header,section{padding:10px}#arcade nav button{flex-basis:40%;font-size:13px}.lcd-dialogue{font-size:13px}}
 
 .inventory-panel{border:2px solid #777D77;padding:8px;background:#102416}.inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}.inventory-card{border:2px solid #777D77;background:#080E09;padding:10px;overflow-wrap:anywhere}
+
+.journal-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  color: var(--electric);
+}
+.journal-back:focus-visible {
+  outline: 3px solid var(--electric);
+  outline-offset: 2px;
+}

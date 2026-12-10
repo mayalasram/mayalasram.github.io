@@ -298,6 +298,10 @@ try {
       await touch.getByRole('button', { name: 'Mainland map' }).tap();
       await touch.getByRole('heading', { name: 'WORLD MAP' }).waitFor();
       record('Tunis touch round trip: Djerba', true);
+      await touch.getByRole('link', { name: 'Back to Journal', exact: true }).tap();
+      await touch.waitForURL('**/journal.html');
+      await touch.locator('.ga-card.tunis a[href="tunis/index.html"]').waitFor();
+      record('Love Tunis returns to the Journal by touch', true);
     }
     if (game.path === 'arcades') {
       const map = touch.locator('#btn-map');
