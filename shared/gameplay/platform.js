@@ -750,12 +750,22 @@ export function drawSession(g, session, width, height) {
   for (const fall of room.falls) drawRect(fall, '#6E5344');
   for (const enemy of room.enemies) {
     if (!enemy.alive) continue;
-    g.fillStyle = enemy.wind > 0.2 ? '#FF69B4' : '#102416';
-    const ex=enemy.x-camX,ey=enemy.y-camY,ew=enemy.w,eh=enemy.h;
-    g.fillRect(ex+1,ey+2,Math.max(1,ew-2),Math.max(1,eh-3));
-    g.fillRect(ex+3,ey,Math.max(1,ew-6),3);
-    g.fillStyle='#F4F1EA';g.fillRect(ex+3,ey+4,2,2);g.fillRect(ex+ew-5,ey+4,2,2);
-    g.fillStyle='#454B47';g.fillRect(ex+1,ey+eh-2,3,2);g.fillRect(ex+ew-4,ey+eh-2,3,2);
+    const ex=Math.round(enemy.x-camX),ey=Math.round(enemy.y-camY),ew=enemy.w,eh=enemy.h;
+    const tick=reduced?0:Math.floor(session.time*8)%2;
+    g.save();g.translate(ex,ey);
+    g.fillStyle=enemy.kind==='watcher'?(enemy.wind>0.2?'#FF69B4':'#596A57'):enemy.kind==='flying'?'#75659B':enemy.kind==='rolling'?'#626862':enemy.kind==='bouncer'?'#B76D4D':'#47634C';
+    g.fillRect(1,2,Math.max(1,ew-2),Math.max(1,eh-3));
+    g.fillRect(3,0,Math.max(1,ew-6),3);
+    if(enemy.kind==='flying'){
+      g.fillStyle='#D0D2CC';g.fillRect(0,tick?0:3,4,3);g.fillRect(ew-4,tick?0:3,4,3);
+    }else if(enemy.kind==='rolling'){
+      g.fillStyle='#A4AAA2';g.fillRect(ew/2-1,2,2,Math.max(2,eh-4));g.fillRect(2,eh/2-1,Math.max(2,ew-4),2);
+    }else{
+      g.fillStyle='#454B47';g.fillRect(1,eh-3,3,2+tick);g.fillRect(ew-4,eh-3,3,3-tick);
+    }
+    g.fillStyle='#F4F1EA';g.fillRect(3,4,2,2);g.fillRect(ew-5,4,2,2);
+    if(enemy.kind==='watcher'&&enemy.wind>0){g.fillStyle='#FF69B4';g.fillRect(0,-4,ew*Math.min(1,enemy.wind/0.4),2);}
+    g.restore();
   }
   for (const pickup of room.pickups) {
     if (session.collected.has(pickup.id)) continue;
