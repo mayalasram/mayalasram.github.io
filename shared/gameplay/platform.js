@@ -350,6 +350,7 @@ export function stepSession(session, wish, dt) {
       if (body.oxygen <= 0) {
         body.oxygen = 10;
         respawn(session);
+        return session.events;
       }
     } else {
       body.oxygen = 10;
