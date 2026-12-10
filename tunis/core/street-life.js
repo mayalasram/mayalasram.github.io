@@ -1,5 +1,6 @@
 import { createActor } from '../../shared/characters/sprites.js';
 import { chaseStep, finishQuest, freshChase, openQuest, remember } from '../../shared/encounters/model.js';
+import { sampleClimate } from '../../shared/render/climate.js';
 
 const HAMMA_STREETS = new Set(['T01', 'LMS', 'GLT', 'CAR']);
 
@@ -275,7 +276,8 @@ export function createStreet({ district, state, hooks, scene }) {
       return;
     }
     if (document.hidden || document.body.dataset.paused === 'yes' || scene.querySelector('.lcd-dialogue')) return;
-    const pace = reduced ? 0.35 : 1;
+    const weather = sampleClimate(performance.now(), district.id, 'tunis').weather;
+    const pace = (reduced ? 0.35 : 1) * (weather === 'rain' || weather === 'heavy' ? 0.62 : weather === 'wind' ? 0.85 : 1);
     bus.x = (bus.x + 22 * dt * pace) % 360;
     let chat = 0;
     for (const body of crowd) {

@@ -15,3 +15,8 @@ No narrative, relationship, ending, or character-id change in the 10 December 20
 - The officer asks for an arcade permit stamp. The chase ends on a cafe loyalty card. It is not a real-world procedure.
 - Miki is provisional until Girvinia_Floow approves the character. The Belgrade scenes are a late DJ, a lost record, a tram loop, and a club organizer.
 - Zoufri, Zoufreya, Nika, and Vuk are unchanged.
+
+## 10 December 2026 — plates and weather
+
+- No character, quest, or ending change. Hamma and provisional Miki still use the same lines.
+- Time of day and weather are presentation. They do not alter saves.

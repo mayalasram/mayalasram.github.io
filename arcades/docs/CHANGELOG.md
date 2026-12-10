@@ -1,5 +1,10 @@
 # Changelog
 
+## Pixel plates and weather — 10 December 2026
+
+- Trg, DIMM, Drugstore, Zemun, and Čukarica use separate concrete plates. Night windows are lit in the plate.
+- Rain, fog, and wind draw over the street. The tram and crowds slow in rain. Saves are unchanged.
+
 ## Urban encounters — 10 December 2026
 
 - Provisional Miki, not yet approved, is late at Trg and DIMM. The blue mark is optional.

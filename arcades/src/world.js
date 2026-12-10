@@ -3,6 +3,10 @@ import { createActor } from '../../shared/characters/sprites.js';
 import { drawCast, drawItem, drawProp } from './sprites.js';
 import { contour, speechBubble } from '../../assets/speech.js';
 import { createBelgradeStreet } from './street-life.js';
+import { publishClimate, sampleClimate } from '../../shared/render/climate.js';
+import { blitPlate, paintFront, paintWeather } from '../../shared/render/plates.js';
+import { paintBelgradePlate } from '../../shared/render/belgrade-art.js';
+import { syncWeatherBed } from '../../shared/render/weather-bed.js';
 
 const GRAIN = Array.from({ length: 70 }, (_, i) => [(i * 97) % 480, (i * 53) % 256, (i * 17) % 5]);
 
@@ -128,66 +132,15 @@ export function mountWorld(opts) {
     return best;
   }
 
+  publishClimate();
+
   function drawTiles() {
     const rows = scene().rows;
-    for (let row = 0; row < rows.length; row += 1) {
-      for (let col = 0; col < rows[row].length; col += 1) {
-        const cell = rows[row][col];
-        const x = col * 16;
-        const y = row * 16;
-        const room = opts.state.room;
-        if (cell === '#') {
-          if (row < 3) {
-            const club = room === 'dimm' || room === 'drugstore';
-            g.fillStyle = club ? '#535B59' : '#B7B9B3';
-            g.fillRect(x, y, 16, 16);
-            g.fillStyle = club ? '#717976' : '#D5D6CF';
-            g.fillRect(x, y, 16, 2);
-            g.fillStyle = '#454B47';
-            g.fillRect(x + 3, y + 4, 10, 10);
-            g.fillStyle = club ? '#FF69B4' : '#7796A7';
-            g.fillRect(x + 4, y + 5, 8, 8);
-            g.fillStyle = '#D0D2CC';
-            g.fillRect(x + 7, y + 5, 1, 8);
-            g.fillRect(x + 4, y + 8, 8, 1);
-            g.fillStyle = '#777D77';
-            g.fillRect(x + 2, y + 14, 12, 2);
-          } else if (!drawProp(g, 'wall', x, y)) {
-            g.fillStyle = room === 'zemun' ? '#C9B59A' : '#B7B9B3';
-            g.fillRect(x, y, 16, 16);
-            g.fillStyle = 'rgba(255,255,255,0.16)';
-            g.fillRect(x, y, 16, 2);
-          }
-        } else if (cell === '~') {
-          if (!drawProp(g, 'water', x, y)) {
-            g.fillStyle = '#6E93A8';
-            g.fillRect(x, y, 16, 16);
-          }
-          g.fillStyle = 'rgba(255,255,255,0.35)';
-          g.fillRect(x, y + ((col + row) % 2) * 4, 8, 2);
-        } else {
-          const floor = room === 'dimm' || room === 'drugstore' ? '#3A4440' : room === 'zemun' ? '#C6B89A' : '#C5C8C0';
-          g.fillStyle = floor;
-          g.fillRect(x, y, 16, 16);
-          g.fillStyle = room === 'dimm' || room === 'drugstore' ? 'rgba(57,255,20,0.08)' : 'rgba(69,75,71,0.12)';
-          if ((row + col) % 3 === 0) g.fillRect(x + 2, y + 5, 4, 1);
-          if (row % 2 === 0) g.fillRect(x, y + 15, 16, 1);
-          if ((col + row * 7) % 11 === 0) {
-            g.fillStyle = '#A5AAA0';
-            g.fillRect(x + 4, y + 9, 3, 1);
-            g.fillRect(x + 7, y + 10, 2, 1);
-          }
-          if (row === 3 && rows[row - 1]?.[col] === '#') {
-            g.fillStyle = 'rgba(16,36,22,0.16)';
-            g.fillRect(x, y, 16, 5);
-          }
-          if (room === 'trg' && row === 8) {
-            g.fillStyle = '#777D77';
-            g.fillRect(x, y + 6, 16, 2);
-          }
-        }
-      }
-    }
+    const room = opts.state.room;
+    const climate = sampleClimate(performance.now(), room, 'belgrade');
+    blitPlate(g, `belgrade:${room}:${climate.time}:${rows.length}`, (pg) => paintBelgradePlate(pg, room, rows, climate.time));
+    canvas.dataset.climate = climate.time + ':' + climate.weather;
+    if (opts.audio) syncWeatherBed(opts.audio, climate, !opts.allowSound || opts.allowSound());
   }
 
   function marker(x, y, kind) {
@@ -267,6 +220,9 @@ export function mountWorld(opts) {
     g.scale(facing,1);
     actor.draw(g,-12,0,1.5);
     g.restore();
+    const climate = sampleClimate(performance.now(), opts.state.room, 'belgrade');
+    paintWeather(g, climate, performance.now());
+    paintFront(g, climate, performance.now());
     const cueNpc = nearest(visibleNpcs(), 64);
     const cueDoor = nearest(scene().exits.map((door) => ({ ...door, x: door.x + door.w / 2, y: door.y + door.h / 2 })), 40);
     const cueItem = nearest(scene().pickups.filter((item) => !opts.state.collected.includes(item.id)), 40);

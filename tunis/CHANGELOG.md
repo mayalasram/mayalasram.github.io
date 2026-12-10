@@ -1,5 +1,11 @@
 # Changelog
 
+## Pixel plates and weather — 2026-12-10
+
+- Each district has its own cached plate: coast, blue doors, mosaic, harbour, or medina.
+- Dawn through night, plus clear, cloud, rain, heavy rain, wind, and fog. Rain does not block the street.
+- Weather noise sits on the ambience bus already used by the coastal recordings.
+
 ## Urban encounters — 2026-12-10
 
 - Hamma Guediri walks La Marsa, Gammarth, Carthage, and La Goulette. A blue exclamation mark is optional.

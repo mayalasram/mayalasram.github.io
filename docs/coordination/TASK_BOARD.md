@@ -1,6 +1,17 @@
 # Task board
 
-Updated 10 December 2026, Europe/Paris, on `cursor/urban-encounters-4c4d` after pull requests 40–44 were already on `main`.
+Updated 10 December 2026, Europe/Paris, on `cursor/pixel-climate-4c4d`.
+
+## Done in the pixel and climate lot
+
+- Original Tunis and Belgrade plates, cached per district and time of day.
+- Rain, fog, wind, night windows, and a weather bed on the existing ambience bus.
+- Crowds slow in rain. Doors and quests stay open.
+- `arcades/src/save.js` and `shared/gameplay/platform.js` were left for ChatGPT.
+
+## Earlier
+
+Updated previously on `cursor/urban-encounters-4c4d` after pull requests 40–44 were already on `main`.
 
 ## Done in this lot
 

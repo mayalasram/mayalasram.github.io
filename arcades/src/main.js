@@ -576,7 +576,9 @@ function enterWorld() {
     onExit,
     onTool,
     onStatus: say,
-    onUrban
+    onUrban,
+    audio,
+    allowSound: () => allowSound && !holdQuiet
   });
   if (!state.passport.includes('belgrade') && (state.room === 'dimm' || state.room === 'drugstore')) {
     state.passport.push('belgrade');
@@ -814,7 +816,9 @@ function openMap() {
     g.fillStyle='#E1E2D9';g.fillRect(x,y,12,2);
     g.fillStyle='#777D77';g.fillRect(x+3,y+4,2,3);g.fillRect(x+8,y+4,2,3);
   }
-  g.fillStyle='#354F5D';g.font='10px monospace';g.fillText('DANUBE',310,37);g.fillText('SAVA',75,110);
+  g.fillStyle='#6E8F78';g.fillRect(250,118,36,18);
+  g.fillStyle='#D0D2CC';g.fillRect(148,24,28,8);g.fillRect(148,20,3,16);g.fillRect(173,20,3,16);
+  g.fillStyle='#354F5D';g.font='10px monospace';g.fillText('DANUBE',310,37);g.fillText('SAVA',75,110);g.fillText('PARK',252,130);
   g.fillStyle='#454B47';g.fillText('NOVI BEOGRAD',8,166);g.fillText('BELGRADE',240,185);
   g.fillStyle='#102416';g.fillRect(0,0,480,25);
   g.fillStyle='#D9F3D5';g.font='11px monospace';g.fillText('WORLD MAP / SCHEMATIC',12,16);

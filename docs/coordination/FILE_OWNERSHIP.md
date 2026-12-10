@@ -14,4 +14,6 @@ Ownership is a warning, not a lock. Read the other side's last commit before edi
 | `shared/shell/community.js`, `shared/community/` | ChatGPT, then Grok | The form came from pull request 40. Validation and the empty receiver came from Grok. Online submission stays off until the Apps Script is deployed. |
 | `arcades/src/main.js`, `arcades/src/world.js` | Grok | Sound button, city map, street paint. |
 | `shared/shell/pause.js` | Grok | Hide the grid when Play is pressed. |
+| `shared/render/`, `tunis/core/scenery.js`, `shared/render/belgrade-art.js` | Grok | Cached plates, climate, weather bed. |
+| `arcades/src/save.js` | ChatGPT | Room whitelist and studio save. Not edited in the pixel-climate lot. |
 | `docs/coordination/` | Grok | This folder. |

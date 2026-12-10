@@ -1,5 +1,15 @@
 # Test register
 
+## 10 December 2026 — climate and plates
+
+`node shared/render/climate.test.js`
+
+`PLAYWRIGHT_PATH=/tmp/pw/node_modules/playwright/index.mjs node tools/climate-audit.mjs`
+
+Headless Chromium. La Marsa day, sunset, night, and heavy rain. Trg on a tablet for the same four states. Sidi Bou Saïd at sunset on a 390×844 viewport. Average frame 16.5 ms over 30 frames. No page errors. The district canvas kept its walk label during heavy rain.
+
+Screenshots: `tunis-marsa-day.png`, `tunis-marsa-sunset.png`, `tunis-marsa-night.png`, `tunis-marsa-rain.png`, `belgrade-trg-day.png`, `belgrade-trg-sunset.png`, `belgrade-trg-night.png`, `belgrade-trg-rain.png`, `tunis-sidi-mobile-sunset.png`.
+
 ## 10 December 2026 — urban encounters
 
 `node shared/encounters/model.test.js`

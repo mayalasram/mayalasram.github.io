@@ -1,5 +1,6 @@
 import { createActor } from '../../shared/characters/sprites.js';
 import { finishQuest, openQuest, remember } from '../../shared/encounters/model.js';
+import { sampleClimate } from '../../shared/render/climate.js';
 
 const ROOMS = new Set(['trg', 'dimm']);
 
@@ -29,9 +30,11 @@ export function createBelgradeStreet(state) {
     ensure(room);
     const paused = document.hidden || document.body.dataset.paused === 'yes';
     if (paused) return;
-    tram.x = (tram.x + 30 * dt) % 520;
+    const weather = sampleClimate(performance.now(), room, 'belgrade').weather;
+    const pace = weather === 'rain' || weather === 'heavy' ? 0.6 : weather === 'wind' ? 0.85 : 1;
+    tram.x = (tram.x + 30 * dt * pace) % 520;
     for (const body of [bodies.ped, bodies.ped2]) {
-      body.x += body.vx * dt;
+      body.x += body.vx * dt * pace;
       if (body.x < 20 || body.x > 450) body.vx *= -1;
       body.actor.set('walk');
       body.actor.face(body.vx, 0);
@@ -44,21 +47,21 @@ export function createBelgradeStreet(state) {
       bodies.ped.actor.set('talk');
       bodies.ped2.actor.set('talk');
     }
-    bodies.cycle.x += bodies.cycle.vx * dt;
+    bodies.cycle.x += bodies.cycle.vx * dt * pace;
     if (bodies.cycle.x > 480) bodies.cycle.x = -20;
     bodies.cycle.actor.set('cycle');
     bodies.cycle.actor.step(dt);
     bodies.music.actor.set('idle');
     bodies.music.actor.step(dt);
     if (miki) {
-      miki.x += miki.vx * dt;
+      miki.x += miki.vx * dt * pace;
       if (miki.x < 40 || miki.x > 420) miki.vx *= -1;
       miki.actor.set(Math.floor(performance.now() / 900) % 6 === 0 ? 'talk' : 'walk');
       miki.actor.face(miki.vx, 0);
       miki.actor.step(dt);
     }
     if (staff) {
-      staff.x += staff.vx * dt;
+      staff.x += staff.vx * dt * pace;
       if (staff.x < 30 || staff.x > 440) staff.vx *= -1;
       staff.actor.set('walk');
       staff.actor.face(staff.vx, 0);

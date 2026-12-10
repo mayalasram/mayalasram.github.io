@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import { forceClimate, sampleClimate } from './climate.js';
+
+forceClimate(null);
+const morning = sampleClimate(90000, 'LMS', 'tunis');
+const again = sampleClimate(90000, 'LMS', 'tunis');
+assert.equal(morning.time, 'morning');
+assert.equal(morning.weather, again.weather);
+assert.equal(morning.seed, again.seed);
+const otherDay = sampleClimate(90000 * 5, 'LMS', 'tunis');
+assert.equal(otherDay.time, 'dawn');
+const inland = sampleClimate(1000, 'T08', 'tunis');
+assert.notEqual(inland.weather, undefined);
+forceClimate({ time: 'night', weather: 'heavy', blend: 0.4, seed: 7 });
+const forced = sampleClimate(0, 'trg', 'belgrade');
+assert.equal(forced.time, 'night');
+assert.equal(forced.weather, 'heavy');
+assert.equal(forced.blend, 0.4);
+assert.equal(forced.seed, 7);
+forceClimate({ time: 'nope', weather: 'snow' });
+assert.equal(sampleClimate(0, 'trg', 'belgrade').weather, 'clear');
+forceClimate(null);
+console.log('PASS: climate seeds repeat and a forced storm does not invent a weather');

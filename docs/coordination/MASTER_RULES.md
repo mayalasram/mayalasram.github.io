@@ -9,4 +9,5 @@
 - Keep saves. Tunis key `girvinia.tunis.v1`. Belgrade story save stays in its existing module.
 - Demos stay isolated from story progress.
 - No paid APIs, no required backend, no copyrighted third-party sprites.
+- Weather and time of day are local. They never close a door, a quest, or a save. Reduced motion keeps the picture and drops the sway.
 - Do not replace an approved game concept without writing the proposal in `CHANGELOG.md`.

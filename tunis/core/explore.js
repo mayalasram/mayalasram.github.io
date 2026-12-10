@@ -3,7 +3,9 @@ import { contour, speechBubble } from '../../assets/speech.js';
 import { direction, isConfirm, isMap, isTool, typingTarget } from '../../assets/controls.js';
 import { clips } from './data.js';
 import { createActor } from '../../shared/characters/sprites.js';
-import { paintDistrict } from './scenery.js';
+import { paintDistrict, paintDistrictFront } from './scenery.js';
+import { sampleClimate } from '../../shared/render/climate.js';
+import { syncWeatherBed } from '../../shared/render/weather-bed.js';
 import { shownName } from '../../shared/characters/names.js';
 import { createStreet } from './street-life.js';
 
@@ -374,6 +376,8 @@ export function mountDistrict(scene, district, state, hooks) {
     actor.set(posed); actor.step(dt);
     npcActor.set(near(district.npc,36) ? 'talk' : 'idle');
     npcActor.step(dt); draw();
+    paintDistrictFront(gfx, district, now);
+    if (hooks.audio) syncWeatherBed(hooks.audio, sampleClimate(now, district.id, 'tunis'), !hooks.allowSound || hooks.allowSound());
     raf = requestAnimationFrame(frame);
   }
   window.addEventListener('keydown', onKey, true);

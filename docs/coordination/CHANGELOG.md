@@ -1,5 +1,9 @@
 # Coordination changelog
 
+## 10 December 2026 — pixel plates and local weather
+
+Cached district plates for Tunis and Belgrade, with dawn, morning, afternoon, sunset, and night baked in. Rain, fog, wind, and a short crossfade are drawn on top. Weather noise uses the existing ambience bus. Save files and `shared/gameplay/platform.js` were not edited. Headless Chromium kept a 16.5 ms frame on La Marsa and reported no page errors.
+
 ## 10 December 2026 — urban encounters
 
 Fetched `main` at `d905ed8` (pull request 44, the Hamma registry). Pull requests 40–43 were already in that history: the contribution form, the platform runner, enemy silhouettes, and checkpoint flags. `tunis/core/explore.js` had no conflict markers. The new street module is called from the existing district loop so the cellar and the ally dialogue stay in place. `shared/gameplay/platform.js` was left to ChatGPT.
