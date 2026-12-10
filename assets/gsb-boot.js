@@ -57,8 +57,7 @@ export function mountBoot(root, options) {
   choice.className = 'gsb-choice';
   const soundOn = button('SOUND ON', 'gsb-choice-button');
   const soundOff = button('SOUND OFF', 'gsb-choice-button');
-  const skip = button('Skip', 'gsb-choice-button');
-  choice.append(soundOn, soundOff, skip);
+  choice.append(soundOn, soundOff);
 
   const film = document.createElement('div');
   film.className = 'gsb-film';
@@ -205,8 +204,6 @@ export function mountBoot(root, options) {
 
   soundOn.addEventListener('click', () => { choose(true, false); });
   soundOff.addEventListener('click', () => { choose(false, false); });
-  // Skip only skips the intro animation; it must not silently disable game audio.
-  skip.addEventListener('click', () => { choose(true, true); });
   filmSkip.addEventListener('click', () => {
     if (phase === 'WELCOME_ANIMATION' || phase === 'WORLD_TITLE_ANIMATION') {
       clearTimers();
