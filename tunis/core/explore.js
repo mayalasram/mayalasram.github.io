@@ -38,7 +38,7 @@ export function mountDistrict(scene, district, state, hooks) {
   const held = new Map();
   let raf = 0, last = 0, disposed = false;
   let vx = 0, vy = 0;
-  const npcActor = createActor(state.character === 'Zoufri' ? 'Zoufreya' : 'Zoufri');
+  const npcActor = createActor('npc:' + district.ally);
   let posed = 'idle';
   const actor = createActor(state.character);
   const music = district.id === 'T01' ? { x: 168, y: 128 } : null;
@@ -279,7 +279,9 @@ export function mountDistrict(scene, district, state, hooks) {
     vy += ((blocked ? 0 : y/length*85)-vy)*blend;
     posed = 'idle';
     if (Math.hypot(vx,vy)>0.5) move(vx*dt,vy*dt);
-    actor.set(posed); actor.step(dt); npcActor.step(dt); draw();
+    actor.set(posed); actor.step(dt);
+    npcActor.set(near(district.npc,36) ? 'talk' : 'idle');
+    npcActor.step(dt); draw();
     raf = requestAnimationFrame(frame);
   }
   window.addEventListener('keydown', onKey, true);
