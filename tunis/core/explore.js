@@ -68,13 +68,34 @@ export function mountDistrict(scene, district, state, hooks) {
     gfx.globalAlpha = 0.45;
     gfx.fillRect(0, 32, 320, 3);
     gfx.globalAlpha = 1;
+    const coastal = /marsa|gammarth|goulette|hammamet|sidi bou/i.test(district.name);
+    gfx.fillStyle = coastal ? '#739BA8' : '#A8B4AA';
+    gfx.fillRect(0,0,320,30);
+    gfx.fillStyle = coastal ? '#D8C9AA' : '#B9BDB4';
+    gfx.fillRect(0,96,320,84);
+    gfx.fillStyle = 'rgba(69,75,71,0.10)';
+    for(let y=104;y<180;y+=12) {
+      gfx.fillRect(0,y,320,1);
+      for(let x=(y%24===8?8:0);x<320;x+=24) gfx.fillRect(x,y,1,12);
+    }
     for (const block of district.blocks) {
-      gfx.fillStyle = '#a3aaa0';
+      gfx.fillStyle = 'rgba(16,36,22,0.17)';
+      gfx.fillRect(block.x+3,block.y+4,block.w,block.h);
+      gfx.fillStyle = coastal ? '#E5DFCF' : '#B9B5A7';
       gfx.fillRect(block.x, block.y, block.w, block.h);
       gfx.strokeStyle = dark;
       gfx.strokeRect(block.x + 1, block.y + 1, block.w - 2, block.h - 2);
       gfx.fillStyle = '#F4F1EA';
       gfx.fillRect(block.x + 8, block.y + 10, 8, 8);
+      gfx.fillStyle = coastal ? '#477E9B' : '#65766B';
+      for(let x=block.x+8;x+8<block.x+block.w-4;x+=18) {
+        gfx.fillRect(x,block.y+10,8,8);
+        gfx.fillStyle = '#D0D2CC';
+        gfx.fillRect(x+3,block.y+10,1,8);
+        gfx.fillStyle = coastal ? '#477E9B' : '#65766B';
+      }
+      gfx.fillStyle = '#777D77';
+      gfx.fillRect(block.x,block.y,block.w,2);
       if (block.sign) {
         gfx.fillStyle = color('--neon-pink');
         gfx.fillRect(block.x + 8, block.y + block.h - 16, Math.min(52, block.w - 16), 10);
