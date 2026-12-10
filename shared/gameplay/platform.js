@@ -773,8 +773,14 @@ export function drawSession(g, session, width, height) {
     g.strokeStyle = door.to ? '#42A5FF' : '#FF69B4';
     g.strokeRect(door.x - camX, door.y - camY, door.w, door.h);
   }
-  g.fillStyle = body.invuln > 0 ? '#F4F1EA' : '#102416';
-  g.fillRect(body.x - camX, body.y - camY, body.w, body.h);
+  const bx=Math.round(body.x-camX),by=Math.round(body.y-camY),bw=body.w,bh=body.h;
+  const moving=Math.abs(body.vx||0)>8;
+  const stride=moving&&body.grounded&&!reduced?Math.floor(session.time*10)%2:0;
+  g.fillStyle='rgba(8,14,9,.2)';g.fillRect(bx-1,by+bh,bw+2,2);
+  g.fillStyle=body.invuln>0?'#F4F1EA':'#102416';g.fillRect(bx+2,by,bw-4,Math.max(4,bh-2));
+  g.fillStyle='#C6BA9E';g.fillRect(bx+3,by+2,Math.max(2,bw-6),Math.min(5,bh/3));
+  g.fillStyle=palette.accent;g.fillRect(bx+2,by+Math.floor(bh/2),bw-4,Math.max(2,Math.floor(bh/3)));
+  g.fillStyle='#454B47';g.fillRect(bx+1,by+bh-3,Math.max(2,bw/2-1),3-stride);g.fillRect(bx+Math.floor(bw/2),by+bh-3,Math.max(2,bw/2-1),2+stride);
   g.strokeStyle = '#39FF14';
   g.strokeRect(body.x - camX - 1, body.y - camY - 1, body.w + 2, body.h + 2);
   if (!session.body.lamp && room.dark) {
