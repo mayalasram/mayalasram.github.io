@@ -1,5 +1,9 @@
 # Changelog
 
+## Lot 01C — 2026-12-10
+
+- Harbour Hopper at La Goulette. Save field `platform.T15`. Side quest T-SQ03.
+
 ## 0.1.2 — 2026-12-10
 
 Demo Standard from the supplied archive: catalog, T01 and T08 standalone pages, shared theme, and canonical modules.

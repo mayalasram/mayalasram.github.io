@@ -7,5 +7,8 @@ export async function loadContent() {
     if (!response.ok) throw new Error(`Missing data file: ${name}`);
     content[name] = await response.json();
   }
+  const studio = await fetch(new URL('../data/studio-scenes.json', import.meta.url));
+  if (!studio.ok) throw new Error('Missing data file: studio-scenes');
+  Object.assign(content.scenes, await studio.json());
   return content;
 }

@@ -1,6 +1,10 @@
+import { readNames } from '../../shared/characters/names.js';
+import { readStudio } from './studio-reunion.js';
+import { readPlatform } from '../../shared/gameplay/records.js';
+
 const STORY_KEY = 'girvinia.belgrade.v1';
 const CORE_KEY = 'girvinia.belgrade.core.v1';
-const ROOMS = ['trg', 'dimm', 'drugstore', 'zemun', 'cukarica'];
+const ROOMS = ['trg', 'dimm', 'drugstore', 'zemun', 'cukarica', 'studio-reception', 'studio-corridor', 'studio-storage', 'studio-sound', 'studio-camera', 'studio-stage', 'studio-edit', 'studio-break'];
 
 export function emptyState() {
   return {
@@ -24,7 +28,11 @@ export function emptyState() {
     rakijaTotal: 0,
     luck: 0,
     seenIntro: { nika: false, vuk: false },
-    settings: { music: 0.7, ambience: 0.5, sfx: 0.8, mute: false, reduced: false }
+    settings: { music: 0.7, ambience: 0.5, sfx: 0.8, mute: false, reduced: false },
+    framework: { version: 1, passages: [], tutorials: {}, quests: {}, items: [], best: {}, assist: 'normal' },
+    names: {},
+    studio: null,
+    platform: {}
   };
 }
 
@@ -86,6 +94,11 @@ export function validate(raw, balance) {
     next.settings.mute = raw.settings.mute === true;
     next.settings.reduced = raw.settings.reduced === true;
   }
+  if (raw.framework && raw.framework.version === 1) next.framework = raw.framework;
+  next.names = readNames(raw.names, ['nika', 'vuk']);
+  next.studio = readStudio(raw.studio);
+  next.platform = readPlatform(raw.platform);
+  if (next.studio && next.character && next.studio.id !== next.character) next.studio = null;
   return next;
 }
 
@@ -146,7 +159,11 @@ export function writeStory(state) {
     rakijaTotal: state.rakijaTotal,
     luck: state.luck,
     seenIntro: state.seenIntro,
-    settings: state.settings
+    names: readNames(state.names, ['nika', 'vuk']),
+    studio: readStudio(state.studio),
+    platform: readPlatform(state.platform),
+    settings: state.settings,
+    framework: state.framework && state.framework.version === 1 ? state.framework : emptyState().framework
   }));
 }
 

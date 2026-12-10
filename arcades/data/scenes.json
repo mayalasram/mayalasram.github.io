@@ -43,6 +43,7 @@
     ],
     "exits": [
       { "id": "map", "label": "City map", "x": 8, "y": 80, "w": 36, "h": 48, "to": "map" },
+      { "id": "grate", "label": "", "x": 448, "y": 196, "w": 24, "h": 20, "to": "underpass", "action": "crouch" },
       { "id": "kiosk", "label": "Kiosk", "x": 188, "y": 188, "w": 72, "h": 28, "to": "shop" }
     ]
   },

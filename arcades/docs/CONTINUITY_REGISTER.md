@@ -6,7 +6,7 @@ Updated for the v2.3 playable slice. Proposed, approved, implemented, and tested
 
 - Title LOVE BELGRADE. Credit: Created and developed by Girvinia_Floow.
 - Soft Pixel Brutalism / Concrete Vinyl: mineral concrete, darker grey outlines, mint, rose, paper, grain. No pure-black outlines in the sprite palette.
-- Nika, The Listener, radio, mint. Vuk, The Observer, camera, steel blue. Same story.
+- Nika, The Listener, radio, mint. Vuk, The Observer, camera, steel blue. Same story. Their new introductions sit beside those biographies in `docs/CHARACTERS.md`. A display name does not change the id `nika` or `vuk`.
 - The relationship stays unnamed. No ending is final.
 - Philosophy kept in the DIMM echo: living with what was heard, not rewriting the night.
 - Serbian Latin greetings come only from `data/greetings.json`, with the English beside them. No Cyrillic. No language selector. English is enough to play.
@@ -27,3 +27,7 @@ Updated for the v2.3 playable slice. Proposed, approved, implemented, and tested
 - The Parallel Lives and The Unexplained are not written as scenes yet.
 - Endings are not chosen.
 - The extra echo in the playable-core supplement ("The Extra Item") was not adopted. The DIMM echo is the one this slice stands behind.
+
+## Tower Climb
+
+Nika climbs to see what the tower is for. Vuk climbs to have a floor that holds and a photograph he finished. The lines do not mention Tunisia, the unfinished history, or the studio. The old photograph is a view from the stair, not a picture of the other character.

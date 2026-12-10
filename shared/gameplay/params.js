@@ -1,0 +1,25 @@
+// Tunable game feel. Levels may override any field.
+export const FEEL = Object.freeze({
+  walk: 92,
+  run: 148,
+  crawl: 48,
+  accel: 980,
+  decel: 1400,
+  jump: 292,
+  jumpCut: 0.48,
+  gravity: 860,
+  coyote: 0.12,
+  buffer: 0.12,
+  slide: 210,
+  dodgeSpeed: 240,
+  dodgeTime: 0.18,
+  ladder: 78,
+  swim: 72,
+  knock: 150,
+  invuln: 0.85,
+  stomp: 210,
+  step: 1 / 60,
+  standH: 28,
+  crouchH: 14,
+  width: 12
+});

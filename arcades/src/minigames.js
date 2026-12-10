@@ -169,6 +169,11 @@ export function openEscape(opts) {
     if (hp <= 0) finish(false);
   };
   const frame = (now) => {
+    if (document.body.dataset.paused === 'yes') {
+      last = now;
+      if (!over) raf = requestAnimationFrame(frame);
+      return;
+    }
     const dt = Math.min(0.04, (now - last) / 1000 || 0);
     last = now;
     inv = Math.max(0, inv - dt);

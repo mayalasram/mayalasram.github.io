@@ -2,6 +2,8 @@ import { color, heart, neon } from './visual.js';
 import { contour, speechBubble } from '../../assets/speech.js';
 import { direction, isConfirm, isMap, isTool, typingTarget } from '../../assets/controls.js';
 import { clips } from './data.js';
+import { createActor } from '../../shared/characters/sprites.js';
+import { shownName } from '../../shared/characters/names.js';
 
 function overlaps(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -33,6 +35,8 @@ export function mountDistrict(scene, district, state, hooks) {
   const player = { x: district.spawn.x, y: district.spawn.y };
   let facing = 1;
   let steps = 0;
+  let posed = 'idle';
+  const actor = createActor(state.character);
   const music = district.id === 'T01' ? { x: 168, y: 128 } : null;
   let talked = state.items.includes(district.item);
   const controls = document.createElement('div');
@@ -92,27 +96,11 @@ export function mountDistrict(scene, district, state, hooks) {
     gfx.strokeRect(district.door.x, district.door.y, 18, 24);
     if (district.game) neon(gfx, district.door.x - 2, district.door.y - 2, 22, 28);
     else contour(gfx, district.door.x - 2, district.door.y - 2, 22, 28);
-    const bob = steps % 2;
-    gfx.fillStyle = 'rgba(48,57,52,0.35)';
-    gfx.fillRect(player.x + 1, player.y + 16, 12, 3);
-    gfx.fillStyle = state.character === 'Zoufreya' ? '#C6BA9E' : '#8a5a3a';
-    gfx.fillRect(player.x + 2, player.y + 6, 8, 8);
-    gfx.fillStyle = '#F4F1EA';
-    gfx.fillRect(player.x + 3, player.y, 7, 6);
-    gfx.fillStyle = state.character === 'Zoufreya' ? pink : '#303934';
-    gfx.fillRect(player.x + 3, player.y, 7, 3);
-    gfx.fillStyle = dark;
-    gfx.fillRect(player.x + (bob ? 2 : 6), player.y + 14, 3, 4);
-    gfx.fillRect(player.x + (bob ? 7 : 3), player.y + 14, 3, 4);
-    if (state.character === 'Zoufri') {
-      gfx.fillStyle = dark;
-      gfx.fillRect(player.x + (facing > 0 ? 8 : -2), player.y + 6, 6, 4);
-    } else {
-      gfx.fillStyle = dark;
-      gfx.fillRect(player.x + 5, player.y - 4, 2, 5);
-    }
-    gfx.strokeStyle = dark;
-    gfx.strokeRect(player.x + 2, player.y, 9, 14);
+    actor.set(posed);
+    actor.draw(gfx, player.x - 2, player.y - 6, 1);
+    gfx.strokeStyle = '#39FF14';
+    gfx.strokeRect(player.x - 3, player.y - 7, 18, 26);
+    posed = 'idle';
     if (talked) heart(gfx, district.npc.x + 14, district.npc.y - 2, 1);
     if (near(district.npc, 52)) speechBubble(gfx, district.npc.x - 8, district.npc.y - 28, '…');
     if (music) {
@@ -136,7 +124,7 @@ export function mountDistrict(scene, district, state, hooks) {
   function hint() {
     if (music && near(music, 42)) say('Space: open the radio.');
     else if (near(district.npc, 36)) say('Space: talk to ' + district.ally + '.');
-    else if (near(district.door, 40)) say(district.game ? 'Space: open the arcade.' : 'Space: the cabinet is shut.');
+    else if (near(district.door, 40)) say(district.game || district.platform ? 'Space: open the arcade.' : 'Space: the cabinet is shut.');
   }
 
   function move(dx, dy) {
@@ -144,6 +132,8 @@ export function mountDistrict(scene, district, state, hooks) {
     if (canStand(player.x + dx, player.y)) player.x += dx;
     if (canStand(player.x, player.y + dy)) player.y += dy;
     steps += 1;
+    posed = 'walk';
+    actor.step(0.2);
     draw();
     hint();
   }
@@ -171,12 +161,13 @@ export function mountDistrict(scene, district, state, hooks) {
       return;
     }
     if (near(district.door, 40)) {
-      if (!district.game) {
+      if (!district.game && !district.platform) {
         say('The cabinet is covered. Another day.');
         return;
       }
       if (talked || state.items.includes(district.item)) {
-        hooks.launch(district);
+        if (district.platform && hooks.launchPlatform) hooks.launchPlatform(district);
+        else hooks.launch(district);
         return;
       }
       say(district.ally + ' is waiting.');
@@ -189,13 +180,15 @@ export function mountDistrict(scene, district, state, hooks) {
     const character = state.character;
     if (character === 'Zoufri') {
       hooks.audio.shutter();
-      if (near(district.npc, 48)) say('Zoufri frames a person, not a monument. A small heart sits in the corner.');
-      else if (near(district.door, 48)) say('Zoufri frames the door. Pink neon, concrete wall.');
-      else say('Zoufri looks at the street. Laundry, dust, a quiet wall.');
+      const who = shownName(state);
+      if (near(district.npc, 48)) say(who + ' frames a person, not a monument. A small heart sits in the corner.');
+      else if (near(district.door, 48)) say(who + ' frames the door. Pink neon, concrete wall.');
+      else say(who + ' looks at the street. Laundry, dust, a quiet wall.');
     } else {
       hooks.audio.chirp();
-      if (district.clip) say('Zoufreya finds the coast between two stations. The street recording stays under the dial.');
-      else say('Zoufreya finds a dry road and a little static. This is not the coast.');
+      const who = shownName(state);
+      if (district.clip) say(who + ' finds the coast between two stations. The street recording stays under the dial.');
+      else say(who + ' finds a dry road and a little static. This is not the coast.');
     }
     draw();
     heart(gfx, player.x - 8, player.y - 10, 1);

@@ -18,6 +18,6 @@ Shared tokens live in `assets/girvinia-tokens.css`. Both games link that file. C
 
 Inspiration only: Pokémon-style windows, Mario-style readable pickups, Matrix-like digits, CRT scanlines. No commercial sprites, portraits, or music were copied.
 
-GSB-01 is a phosphor label on the welcome screen. The digits `48101` are a visual motif, not a personal code and not a save key. The creator can replace them later. The flicker stops when the browser asks for reduced motion. It does not play audio.
+GSB-01 v0.4 is Parallel Hearts, the startup loop in `shared/audio/gsb01/`. The digits `48101` stay on the welcome screen. They are not a password and not a save key. Reduced motion stops the flicker and the heart pulse.
 
 Speech bubbles are short marks above a nearby character. The full line stays in the large green-bordered overlay. Enter, Space, the on-screen button, and a tap advance that overlay.

@@ -51,6 +51,7 @@ export const districts = [
     kiosk: { x: 118, y: 136, w: 18, h: 16 },
     npc: { x: 150, y: 118 },
     door: { x: 220, y: 104 },
+    grate: { x: 96, y: 168 },
     spawn: { x: 40, y: 154 }
   },
   {
@@ -117,6 +118,7 @@ export const districts = [
     line: 'The boats leave when they leave. The cat does not.',
     revisit: 'The token is yours. The cat still has the sun.',
     game: null,
+    platform: 'T15',
     clip: 'la-goulette',
     map: { x: 156, y: 150 },
     blocks: [{ x: 192, y: 36, w: 108, h: 56, sign: 'PORT' }, { x: 12, y: 42, w: 66, h: 34 }],
@@ -173,5 +175,13 @@ export function defaultAudio() {
 }
 
 export function defaultState() {
-  return { character: 'Zoufri', items: [], done: [], audio: defaultAudio() };
+  return {
+    character: 'Zoufri',
+    names: {},
+    items: [],
+    done: [],
+    audio: defaultAudio(),
+    framework: { version: 1, passages: [], tutorials: {}, quests: {}, items: [], best: {}, assist: 'normal' },
+    platform: {}
+  };
 }

@@ -1,10 +1,20 @@
 # Changelog
 
+## Lot 01C — 10 December 2026
+
+- Tower Climb at Gardoš. Save field `platform.B34`. Side quest B-SQ03, one Memory Collection photograph.
+
+## GSB-01 v0.4 — 10 December 2026
+
+- Parallel Hearts replaces the spoken welcome. The loop is 24 seconds and keeps playing on the Play screen.
+- SOUND ON and SOUND OFF come first. Play fades the loop out over 800 milliseconds.
+- Version 0, the spoken file, stays in the repository and is not played.
+
 ## Gameplay polish — 10 December 2026
 
 - Space performs the nearby action in the street and jumps in Concrete Escape.
 - ZQSD sits beside WASD. K confirms. L uses the tool. M opens the map.
-- Concrete bevel buttons. Sound is chosen before the welcome recording.
+- Concrete bevel buttons.
 
 ## Visual pass on the development branch — 10 December 2026
 

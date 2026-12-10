@@ -4,6 +4,17 @@ import { createInput } from './input.js';
 import { openEscape, openFrequency, openShopping } from './minigames.js';
 import { clearStory, emptyState, give, loadStory, note, qty, take, writeStory } from './save.js';
 import { mountWorld } from './world.js';
+import { mountBoot } from '../../assets/gsb-boot.js';
+import { mountStage } from '../../shared/gameplay/stage.js';
+import { belgradeLevels } from '../../shared/gameplay/levels.js';
+import { bindPauseKey, configurePause, openPause as openShellPause } from '../../shared/shell/pause.js';
+import { BELGRADE_CAST } from '../../shared/characters/cast.js';
+import { mountCharacterSelect } from '../../shared/characters/select.js';
+import { cleanName, shownName } from '../../shared/characters/names.js';
+import { start, objectives, completeTask, advance, dialogue, choose, rename } from './studio-reunion.js';
+import { environmentState, markerColor, markerLabel } from '../../shared/map/state.js';
+import { mountPlatform } from '../../shared/gameplay/platform.js';
+import { towerLevel } from '../../shared/gameplay/lots-01c.js';
 
 const demo = location.pathname.includes('/demo/');
 const byId = (id) => document.getElementById(id);
@@ -16,6 +27,7 @@ let audio;
 let world;
 let mode = 'menu';
 let cancelMode = () => {};
+let selectStop = () => {};
 
 function hero(id) {
   return content.characters.playable.find((person) => person.id === id);
@@ -35,7 +47,7 @@ function hud() {
   const hudHost = byId('hud');
   hudHost.replaceChildren();
   const name = document.createElement('span');
-  name.textContent = person ? person.name : '—';
+  name.textContent = state.character ? shownName(state) : '—';
   const where = document.createElement('span');
   where.textContent = place;
   const hearts = document.createElement('span');
@@ -183,6 +195,10 @@ function onPickup(result, itemId) {
 }
 
 function onTalk(npc) {
+  if (npc.id === 'director') {
+    openStudioCall();
+    return;
+  }
   const talk = content.dialogues[npc.id];
   if (!talk) return;
   mode = 'talk';
@@ -292,11 +308,24 @@ function onExit(door) {
     say('The alcove is locked.');
     return;
   }
+  if (door.to === 'studio-task') {
+    runStudioTask(door.id);
+    return;
+  }
+  if (door.to === 'studio-side') {
+    runStudioSide(door.id);
+    return;
+  }
+  if (content.scenes[door.to] && door.to !== 'map') {
+    travel(door.to);
+    return;
+  }
   if (door.to === 'map') openMap();
   else if (door.to === 'shop') startShopping();
   else if (door.to === 'freq') startFrequency();
   else if (door.to === 'echo') showEcho();
   else if (door.to === 'escape') startEscape();
+  else if (door.to === 'underpass') startUnderpass();
   else if (door.to === 'alcove') openAlcove();
 }
 
@@ -370,6 +399,25 @@ function startFrequency() {
   }) || (() => {});
 }
 
+function startUnderpass() {
+  mode = 'stage';
+  input.setMode('ui');
+  world?.stop();
+  let run = { stop() {} };
+  run = mountStage(byId('screen'), belgradeLevels(), {
+    start: 'bg-street',
+    progress: state.framework,
+    reduced: state.settings.reduced,
+    onProgress(progress) { state.framework = progress; persist(); },
+    onSound() { audio.blip(); },
+    onLeave() {
+      run.stop = () => {};
+      enterWorld();
+    }
+  });
+  cancelMode = () => run.stop();
+}
+
 function startEscape() {
   mode = 'escape';
   input.setMode('platform');
@@ -400,6 +448,8 @@ function bed() {
 }
 
 function enterWorld() {
+  selectStop();
+  selectStop = () => {};
   mode = 'world';
   input.setMode('world');
   clearPanel();
@@ -425,14 +475,199 @@ function enterWorld() {
   if (!state.passport.includes('belgrade') && (state.room === 'dimm' || state.room === 'drugstore')) {
     state.passport.push('belgrade');
   }
-  say('Arrows or WASD move. E talks or uses a door. Space uses the radio or the camera.');
+  say('Arrows, WASD, or ZQSD move. Space, Enter, or K talks, opens, or takes. L uses the radio or the camera.');
   hud();
   persist();
   document.body.dataset.live = 'yes';
   byId('screen').focus();
 }
 
+function ensureStudio() {
+  if (!state.character) return;
+  if (!state.studio || state.studio.id !== state.character) state.studio = start(state.character, shownName(state));
+  else state.studio = rename(state.studio, shownName(state));
+}
+
+function finishStudioTask(id, line) {
+  state.studio = completeTask(state.studio, id);
+  state.quests.studio = 'active';
+  if (id === 'room-tone' && !state.flags.studioHeard) {
+    state.flags.studioHeard = true;
+    note(state, 'Talkback: a voice you know. The rest of the story is not in the headphones.');
+    line += ' A familiar voice is on the talkback.';
+  }
+  if (id === 'focus' && !state.flags.studioSeen) {
+    state.flags.studioSeen = true;
+    note(state, 'Monitor: a face you know. The slate does not explain it.');
+    line += ' A familiar face is on the monitor.';
+  }
+  if (state.settings.mute && (id === 'room-tone' || id === 'noise-check' || id === 'exposure')) {
+    line += ' The meter showed it while the sound was off.';
+  }
+  persist();
+  resume(line);
+}
+
+function runStudioTask(id) {
+  ensureStudio();
+  if (!objectives(state.studio).some((task) => task.id === id)) {
+    say(state.character === 'nika' ? 'That bench belongs to camera. Your work is the sound.' : 'That bench belongs to sound. Your work is the image.');
+    return;
+  }
+  if (state.studio.done.includes(id)) {
+    say('That check is already on the call sheet.');
+    return;
+  }
+  if (id === 'exposure' || id === 'focus') {
+    openMeter(id);
+    return;
+  }
+  if (id === 'room-tone') {
+    panel('Room tone', paragraphs(['The line on the meter is flat. Mark it when the room is quiet.']), [
+      control('Mark room tone', () => finishStudioTask('room-tone', 'Room tone is on the sheet.'))
+    ]);
+    return;
+  }
+  if (id === 'noise-check') {
+    panel('Noise check', paragraphs(['A fan rattles in the corner. The meter jumps with it.']), [
+      control('Switch the fan off', () => finishStudioTask('noise-check', 'The fan is off. The meter sits still.'))
+    ]);
+    return;
+  }
+  finishStudioTask(id, id === 'microphones' ? 'The microphones are seated.' : id === 'camera' ? 'The body is on your shoulder.' : 'The case is checked out.');
+}
+
+function openMeter(id) {
+  mode = 'panel';
+  let mark = 0;
+  const zone = 2;
+  say(id === 'exposure' ? 'Exposure. Move the mark onto the bright band.' : 'Focus. Move the mark onto the sharp band.');
+  const bar = document.createElement('p');
+  const paint = () => {
+    bar.textContent = [0, 1, 2, 3, 4].map((step) => (step === mark ? '●' : step === zone ? '│' : '·')).join(' ');
+  };
+  paint();
+  const host = byId('panel');
+  const shift = (dir) => {
+    mark = Math.max(0, Math.min(4, mark + dir));
+    paint();
+  };
+  host.replaceChildren(
+    bar,
+    control('Left', () => shift(-1)),
+    control('Right', () => shift(1)),
+    control('Check', () => {
+      if (mark !== zone) {
+        say('Not yet. The mark and the band are still apart.');
+        return;
+      }
+      finishStudioTask(id, id === 'exposure' ? 'Exposure holds.' : 'Focus holds.');
+    }),
+    control('Back', () => resume())
+  );
+}
+
+function runStudioSide(id) {
+  if (id === 'battery' && !state.flags.studioSideBattery) {
+    state.flags.studioSideBattery = true;
+    note(state, 'Break room: a battery, returned to the drawer. The call sheet did not ask for it.');
+  }
+  if (id === 'tape' && !state.flags.studioSideTape) {
+    state.flags.studioSideTape = true;
+    note(state, 'Editing: the tape now has a label. It is not a decision.');
+  }
+  persist();
+  say(id === 'battery' ? 'The battery is back in the drawer.' : 'The tape has a label.');
+}
+
+function openChoices() {
+  const labels = { professional: 'Stay professional', 'talk-later': 'Talk later', space: 'Give it space' };
+  panel('Nothing is decided', paragraphs(['The take can start. Whatever happens after is still open.']), Object.keys(labels).map((id) => control(labels[id], () => {
+    state.studio = choose(state.studio, id);
+    persist();
+    resume('You leave the question where it is.');
+  })));
+}
+
+function openStudioCall() {
+  ensureStudio();
+  const waiting = objectives(state.studio).filter((task) => !task.done);
+  if (waiting.length) {
+    say('The call sheet is still open: ' + waiting.map((task) => task.id).join(', '));
+    return;
+  }
+  if (state.studio.finished) {
+    openChoices();
+    return;
+  }
+  const line = dialogue(state.studio)[state.studio.line];
+  openDialogue(line[0] || 'Stage', [line[1]], [
+    control('Next line', () => {
+      const before = state.studio.finished;
+      state.studio = advance(state.studio);
+      if (!before && state.studio.finished && !state.flags.studioCallNoted) {
+        state.flags.studioCallNoted = true;
+        state.quests.studio = 'done';
+        note(state, 'The call was made. Nothing between them is decided.');
+      }
+      persist();
+      openStudioCall();
+    }),
+    control('Run the call again', () => {
+      state.studio = { ...state.studio, line: 0, finished: false };
+      persist();
+      openStudioCall();
+    })
+  ]);
+}
+
+function startTower() {
+  mode = 'tower';
+  if (input) input.setMode('ui');
+  world?.stop();
+  clearPanel();
+  const canvas = byId('screen');
+  const who = shownName(state);
+  let run = { stop() {} };
+  run = mountPlatform(canvas, towerLevel(), {
+    saved: (state.platform && state.platform.B34) || {},
+    muted: () => !allowSound || state.settings.mute,
+    intro: state.character === 'vuk'
+      ? who + ' climbs to have something that holds. The photograph is the proof.'
+      : who + ' climbs because the question is at the top, not on the street.',
+    toolLine: state.character === 'vuk'
+      ? 'The frame holds the next fragment.'
+      : 'The tone sits on the next fragment.',
+    onReward(id, snap) {
+      state.platform = state.platform || {};
+      state.platform.B34 = snap;
+      if (id === 'gardos-view' && !state.photos.includes('The Forgotten View')) {
+        state.photos.push('The Forgotten View');
+        note(state, 'The Forgotten View. The old photograph matches the stair landing.');
+      }
+      persist();
+    },
+    onWin(snap) {
+      state.platform = state.platform || {};
+      state.platform.B34 = { ...snap, done: true };
+      state.quests.b34 = 'done';
+      persist();
+      cancelMode = () => {};
+      run.stop();
+      resume('The photograph is assembled. Gardoš stays on the map.');
+      openMap();
+    }
+  });
+  cancelMode = () => run.stop();
+  say('Tower Climb. Five fragments, then the summit. L marks the next one.');
+}
+
 function travel(id) {
+  if (id === 'gardos') {
+    startTower();
+    return;
+  }
+  if (String(id).startsWith('studio-')) ensureStudio();
   world.place(id);
   if ((id === 'dimm' || id === 'drugstore') && !state.passport.includes('belgrade')) state.passport.push('belgrade');
   bed();
@@ -467,6 +702,43 @@ function openMap() {
     g.fillRect(x, y, 8, 8);
     g.fillStyle = '#454B47';
     g.fillText(loc.status === 'playable' ? loc.name : '', x + 12, y + 8);
+  }
+  const gameDone = {
+    trg: state.quests.shopping === 'done',
+    dimm: state.flags['BL-FREQ'] === true,
+    drugstore: state.quests.escape === 'done',
+    gardos: state.platform && state.platform.B34 && state.platform.B34.done === true
+  };
+  for (const loc of content.world.locations) {
+    const x = (loc.x / 100) * 440 + 16;
+    const y = (loc.y / 100) * 150 + 36;
+    const locked = loc.status !== 'playable';
+    let mandatory = loc.id in gameDone ? 1 : 0;
+    let done = gameDone[loc.id] ? 1 : 0;
+    let sideOpen = false;
+    if (loc.id === 'gardos' && done === 1) {
+      const lot = state.platform && state.platform.B34;
+      sideOpen = !(lot && lot.sides && lot.sides.includes('B-SQ03'));
+    }
+    if (loc.id === 'studio-reception') {
+      if (state.studio && state.studio.finished) {
+        mandatory = 1;
+        done = 1;
+        sideOpen = !state.flags.studioSideBattery || !state.flags.studioSideTape;
+      } else if (state.studio && state.studio.done.length) {
+        mandatory = 4;
+        done = state.studio.done.length;
+      } else {
+        mandatory = 1;
+        done = 0;
+      }
+    }
+    const name = environmentState({ locked, mandatory, done, sideOpen });
+    g.fillStyle = markerColor(name);
+    g.fillRect(x, y, 8, 8);
+    const badge = markerLabel(name, done, mandatory);
+    g.fillStyle = '#454B47';
+    g.fillText(locked ? '' : `${loc.name} ${badge}`, x + 12, y + 8);
   }
   const openPlaces = content.world.locations.filter((loc) => loc.status === 'playable');
   const later = content.world.locations.filter((loc) => loc.status !== 'playable');
@@ -540,7 +812,7 @@ function openPassport() {
 
 function openStats() {
   panel('Stats', paragraphs([
-    `Character: ${state.character || 'none'}`,
+    `Character: ${state.character ? shownName(state) : 'none'}`,
     `Hearts ${state.hearts} of ${state.maxHearts}`,
     `Fragments ${state.fragments} of 20`,
     `Echoes ${state.echoes.length} of 20`,
@@ -583,18 +855,48 @@ function openSettings() {
     hud();
     openSettings();
   }));
+  const nameLabel = document.createElement('label');
+  nameLabel.textContent = 'Display name';
+  const nameField = document.createElement('input');
+  nameField.maxLength = 20;
+  nameField.value = state.character ? shownName(state) : '';
+  nameField.addEventListener('change', () => {
+    if (!state.character) return;
+    state.names = state.names || {};
+    state.names[state.character] = cleanName(nameField.value, hero(state.character).name);
+    if (state.studio && state.studio.id === state.character) state.studio = rename(state.studio, shownName(state));
+    nameField.value = shownName(state);
+    persist();
+    hud();
+  });
+  nameLabel.append(nameField);
+  host.append(nameLabel);
+  host.append(control('Use default name', () => {
+    if (state.names) delete state.names[state.character];
+    persist();
+    openSettings();
+  }));
   host.append(control('Back', () => resume()));
 }
 
 function openPause() {
-  panel('Paused', paragraphs(['The city waits.']), [
-    control('Main menu', showMenu),
-    control('Restart this save', () => {
-      if (!demo) clearStory();
-      state = emptyState();
-      showMenu();
-    })
-  ]);
+  if (!state) return;
+  configurePause({
+    enabled: () => mode !== 'menu',
+    onFreeze() { if (input) input.clear(); },
+    onResume() { if (mode === 'world' && input) input.setMode('world'); },
+    onSettings: openSettings,
+    onMap() {
+      cancelMode();
+      openMap();
+    },
+    onSave: persist,
+    onExit() {
+      cancelMode();
+      showMenu('Saved. The street is still there when you come back.');
+    }
+  });
+  openShellPause();
 }
 
 function showMenu(message) {
@@ -608,26 +910,20 @@ function showMenu(message) {
   audio.stopBed(0.2);
   clearPanel();
   hud();
-  const ready = state.seenIntro.nika && state.seenIntro.vuk;
-  const people = content.characters.playable.map((person) => control(`Meet ${person.name}`, () => {
-    state.seenIntro[person.id] = true;
-    persist();
-    showMenu(`${person.name}, ${person.title}. ${person.blurb}`);
-  }));
-  const start = content.characters.playable.map((person) => {
-    const el = control(demo ? `Demo as ${person.name}` : `New game as ${person.name}`, () => begin(person.id));
-    el.disabled = !ready;
-    return el;
+  say(message || 'Meet Nika and meet Vuk before you choose. The story underneath is the same.');
+  selectStop();
+  const host = document.createElement('div');
+  byId('panel').replaceChildren(host);
+  selectStop = mountCharacterSelect(host, {
+    cast: BELGRADE_CAST,
+    names: state.names,
+    continueId: !demo && state.character ? state.character : '',
+    continueLabel: state.character ? shownName(state) : '',
+    onContinue: () => enterWorld(),
+    onPlay({ id, displayName }) {
+      begin(id, displayName);
+    }
   });
-  const extra = [];
-  if (!demo && state.character) extra.push(control(`Continue as ${hero(state.character).name}`, enterWorld));
-  extra.push(control('How to play', () => {
-    say('Meet both people before a new game. Movement is four directions, never diagonal. E interacts. Space uses the radio or the camera. Esc pauses.');
-  }));
-  say(message || (ready
-    ? 'Both introductions are open. Choose a perspective. The story underneath is the same.'
-    : 'Meet Nika and meet Vuk before you choose.'));
-  byId('panel').replaceChildren(...people, ...start, ...extra);
   paintTitle();
 }
 
@@ -643,30 +939,41 @@ function paintTitle() {
   g.fillText('The city remembers.', 148, 142);
 }
 
-function begin(character) {
+function begin(character, displayName) {
   const settings = state.settings;
   const seen = { nika: true, vuk: true };
+  const names = { ...(state.names || {}) };
+  names[character] = cleanName(displayName, character === 'vuk' ? 'Vuk' : 'Nika');
   state = emptyState();
   state.character = character;
   state.seenIntro = seen;
   state.settings = settings;
+  state.names = names;
   enterWorld();
 }
 
 function bind() {
   input = createInput();
-  audio = createAudio(() => ({
-    volume: {
-      music: state.settings.music,
-      ambience: state.settings.ambience,
-      sfx: state.settings.sfx
-    },
-    mute: {
-      music: state.settings.mute,
-      ambience: state.settings.mute,
-      sfx: state.settings.mute
+  audio = createAudio(() => {
+    if (!state) {
+      return {
+        volume: { music: 0, ambience: 0, sfx: 0 },
+        mute: { music: true, ambience: true, sfx: true }
+      };
     }
-  }));
+    return {
+      volume: {
+        music: state.settings.music,
+        ambience: state.settings.ambience,
+        sfx: state.settings.sfx
+      },
+      mute: {
+        music: state.settings.mute,
+        ambience: state.settings.mute,
+        sfx: state.settings.mute
+      }
+    };
+  });
   document.querySelectorAll('[data-dir]').forEach((el) => {
     el.addEventListener('pointerdown', (event) => {
       event.preventDefault();
@@ -697,11 +1004,7 @@ function bind() {
   byId('btn-map').addEventListener('click', () => { if (mode === 'world') openMap(); });
   byId('btn-pause').addEventListener('click', () => { if (mode === 'world') openPause(); });
   window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      if (mode === 'world') openPause();
-      else if (mode !== 'menu') resume();
-      return;
-    }
+    if (event.key === 'Escape') return;
     if ((event.key === 'm' || event.key === 'M') && mode === 'world') {
       event.preventDefault();
       openMap();
@@ -722,35 +1025,20 @@ function bind() {
 }
 
 async function boot() {
-  content = await loadContent();
-  state = demo ? emptyState() : loadStory(content.balance);
-  state.maxHearts = content.balance.maxHearts;
   bind();
-  const clip = new Audio(new URL('../assets/audio/WELCOME_SOUND.wav', import.meta.url));
-  clip.preload = 'auto';
-  let introMuted = false;
-  const welcome = byId('welcome');
-  welcome.hidden = false;
-  byId('welcome-start').addEventListener('click', async () => {
-    allowSound = true;
-    audio.unlock();
-    if (!introMuted) {
-      try { clip.currentTime = 0; await clip.play(); } catch { /* the click still counts */ }
+  bindPauseKey();
+  mountBoot(byId('welcome'), {
+    title: 'LOVE BELGRADE',
+    async validate() {
+      content = await loadContent();
+      state = demo ? emptyState() : loadStory(content.balance);
+      state.maxHearts = content.balance.maxHearts;
+      return Boolean(content.scenes && Object.keys(content.scenes).length > 0 && state.maxHearts > 0);
+    },
+    onPlay() {
+      showMenu();
     }
-    setTimeout(showMenu, introMuted ? 200 : 4200);
   });
-  byId('welcome-silent').addEventListener('click', () => {
-    allowSound = false;
-    clip.pause();
-    showMenu();
-  });
-  byId('welcome-skip').addEventListener('click', () => { clip.pause(); showMenu(); });
-  byId('welcome-replay').addEventListener('click', () => {
-    if (introMuted) return;
-    clip.currentTime = 0;
-    clip.play().catch(() => {});
-  });
-  byId('welcome-mute').addEventListener('click', () => { introMuted = !introMuted; clip.pause(); });
 }
 
 boot().catch((error) => {

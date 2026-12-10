@@ -6,6 +6,8 @@ Creator: Maja Lasram. Developer alias: Girvinia_Floow.
 
 Serve this folder over HTTP (`python3 -m http.server`), not as a `file://` page. On the portfolio it is embedded from `journal.html` and can also be opened at `tunis/`.
 
+The startup melody is shared with Love Belgrade and documented in `docs/WELCOME_SOUND.md`. The old spoken welcome is kept and is not played.
+
 ## What is playable
 
 - World map, Zoufri (camera) or Zoufreya (radio), seven districts.

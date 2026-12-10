@@ -1,5 +1,7 @@
 import { districts, playable } from './data.js';
 import { color, heart, neon } from './visual.js';
+import { environmentState, markerColor, markerLabel } from '../../shared/map/state.js';
+import { shownName } from '../../shared/characters/names.js';
 
 export function mountMap(scene, state, hooks) {
   const title = document.createElement('h2');
@@ -7,8 +9,8 @@ export function mountMap(scene, state, hooks) {
   scene.append(title);
 
   const summary = document.createElement('p');
-  const who = state.character === 'Zoufreya' ? 'Zoufreya carries a radio.' : 'Zoufri carries a camera.';
-  summary.textContent = 'Playing as ' + state.character + '. ' + who + ' ' + state.done.length + '/' + playable.length + ' arcades completed.';
+  const who = state.character === 'Zoufreya' ? 'The radio is out.' : 'The camera is out.';
+  summary.textContent = 'Playing as ' + shownName(state) + '. ' + who + ' ' + state.done.length + '/' + playable.length + ' arcades completed.';
   scene.append(summary);
 
   const hearts = document.createElement('div');
@@ -27,7 +29,8 @@ export function mountMap(scene, state, hooks) {
   for (const id of ['Zoufri', 'Zoufreya']) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = id;
+    button.textContent = shownName(state, id);
+    button.setAttribute('aria-label', id + ', display name ' + shownName(state, id));
     button.setAttribute('aria-pressed', state.character === id ? 'true' : 'false');
     button.addEventListener('click', () => {
       state.character = id;
@@ -58,13 +61,22 @@ export function mountMap(scene, state, hooks) {
     gfx.fillStyle = dark;
     gfx.fillRect(168, 0, 4, 180);
     districts.forEach((district, i) => {
-      const done = state.done.includes(district.id);
-      gfx.fillStyle = done ? color('--signal') : (district.game ? color('--pink') : '#8d978c');
+      const lot = district.platform && state.platform ? state.platform[district.platform] : null;
+      const mandatory = district.game || district.platform ? 1 : 0;
+      const done = district.platform ? (lot && lot.done ? 1 : 0) : (state.done.includes(district.id) ? 1 : 0);
+      const sideOpen = district.platform === 'T15' && done === 1 && !(lot && lot.sides && lot.sides.includes('T-SQ03'));
+      const stateName = environmentState({ locked: false, mandatory, done, sideOpen });
+      gfx.fillStyle = markerColor(stateName);
       gfx.fillRect(district.map.x, district.map.y, 14, 14);
       gfx.strokeStyle = dark;
       gfx.strokeRect(district.map.x, district.map.y, 14, 14);
       if (i === index) neon(gfx, district.map.x - 3, district.map.y - 3, 20, 20);
-      if (done) heart(gfx, district.map.x + 16, district.map.y, 1);
+      const badge = markerLabel(stateName, done, mandatory);
+      if (badge) {
+        gfx.fillStyle = stateName === 'SIDE_QUEST_AVAILABLE' ? '#42A5FF' : '#FF69B4';
+        gfx.font = '12px monospace';
+        gfx.fillText(badge, district.map.x + 16, district.map.y + 10);
+      }
       if (district.id === 'T01') {
         gfx.fillStyle = color('--electric');
         gfx.font = '12px monospace';
@@ -150,7 +162,7 @@ export function mountMap(scene, state, hooks) {
   scene.append(bag);
 
   const hint = document.createElement('p');
-  hint.textContent = 'Pink districts have an arcade. Grey-green districts can be walked. Mint means that arcade is complete.';
+  hint.textContent = 'Pink with an exclamation mark has an arcade still to finish. Sand means it can be walked again. The green ring is only the selection.';
   scene.append(hint);
 
   draw();

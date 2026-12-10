@@ -6,6 +6,8 @@ Love Belgrade was not modified. The Journal dinosaur game is still below the Tun
 
 Core loop, Zoufri and Zoufreya, Emine, the Relais driver, local saves, no paid stack, Demo Standard for every future arcade, coastal use of A Walk in La Marsa without publishing a master.
 
+Zoufreya remains The Listener with the radio. Zoufri remains The Observer with the camera. Their introductions now sit beside those biographies in `docs/CHARACTERS.md`. A display name is separate from the id `Zoufri` or `Zoufreya`.
+
 ## Implemented
 
 0.1.2 world, two arcades, five extra walkable districts, buses, derivatives, catalog, Journal embed.
@@ -37,3 +39,7 @@ E01, E08, the other Echoes, the other arcades, final story, final sprites, Relai
 ## Not final
 
 Creator approval has not been recorded. Do not call 0.1.2 final.
+
+## Harbour Hopper
+
+Zoufreya is still looking for a reason to finish the walk. Zoufri is still trying to make the day count. Neither line names the other character or the studio. The letter under the boat names no one.

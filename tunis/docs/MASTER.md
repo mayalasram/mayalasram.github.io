@@ -2,13 +2,21 @@
 
 Creator: Maja Lasram. Developer alias: Girvinia_Floow. Love Belgrade is a separate project and is not edited here.
 
+## Characters, 10 December 2026
+
+After Play, both people are on screen with a portrait, an introduction, traits, and a tool. A display name can be typed, reset, and changed later in Sound settings. The save still stores `Zoufri` or `Zoufreya`. See `docs/CHARACTERS.md`.
+
+## GSB-01, 10 December 2026
+
+The spoken welcome is retired. Both games play Parallel Hearts, the 24 second GSB-01 v0.4 loop in `shared/audio/gsb01/`. It fades out when Play is pressed. See `docs/WELCOME_SOUND.md`.
+
 ## Controls, 10 December 2026
 
-Space, Enter, and K talk, take, or open what is nearby. L uses the camera or the radio. M and Escape return to the map. Movement is arrows, WASD, and ZQSD. A focused menu button no longer swallows Space. The welcome screen asks for sound before the intro plays. Nour’s first line is “Ennawar ybi3 fennawar?”
+Space, Enter, and K talk, take, or open what is nearby. In platform games, Space jumps. L uses the camera or the radio. M returns to the map. Escape pauses. Movement is arrows, WASD, and ZQSD. A focused menu button no longer swallows Space. Nour’s first line is “Ennawar ybi3 fennawar?”
 
 ## Neon Concrete, 10 December 2026
 
-Interface colors come from `assets/girvinia-tokens.css`. Districts keep their own sand, sea, and walls. GSB-01 on the welcome screen is a phosphor label, not a personal code and not a sound. See `assets/VISUAL_REFERENCE.md`. This pass is not a merge approval.
+Interface colors come from `assets/girvinia-tokens.css`. Districts keep their own sand, sea, and walls. See `assets/VISUAL_REFERENCE.md`.
 
 ## Approved
 
@@ -68,3 +76,7 @@ Branch work, not merged. See `data/references.json`, `worlds/djerba/README.md`, 
 ## Not claimed
 
 The live site `https://mayalasram.github.io/` does not show this branch until it is merged. Echoes are not playable. Relais Run has no soundtrack.
+
+## Lot 01C — Harbour Hopper
+
+T15 is playable from the La Goulette door. The district id stays GLT. Completion is `platform.T15` on `girvinia.tunis.v1`, not a new entry in `state.done`. Five pieces of gear return to the fisherman. The optional letter T-SQ03 is granted once. Radio and camera both mark the next piece. The shared history is not told here.

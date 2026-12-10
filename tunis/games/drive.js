@@ -61,6 +61,11 @@ export function drive(root, finish) {
 
   function tick(now) {
     if (!active) return;
+    if (document.body.dataset.paused === 'yes') {
+      last = now;
+      frame = requestAnimationFrame(tick);
+      return;
+    }
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     const before = Math.floor(t);

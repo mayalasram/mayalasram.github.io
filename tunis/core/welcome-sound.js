@@ -1,4 +1,5 @@
-// Original synthetic speech. eSpeak, no network and no paid API. Replay is allowed.
+// Version 0 player. The games no longer call this. The spoken file stays in the repository.
+// The current signature is assets/gsb01-synth.js. See docs/WELCOME_SOUND.md.
 export function createWelcomeSound(url = new URL('../audio/WELCOME_SOUND.wav', import.meta.url)) {
   const audio = new Audio(url);
   audio.preload = 'auto';

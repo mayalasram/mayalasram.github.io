@@ -1,4 +1,5 @@
 import { collectPickup } from './save.js';
+import { createActor } from '../../shared/characters/sprites.js';
 import { drawCast, drawItem, drawProp } from './sprites.js';
 import { contour, speechBubble } from '../../assets/speech.js';
 
@@ -26,7 +27,10 @@ export function mountWorld(opts) {
   let last = 0;
   let flash = 0;
   let depart = null;
+  let grateHeld = false;
   let raf = 0;
+  let posed = 'idle';
+  const actor = createActor(opts.state.character === 'vuk' ? 'vuk' : 'nika');
 
   function place(room) {
     opts.state.room = room;
@@ -45,6 +49,9 @@ export function mountWorld(opts) {
     if (!blocked(scene(), nx, py)) px = nx;
     if (!blocked(scene(), px, ny)) py = ny;
     walk = intent.x || intent.y ? walk + dt : 0;
+    posed = intent.x || intent.y ? 'walk' : 'idle';
+    actor.set(posed);
+    actor.step(dt);
     opts.state.px = px;
     opts.state.py = py;
     for (const pickup of scene().pickups) {
@@ -56,6 +63,13 @@ export function mountWorld(opts) {
       if (result === 'lucky' || result === 'full-luck') flash = performance.now() + (opts.state.settings.reduced ? 400 : 1600);
       opts.onPickup(result, itemId);
     }
+    const grate = scene().exits.find((door) => door.action === 'crouch'
+      && px > door.x - 8 && px < door.x + door.w + 8
+      && py > door.y - 8 && py < door.y + door.h + 8);
+    if (grate && (intent.y > 0 || opts.input.take('crouch'))) {
+      if (!grateHeld) opts.onExit(grate);
+      grateHeld = true;
+    } else grateHeld = false;
     if (opts.input.take('interact')) {
       const npc = nearest(scene().npcs.filter((person) => !opts.state.flags[`${person.id}Left`]), 36);
       const exit = nearest(scene().exits.map((door) => ({ ...door, x: door.x + door.w / 2, y: door.y + door.h / 2 })), 34);
@@ -141,6 +155,10 @@ export function mountWorld(opts) {
     for (const door of scene().exits) {
       drawProp(g, 'door', door.x, door.y, 16, 16);
       contour(g, door.x - 2, door.y - 2, 20, 20);
+      if (door.to === 'studio-side') {
+        g.strokeStyle = '#42A5FF';
+        g.strokeRect(door.x - 4, door.y - 4, 24, 24);
+      }
       g.fillStyle = '#454B47';
       g.font = '10px monospace';
       g.fillText(door.label, door.x, door.y - 2);
@@ -156,7 +174,6 @@ export function mountWorld(opts) {
         g.fillRect(pickup.x - 4, pickup.y - 4, 8, 8);
       }
     }
-    const frame = Math.floor(walk * 6) % 2;
     for (const npc of visibleNpcs()) {
       let nx = npc.x;
       if (depart && depart.id === npc.id) nx += ((performance.now() - depart.at) / 1000) * 36;
@@ -174,11 +191,9 @@ export function mountWorld(opts) {
         g.fillText('o-o', nx - 8, npc.y + 22);
       }
     }
-    const hero = opts.state.character === 'vuk' ? 'vuk' : 'nika';
-    if (!drawCast(g, hero, frame, px, py)) {
-      g.fillStyle = hero === 'nika' ? '#7EBB89' : '#778D9E';
-      g.fillRect(px - 6, py - 22, 12, 22);
-    }
+    actor.draw(g, px - 8, py - 24, 1);
+    g.strokeStyle = '#39FF14';
+    g.strokeRect(px - 9, py - 25, 18, 26);
     const cueNpc = nearest(visibleNpcs(), 64);
     const cueDoor = nearest(scene().exits.map((door) => ({ ...door, x: door.x + door.w / 2, y: door.y + door.h / 2 })), 40);
     const cueItem = nearest(scene().pickups.filter((item) => !opts.state.collected.includes(item.id)), 40);

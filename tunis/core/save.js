@@ -1,4 +1,7 @@
 import { SAVE_KEY, characters, districts, playable, defaultState, defaultAudio } from './data.js';
+import { readNames } from '../../shared/characters/names.js';
+import { readPlatform } from '../../shared/gameplay/records.js';
+// framework is an optional version 1 bag. Older saves load without it.
 import references from '../data/references.json' with { type: 'json' };
 
 const NAMES = characters.map((c) => c.id);
@@ -69,6 +72,9 @@ export function loadState() {
     state.audio = readAudio(parsed.audio);
     state.djerba = readDjerba(parsed.djerba);
     state.introSeen = parsed.introSeen === true || !Object.prototype.hasOwnProperty.call(parsed, 'introSeen');
+    if (parsed.framework && parsed.framework.version === 1) state.framework = parsed.framework;
+    state.names = readNames(parsed.names, NAMES);
+    state.platform = readPlatform(parsed.platform);
   } catch {
     return defaultState();
   }
@@ -82,7 +88,10 @@ export function writeState(state) {
     done: (state.done || []).filter((id) => DONE_IDS.has(id)).slice(0, 32),
     audio: readAudio(state.audio),
     introSeen: state.introSeen === true,
-    djerba: readDjerba(state.djerba)
+    names: readNames(state.names, NAMES),
+    framework: state.framework && state.framework.version === 1 ? state.framework : defaultState().framework,
+    djerba: readDjerba(state.djerba),
+    platform: readPlatform(state.platform)
   };
   state.character = clean.character;
   state.items = clean.items;

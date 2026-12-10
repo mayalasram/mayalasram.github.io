@@ -15,10 +15,11 @@
     { "id": "novi", "name": "Novi Beograd", "x": 18, "y": 62, "status": "locked" },
     { "id": "blocks", "name": "Brutalist blocks", "x": 14, "y": 50, "status": "locked" },
     { "id": "zemun", "name": "Zemun", "x": 22, "y": 10, "status": "playable" },
-    { "id": "gardos", "name": "Gardoš", "x": 16, "y": 6, "status": "locked" },
+    { "id": "gardos", "name": "Gardoš", "x": 16, "y": 6, "status": "playable" },
     { "id": "danube", "name": "Danube riverside", "x": 30, "y": 8, "status": "locked" },
     { "id": "dimm", "name": "DIMM", "x": 70, "y": 40, "status": "playable" },
     { "id": "drugstore", "name": "Drugstore", "x": 74, "y": 70, "status": "playable" },
+    { "id": "studio-reception", "name": "Studio", "x": 82, "y": 58, "status": "playable" },
     { "id": "ada", "name": "Ada Ciganlija", "x": 48, "y": 78, "status": "locked" },
     { "id": "banovo", "name": "Banovo Brdo", "x": 58, "y": 84, "status": "locked" },
     { "id": "cukarica", "name": "Čukarica", "x": 66, "y": 90, "status": "playable" }

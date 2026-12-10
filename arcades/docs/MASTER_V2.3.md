@@ -2,13 +2,21 @@
 
 Status of the playable slice on the development branch. This file is not a claim that the twenty-game catalogue is finished, and it is not approval to merge.
 
+## Characters, 10 December 2026
+
+After Play, Nika and Vuk are introduced with portraits, the new introductions, and the biographies already in this register. A display name can be typed, reset, and changed in Settings. Quest ids stay `nika` and `vuk`. See `docs/CHARACTERS.md`.
+
+## GSB-01
+
+10 December 2026. The spoken welcome is retired. Both games play Parallel Hearts, the 24 second GSB-01 v0.4 loop in `shared/audio/gsb01/`. It fades out when Play is pressed. See `docs/WELCOME_SOUND.md`.
+
 ## Controls, 10 December 2026
 
-Space, Enter, and K are the contextual action in the street: talk, open, or take. In Concrete Escape, Space jumps. L uses the radio or the camera. M opens the map. Escape pauses. Arrows, WASD, and ZQSD move. Buttons are concrete bevels with a fluorescent focus ring. The welcome screen asks before the intro sound. Not a merge approval.
+Space, Enter, and K are the contextual action in the street: talk, open, or take. In platform games, Space jumps. L uses the radio or the camera. M opens the map. Escape pauses. Arrows, WASD, and ZQSD move. Buttons are concrete bevels with a fluorescent focus ring. Not a merge approval.
 
 ## Neon Concrete
 
-10 December 2026. Buttons, dialogue, and contours use `assets/girvinia-tokens.css`. Trg stays a concrete street. Pink marks a main lead. Blue marks a side lead. GSB-01 is a welcome label, not a code the player must enter. Not approved for a further merge until the creator looks at the screenshots.
+10 December 2026. Buttons, dialogue, and contours use `assets/girvinia-tokens.css`. Trg stays a concrete street. Pink marks a main lead. Blue marks a side lead.
 
 ## What this build is
 
@@ -62,3 +70,7 @@ Seventeen primary games, nineteen Echoes, endings, Keep the Groove, The Last DJ,
 - v2.1 "do not implement" and the Phaser / IndexedDB plan are historical. This slice was authorized later. Merging to `main` still waits for the creator.
 - The 100-game catalogue is not the target. The target named for this recovery is 20 games and 20 Echoes. This slice ships 3 and 1.
 - `see_you` is a farewell in the greeting file. Marko's line uses `hello` instead.
+
+## Lot 01C — Tower Climb
+
+B34 is playable from Gardoš on the city map. The location id stays `gardos`. Completion is `platform.B34` in `girvinia.belgrade.v1`. Five photograph fragments assemble at the summit. The Forgotten View is one Memory Collection photograph and is not granted twice. The Tunis save key is not written.

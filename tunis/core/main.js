@@ -5,11 +5,19 @@ import { mountMap } from './worldmap.js';
 import { mountDistrict } from './explore.js';
 import { eq } from '../games/eq.js';
 import { drive } from '../games/drive.js';
-import { playable } from './data.js';
+import { playable, districts } from './data.js';
 import { mountDjerba } from '../worlds/djerba/play.js';
 import { ensureDjerba } from '../worlds/djerba/logic.js';
 import { mountRadio } from './radio.js';
-import { createWelcomeSound } from './welcome-sound.js';
+import { mountBoot } from '../../assets/gsb-boot.js';
+import { mountStage } from '../../shared/gameplay/stage.js';
+import { tunisLevels } from '../../shared/gameplay/levels.js';
+import { bindPauseKey, configurePause } from '../../shared/shell/pause.js';
+import { TUNIS_CAST } from '../../shared/characters/cast.js';
+import { mountCharacterSelect } from '../../shared/characters/select.js';
+import { cleanName, shownName } from '../../shared/characters/names.js';
+import { mountPlatform } from '../../shared/gameplay/platform.js';
+import { harbourLevel } from '../../shared/gameplay/lots-01c.js';
 
 const scene = document.querySelector('#scene');
 const nav = document.querySelector('#nav');
@@ -40,6 +48,8 @@ function el(tag, text, parent) {
 
 function showMap() {
   audio.stopAmbience();
+  const nameInput = document.querySelector('#display-name');
+  if (nameInput) nameInput.value = shownName(state);
   clearScene();
   cleanup = mountMap(scene, state, {
     save,
@@ -72,10 +82,79 @@ function showDistrict(district) {
     save,
     audio,
     launch: (place) => launch(place),
+    launchPlatform: (place) => launchPlatform(place),
     openRadio: () => radio.toggle(),
     showMap,
     allowSound: () => allowSound
   });
+}
+
+function enterPassage() {
+  audio.stopAmbience(0.2);
+  clearScene();
+  let run = { stop() {} };
+  const host = document.createElement('canvas');
+  host.width = 480;
+  host.height = 256;
+  host.setAttribute('aria-label', 'La Marsa cistern');
+  scene.append(host);
+  run = mountStage(host, tunisLevels(), {
+    start: 'tunis-street',
+    progress: state.framework,
+    reduced: document.body.classList.contains('reduced'),
+    onProgress(progress) {
+      state.framework = progress;
+      save();
+    },
+    onSound() { audio.blip(); },
+    onLeave() {
+      showDistrict(districts.find((place) => place.id === 'LMS'));
+    }
+  });
+  cleanup = () => run.stop();
+}
+
+function launchPlatform(district) {
+  audio.stopAmbience();
+  clearScene();
+  el('h2', 'HARBOUR HOPPER', scene);
+  el('p', 'Five pieces of gear. Bring them back to the fisherman. L marks the next piece.', scene);
+  const canvas = document.createElement('canvas');
+  canvas.width = 320;
+  canvas.height = 180;
+  canvas.setAttribute('aria-label', 'Harbour Hopper');
+  scene.append(canvas);
+  const who = shownName(state);
+  const run = mountPlatform(canvas, harbourLevel(), {
+    saved: (state.platform && state.platform.T15) || {},
+    muted: () => !allowSound || (state.audio.mute.ambience && state.audio.mute.sfx),
+    intro: state.character === 'Zoufri'
+      ? who + ' frames the port as a day of work. The gear is the proof.'
+      : who + ' listens for the tide. Bringing the gear back is the point of the walk.',
+    toolLine: state.character === 'Zoufri'
+      ? 'The viewfinder sits on the next piece of gear.'
+      : 'The dial sits on the next piece of gear.',
+    onReward(id, snap) {
+      state.platform = state.platform || {};
+      state.platform.T15 = snap;
+      save();
+    },
+    onWin(snap) {
+      state.platform = state.platform || {};
+      state.platform.T15 = { ...snap, done: true };
+      state.focus = district.id;
+      save();
+      clearScene();
+      el('h2', 'GEAR RETURNED', scene);
+      el('p', 'The fisherman has the five pieces. La Goulette stays open.', scene);
+      const letter = (state.platform.T15.journal || []).find((line) => line.includes('letter'));
+      if (letter) el('p', letter, scene);
+      const back = el('button', 'Return to map', scene);
+      back.type = 'button';
+      back.addEventListener('click', showMap);
+    }
+  });
+  cleanup = () => run.stop();
 }
 
 function launch(district) {
@@ -87,6 +166,7 @@ function launch(district) {
   const finish = () => {
     clearScene();
     if (!state.done.includes(district.id)) state.done.push(district.id);
+    state.focus = district.id;
     save();
     const heading = el('h2', 'MISSION COMPLETE', scene);
     const mark = document.createElement('span');
@@ -124,7 +204,45 @@ function bindMix() {
       audio.applyMix();
     });
   }
+  const mix = document.querySelector('#mix');
+  if (mix && !document.querySelector('#display-name')) {
+    const label = document.createElement('label');
+    label.textContent = 'Display name';
+    label.htmlFor = 'display-name';
+    const field = document.createElement('input');
+    field.id = 'display-name';
+    field.maxLength = 20;
+    field.value = shownName(state);
+    const resetName = document.createElement('button');
+    resetName.type = 'button';
+    resetName.textContent = 'Use default name';
+    field.addEventListener('change', () => {
+      state.names = state.names || {};
+      state.names[state.character] = cleanName(field.value, state.character);
+      field.value = shownName(state);
+      save();
+      showMap();
+    });
+    resetName.addEventListener('click', () => {
+      if (state.names) delete state.names[state.character];
+      field.value = state.character;
+      save();
+      showMap();
+    });
+    mix.append(label, field, resetName);
+  }
 }
+
+const soundButton = el('button', 'Sound: on', nav);
+soundButton.type = 'button';
+soundButton.addEventListener('click', () => {
+  const silent = state.audio.mute.music && state.audio.mute.ambience && state.audio.mute.sfx;
+  for (const bus of ['music', 'ambience', 'sfx']) state.audio.mute[bus] = !silent;
+  save();
+  audio.applyMix();
+  bindMix();
+  soundButton.textContent = silent ? 'Sound: on' : 'Sound: off';
+});
 
 const mapButton = el('button', 'World map', nav);
 mapButton.type = 'button';
@@ -147,6 +265,7 @@ reset.addEventListener('click', () => {
   audio.stopAmbience();
   clearState();
   state.character = 'Zoufri';
+  state.names = {};
   state.items = [];
   state.done = [];
   state.introSeen = false;
@@ -190,35 +309,20 @@ const radio = mountRadio(document.querySelector('#radio-host'), {
 
 function showWelcome() {
   clearScene();
-  const box = document.createElement('div');
-  box.className = 'welcome';
-  const heart = document.createElement('span');
-  heart.className = 'pixel-heart welcome-heart';
-  const heading = document.createElement('h2');
-  heading.textContent = "GIRVINIA'S WORLD";
-  const gsb = document.createElement('p');
-  gsb.className = 'gsb';
-  gsb.setAttribute('aria-hidden', 'true');
-  gsb.append(document.createTextNode('GSB-01 '), Object.assign(document.createElement('span'), { textContent: '48101' }));
-  const sub = document.createElement('p');
-  sub.textContent = 'Love Tunis';
-  const row = document.createElement('div');
-  row.className = 'controls';
-  const clip = createWelcomeSound();
-  let muted = false;
-  row.append(make('Start with sound', async () => {
-    allowSound = true;
-    audio.unlock();
-    await clip.play({ muted });
-    sub.textContent = 'Love Tunis';
-    setTimeout(showSelect, muted ? 200 : 4200);
-  }), make('Start silent', () => {
-    allowSound = false;
-    clip.stop();
-    showSelect();
-  }), make('Skip', () => { allowSound = false; clip.stop(); showSelect(); }), make('Replay', () => { if (allowSound) clip.play({ muted }); }), make('Mute intro', () => { muted = !muted; clip.stop(); }));
-  box.append(heart, heading, gsb, sub, row);
-  scene.append(box);
+  const host = document.createElement('div');
+  host.id = 'welcome';
+  document.body.append(host);
+  cleanup = mountBoot(host, {
+    title: 'LOVE TUNIS',
+    async validate() {
+      return Array.isArray(playable) && playable.length >= 2 && typeof save === 'function';
+    },
+    onPlay({ sound }) {
+      allowSound = Boolean(sound);
+      host.remove();
+      showSelect();
+    }
+  });
 }
 
 function make(label, action) {
@@ -230,50 +334,44 @@ function make(label, action) {
 }
 
 function showSelect() {
-  if (state.introSeen) {
-    showMap();
-    return;
-  }
   clearScene();
   const heading = document.createElement('h2');
   heading.textContent = 'Choose a perspective';
-  const text = document.createElement('p');
-  text.textContent = 'Meet both of them. Zoufri carries a camera. Zoufreya carries a radio. The story underneath is the same.';
-  const seen = { Zoufri: false, Zoufreya: false };
-  const row = document.createElement('div');
-  row.className = 'controls';
-  scene.append(heading, text, row);
-  for (const id of ['Zoufri', 'Zoufreya']) {
-    const el = document.createElement('button');
-    el.type = 'button';
-    el.textContent = 'Meet ' + id;
-    el.addEventListener('click', () => {
-      seen[id] = true;
-      text.textContent = id === 'Zoufreya'
-        ? 'Zoufreya listens. The radio is hers.'
-        : 'Zoufri frames the street. The camera is his.';
-      el.setAttribute('aria-pressed', 'true');
-      if (seen.Zoufri && seen.Zoufreya) {
-        for (const who of ['Zoufri', 'Zoufreya']) {
-          const play = document.createElement('button');
-          play.type = 'button';
-          play.textContent = 'Play as ' + who;
-          play.addEventListener('click', () => {
-            state.character = who;
-            state.introSeen = true;
-            save();
-            showMap();
-          });
-          row.append(play);
-        }
-      }
-    });
-    row.append(el);
-  }
+  scene.append(heading);
+  cleanup = mountCharacterSelect(scene, {
+    cast: TUNIS_CAST,
+    names: state.names,
+    continueId: state.introSeen ? state.character : '',
+    continueLabel: state.introSeen ? shownName(state) : '',
+    onContinue: showMap,
+    onPlay({ id, displayName }) {
+      state.character = id;
+      state.names = state.names || {};
+      state.names[id] = cleanName(displayName, id);
+      state.introSeen = true;
+      save();
+      showMap();
+    }
+  });
 }
 window.addEventListener('pagehide', () => {
   cleanup();
   audio.dispose();
 });
 if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('reduced');
+configurePause({
+  enabled: () => {
+    const boot = document.querySelector('.gsb-boot');
+    return !boot || boot.hidden;
+  },
+  onFreeze() {},
+  onSettings() {
+    const mix = document.querySelector('#mix');
+    if (mix) mix.open = true;
+  },
+  onMap: showMap,
+  onSave: save,
+  onExit: showMap
+});
+bindPauseKey();
 showWelcome();

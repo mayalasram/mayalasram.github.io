@@ -10,4 +10,4 @@ Story saves stay in `localStorage` under `girvinia.belgrade.v1`. Tunis uses `gir
 
 `docs/MASTER_V2.3.md` is the status of this slice. `docs/TEST_REPORT.md` records what was actually run.
 
-Interface color comes from `../assets/girvinia-tokens.css`. The streets stay concrete. GSB-01 is the welcome phosphor mark described in `../assets/VISUAL_REFERENCE.md`.
+Interface color comes from `../assets/girvinia-tokens.css`. The streets stay concrete. The startup is Parallel Hearts in `../shared/audio/gsb01/`. See `../docs/WELCOME_SOUND.md`.

@@ -6,6 +6,7 @@ export function createInput() {
   let interact = false;
   let tool = false;
   let jump = false;
+  let crouch = false;
   let mode = 'ui';
 
   function release() {
@@ -36,6 +37,11 @@ export function createInput() {
     if (isTool(event.key)) {
       event.preventDefault();
       tool = true;
+      return;
+    }
+    if (event.key === 'c' || event.key === 'C') {
+      event.preventDefault();
+      crouch = true;
     }
   }
 
@@ -60,6 +66,7 @@ export function createInput() {
     if (name === 'interact' && interact) { interact = false; return true; }
     if (name === 'tool' && tool) { tool = false; return true; }
     if (name === 'jump' && jump) { jump = false; return true; }
+    if (name === 'crouch' && crouch) { crouch = false; return true; }
     return false;
   }
 
@@ -78,6 +85,7 @@ export function createInput() {
       if (name === 'tool') tool = true;
     },
     setMode(next) { mode = next; },
+    clear: release,
     destroy() {
       window.removeEventListener('keydown', down, true);
       window.removeEventListener('keyup', up);
