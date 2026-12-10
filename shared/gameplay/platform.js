@@ -255,8 +255,8 @@ export function stepSession(session, wish, dt) {
     if (body.groundId === mover.id) {
       const nx = body.x + mover.dx;
       const ny = body.y + mover.dy;
-      const walls = room.solids.filter((solid) => solid.kind !== 'oneway' && solid.kind !== 'ceiling');
-      if (!blocked(nx, body.y, body.w, body.h, walls) && !blocked(body.x, ny, body.w, body.h, walls)) {
+      const walls = [...room.solids.filter(solid => solid.kind !== 'oneway'), ...room.crates];
+      if (!blocked(nx, body.y, body.w, body.h, walls) && !blocked(body.x, ny, body.w, body.h, walls) && !blocked(nx, ny, body.w, body.h, walls)) {
         body.x = nx;
         body.y = ny;
       } else {
