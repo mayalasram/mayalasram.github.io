@@ -70,6 +70,7 @@ async function enterBelgrade(page, soundLabel) {
   await page.locator('.cast-card').first().click();
   await page.locator('#cast-display-name').fill('Nika');
   await page.locator('#cast-start').click();
+  await page.keyboard.press('Enter');
   await page.locator('#screen').waitFor();
   return errors;
 }
