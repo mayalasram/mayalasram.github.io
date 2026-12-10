@@ -208,6 +208,66 @@ export function createAudio(getMix) {
     tone({ type: 'square', from: 660, dur: 0.04, gain: 0.02 });
   }
 
+  let musicTimer = 0;
+  let musicProfile = '';
+  let musicStep = 0;
+  let musicVoices = [];
+
+  const MUSIC_PROFILES = {
+    T01: { scale: [0, 3, 5, 7, 10], root: 110, beat: 0.42, wave: 'triangle' },
+    LMS: { scale: [0, 2, 5, 7, 9], root: 98, beat: 0.56, wave: 'sine' },
+    SBS: { scale: [0, 2, 4, 7, 9], root: 123.47, beat: 0.62, wave: 'triangle' },
+    CAR: { scale: [0, 2, 3, 7, 10], root: 82.41, beat: 0.68, wave: 'sine' },
+    GLT: { scale: [0, 3, 5, 7, 10], root: 92.5, beat: 0.48, wave: 'triangle' },
+    KRM: { scale: [0, 2, 5, 7, 10], root: 87.31, beat: 0.52, wave: 'sine' }
+  };
+
+  function stopMusic() {
+    if (musicTimer) clearTimeout(musicTimer);
+    musicTimer = 0;
+    musicProfile = '';
+    musicVoices.forEach((voice) => {
+      try { voice.stop(ctx ? ctx.currentTime + 0.03 : 0); } catch { /* already ended */ }
+    });
+    musicVoices = [];
+  }
+
+  function startMusic(place = 'LMS') {
+    if (!ensure()) return false;
+    resumeInGesture(ctx);
+    const profile = MUSIC_PROFILES[place] || MUSIC_PROFILES.LMS;
+    if (musicProfile === place && musicTimer) return true;
+    stopMusic();
+    musicProfile = place;
+    musicStep = 0;
+    const play = () => {
+      if (!ctx || ctx.state === 'closed' || musicProfile !== place) return;
+      const now = ctx.currentTime;
+      const note = profile.scale[(musicStep * 3 + Math.floor(musicStep / 4)) % profile.scale.length];
+      const octave = musicStep % 8 === 0 ? 1 : 2;
+      const osc = ctx.createOscillator();
+      const amp = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      osc.type = profile.wave;
+      osc.frequency.setValueAtTime(profile.root * Math.pow(2, note / 12) * octave, now);
+      filter.type = 'lowpass';
+      filter.frequency.value = 900 + (musicStep % 4) * 220;
+      amp.gain.setValueAtTime(0.0001, now);
+      amp.gain.linearRampToValueAtTime(0.022, now + 0.035);
+      amp.gain.exponentialRampToValueAtTime(0.0001, now + profile.beat * 0.82);
+      osc.connect(filter);
+      filter.connect(amp);
+      amp.connect(buses.music);
+      osc.start(now);
+      osc.stop(now + profile.beat * 0.9);
+      osc.onended = () => { osc.disconnect(); filter.disconnect(); amp.disconnect(); };
+      musicStep += 1;
+      musicTimer = setTimeout(play, profile.beat * 1000);
+    };
+    play();
+    return true;
+  }
+
   function snapshot() {
     const mix = getMix();
     return {
@@ -232,6 +292,7 @@ export function createAudio(getMix) {
   }
 
   function dispose() {
+    stopMusic();
     stopAmbience(0.2);
     if (ctx && ctx.state !== 'closed') {
       ctx.close().catch(() => {});
@@ -240,5 +301,5 @@ export function createAudio(getMix) {
     buses = null;
   }
 
-  return { unlock, prime, adopt, output, applyMix, playClip, stopAmbience, shutter, chirp, blip, snapshot, dispose };
+  return { unlock, prime, adopt, output, applyMix, playClip, stopAmbience, startMusic, stopMusic, shutter, chirp, blip, snapshot, dispose };
 }

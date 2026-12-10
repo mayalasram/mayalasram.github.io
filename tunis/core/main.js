@@ -43,6 +43,7 @@ function publishSound(options = {}) {
     const place = activeDistrict;
     startupQuiet.then(() => {
       if (!allowSound || holdQuiet || activeDistrict !== place || liveRun) return;
+      if (place) audio.startMusic(place.id);
       if (place && place.clip && clips[place.clip]) audio.playClip(clips[place.clip].src);
     });
     if (radio && radio.setAudible) radio.setAudible(true);
@@ -74,6 +75,7 @@ function el(tag, text, parent) {
 }
 
 function showMap() {
+  audio.stopMusic();
   audio.stopAmbience();
   const nameInput = document.querySelector('#display-name');
   if (nameInput) nameInput.value = shownName(state);
@@ -102,10 +104,12 @@ function showDjerba() {
 }
 
 function showDistrict(district) {
+  audio.stopMusic();
   audio.stopAmbience(0.05);
   if (allowSound && !holdQuiet) audio.prime();
   clearScene();
   activeDistrict = district;
+  if (allowSound && !holdQuiet) audio.startMusic(district.id);
   cleanup = mountDistrict(scene, district, state, {
     save,
     audio,
