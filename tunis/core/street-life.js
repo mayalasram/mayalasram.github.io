@@ -1,6 +1,9 @@
+import { openChase } from './chase-game.js';
+import { chaseRoute } from './chase-routes.js';
+import { drawInstrument, playGouletteDuo } from './percussion-duo.js';
 import { rideBicycle } from './bicycle.js';
 import { createActor } from '../../shared/characters/sprites.js';
-import { chaseStep, finishQuest, freshChase, openQuest, remember } from '../../shared/encounters/model.js';
+import { finishQuest, openQuest, remember } from '../../shared/encounters/model.js';
 import { sampleClimate } from '../../shared/render/climate.js';
 
 const HAMMA_STREETS = new Set(['T01', 'LMS', 'GLT', 'CAR']);
@@ -37,7 +40,8 @@ export function createStreet({ district, state, hooks, scene }) {
   const bike = petiteSicile
     ? { x: 73, y: 105, shown: false }
     : { x: district.kiosk ? district.kiosk.x + 28 : 110, y: 158, shown: false };
-  let chase = null;
+  let activity = null;
+  let disposed = false;
   let panel = null;
 
   function snapshot() {
@@ -48,8 +52,7 @@ export function createStreet({ district, state, hooks, scene }) {
       duo: petiteSicile ? { rambo: [rambo.x, rambo.y], borhen: [borhen.x, borhen.y] } : null,
       crowd: crowd.length,
       quests: { ...bag.quests },
-      met: bag.met,
-      chase: chase ? { ...chase } : null
+      met: bag.met
     };
   }
 
@@ -73,7 +76,6 @@ export function createStreet({ district, state, hooks, scene }) {
   function closePanel() {
     if (panel) panel.remove();
     panel = null;
-    chase = null;
   }
 
   function portrait(id, pose) {
@@ -109,7 +111,7 @@ export function createStreet({ district, state, hooks, scene }) {
         closePanel();
         choice.run();
         const view = scene.querySelector('canvas');
-        if (view) view.focus();
+        if (!activity && view) view.focus();
       });
       panel.append(button);
     }
@@ -117,88 +119,48 @@ export function createStreet({ district, state, hooks, scene }) {
     panel.querySelector('button').focus();
   }
 
-  function startChase(kind = 'hamma') {
-    chase = freshChase();
-    const duoRun = kind === 'duo';
-    bag.helped += 1;
-    openQuest(bag, duoRun ? 'duo-run' : 'run');
-    remember(bag, district.id + (duoRun ? ':duo-help' : ':help'));
-    if (hooks.audio && hooks.audio.startMusic) hooks.audio.startMusic('CHASE');
-    save();
-    panel = document.createElement('div');
-    panel.className = 'lcd-dialogue street-hold';
-    panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-label', duoRun ? 'Save the Drums' : 'Run, Hamma, Run');
-    const name = document.createElement('p');
-    name.className = 'lcd-name';
-    name.textContent = duoRun ? 'SAVE THE DRUMS!' : 'RUN, HAMMA, RUN!';
-    const body = document.createElement('p');
-    body.textContent = duoRun ? 'Keep RAMBO and BORHEN ahead of the patrol and get their snare and darbuka to the safe courtyard. Hold RIGHT to sprint; LEFT to pace yourself. This is a playful arcade chase.' : 'Keep Hamma ahead of the cartoon patrol and reach the green kiosk. Hold RIGHT to sprint; LEFT to pace yourself. This is a playful arcade chase.';
-    const lane = document.createElement('canvas');
-    lane.width = 320;
-    lane.height = 96;
-    lane.style.cssText = 'width:100%;height:auto;image-rendering:pixelated;background:#C9D3C4';
-    const hold = { left: false, right: false };
-    function press(which, down) {
-      return (event) => {
-        event.preventDefault();
-        hold[which] = down;
-      };
-    }
-    const left = document.createElement('button');
-    left.type = 'button';
-    left.textContent = 'Left';
-    left.addEventListener('pointerdown', press('left', true));
-    left.addEventListener('pointerup', press('left', false));
-    left.addEventListener('pointerleave', press('left', false));
-    const right = document.createElement('button');
-    right.type = 'button';
-    right.textContent = 'Right';
-    right.addEventListener('pointerdown', press('right', true));
-    right.addEventListener('pointerup', press('right', false));
-    right.addEventListener('pointerleave', press('right', false));
-    panel.append(name, body, lane, left, right);
-    scene.append(panel);
-    right.focus();
-    panel.drawLane = () => {
-      const g = lane.getContext('2d');
-      g.imageSmoothingEnabled = false;
-      g.fillStyle = '#C9D3C4';
-      g.fillRect(0, 0, 320, 96);
-      g.fillStyle = '#777D77';
-      g.fillRect(0, 70, 320, 8);
-      g.fillStyle = '#39FF14';
-      g.fillRect(286, 40, 16, 28);
-      const runner = createActor(state.character || 'Zoufri');
-      runner.set('run');
-      runner.draw(g, chase.playerX, 36, 1);
-      const lead = createActor(duoRun ? 'npc:rambo' : 'npc:hamma');
-      lead.set('run');
-      lead.draw(g, chase.hammaX, 28, 1);
-      if (duoRun) { const friend = createActor('npc:borhen'); friend.set('run'); friend.draw(g, chase.hammaX - 12, 42, 1); g.fillStyle='#C45B78'; g.fillRect(chase.hammaX+3,58,7,5); g.fillStyle='#D0D2CC'; g.fillRect(chase.hammaX-13,61,8,3); }
-      const paper = createActor('npc:officer');
-      paper.set('walk');
-      paper.draw(g, chase.officerX, 40, 1);
-      g.fillStyle = '#42A5FF';
-      g.font = '10px monospace';
-      g.fillText('PERMIT?', chase.officerX, 36);
-    };
-    panel.hold = hold;
-    panel.duoRun = duoRun;
-    panel.drawLane();
+  function returnFromActivity() {
+    activity = null;
+    if (disposed) return;
+    if (hooks.allowSound?.()) hooks.audio.startMusic(district.id);
+    scene.querySelector('canvas')?.focus();
   }
 
-  function finishChase(won, duoRun = Boolean(panel && panel.duoRun)) {
-    closePanel();
-    if (hooks.audio && hooks.audio.startMusic) hooks.audio.startMusic(district.id);
+  function startChase(kind = 'hamma') {
+    const duoRun = kind === 'duo';
+    activity = openChase({
+      route: chaseRoute(district.id, kind),
+      character: state.character,
+      onStart() {
+        bag.helped += 1;
+        openQuest(bag, duoRun ? 'duo-run' : 'run');
+        remember(bag, district.id + (duoRun ? ':duo-help' : ':help'));
+        if (hooks.allowSound?.()) hooks.audio.startMusic('CHASE');
+        save();
+      },
+      onResult(won) {
+        if (hooks.allowSound?.()) hooks.audio.stopMusic();
+        finishChase(won, duoRun);
+      },
+      onClose: returnFromActivity
+    });
+  }
+
+  function playDuo() {
+    const audible = Boolean(hooks.allowSound?.());
+    if (audible) hooks.audio.stopMusic();
+    activity = playGouletteDuo({ audio: hooks.audio, audible, onClose: returnFromActivity });
+  }
+
+  function finishChase(won, duoRun) {
     if (won) {
       finishQuest(bag, duoRun ? 'duo-run' : 'run');
       if (bag.met >= 1) finishQuest(bag, 'again');
       if (!duoRun) { openQuest(bag, 'bike'); bike.shown = true; }
       remember(bag, district.id + ':chase-win');
       save();
-      if (hooks.audio && hooks.audio.blip) hooks.audio.blip();
-      say(duoRun ? 'The drums are safe! RAMBO and BORHEN set down the kit, then play a victory rhythm for the whole street.' : 'The kiosk bell rings. The paper icon was a cafe card. Hamma bows.');
+      if (hooks.allowSound?.()) hooks.audio.blip();
+      say(duoRun ? 'The drums are safe! RAMBO and BORHEN set down the kit in the courtyard.' : 'The kiosk bell rings. The paper icon was a cafe card. Hamma bows.');
     } else {
       remember(bag, district.id + ':chase-card');
       save();
@@ -277,18 +239,9 @@ export function createStreet({ district, state, hooks, scene }) {
     ]);
   }
 
-  function step(dt, held) {
+  function step(dt) {
     publish();
-    if (panel && panel.drawLane && chase) {
-      const input = (panel.hold.right ? 1 : 0) - (panel.hold.left ? 1 : 0);
-      const key = held || 0;
-      chase = chaseStep(chase, dt, input || key);
-      panel.drawLane();
-      if (chase.done) finishChase(true, panel.duoRun);
-      else if (chase.caught) finishChase(false, panel.duoRun);
-      return;
-    }
-    if (document.hidden || document.body.dataset.paused === 'yes' || scene.querySelector('.lcd-dialogue')) return;
+    if (disposed || activity || document.hidden || document.body.dataset.paused === 'yes' || scene.querySelector('.lcd-dialogue')) return;
     const weather = sampleClimate(performance.now(), district.id, 'tunis').weather;
     const pace = (reduced ? 0.35 : 1) * (weather === 'rain' || weather === 'heavy' ? 0.62 : weather === 'wind' ? 0.85 : 1);
     bus.x = (bus.x + 22 * dt * pace) % 360;
@@ -390,8 +343,8 @@ export function createStreet({ district, state, hooks, scene }) {
       rambo.actor.set('idle'); borhen.actor.set('idle');
       rambo.actor.draw(gfx, rambo.x, rambo.y - 8, 1);
       borhen.actor.draw(gfx, borhen.x, borhen.y - 8, 1);
-      gfx.fillStyle='#D0D2CC'; gfx.fillRect(rambo.x+3, rambo.y+10, 13, 4);
-      gfx.fillStyle='#C45B78'; gfx.fillRect(borhen.x+2, borhen.y+9, 12, 5);
+      drawInstrument(gfx, 'darbuka', rambo.x + 9, rambo.y + 3);
+      drawInstrument(gfx, 'snare', borhen.x + 9, borhen.y + 3);
       gfx.fillStyle='#102416'; gfx.font='9px monospace'; gfx.fillText('RAMBO', rambo.x-3, rambo.y-12); gfx.fillText('BORHEN', borhen.x-5, borhen.y-12);
       gfx.fillStyle='#42A5FF'; gfx.font='bold 12px monospace'; gfx.fillText('!', borhen.x+14, borhen.y-18);
     }
@@ -415,7 +368,6 @@ export function createStreet({ district, state, hooks, scene }) {
   }
 
   function hint(player) {
-    if (chase) return 'Left and Right reach the green kiosk.';
     if (bike.shown && near(player, bike, 28)) return "Space: Hamma's bicycle.";
     if (petiteSicile && (near(player, rambo, 38) || near(player, borhen, 38))) return 'Blue !: Space to help RAMBO & BORHEN save their drums.';
     if (hamma && near(player, hamma, 36)) {
@@ -444,7 +396,7 @@ export function createStreet({ district, state, hooks, scene }) {
     if (petiteSicile && (near(player, rambo, 38) || near(player, borhen, 38))) {
       openPanel('RAMBO & BORHEN', 'The patrol says their street performance is blocking the pavement. RAMBO plays the darbuka; BORHEN carries the snare. They need help getting the instruments safely to the courtyard before the patrol reaches them.', [
         { label: 'Help them escape with the drums', run: () => startChase('duo') },
-        { label: 'Ask them to play first', run() { if (hooks.audio && hooks.audio.blip) hooks.audio.blip(); say('Dum tek tek — RAMBO and BORHEN trade a quick rhythm.'); } },
+        { label: 'Ask them to play first', run: playDuo },
         { label: 'Keep exploring', run() { say('The rhythm follows you down Petite Sicile.'); } }
       ]);
       return true;
@@ -469,15 +421,6 @@ export function createStreet({ district, state, hooks, scene }) {
     return false;
   }
 
-  function chaseInput(dir) {
-    if (!chase || !panel) return false;
-    chase = chaseStep(chase, 0.16, dir);
-    if (panel.drawLane) panel.drawLane();
-    if (chase.done) finishChase(true, panel.duoRun);
-    else if (chase.caught) finishChase(false, panel.duoRun);
-    return true;
-  }
-
   function onAlly() {
     if (!bag.favor || bag.quests.favor === 'done') return '';
     finishQuest(bag, 'favor');
@@ -493,10 +436,11 @@ export function createStreet({ district, state, hooks, scene }) {
     draw,
     hint,
     interact,
-    chaseInput,
     onAlly,
     snapshot,
     dispose() {
+      disposed = true;
+      activity?.dispose();
       closePanel();
       if (window.__girviniaStreet === snapshot) delete window.__girviniaStreet;
     }

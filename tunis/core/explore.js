@@ -325,14 +325,6 @@ export function mountDistrict(scene, district, state, hooks) {
   control(tool, useTool);
   function onKey(event) {
     if (document.body.dataset.paused==='yes' || document.querySelector('dialog[open]') || typingTarget(event)) return;
-    if (scene.querySelector('.street-hold')) {
-      const chaseStepKey = direction(event.key);
-      if (chaseStepKey) {
-        event.preventDefault();
-        street.chaseInput(chaseStepKey[0]);
-      }
-      return;
-    }
     const line = scene.querySelector('.lcd-dialogue button');
     if (line && isConfirm(event.key)) {
       if (event.repeat) return;
