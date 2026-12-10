@@ -53,8 +53,8 @@ export function validate(raw, balance) {
   if (raw.schema !== 1) return next;
   if (raw.character === 'nika' || raw.character === 'vuk') next.character = raw.character;
   if (ROOMS.includes(raw.room)) next.room = raw.room;
-  next.px = clamp(raw.px, 0, 480, -1);
-  next.py = clamp(raw.py, 0, 256, -1);
+  next.px = raw.px == null || Number(raw.px)<0 ? -1 : clamp(raw.px, 0, 480, -1);
+  next.py = raw.py == null || Number(raw.py)<0 ? -1 : clamp(raw.py, 0, 256, -1);
   next.hearts = clamp(raw.hearts, 0, balance.maxHearts, balance.maxHearts);
   next.maxHearts = balance.maxHearts;
   if (Array.isArray(raw.items)) {
