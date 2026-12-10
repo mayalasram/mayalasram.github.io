@@ -688,6 +688,14 @@ export function drawSession(g, session, width, height) {
   g.fillRect(0, 0, width, height);
   g.fillStyle = palette.sea;
   g.fillRect(0, height - 48, width, 48);
+  // Lightweight parallax silhouettes; rendering only.
+  g.save();g.globalAlpha=0.25;
+  for(let i=-1;i<Math.ceil(width/42)+2;i++){
+    const x=i*42-(camX*0.18%42), h=24+((i+20)*17%43);
+    g.fillStyle=palette.wall;g.fillRect(x,height-48-h,35,h);
+    g.fillStyle=palette.sky;for(let j=5;j<h-4;j+=9){g.fillRect(x+5,height-48-h+j,5,4);g.fillRect(x+19,height-48-h+j,5,4);}
+  }
+  g.restore();
   const drawRect = (node, color) => {
     g.fillStyle = color;
     g.fillRect(node.x - camX, node.y - camY, node.w, node.h);
@@ -698,6 +706,9 @@ export function drawSession(g, session, width, height) {
     else drawRect(solid, palette.wall);
     g.strokeStyle = '#626862';
     g.strokeRect(solid.x - camX, solid.y - camY, solid.w, solid.h);
+    g.fillStyle='rgba(255,255,255,0.22)';g.fillRect(solid.x-camX,solid.y-camY,solid.w,2);
+    g.fillStyle='rgba(0,0,0,0.12)';
+    for(let x=8;x<solid.w-3;x+=16)g.fillRect(solid.x-camX+x,solid.y-camY+4,1,Math.max(0,Math.min(solid.h-4,8)));
   }
   for (const water of room.waters || []) {
     g.fillStyle = 'rgba(61,122,140,0.55)';
@@ -740,12 +751,18 @@ export function drawSession(g, session, width, height) {
   for (const enemy of room.enemies) {
     if (!enemy.alive) continue;
     g.fillStyle = enemy.wind > 0.2 ? '#FF69B4' : '#102416';
-    g.fillRect(enemy.x - camX, enemy.y - camY, enemy.w, enemy.h);
+    const ex=enemy.x-camX,ey=enemy.y-camY,ew=enemy.w,eh=enemy.h;
+    g.fillRect(ex+1,ey+2,Math.max(1,ew-2),Math.max(1,eh-3));
+    g.fillRect(ex+3,ey,Math.max(1,ew-6),3);
+    g.fillStyle='#F4F1EA';g.fillRect(ex+3,ey+4,2,2);g.fillRect(ex+ew-5,ey+4,2,2);
+    g.fillStyle='#454B47';g.fillRect(ex+1,ey+eh-2,3,2);g.fillRect(ex+ew-4,ey+eh-2,3,2);
   }
   for (const pickup of room.pickups) {
     if (session.collected.has(pickup.id)) continue;
     g.fillStyle = pickup.side ? '#42A5FF' : palette.accent;
-    g.fillRect(pickup.x - camX, pickup.y - camY, pickup.w, pickup.h);
+    const x=pickup.x-camX,y=pickup.y-camY,w=pickup.w,h=pickup.h;
+    g.beginPath();g.moveTo(x+w/2,y);g.lineTo(x+w,y+h/2);g.lineTo(x+w/2,y+h);g.lineTo(x,y+h/2);g.closePath();g.fill();
+    g.fillStyle='#F4F1EA';g.fillRect(x+w/2-1,y+2,2,2);
   }
   for (const door of room.exits) {
     g.strokeStyle = door.to ? '#42A5FF' : '#FF69B4';
@@ -757,8 +774,10 @@ export function drawSession(g, session, width, height) {
   g.strokeRect(body.x - camX - 1, body.y - camY - 1, body.w + 2, body.h + 2);
   if (!session.body.lamp && room.dark) {
     g.fillStyle = 'rgba(8,14,9,0.45)';
-    g.fillRect(0, 0, width, height);
-    g.clearRect(body.x - camX - 28, body.y - camY - 20, 70, 70);
+    const cx=body.x-camX+body.w/2,cy=body.y-camY+body.h/2;
+    const shade=g.createRadialGradient(cx,cy,12,cx,cy,65);
+    shade.addColorStop(0,'rgba(8,14,9,0)');shade.addColorStop(1,'rgba(8,14,9,0.65)');
+    g.fillStyle=shade;g.fillRect(0,0,width,height);
   }
   g.fillStyle = '#102416';
   g.fillRect(0, height - 36, width, 36);
