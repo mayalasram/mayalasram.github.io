@@ -274,8 +274,24 @@ try {
     });
     try {
       await mobile.goto(base + '/' + game.path + '/index.html');
+      const welcome = mobile.locator('.gsb-boot');
+      const title = welcome.getByRole('heading', { name: game.path === 'tunis' ? 'LOVE TUNIS' : 'LOVE BELGRADE' });
+      await title.waitFor();
       await mobile.getByRole('button', { name: 'SOUND ON', exact: true }).tap();
-      await mobile.locator('.gsb-play').tap({ timeout: 6500 });
+      const play = welcome.getByRole('button', { name: 'Play', exact: true });
+      await play.waitFor({ timeout: 6500 });
+      const readable = await title.evaluate((heading) => {
+        const card = heading.closest('.gsb-card');
+        const titleBounds = heading.getBoundingClientRect();
+        const playBounds = card.querySelector('.gsb-play').getBoundingClientRect();
+        return parseFloat(getComputedStyle(heading).fontSize) >= 30
+          && titleBounds.left >= 0 && titleBounds.right <= innerWidth
+          && playBounds.bottom <= innerHeight && playBounds.height >= 48
+          && card.scrollWidth <= card.clientWidth
+          && card.querySelector('.gsb-skip').hidden;
+      });
+      record(game.path + ' welcome title and Play fit the phone with no redundant Skip', readable, '');
+      await play.tap();
       await mobile.locator('.gsb-choice').waitFor({ state: 'hidden' });
       await mobile.locator('.cast-card').first().tap();
       await mobile.locator('#cast-start').tap();
