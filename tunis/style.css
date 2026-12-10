@@ -42,7 +42,11 @@ footer p{margin:6px 0}
 .lcd-dialogue canvas {background:transparent;border:1px solid #527D5D}
 @media(max-width:480px){main{padding:8px}header,section{padding:10px}#arcade nav button{flex-basis:40%;font-size:13px}.lcd-dialogue{font-size:13px}}
 
-.inventory-panel{border:2px solid #777D77;padding:8px;background:#102416}.inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}.inventory-card{border:2px solid #777D77;background:#080E09;padding:10px;overflow-wrap:anywhere}
+.inventory-panel{border:2px solid #777D77;padding:8px;background:#102416}.inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}.inventory-card{border:2px solid #777D77;background:#080E09;color:#D0D2CC;padding:10px;overflow-wrap:anywhere;text-align:left}.inventory-card small{display:block;color:#D9F3D5;margin-top:4px}
+.play-dock{position:sticky;bottom:0;z-index:5;background:#102416;border-top:2px solid #777D77}#scene:has(.lcd-dialogue) .play-dock,#scene:has(dialog) .play-dock{position:static}
+.play-dock p{margin:0;padding:8px 10px}
+.play-dock .controls{padding:4px;background:#102416}
+.play-dock .controls button{min-height:44px;min-width:44px}
 
 .journal-back {
   display: inline-flex;

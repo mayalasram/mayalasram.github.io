@@ -75,6 +75,9 @@ export function mountCharacterSelect(parent, options) {
   const cards = [];
   let focusedIndex = 0;
   let selectedIndex = -1;
+  let fromPointer = false;
+  let lastSelectAt = 0;
+  let pointerLockUntil = 0;
 
   options.cast.forEach((person,index) => {
     const card = document.createElement('button');
@@ -94,8 +97,22 @@ export function mountCharacterSelect(parent, options) {
     const bio = document.createElement('p'); bio.className='cast-bio'; bio.textContent=person.bio;
     card.append(canvas,name,role,copy,traits,bio);
     card.addEventListener('focus',()=>{focusedIndex=index;cards.forEach((item,i)=>item.tabIndex=i===index?0:-1);});
-    card.addEventListener('click', (event) => {
+    card.addEventListener('pointerup', (event) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      const now = performance.now();
+      if (now < pointerLockUntil && index !== selectedIndex) return;
+      fromPointer = true;
+      if (index === selectedIndex && now - lastSelectAt > 40 && now - lastSelectAt < 700) {
+        form.requestSubmit();
+        return;
+      }
       select(index, event.pointerType === 'touch');
+      lastSelectAt = now;
+      pointerLockUntil = now + 450;
+    });
+    card.addEventListener('click', (event) => {
+      if (fromPointer) { fromPointer = false; return; }
+      select(index, false);
     });
     grid.append(card); cards.push(card); actors[index].canvas=canvas;
   });
@@ -105,9 +122,9 @@ export function mountCharacterSelect(parent, options) {
   form.hidden=true;
   const fieldWrap=document.createElement('div'); fieldWrap.className='cast-name-field';
   const label=document.createElement('label'); label.htmlFor='cast-display-name'; label.textContent='Your display name';
-  const field=document.createElement('input'); field.id='cast-display-name'; field.type='text'; field.maxLength=20; field.autocomplete='nickname';
+  const field=document.createElement('input'); field.id='cast-display-name'; field.type='text'; field.maxLength=20; field.autocomplete='nickname'; field.enterKeyHint='go';
   fieldWrap.append(label,field);
-  const play=document.createElement('button'); play.type='submit'; play.textContent='Confirm character & start';
+  const play=document.createElement('button'); play.type='submit'; play.id='cast-start'; play.textContent='Confirm character & start';
   const reset=document.createElement('button'); reset.type='button'; reset.textContent='Default name';
   reset.addEventListener('click',()=>{if(selectedIndex>=0)field.value=options.cast[selectedIndex].name;field.focus();});
   form.append(fieldWrap,play,reset);
@@ -128,7 +145,7 @@ export function mountCharacterSelect(parent, options) {
   }
   panel.append(actions);
   const hint=document.createElement('p'); hint.className='cast-select-hint';
-  hint.textContent='CONTROLS: ← / → or ↑ / ↓ to move · SPACE / ENTER to select · TAB to move through controls · Tap a character, then confirm.';
+  hint.textContent='CONTROLS: tap a portrait, then confirm. A second tap on the same portrait also starts. ← / → to move · SPACE / ENTER to select.';
   panel.append(hint);
   root.append(panel);
   parent.append(root);

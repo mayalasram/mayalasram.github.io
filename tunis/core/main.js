@@ -335,8 +335,23 @@ const bagButton=el('button','Inventory',nav);bagButton.type='button';
 const bagPanel=document.createElement('details');bagPanel.className='inventory-panel';
 const bagSummary=document.createElement('summary');bagSummary.textContent='Collected objects';bagPanel.append(bagSummary);
 const bagList=document.createElement('div');bagList.className='inventory-grid';bagPanel.append(bagList);nav.after(bagPanel);
+const keptNotes={
+  'hamma-card':['Hamma card','A café card from Hamma. Looking at it does not spend it.'],
+  'sea-glass':['sea glass','A piece of sea glass from the La Marsa cellar. It stays in the bag.'],
+  'dj-bouquet':['bouquet','Flowers for the Djerba terrace. The island keeps the count.'],
+  'dj-extra-flower':['extra flower','One flower left after the terrace opened.']
+};
 function refreshBag(){bagList.replaceChildren();const items=Array.isArray(state.items)?state.items:[];
-  for(const id of items){const card=document.createElement('div');card.className='inventory-card';card.textContent=String(id).replace(/[-_]/g,' ');bagList.append(card);}
+  for(const id of items){
+    const district=districts.find((entry)=>entry.item===id);
+    const [label,detail]=district?[district.itemName,district.itemName+' from '+district.short+'. It is a keepsake.']:keptNotes[id]||[String(id).replace(/[-_]/g,' '),'This object stays in the bag.'];
+    const card=document.createElement('button');card.type='button';card.className='inventory-card';
+    const title=document.createElement('strong');title.textContent=label;
+    const note=document.createElement('small');note.textContent='In the bag. ×1';
+    card.append(title,note);
+    card.addEventListener('click',()=>{note.textContent=detail+' Still in the bag. ×1';card.setAttribute('aria-pressed','true');});
+    bagList.append(card);
+  }
   if(!items.length)bagList.textContent='The bag is empty.';
 }
 bagButton.addEventListener('click',()=>{refreshBag();bagPanel.open=!bagPanel.open;bagButton.setAttribute('aria-expanded',String(bagPanel.open));});
