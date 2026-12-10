@@ -31,11 +31,29 @@ async function boot(page, path) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(String(error)));
   await page.goto(path, { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: 'SOUND OFF' }).click();
+  const soundChoice = 'SOUND OFF';
+  await page.getByRole('button', { name: soundChoice }).click();
   await page.locator('button.gsb-play').click();
-  await page.locator('.cast-card').nth(0).click();
-  await page.locator('.cast-card').nth(1).click();
   return errors;
+}
+
+async function chooseCharacter(page, index, name, method = 'keyboard') {
+  const cards = page.locator('.cast-card');
+  if (method === 'mouse') {
+    await cards.nth(index).click();
+  } else {
+    await cards.nth(0).focus();
+    for (let i = 0; i < index; i += 1) await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Space');
+  }
+  await page.locator('#cast-display-name').waitFor({ state: 'visible' });
+  if (await cards.nth(index).getAttribute('aria-pressed') !== 'true') {
+    throw new Error('Character was not selected before name entry.');
+  }
+  await page.locator('#cast-display-name').fill(name);
+  if (method === 'mouse') await page.getByRole('button', { name: 'Confirm character & start' }).click();
+  else await page.keyboard.press('Enter');
+  await page.locator('.cast-select-overlay').waitFor({ state: 'detached' });
 }
 
 async function walkToward(page, read) {
@@ -66,7 +84,7 @@ const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = await boot(page, base + '/arcades/index.html');
-  await page.getByRole('button', { name: 'Play as Nika' }).click();
+  await chooseCharacter(page, 0, 'Nika');
   await page.locator('#screen').waitFor();
   await page.locator('#screen').click();
   const door = await walkToward(page, () => {
@@ -126,7 +144,7 @@ try {
 
   const tunis = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const tunisErrors = await boot(tunis, base + '/tunis/index.html');
-  await tunis.getByRole('button', { name: 'Play as Zoufri' }).click();
+  await chooseCharacter(tunis, 0, 'Zoufri', 'mouse');
   await tunis.getByRole('heading', { name: 'WORLD MAP' }).waitFor();
   await tunis.keyboard.press('Space');
   await tunis.getByRole('heading', { name: 'Gammarth' }).waitFor();
@@ -164,7 +182,7 @@ try {
 
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const phoneErrors = await boot(phone, base + '/arcades/index.html');
-  await phone.getByRole('button', { name: 'Play as Nika' }).click();
+  await chooseCharacter(phone, 0, 'Nika');
   await phone.locator('#screen').waitFor();
   await phone.keyboard.press('KeyM');
   await phone.waitForFunction(() => document.body.dataset.view === 'map');
