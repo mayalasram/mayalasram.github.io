@@ -168,7 +168,7 @@ try {
   await tunis.keyboard.press('Space');
   await tunis.locator('#scene .lcd-dialogue').waitFor({ state: 'visible' });
   const line = await tunis.locator('#scene .lcd-dialogue').textContent();
-  await tunis.locator('#scene canvas').click({ position: { x: 18, y: 18 } });
+  await tunis.locator('#scene canvas').first().click({ position: { x: 18, y: 18 } });
   record('Tunis click outside dialogue cannot control the street', await tunis.locator('#scene .lcd-dialogue').isVisible(), 'dialogue remains modal');
   record('space talks in Tunis', line.length > 8, line.slice(0, 140));
   for (let i = 0; i < 4; i += 1) {
