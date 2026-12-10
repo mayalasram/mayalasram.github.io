@@ -1,0 +1,46 @@
+name: Girvinia game browser audit
+
+on:
+  push:
+    branches:
+      - tunis-openworld-sidequests-rambo
+  pull_request:
+    paths:
+      - 'arcades/**'
+      - 'tunis/**'
+      - 'shared/**'
+      - 'assets/gsb-boot.*'
+      - 'tools/**'
+      - 'docs/coordination/**'
+      - '.github/workflows/game-browser-audit.yml'
+
+jobs:
+  browser-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm init -y
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run logic and save tests
+        run: |
+          node shared/encounters/model.test.js
+          node shared/community/validate.test.js
+          node shared/characters/names.test.js
+          node tunis/core/urban-save.test.mjs
+          node arcades/src/save.test.mjs
+          node arcades/src/studio-reunion.test.mjs
+      - name: Run browser audits
+        run: |
+          node tools/map-exit-audit.mjs
+          node tools/urban-audit.mjs
+          node tools/audio-audit.mjs
+          node tools/climate-audit.mjs
