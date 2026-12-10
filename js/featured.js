@@ -22,6 +22,32 @@
     return minutes + ":" + (secs < 10 ? "0" : "") + secs;
   }
 
+  function fillLibraryFeature() {
+    var section = document.querySelector('[data-i18n="kicker-library"]');
+    if (!section) return;
+    section = section.closest("section");
+    if (!section) return;
+
+    var kicker = section.querySelector('[data-i18n="kicker-library"]');
+    var heading = section.querySelector('[data-i18n="library-title"]');
+    var description = section.querySelector('[data-i18n="library-preview"]');
+    var link = section.querySelector('[data-i18n="library-link"]');
+    if (!kicker || !heading || !description || !link) return;
+
+    var fr = lang() === "fr";
+    kicker.textContent = fr ? "À découvrir" : "Featured";
+    heading.textContent = fr ? "Ma bibliothèque sonore" : "My library";
+    description.textContent = fr
+      ? "Découvrez des extraits de mes prises de son. La bibliothèque propose actuellement A Walk in La Marsa ; pour toute demande de licence ou d’accès à la collection complète, contactez-moi par e-mail."
+      : "Explore listening previews from my field recordings. The library currently features A Walk in La Marsa; licensing and access to the full collection are available by email.";
+    link.textContent = fr ? "Découvrir la bibliothèque" : "Explore the library";
+
+    var panel = description.parentElement;
+    if (panel && !panel.classList.contains("panel")) panel.classList.add("panel");
+    link.classList.add("btn");
+    link.classList.add("btn-ghost");
+  }
+
   function fill() {
     if (!data) return;
     var fr = lang() === "fr";
@@ -56,8 +82,12 @@
     });
   }
 
-  document.addEventListener("maja-lang", fill);
+  document.addEventListener("maja-lang", function () {
+    fillLibraryFeature();
+    fill();
+  });
 
+  fillLibraryFeature();
   fetch("data/featured.json")
     .then(function (response) {
       if (!response.ok) throw new Error("featured");
