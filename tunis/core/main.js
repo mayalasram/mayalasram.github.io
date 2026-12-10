@@ -80,6 +80,10 @@ function el(tag, text, parent) {
 function showOverworld() {
   audio.stopMusic();
   audio.stopAmbience(0.2);
+  if (allowSound && !holdQuiet) {
+    audio.startMusic('T08');
+    if (clips['la-goulette']) audio.playClip(clips['la-goulette'].src);
+  }
   clearScene();
   cleanup = mountOverworld(scene, state, { save, showMap, enter: (district) => showDistrict(district) });
 }
