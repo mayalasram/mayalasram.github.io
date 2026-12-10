@@ -3,6 +3,7 @@
   if (!nodes.length) return;
 
   var data = null;
+  var journalFeature = null;
 
   function lang() {
     return document.documentElement.lang === "fr" ? "fr" : "en";
@@ -20,6 +21,72 @@
     var minutes = Math.floor(total / 60);
     var secs = total % 60;
     return minutes + ":" + (secs < 10 ? "0" : "") + secs;
+  }
+
+  function updateJournalLabels() {
+    if (!journalFeature) return;
+    var fr = lang() === "fr";
+    var kicker = journalFeature.querySelector("[data-journal-feature-kicker]");
+    var link = journalFeature.querySelector("[data-journal-feature-link]");
+    if (kicker) kicker.textContent = fr ? "Journal" : "Journal";
+    if (link) link.textContent = fr ? "Découvrir le Journal" : "Explore the Journal";
+  }
+
+  function loadJournalFeature() {
+    var practiceTitle = document.querySelector('[data-i18n="disciplines-title"]');
+    var practiceSection = practiceTitle && practiceTitle.closest("section");
+    if (!practiceSection) return;
+
+    journalFeature = document.createElement("section");
+    journalFeature.className = "arcades-slot journal-feature";
+    journalFeature.setAttribute("aria-label", "Journal feature");
+    var kicker = document.createElement("p");
+    kicker.className = "kicker";
+    kicker.setAttribute("data-journal-feature-kicker", "");
+    journalFeature.appendChild(kicker);
+    var content = document.createElement("div");
+    content.setAttribute("data-journal-feature-content", "");
+    journalFeature.appendChild(content);
+    var link = document.createElement("a");
+    link.className = "btn btn-ghost";
+    link.href = "journal.html";
+    link.setAttribute("data-journal-feature-link", "");
+    journalFeature.appendChild(link);
+    practiceSection.insertAdjacentElement("afterend", journalFeature);
+    updateJournalLabels();
+
+    fetch("journal.html", { cache: "no-cache" })
+      .then(function (response) {
+        if (!response.ok) throw new Error("journal");
+        return response.text();
+      })
+      .then(function (html) {
+        var journal = new DOMParser().parseFromString(html, "text/html");
+        var source = journal.querySelector(".arcades-slot");
+        var sourceContainer = source && source.querySelector(":scope > .container");
+        if (!sourceContainer) throw new Error("journal feature not found");
+
+        var sourceStyles = journal.querySelector("style");
+        if (sourceStyles && !document.getElementById("journal-feature-styles")) {
+          var style = document.createElement("style");
+          style.id = "journal-feature-styles";
+          style.textContent = sourceStyles.textContent;
+          document.head.appendChild(style);
+        }
+
+        var target = journalFeature.querySelector("[data-journal-feature-content]");
+        target.innerHTML = sourceContainer.innerHTML;
+      })
+      .catch(function () {
+        var target = journalFeature && journalFeature.querySelector("[data-journal-feature-content]");
+        if (target) {
+          var fallback = document.createElement("p");
+          fallback.textContent = lang() === "fr"
+            ? "Le contenu du Journal n’a pas pu être chargé. Ouvrez la page Journal pour le découvrir."
+            : "The Journal feature could not be loaded. Visit the Journal page to explore it.";
+          target.appendChild(fallback);
+        }
+      });
   }
 
   function fill() {
@@ -56,8 +123,12 @@
     });
   }
 
-  document.addEventListener("maja-lang", fill);
+  document.addEventListener("maja-lang", function () {
+    updateJournalLabels();
+    fill();
+  });
 
+  loadJournalFeature();
   fetch("data/featured.json")
     .then(function (response) {
       if (!response.ok) throw new Error("featured");
