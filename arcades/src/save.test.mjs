@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { emptyState, collectPickup, loadStory, writeStory, clearStory, STORY_KEY, CORE_KEY } from './save.js';
+import { emptyState, collectPickup, loadStory, writeStory, clearStory, STORY_KEY, CORE_KEY, validate } from './save.js';
 
 const balance = { maxHearts: 5, inventorySlots: 20, rakijaPerLuck: 3, luckStackMax: 1, echoGoal: 20, heartFragmentGoal: 20 };
 const store = new Map();
@@ -41,4 +41,21 @@ assert.equal(store.has(STORY_KEY), false);
 writeStory(emptyState());
 store.set(CORE_KEY, JSON.stringify({ version: 1, hero: 'Nika', room: 'trg', hp: 1, luck: 0, tokens: 0, bag: {}, notes: [], echoes: [] }));
 assert.equal(loadStory(balance).character, null);
+
+const hostile = JSON.parse('{"schema":1,"character":"nika","flags":{"__proto__":true,"prototype":true,"constructor":true,"safeFlag":true},"quests":{"__proto__":"done","prototype":"done","constructor":"done","safeQuest":"done"},"echoes":["echo-a","echo-a"],"photos":["photo-a","photo-a"],"passport":["belgrade","belgrade"],"fragments":2.8,"rakijaCycle":1.9,"rakijaTotal":3.7,"luck":0.6}');
+const sanitized = validate(hostile, balance);
+assert.equal(Object.hasOwn(sanitized.flags, '__proto__'), false);
+assert.equal(Object.hasOwn(sanitized.flags, 'prototype'), false);
+assert.equal(Object.hasOwn(sanitized.flags, 'constructor'), false);
+assert.equal(sanitized.flags.safeFlag, true);
+assert.equal(Object.hasOwn(sanitized.quests, '__proto__'), false);
+assert.equal(sanitized.quests.safeQuest, 'done');
+assert.deepEqual(sanitized.echoes, ['echo-a']);
+assert.deepEqual(sanitized.photos, ['photo-a']);
+assert.deepEqual(sanitized.passport, ['belgrade']);
+assert.equal(Number.isInteger(sanitized.fragments), true);
+assert.equal(Number.isInteger(sanitized.rakijaCycle), true);
+assert.equal(Number.isInteger(sanitized.rakijaTotal), true);
+assert.equal(Number.isInteger(sanitized.luck), true);
+
 console.log('PASS: rakija cycle, inventory cap on luck, story save, core migration, core key preserved');
