@@ -14,6 +14,10 @@ on:
       - 'docs/coordination/**'
       - '.github/workflows/game-browser-audit.yml'
 
+concurrency:
+  group: girvinia-game-audit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   browser-audit:
     runs-on: ubuntu-latest
