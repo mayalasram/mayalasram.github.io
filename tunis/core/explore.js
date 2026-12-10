@@ -184,7 +184,21 @@ export function mountDistrict(scene, district, state, hooks) {
         hooks.save();
         hooks.audio.blip();
       }
-      say(district.ally + ': ' + (owned ? district.revisit : district.line + ' You take the ' + district.itemName + '.'));
+      const message = owned ? district.revisit : district.line + ' You take the ' + district.itemName + '.';
+      if (scene.querySelector('.lcd-dialogue')) return;
+      held.clear(); vx = 0; vy = 0;
+      const panel = document.createElement('div');
+      panel.className = 'lcd-dialogue';
+      panel.setAttribute('role','dialog'); panel.setAttribute('aria-label',district.ally);
+      const name = document.createElement('p'); name.className = 'lcd-name'; name.textContent = district.ally;
+      const portrait = document.createElement('canvas'); portrait.width = 64; portrait.height = 80;
+      portrait.style.cssText = 'float:left;width:48px;height:60px;image-rendering:pixelated;margin:0 12px 8px 0;background:#263D2B';
+      portrait.setAttribute('aria-hidden','true');
+      npcActor.set('talk'); npcActor.draw(portrait.getContext('2d'),8,4,3);
+      const body = document.createElement('p'); body.textContent = message;
+      const next = document.createElement('button'); next.type = 'button'; next.textContent = 'Next';
+      next.addEventListener('click',()=>{panel.remove();held.clear();canvas.focus();});
+      panel.append(name,portrait,body,next); scene.append(panel); next.focus();
       draw();
       return;
     }
