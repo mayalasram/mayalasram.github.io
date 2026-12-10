@@ -321,6 +321,24 @@ try {
     await touch.close();
   }
 
+  for (const [path, wantedName, otherName] of [
+    ['tunis', /^Zoufreya\./, /^Zoufri\./],
+    ['arcades', /^Vuk\./, /^Nika\./]
+  ]) {
+    const touch = await browser.newPage({ isMobile: true, hasTouch: true, viewport: { width: 960, height: 840 } });
+    await touch.goto(base + '/' + path + '/index.html');
+    await touch.getByRole('button', { name: 'SOUND OFF', exact: true }).tap();
+    await touch.locator('.gsb-play').tap();
+    const wanted = touch.getByRole('button', { name: wantedName });
+    const other = touch.getByRole('button', { name: otherName });
+    await wanted.tap();
+    const bounds = await other.boundingBox();
+    await touch.touchscreen.tap(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    record(path + ' keeps the first character selected after a rapid tap on a different portrait',
+      await wanted.getAttribute('aria-pressed') === 'true' && await other.getAttribute('aria-pressed') === 'false');
+    await touch.close();
+  }
+
   const escape = await browser.newPage({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
   await escape.addInitScript(() => {
     if (!localStorage.getItem('girvinia.belgrade.v1')) {
