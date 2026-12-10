@@ -105,6 +105,80 @@ function mosaic(g, y) {
   }
 }
 
+function detailLaMarsa(g, time) {
+  const night = time === 'night';
+  const warm = time === 'sunset' || time === 'dawn';
+  const wall = night ? '#D8D3C8' : warm ? '#F6E2C6' : '#F7F4EE';
+  const blue = night ? '#315B78' : '#2F74B5';
+  const shadow = night ? 'rgba(8,14,24,0.45)' : 'rgba(69,75,71,0.22)';
+
+  // Distant coastal apartment silhouettes and balconies.
+  g.fillStyle = night ? '#263746' : '#C7C4B8';
+  g.fillRect(8, 30, 34, 26);
+  g.fillRect(44, 24, 28, 32);
+  g.fillStyle = night ? '#E7C48A' : '#8FB8D4';
+  for (let x = 14; x < 70; x += 12) {
+    g.fillRect(x, 36, 5, 7);
+    g.fillRect(x, 48, 5, 5);
+  }
+  g.fillStyle = '#777D77';
+  g.fillRect(8, 29, 34, 2);
+  g.fillRect(44, 23, 28, 2);
+
+  // Café awning, striped valance and terrace furniture.
+  g.fillStyle = shadow;
+  g.fillRect(92, 82, 74, 5);
+  g.fillStyle = blue;
+  g.fillRect(90, 72, 78, 7);
+  for (let x = 92; x < 168; x += 12) {
+    g.fillStyle = (x / 12) % 2 ? wall : '#C45B78';
+    g.fillRect(x, 79, 6, 4);
+  }
+  g.fillStyle = '#454B47';
+  g.fillRect(100, 84, 2, 13);
+  g.fillRect(158, 84, 2, 13);
+  g.fillStyle = '#8C6239';
+  g.fillRect(108, 91, 18, 2);
+  g.fillRect(111, 93, 2, 7);
+  g.fillRect(122, 93, 2, 7);
+  g.fillRect(137, 91, 18, 2);
+  g.fillRect(140, 93, 2, 7);
+  g.fillRect(151, 93, 2, 7);
+
+  // Seafront railing and stone promenade.
+  g.fillStyle = '#777D77';
+  g.fillRect(0, 119, 320, 2);
+  for (let x = 4; x < 320; x += 24) g.fillRect(x, 120, 2, 12);
+  g.fillStyle = '#D0D2CC';
+  g.fillRect(0, 132, 320, 2);
+  g.fillStyle = 'rgba(69,75,71,0.18)';
+  for (let x = 0; x < 320; x += 32) g.fillRect(x, 144 + (x % 3) * 3, 18, 1);
+
+  // Small beach details: pebbles, sea grass and a folded parasol.
+  g.fillStyle = '#8C6239';
+  g.fillRect(18, 163, 5, 2);
+  g.fillRect(28, 168, 3, 2);
+  g.fillRect(286, 158, 7, 2);
+  g.fillStyle = '#3E8B48';
+  g.fillRect(270, 151, 2, 12);
+  g.fillRect(264, 154, 7, 2);
+  g.fillRect(272, 157, 7, 2);
+  g.fillStyle = '#C45B78';
+  g.fillRect(244, 146, 2, 17);
+  g.fillRect(238, 146, 14, 2);
+  g.fillStyle = wall;
+  g.fillRect(238, 148, 14, 4);
+
+  // A few lit windows make the same place feel different after dark.
+  if (night) {
+    g.fillStyle = '#E7C48A';
+    g.fillRect(18, 38, 4, 5);
+    g.fillRect(54, 28, 5, 6);
+    g.fillStyle = 'rgba(231,196,138,0.18)';
+    g.fillRect(16, 44, 8, 3);
+  }
+}
+
 export function paintTunisPlate(g, id, time) {
   const tone = SKY[time] || SKY.afternoon;
   if (id === 'LMS') {
@@ -207,5 +281,5 @@ export function paintTunisPlate(g, id, time) {
     ground(g, '#C4B8A4', 96);
     return;
   }
-  ground(g, id === 'LMS' ? '#E7C48A' : '#D9D3C4', 100);
+  ground(g, id === 'LMS' ? '#E7C48A' : '#D9D3C4', 100);\n  if (id === 'LMS') detailLaMarsa(g, time);
 }
