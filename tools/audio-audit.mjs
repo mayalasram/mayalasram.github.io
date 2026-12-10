@@ -61,7 +61,7 @@ async function enterTunis(page, soundLabel) {
   const errors = await boot(page, base + '/tunis/index.html', soundLabel);
   await page.locator('.cast-card').first().click();
   await page.locator('#cast-display-name').fill('Zoufri');
-  await page.getByRole('button', { name: 'Confirm character & start' }).click();
+  await page.locator('#cast-start').click();
   await page.getByRole('button', { name: 'Gammarth' }).click();
   await page.locator('canvas').first().waitFor();
   return errors;
@@ -71,7 +71,7 @@ async function enterBelgrade(page, soundLabel) {
   const errors = await boot(page, base + '/arcades/index.html', soundLabel);
   await page.locator('.cast-card').first().click();
   await page.locator('#cast-display-name').fill('Nika');
-  await page.getByRole('button', { name: 'Confirm character & start' }).click();
+  await page.locator('#cast-start').click();
   await page.locator('#screen').waitFor();
   return errors;
 }
