@@ -508,7 +508,7 @@ export function stepSession(session, wish, dt) {
   }
 
   for (const flag of room.checkpoints) {
-    if (overlaps(bodyRect(body), flag)) {
+    if (overlaps(bodyRect(body), flag) && flag.spawn && Number.isFinite(flag.spawn.x) && Number.isFinite(flag.spawn.y) && (!Number.isFinite(room.kill) || flag.spawn.y + FEEL.standH < room.kill) && !blocked(flag.spawn.x, flag.spawn.y, FEEL.width, FEEL.standH, [...room.solids, ...room.crates])) {
       body.checkpoint = { x: flag.spawn.x, y: flag.spawn.y, room: session.roomId };
     }
   }
