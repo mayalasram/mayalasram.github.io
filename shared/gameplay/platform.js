@@ -1051,7 +1051,7 @@ export function mountPlatform(canvas, level, options = {}) {
       ArrowRight: 'right', d: 'right', D: 'right',
       ArrowUp: 'up', w: 'up', W: 'up', z: 'up', Z: 'up',
       ArrowDown: 'down', s: 'down', S: 'down',
-      ' ': 'jump', Shift: 'sprint', c: 'crouch', C: 'crouch', l: 'tool', L: 'tool'
+      ' ': 'jump', Enter: 'jump', Shift: 'sprint', c: 'crouch', C: 'crouch', l: 'tool', L: 'tool'
     };
     const name = map[event.key];
     if (!name) return;
@@ -1106,6 +1106,7 @@ export function mountPlatform(canvas, level, options = {}) {
 
   function releaseAll() { keys.clear(); for (const name of Object.keys(pads)) pads[name] = false; jumpWas = false; }
   window.addEventListener('blur', releaseAll);
+  window.addEventListener('focus', releaseAll);
   document.addEventListener('visibilitychange', releaseAll);
   window.addEventListener('keydown', onKey);
   window.addEventListener('keyup', onKey);
@@ -1117,10 +1118,12 @@ export function mountPlatform(canvas, level, options = {}) {
     button.textContent = label;
     const on = (event) => { event.preventDefault(); pads[name] = true; };
     const off = () => { pads[name] = false; };
-    button.addEventListener('pointerdown', on);
+    button.style.touchAction = 'none';
+    button.addEventListener('pointerdown', (event) => { on(event); button.setPointerCapture(event.pointerId); });
     button.addEventListener('pointerup', off);
     button.addEventListener('pointerleave', off);
     button.addEventListener('pointercancel', off);
+    button.addEventListener('lostpointercapture', off);
     pad.append(button);
   }
   canvas.insertAdjacentElement('afterend', pad);
@@ -1136,6 +1139,7 @@ export function mountPlatform(canvas, level, options = {}) {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('keyup', onKey);
       window.removeEventListener('blur', releaseAll);
+      window.removeEventListener('focus', releaseAll);
       document.removeEventListener('visibilitychange', releaseAll);
       pad.remove();
       releaseAll();
