@@ -41,8 +41,11 @@ export function mountBoot(root, options) {
   const heart = document.createElement('span');
   heart.className = 'pixel-heart gsb-heart';
   heart.setAttribute('aria-hidden', 'true');
+  const wordmark = document.createElement('div');
+  wordmark.className = 'gsb-wordmark';
   const welcome = text('p', 'gsb-welcome', 'Welcome to');
   const brand = text('p', 'gsb-brand', 'Girvinia’s Arcades');
+  wordmark.append(welcome, brand);
   const title = text('h1', 'gsb-title', options.title);
   const credit = text('p', 'gsb-credit', 'Created and developed by Girvinia_Floow');
 
@@ -65,7 +68,7 @@ export function mountBoot(root, options) {
   play.disabled = true;
   const filmSkip = button('Skip', 'gsb-skip');
   film.append(fault, play, filmSkip);
-  card.append(heart, welcome, brand, title, choice, film, credit);
+  card.append(heart, wordmark, title, choice, film, credit);
   root.append(card);
 
   function setPhase(next) {

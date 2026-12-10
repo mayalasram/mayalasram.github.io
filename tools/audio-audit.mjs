@@ -283,8 +283,11 @@ try {
       const readable = await title.evaluate((heading) => {
         const card = heading.closest('.gsb-card');
         const titleBounds = heading.getBoundingClientRect();
+        const wordmark = card.querySelector('.gsb-wordmark');
         const playBounds = card.querySelector('.gsb-play').getBoundingClientRect();
-        return parseFloat(getComputedStyle(heading).fontSize) >= 30
+        return getComputedStyle(wordmark).backgroundColor === 'rgb(8, 19, 12)'
+          && wordmark.scrollWidth <= wordmark.clientWidth
+          && parseFloat(getComputedStyle(heading).fontSize) >= 30
           && titleBounds.left >= 0 && titleBounds.right <= innerWidth
           && playBounds.bottom <= innerHeight && playBounds.height >= 48
           && card.scrollWidth <= card.clientWidth

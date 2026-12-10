@@ -40,14 +40,20 @@
   overflow-wrap: anywhere;
 }
 
+.gsb-wordmark {
+  padding: 10px 8px;
+  background: #08130C;
+  border: 1px solid #42634C;
+}
+
 .gsb-welcome {
-  color: #C3D4C6;
+  color: #F5F1DE;
   font-size: 15px;
 }
 
 .gsb-brand {
   color: var(--welcome-accent);
-  font-size: clamp(19px, 5vw, 28px);
+  font-size: clamp(20px, 5.4vw, 30px);
   font-weight: 650;
   line-height: 1.25;
 }
