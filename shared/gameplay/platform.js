@@ -124,6 +124,7 @@ function enterRoom(session, id, keepHp) {
   session.roomId = id;
   session.body = body;
   session.holdTrap = 0;
+  session.drop = 0;
 }
 
 function blocked(x, y, w, h, solids) {
@@ -191,6 +192,8 @@ function collect(session, pickup) {
 
 export function stepSession(session, wish, dt) {
   session.events = [];
+  if (!Number.isFinite(dt) || dt <= 0) return session.events;
+  dt = Math.min(dt, 1/30);
   session.inWater = false;
   if (session.intro && !session.journal.includes(session.intro)) {
     session.journal.push(session.intro);
@@ -257,10 +260,12 @@ export function stepSession(session, wish, dt) {
 
   const wantCrouch = Boolean(wish.crouch || (wish.y > 0 && body.grounded && !wish.jump));
   if (wantCrouch && !body.ledge && !body.rope) {
-    if (!body.crouching) body.y += body.h - body.crouchH;
+    if (!body.crouching) {
+      body.y += body.h - body.crouchH;
+      session.events.push('crouch');
+    }
     body.h = body.crouchH;
     body.crouching = true;
-    session.events.push('crouch');
   } else if (body.crouching) {
     const rise = body.standH - body.h;
     if (blocked(body.x, body.y - rise, body.w, body.standH, room.solids)) body.h = body.crouchH;
@@ -373,6 +378,7 @@ export function stepSession(session, wish, dt) {
       } else if (body.vx > 0) body.x = crate.x - body.w;
       else body.x = crate.x + crate.w;
     }
+    const wasGrounded = body.grounded;
     const prevFeet = body.y + body.h;
     body.y += body.vy * dt;
     body.grounded = false;
@@ -420,7 +426,7 @@ export function stepSession(session, wish, dt) {
         body.vy = 0;
       }
     }
-    if (body.grounded) session.events.push('land');
+    if (body.grounded && !wasGrounded) session.events.push('land');
     if (!body.grounded && body.groundId == null) body.groundId = previousGround && session.drop > 0 ? null : body.groundId;
 
     if (!body.grounded && body.vy > 0 && wish.y < 0 && session.level.ledge) {
