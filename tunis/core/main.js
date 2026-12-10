@@ -253,7 +253,8 @@ soundButton.addEventListener('click', () => {
   soundButton.setAttribute('aria-pressed', String(allowSound));
 });
 
-const mapButton = el('button', 'World map', nav);
+const mapButton = el('button', 'MAP [M]', nav);
+mapButton.id = 'world-map-button';
 mapButton.type = 'button';
 mapButton.addEventListener('click', showMap);
 

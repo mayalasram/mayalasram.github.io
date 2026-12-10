@@ -67,6 +67,7 @@ function hud() {
   fragments.textContent = `Fragments ${state.fragments}/20`;
   const modeLabel = document.createElement('span');
   modeLabel.textContent = demo ? 'DEMO' : 'STORY';
+  name.className='hud-player'; where.className='hud-location'; hearts.className='hud-health';
   hudHost.append(name, where, hearts, rakija, luck, fragments, modeLabel);
   document.body.classList.toggle('reduced', state.settings.reduced === true);
   const slots = byId('slots');
