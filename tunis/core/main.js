@@ -43,7 +43,7 @@ function publishSound(options = {}) {
     const place = activeDistrict;
     startupQuiet.then(() => {
       if (!allowSound || holdQuiet || activeDistrict !== place || liveRun) return;
-      if (place && place.clip && clips[place.clip]) audio.playClip(clips[place.clip].src);
+      if (place) audio.startMusic(place.id);\n      if (place && place.clip && clips[place.clip]) audio.playClip(clips[place.clip].src);
     });
     if (radio && radio.setAudible) radio.setAudible(true);
     if (options.blip) audio.blip();
