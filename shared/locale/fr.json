@@ -2067,5 +2067,10 @@
  "Where do you want to begin?": "Où veux-tu commencer ?",
  "← Change city": "← Changer de ville",
  "← Back": "← Retour",
- "Save slots": "Emplacements de sauvegarde"
+ "Save slots": "Emplacements de sauvegarde",
+ "Choose your starting family now.": "Choisis ta famille de départ.",
+ "You can change it once later.": "Tu pourras la changer une seule fois.",
+ "memory only": "session temporaire",
+ "Guest": "Invité",
+ "Your adventure": "Ton aventure"
 }

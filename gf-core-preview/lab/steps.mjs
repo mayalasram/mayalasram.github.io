@@ -17,8 +17,8 @@ export function studioSteps(fields,labels){
   index=n;
   const key=steps[n],select=controls[key];
   get('stop').click();
-  get('stepNumber').textContent=(n+1)+' / '+steps.length;
-  get('stepProgress').value=n+1;
+  get('stepNumber').textContent=n?(n+' / '+(steps.length-1)):'Your adventure';
+  get('stepProgress').hidden=n===0;get('stepProgress').value=n;
   heading.textContent=titles[key];
   for(const [name,control] of Object.entries(controls))control.parentElement.hidden=name!=='identityColor'||key!==name;
   get('toolHint').hidden=n!==0;
