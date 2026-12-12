@@ -39,6 +39,10 @@ test('Held arrow moves smoothly and release coasts to a stop',()=>{
   map.release('right');
   for(let n=16;n<=52;n++)frame(n*16);
   assert.ok(+canvas.dataset.x>end&&+canvas.dataset.x<end+15);
+  const rested=+canvas.dataset.x;
+  map.selectDirection([-1,0],'left');map.release('left');
+  for(let n=53;n<=75;n++)frame(n*16);
+  assert.ok(+canvas.dataset.x<rested);
   map.stop();
  }finally{
   for(const k of ['window','document','matchMedia','requestAnimationFrame','cancelAnimationFrame'])delete globalThis[k];

@@ -88,12 +88,23 @@ export function mountOverview(canvas,{theme,places,startId,actorId,onNear}){
   }
   raf=requestAnimationFrame(frame);
  }
- function selectDirection(step,key='key'){target=null;keys.set(key,step)}
+ function selectDirection(step,key='key'){
+  target=null;
+  // A tap that starts and ends between frames still produces a short glide.
+  if(!keys.size&&Math.hypot(vx,vy)<1){
+   vx=step[0]*155;vy=step[1]*155;
+   if(reduced.matches){
+    x=Math.min(947,Math.max(13,x+step[0]*6));
+    y=Math.min(551,Math.max(10,y+step[1]*6));draw(0);
+   }
+  }
+  keys.set(key,step);
+ }
  function controls(enter){
   const row=document.createElement('div');row.className='map-walk-controls';
   for(const [text,a,b] of [['←',-1,0],['↑',0,-1],['↓',0,1],['→',1,0]]){
    const btn=document.createElement('button');btn.type='button';btn.textContent=text;btn.style.touchAction='none';
-   btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);selectDirection([a,b],text)};
+   btn.onpointerdown=e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);selectDirection([a,b],text)};
    btn.onlostpointercapture=btn.onpointercancel=btn.onpointerup=()=>keys.delete(text);
    btn.onclick=e=>{if(!e.detail)target={x:Math.max(13,Math.min(947,x+a*24)),y:Math.max(10,Math.min(551,y+b*24))}};
    row.append(btn);
@@ -105,7 +116,7 @@ export function mountOverview(canvas,{theme,places,startId,actorId,onNear}){
  function placeAt(e){
   const r=canvas.getBoundingClientRect(),a=(e.clientX-r.left)*960/r.width,b=(e.clientY-r.top)*560/r.height;
   const p=closest(a,b);
-  if(p&&p===near)return p;
+  if(p&&p===near){reset();return p;}
   canvas.focus({preventScroll:true});target=p||{x:Math.max(13,Math.min(947,a)),y:Math.max(10,Math.min(551,b))};
   return null;
  }

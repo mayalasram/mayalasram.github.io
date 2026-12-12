@@ -1,4 +1,4 @@
-import {mountOverview} from '../map/overview.js?v=flow2';
+import {mountOverview} from '../map/overview.js?v=flow3';
 import {direction} from '../../assets/controls.js';
 import {tip} from '../locale/invite.mjs';
 import {openCommunity} from '../shell/community.js?v=fr1';
