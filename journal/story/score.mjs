@@ -61,6 +61,15 @@ export function clear(s,n,call=null){
  const next={...s,done:n,items:[...s.items,data[n-1][0]],call:n===11?call:s.call};
  return valid(next)?next:s;
 }
+export const echoBonus=[
+ [1,'zou-windscreen','The wind drops. Two scrapes, a chair each.'],
+ [14,'manar-vinyl','The silent bar is on both records. The groove never stopped.'],
+ [16,'bamboo-swatch','The woven seat answers the knock. The room was never empty.']
+];
+export function bonuses(city,n,extras=[]){
+ if(city!=='Tunis'||!Array.isArray(extras))return [];
+ return echoBonus.filter(([at,item])=>at===n&&extras.includes(item)).map(row=>row[2]);
+}
 export function key(city,role,slot){
  if(!cast[city]?.[role])throw Error('Unknown perspective');
  return 'gf.roomtone.1/'+JSON.stringify([city,role,slot]);

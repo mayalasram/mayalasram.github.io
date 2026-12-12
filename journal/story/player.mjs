@@ -1,5 +1,5 @@
 import {cast,acts,choices,endings,ending} from './book.mjs';
-import {chapter,clear,fresh,key,valid} from './score.mjs';
+import {bonuses,chapter,clear,fresh,key,valid} from './score.mjs';
 import {round,btn,el,ping} from './round.mjs';
 import {paint} from '../../shared/walk/scenery.js?v=crate1';
 import {cities} from '../../shared/walk/routes.js?v=crate1';
@@ -74,10 +74,7 @@ export function play(root,city,role,slot,extras=[]){
   };
   el(panel,'p',c.echo);
   if(city==='Belgrade'&&n===3)el(panel,'p','When the booth goes quiet, a thin tone remains. It does not ask you to rewrite the night. It asks you to live with having heard it.');
-  if(city==='Tunis'){
-   for(const [at,item,text] of [[1,'zou-windscreen','The wind drops. Two scrapes, a chair each.'],[14,'manar-vinyl','The silent bar is on both records. The groove never stopped.'],[16,'bamboo-swatch','The woven seat answers the knock. The room was never empty.']])
-    if(at===n&&extras.includes(item))el(panel,'em',text);
-  }
+  for(const text of bonuses(city,n,extras))el(panel,'em',text);
   el(panel,'p',c.clue);
  }
  function render(n,won=false){
