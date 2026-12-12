@@ -1,3 +1,4 @@
+import {checkpoints} from './checkpoints.mjs';
 import {registry} from './worlds.mjs';
 import {BELGRADE_CAST,TUNIS_CAST} from '../../shared/characters/cast.js';
 import {createActor} from '../../shared/characters/sprites.js';
@@ -17,6 +18,26 @@ export function connect(identity,quiet){
  dialog.oncancel=e=>{e.preventDefault();leave()};
  byId('return').onclick=leave;
  window.addEventListener('pagehide',leave);
+ const rows=byId('safeRows');
+ // Never show a previous profile's collection after switching identities.
+ document.addEventListener('click',e=>{if(e.target.closest('[data-go]'))rows.replaceChildren()});
+ byId('safeCheck').onclick=()=>{
+   const p=identity.current;
+   rows.textContent='Validate an identity to inspect your collections.';
+   if(!p?.locked)return;
+   rows.textContent='Read only · city items stay in their original campaigns.';
+   for(const world of ['belgrade','tunis'])for(const slot of ['a','b']){
+     const line=document.createElement('p');
+     line.textContent=world+' / '+slot+' — ';
+     try{
+       const record=p.mode==='local'?saveEngine(localStorage).load(p,world,'campaign',slot)
+         :sessions.get(JSON.stringify([p.id,p.characterId,world,slot]));
+       line.textContent+=record?Object.entries(record.games).map(([id,g])=>
+         [id,g.done?'complete':'open',...g.inventory,...(g.rewards||[])].join(' ')).join(' · '):'Empty';
+     }catch{line.textContent+='Unreadable checkpoint. Keep your existing backup.'}
+     rows.append(line);
+   }
+ };
  function launch(world){
    const p=identity.current,slot=byId('campaign').value;
    if(!p?.locked){status.textContent='Create or restore an identity and validate it first.';return}
@@ -39,7 +60,7 @@ export function connect(identity,quiet){
        const state=JSON.parse(value);
        const data={snapshot:value,inventory:state.items.map(item=>typeof item==='string'?item:item.id),progress:0};
        if(local)record=engine.save(...scope,data,record?.revision??0);
-       else sessions.set(key,record=data);
+       else sessions.set(key,record={...data,games:checkpoints(world,state)});
      }catch{warning.textContent='Save failed. Check storage or reopen this slot before continuing.'}
    }
    const adapter={world,leave,getItem:k=>k.includes('.core.')?null:record?.snapshot??null,

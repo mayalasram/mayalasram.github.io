@@ -36,3 +36,12 @@ test('two original serializers, quantity, Echo, slot isolation, Passport restore
  assert.equal(loadStory(balance).items[0].qty,2);
  assert.deepEqual(loadStory(balance).echoes,['E-DIMM-01']);
 });
+import {checkpoints} from './checkpoints.mjs';
+test('no cross-game Echo or platform rewards',()=>{
+ const records=checkpoints('belgrade',{echoes:['E-DIMM-01'],platform:{B34:{version:1,collected:['coin']}}});
+ assert.deepEqual(records['BL-FREQ'].inventory,['E-DIMM-01']);
+ assert.deepEqual(records['BL-SHOP'].inventory,[]);
+ assert.deepEqual(records.B34.inventory,['coin']);
+ assert.throws(()=>checkpoints('tunis',{platform:{B34:{}}}));
+ assert.equal(checkpoints('tunis',{done:['T08']}).T01.done,false);
+});

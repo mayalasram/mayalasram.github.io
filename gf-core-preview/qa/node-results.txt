@@ -1,0 +1,51 @@
+PASS: rakija cycle, inventory cap on luck, story save, core migration, core key preserved
+✔ arcades/src/save.test.mjs (191.087773ms)
+Both perspectives: studio save round-trip passed
+✔ arcades/src/studio-reunion.test.mjs (220.272075ms)
+✔ avatar validation, locked identity customization, passport and guest isolation (18.036483ms)
+✔ guest launch, simulated writers, both worlds, re-entry, no persistent writes (17.42508ms)
+✔ two original serializers, quantity, Echo, slot isolation, Passport restore (10.230295ms)
+✔ no cross-game Echo or platform rewards (0.374275ms)
+✔ eight areas and isolated collections (2.678581ms)
+✔ global creator only; no fallback into game context (0.831374ms)
+Identity regression checks passed
+✔ gf-core-preview/lab/identity.test.mjs (194.67455ms)
+✔ passport round trip, consent, collision and invalid input (11.534893ms)
+✔ game, world, slot and character isolation; recovery (4.465748ms)
+✔ guest no persistent writes (1.976482ms)
+✔ reject stale revision, invalid data and unlocked identity (0.377099ms)
+✔ Nika pair / simulated Space (1.776841ms)
+✔ Nika pair / simulated Enter (0.311099ms)
+✔ Nika pair / simulated mouse (0.475498ms)
+✔ Nika pair / simulated touch (0.107312ms)
+✔ Zoufreya pair / simulated Space (0.151458ms)
+✔ Zoufreya pair / simulated Enter (0.089475ms)
+✔ Zoufreya pair / simulated mouse (0.148323ms)
+✔ Zoufreya pair / simulated touch (0.116276ms)
+10 assertions passed
+4 companion assertions passed
+32 animation combinations and reduced motion checked
+sound and palette checks passed
+6 preference checks passed
+✔ gf-core-preview/lab/test.mjs (86.83692ms)
+✔ pricing, activation, expiry, isolated collections and trace (1.411139ms)
+✔ hub routes, fallback, panel visibility and route callback (1.321353ms)
+✔ scoped cast isolation, no unverified fallback (0.976703ms)
+ok a moving platform does not push the player through a wall
+ok oxygen returns in the air and empties in the water
+ok Harbour Hopper and Tower Climb can be finished
+ok a pendulum hits and a roller turns around
+ok the bottle and the old photograph are granted once
+✔ shared/gameplay/lots-01c.test.mjs (111.759117ms)
+PASS: Tunis urban history survives the save and unknown items do not
+✔ tunis/core/urban-save.test.mjs (65.192054ms)
+PASS: bouquet match, island projection, journal dedupe, terrace beat
+✔ tunis/worlds/djerba/logic.test.mjs (75.621319ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 407.446625

@@ -5,6 +5,7 @@ export function createWorldRegistry(entries=[]){const map=new Map();for(const e 
 export const registry=createWorldRegistry([
  {world:'belgrade',game:'BL-SHOP',source:'arcades/data/games.json',cast:['belgrade:BL-SHOP:Baka Zora']},
  {world:'belgrade',game:'BL-FREQ',source:'arcades/data/games.json',cast:['belgrade:BL-FREQ:Marko']},
+ {world:'tunis',game:'GLT',source:'tunis/core/chase-routes.js',cast:['tunis:GLT:RAMBO & BORHEN']},
  {world:'tunis',game:'T01',source:'tunis/core/data.js',cast:['tunis:T01:Emine']},
  {world:'tunis',game:'T08',source:'tunis/core/data.js',cast:['tunis:T08:Driver']}
 ]);
