@@ -77,6 +77,7 @@ export function soundControl(host,city){
  label();volume.addEventListener('input',adjust);
  window.addEventListener('pagehide',mute);document.addEventListener('visibilitychange',hide);
  return {
+  mute,
   change(place,inside){id=place.id;mode=texture(place.kind,inside);play()},
   dispose(){
    mute();ctx?.close();journal.removeEventListener('click',mute);volume.removeEventListener('input',adjust);

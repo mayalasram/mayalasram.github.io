@@ -5,8 +5,8 @@ import { finishQuest } from '../../shared/encounters/model.js';
 import { openMapRun } from '../../shared/encounters/map-run.js?v=field1';
 import { guard } from './guard.js';
 import { createAudio } from './audio.js';
-import { loadState, writeState, clearState } from './save.js';
-import { mountMap } from './worldmap.js?v=fr1';
+import { loadState, writeState, clearState } from './save.js?v=zou1';
+import { mountMap } from './worldmap.js?v=zou1';
 import { mountOverworld } from './overworld.js?v=walk1';
 import { mountDistrict } from './explore.js?v=fr1';
 import { eq } from '../games/eq.js?v=fr1';
@@ -429,6 +429,7 @@ const bagPanel=document.createElement('details');bagPanel.className='inventory-p
 const bagSummary=document.createElement('summary');bagSummary.textContent='Collected objects';bagPanel.append(bagSummary);
 const bagList=document.createElement('div');bagList.className='inventory-grid';bagPanel.append(bagList);nav.after(bagPanel);
 const keptNotes={
+  'zou-windscreen':['Microphone windscreen','Zou · Visit La Marsa on the full map. Listen before 00:17.'],
   'hamma-card':['Hamma card','A café card from Hamma. Looking at it does not spend it.'],
   'sea-glass':['sea glass','A piece of sea glass from the La Marsa cellar. It stays in the bag.'],
   'dj-bouquet':['bouquet','Flowers for the Djerba terrace. The island keeps the count.'],

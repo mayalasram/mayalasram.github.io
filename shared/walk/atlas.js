@@ -19,18 +19,19 @@ function canvas(w,h,label){
  const c=el('canvas','');c.width=w;c.height=h;c.setAttribute('aria-label',label);return c;
 }
 const home=city=>city==='tunis'?'bhar':'trg';
-export function atlasButton(city,actor,visit,start){
+import {studioEntry} from '../../tunis/zou/studio.mjs';
+export function atlasButton(city,actor,visit,start,studio){
  const launch=button('Explore the full map ↗',()=>{
   const modal=el('dialog','walk-modal');modal.setAttribute('aria-label','City walks');
   document.body.append(modal);
-  const dispose=mountAtlas(modal,{city,actor,visit,start,close:()=>modal.close()});
+  const dispose=mountAtlas(modal,{city,actor,visit,start,studio,close:()=>modal.close()});
   modal.addEventListener('close',()=>{dispose();modal.remove();if(launch.isConnected)launch.focus()},{once:true});
   modal.showModal();modal.querySelector('canvas').focus({preventScroll:true});
  });
  launch.className='walk-launch';return launch;
 }
 
-export function mountAtlas(root,{city,actor,visit,start,close}){
+export function mountAtlas(root,{city,actor,visit,start,studio,close}){
  const data=cities[city],tn=city==='tunis';
  let place=data.places.get(start)||data.places.get(home(city)),line=place.lines[0];
  let x=240,y=151,inside=tn&&place.id==='ekcci'&&new URLSearchParams(location.search).get('shop')==='1',previous=0,frame,dx=0,dy=0,target=null;
@@ -52,6 +53,8 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
   const swap=el('a','',tn?'Belgrade ↗':'Tunis ↗');swap.href='?v=locker1&city='+(tn?'belgrade':'tunis');heading.append(swap);
  }
  const sound=close?null:soundControl(heading,city);
+ const session=studio||{state:{items:[]},quiet:()=>sound?.mute()};
+ const venue=el('div','walk-studio');
  let gap;
  const back=button('',()=>step(-1)),forward=button('',()=>step(1));
  const cafe=button('Enter café',()=>{inside=!inside;arrive(place.id,line,240)});
@@ -59,7 +62,7 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
  const links=el('div','walk-links');
  links.append(back,forward);
  placeName.setAttribute('aria-live','polite');
- live.append(placeName,cafe,play);
+ live.append(placeName,cafe,play,venue);
  const note=el('p','','Walk with arrows or tap the ground. Cross either edge to continue. Choose a turn below.');
  let guest,display;
  const visitor=el('div','walk-visitor');
@@ -86,6 +89,8 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
   back.textContent=near(-1)?'← '+near(-1).name:'Start of walk';back.disabled=!near(-1)||inside;
   forward.textContent=near(1)?near(1).name+' →':'End of walk';forward.disabled=!near(1)||inside;
   cafe.hidden=!['cafe','shop'].includes(place.kind);cafe.textContent=inside?'Outside':place.kind==='shop'?'Enter shop':'Enter café';
+  const entry=tn&&studioEntry(id,session);
+  venue.hidden=!entry;venue.replaceChildren(...(entry?[entry]:[]));
   play.hidden=!visit||!place.game;
   guest=wanderer(city,new URLSearchParams(location.search).get('guest')==='cx');
   display=tn&&inside&&place.id==='ekcci'?displayCase():null;
