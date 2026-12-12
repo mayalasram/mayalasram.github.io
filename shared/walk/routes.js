@@ -43,6 +43,7 @@ france`],
 manar|El Manar|avenue
 park|Parc du Belvédère|park
 laf|Lafayette|avenue
+eddisco|Eddisco Records|shop
 liberte|Avenue de la Liberté|avenue
 passage|Le Passage|rail
 thameur|Jardin Habib Thameur|park

@@ -1,9 +1,11 @@
+import {courts,courtyard} from './menzel.js';
 import {landscape} from '../render/landscape.js';
 import {flowerShop,bambooShop} from '../places/art.js?v=locker1';
 
 // Original impressions. Shop interiors reuse the island quest art.
 export function islandStreet(g,p,inside){
  const id=p.id;
+ if(inside&&courts.includes(id)){courtyard(g,id);return null}
  if(inside&&id==='bourgo'){flowerShop(g);return null}
  if(inside&&id==='tezdaine'){bambooShop(g);return null}
  const seed=[...id].reduce((n,c)=>n*31+c.charCodeAt(0)>>>0,429);
@@ -11,7 +13,7 @@ export function islandStreet(g,p,inside){
  const white='#fff1d8',shadow='#d3b9a5',blue='#206299',ink='#18243b',tile='#48bfc3',pink='#eb578d',clay='#bd573c',wood='#74433e',sand='#f1be77';
  const shore=['ajim','sidi-mahrez','aghir','kantara'].includes(id);
  const dusk=['ajim','sidi-mahrez','guellala','houmt'].includes(id);
- sky(480,110,dusk?['#58508a','#fa8890','#ffce87']:['#4b9dd0','#9fe1e4','#ffe5bf']);
+ sky(480,110,dusk?['#151936','#56397b','#eb8292']:['#4b9dd0','#9fe1e4','#ffe5bf']);
  const sun=140+r(210);d(sun,dusk?49:29,17,'#fff2ad');
  for(let i=0;i<22;i++)b(r(480),8+r(45),12+r(65),1,'#fff3e163');
  function sign(x,y,text){

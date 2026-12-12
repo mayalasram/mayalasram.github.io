@@ -37,3 +37,18 @@ test('Both rewards survive Tunis save and reload without duplicates or lost inve
  writeState(state);
  assert.deepEqual(loadState().items,['zou-windscreen','bamboo-swatch','manar-vinyl']);
 });
+
+import {press,cuts} from './pressing.js';
+test('Eddisco · each brief has exactly one cut and a single persistent reward',()=>{
+ assert.equal(cities.tunis.places.get('eddisco').kind,'shop');
+ assert.ok(!cities.belgrade.places.has('eddisco'));
+ for(const brief of cuts){
+  const bag=[];
+  for(const c of cuts.filter(c=>c!==brief))assert.equal(press(bag,brief,c),false);
+  assert.deepEqual(bag,[]);
+  const state=loadState();state.items=['bamboo-swatch'];
+  for(let i=0;i<2;i++)assert.ok(press(state.items,brief,brief));
+  writeState(state);
+  assert.deepEqual(loadState().items,['bamboo-swatch','ryder-vinyl']);
+ }
+});

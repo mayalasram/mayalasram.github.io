@@ -1,17 +1,19 @@
+import {hosts,crate} from '../../tunis/guests/eddisco.js';
+import {evening,courts} from './menzel.js';
 import {stamped} from './island.js';
 import {encounter} from '../../tunis/guests/room.mjs?v=tape1';
 import {drawPose} from '../characters/sprites.js?v=duet2';
-import {mountOverview} from '../map/overview.js?v=isle1';
+import {mountOverview} from '../map/overview.js?v=crate1';
 import {direction} from '../../assets/controls.js';
 import {tip} from '../locale/invite.mjs';
 import {openCommunity} from '../shell/community.js?v=fr1';
-import {soundControl} from './sound.js?v=duet1';
+import {soundControl} from './sound.js?v=crate1';
 import {moveFeet,floorAt} from './footpath.js';
-import {cities} from './routes.js?v=isle1';
-import {layouts,colors,network} from './network.js?v=isle1';
+import {cities} from './routes.js?v=crate1';
+import {layouts,colors,network} from './network.js?v=crate1';
 import {wanderer,displayCase} from '../characters/cxstello.js?v=exit2';
-import {placeCard} from '../places/card.js?v=flow1';
-import {paint,width,height} from './scenery.js?v=isle1';
+import {placeCard} from '../places/card.js?v=crate1';
+import {paint,width,height} from './scenery.js?v=crate1';
 import {createActor} from '../characters/sprites.js?v=field1';
 
 const el=(tag,cls,text='')=>{
@@ -41,6 +43,7 @@ export function atlasButton(city,actor,visit,start,studio){
 export function mountAtlas(root,{city,actor,visit,start,studio,close}){
  const data=cities[city],tn=city==='tunis';
  let place=data.places.get(start)||data.places.get(home(city)),line=place.lines[0];
+ let night=false;
  let x=240,y=151,inside=place.kind==='shop'&&new URLSearchParams(location.search).get('shop')==='1',previous=0,frame,dx=0,dy=0,target=null;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const person=createActor(actor||(tn?'Zoufreya':'nika'),true);
@@ -87,7 +90,7 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
  map.append(tools,invite,board,hint,strip);
  let aerial;
  const aerialBox=el('div','walk-aerial');
- const won=p=>p.island?stamped(p.id,session.state?.djerba,session.state?.items):p.id==='manar'?session.state?.items.includes('manar-vinyl'):p.id==='hafsia'?session.state?.items.includes('zou-windscreen'):session.won?.(p);
+ const won=p=>p.island?stamped(p.id,session.state?.djerba,session.state?.items):p.id==='eddisco'?session.state.items.includes('ryder-vinyl'):p.id==='manar'?session.state?.items.includes('manar-vinyl'):p.id==='hafsia'?session.state?.items.includes('zou-windscreen'):session.won?.(p);
  const tabs=['City map','Neighbourhood','Street view',...(tn?['Djerba']:[])].map((name,i)=>button(name,()=>show(i)));
  function selected(i){tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}
  function show(i){
@@ -133,10 +136,14 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
   const near=n=>data.places.get(line.stops[i+n]);
   back.textContent=near(-1)?'← '+near(-1).name:'Start of walk';back.disabled=!near(-1)||inside;
   forward.textContent=near(1)?near(1).name+' →':'End of walk';forward.disabled=!near(1)||inside;
-  cafe.hidden=!['cafe','shop'].includes(place.kind);cafe.textContent=inside?'Outside':place.kind==='shop'?id==='tezdaine'?'Enter Coté Bamboo':id==='bourgo'?'Hands & Plants':'Enter shop':'Enter café';
+  cafe.hidden=!courts.includes(id)&&!['cafe','shop'].includes(place.kind);cafe.textContent=inside?'Outside':courts.includes(id)?'Enter courtyard':id==='eddisco'?'Enter Eddisco':place.kind==='shop'?id==='tezdaine'?'Enter Coté Bamboo':id==='bourgo'?'Hands & Plants':'Enter shop':'Enter café';
   let entry=tn&&studioEntry(id,session);
+  if(tn&&id==='eddisco')entry=crate(session);
   if(place.island){
    entry=el('div','walk-turns');
+   if(!inside)entry.append(button(night?'Daylight':'Night walk',e=>{
+    night=!night;e.currentTarget.textContent=night?'Daylight':'Night walk';
+   }));
    if(id==='tezdaine'&&inside)entry.append(encounter('gigi',session));
    if(session.openIsland){
     const label=id==='bourgo'?'Hands & Plants':id==='tezdaine'&&inside?'Coté Bamboo':'Island activity';
@@ -164,7 +171,7 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
   }));
   gap=paint(bg,city,place,inside);
   sound?.change(place,inside);
-  note.textContent=inside?(place.kind==='shop'?'Browse the displays. Choose Outside to return.':'Walk between the tables. Choose Outside to return.'):
+  note.textContent=inside&&courts.includes(id)?'Explore the courtyard. Choose Outside to return.':inside?(place.kind==='shop'?'Browse the displays. Choose Outside to return.':'Walk between the tables. Choose Outside to return.'):
    'Arrows or tap to walk. Cross either edge to continue.'+(gap?' Walk up the marked steps to '+(place.lines.length>1?'turn onto another route.':'reach the next street.'):'');
   if(gap){
    bg.fillStyle='#171b28';bg.fillRect(gap.x-7,95,15,14);
@@ -220,7 +227,17 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
  }
  function render(time,a,b){
   g.drawImage(image,0,0);
-  if(!reduced.matches){
+  if(place.island&&night&&!inside){
+   g.fillStyle='#11133888';g.fillRect(0,0,480,180);
+   g.fillStyle='#ffefbd';
+   for(let j=0;j<38;j++)g.fillRect(j*103%480,j*37%21,1,1);
+   for(const u of [24,450]){
+    g.fillStyle='#252637';g.fillRect(u,51,3,76);
+    g.fillStyle='#ffda8d33';g.fillRect(u-14,47,31,26);
+    g.fillStyle='#ffde83';g.fillRect(u-4,51,11,13);g.fillRect(u-12,126,27,2);
+   }
+  }
+  if(!reduced.matches&&(!inside||place.kind==='cafe')){
    if(inside){
     g.fillStyle='#ffefdf88';
     for(const u of [180,300,420])for(let i=0;i<8;i++)g.fillRect(u+Math.round(2*Math.sin(time/350+i)),118-i,1,1);
@@ -244,6 +261,8 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
    g.fillStyle='#ffecbe9c';
    for(let i=0;i<12;i++)g.fillRect((i*71+Math.round(4*Math.sin(time/780+i)))%475,84+i%5*4,5,1);
   }
+  if(place.island&&!inside)evening(g,place.id,reduced.matches?0:time);
+  if(inside&&place.id==='eddisco')hosts(g,reduced.matches?0:time);
   if(inside&&place.id==='tezdaine')drawPose(g,'npc:gigi','talk',reduced.matches?0:Math.floor(time/210)%4,308,54,3);
   guest?.draw(g,time,width,inside?165:145);
   g.save();g.translate(Math.round(x),Math.round(y));if(a<0)g.scale(-1,1);
@@ -277,7 +296,7 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
   render(now,a,b);frame=requestAnimationFrame(tick);
  }
  function refreshWin(){
-  if(['manar','hafsia'].includes(place.id)&&won(place)&&!placeName.textContent.includes('✓')){
+  if(['eddisco','manar','hafsia'].includes(place.id)&&won(place)&&!placeName.textContent.includes('✓')){
    placeName.textContent+=' ✓';network(chart,city,data,line,place,won);
   }
  }

@@ -1,5 +1,5 @@
 import {brief} from '../../../shared/shell/brief.mjs';
-import {gfLabel} from '../../../shared/locale/lang.mjs?v=isle1';
+import {gfLabel} from '../../../shared/locale/lang.mjs?v=crate1';
 import {islandGuest} from '../../../shared/characters/cxstello.js?v=locker1';
 import {placeCard} from '../../../shared/places/card.js?v=locker1';
 import {chatter} from '../../../shared/audio/chatter.mjs';
@@ -91,11 +91,11 @@ function dialogue(scene, speaker, lines, actions, voice) {
   return box;
 }
 
-import {atlasButton} from '../../../shared/walk/atlas.js?v=isle1';
-import {paint} from '../../../shared/walk/scenery.js?v=isle1';
+import {atlasButton} from '../../../shared/walk/atlas.js?v=crate1';
+import {paint} from '../../../shared/walk/scenery.js?v=crate1';
 import {chart,points,labelAt} from '../../../shared/walk/island-chart.js';
 import {stamped} from '../../../shared/walk/island.js';
-import {cities} from '../../../shared/walk/routes.js?v=isle1';
+import {cities} from '../../../shared/walk/routes.js?v=crate1';
 
 function drawIsland(canvas,state){
   const g=canvas.getContext('2d');g.imageSmoothingEnabled=false;

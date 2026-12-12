@@ -1,4 +1,4 @@
-import {describe} from './directory.js?v=flow1';
+import {describe} from './directory.js?v=crate1';
 
 function element(tag,text){
  const el=document.createElement(tag);
@@ -24,7 +24,8 @@ export function placeCard(city,place,open=false){
   a.href='tel:'+info.phone.replace(/ /g,'');links.append(a);
  }
  if(info.email){const a=element('a',info.email);a.href='mailto:'+info.email;links.append(a)}
- link('Official website',info.site);
+ link(place.id==='eddisco'?'Discogs':'Official website',info.site);
+ if(city==='tunis'&&place.id==='eddisco')link('Hamdi Ryder · SoundCloud','https://soundcloud.com/hamdiryder');
  if(info.instagram)link(info.listed&&!info.profileConfirmed?'Listed Instagram':'Instagram','https://www.instagram.com/'+info.instagram+'/');
  link(info.fiction?'Nearby area on Google Maps':info.site||info.placeId||info.phone?'Google Maps & reviews':'Find on Google Maps',info.maps);
  if(city==='tunis'&&place.id==='ekcci'){
@@ -36,6 +37,6 @@ export function placeCard(city,place,open=false){
  if(links.childElementCount)body.append(links);
  if(info.note)body.append(element('p',info.note));
  if(info.maps)body.append(element('small','For photos and current reviews, open the matching Google listing. Some areas have no review page.'));
- if(info.phone||info.site||info.source)body.append(element('small','Checked 12 Dec 2026 · Independent game reference.'));
+ if(place.id!=='eddisco'&&(info.phone||info.site||info.source))body.append(element('small','Checked 12 Dec 2026 · Independent game reference.'));
  card.append(body);return card;
 }

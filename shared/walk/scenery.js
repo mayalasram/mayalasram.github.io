@@ -1,4 +1,5 @@
 import {details} from './street-details.js';
+import {shop} from '../../tunis/guests/pressing.js';
 import {islandStreet} from './island-art.js';
 import {gfLabel} from '../locale/lang.mjs';
 import {venueInterior} from '../places/art.js';
@@ -9,6 +10,7 @@ import {landscape} from '../render/landscape.js';
 const ink='#191d30',cream='#fff0cf',gold='#ffbb6b',pink='#ff91ab',mint='#00FF68';
 export const width=480, height=180;
 export function paint(g,city,place,inside=false){
+ if(city==='tunis'&&place.id==='eddisco'){shop(g,inside);return null}
  if(city==="tunis"&&place.island)return islandStreet(g,place,inside);
  let passage=null;
  const tn=city==='tunis',k=place.kind;

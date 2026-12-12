@@ -6,15 +6,15 @@ import { finishQuest } from '../../shared/encounters/model.js';
 import { openMapRun } from '../../shared/encounters/map-run.js?v=flow1';
 import { guard } from './guard.js';
 import { createAudio } from './audio.js?v=flow1';
-import {SAVE_KEY} from './data.js';
-import { tunisSnapshot, loadState, writeState, clearState } from './save.js?v=duet1';
-import { mountMap } from './worldmap.js?v=isle1';
+import {SAVE_KEY} from './data.js?v=crate1';
+import { tunisSnapshot, loadState, writeState, clearState } from './save.js?v=crate1';
+import { mountMap } from './worldmap.js?v=crate1';
 import { mountOverworld } from './overworld.js?v=walk1';
 import { mountDistrict } from './explore.js?v=flow1';
-import { eq } from '../games/eq.js?v=flow1';
+import { eq } from '../games/eq.js?v=crate1';
 import { drive } from '../games/drive.js?v=walk1';
-import { playable, districts, clips } from './data.js';
-import { mountDjerba } from '../worlds/djerba/play.js?v=isle1';
+import { playable, districts, clips } from './data.js?v=crate1';
+import { mountDjerba } from '../worlds/djerba/play.js?v=crate1';
 import { ensureDjerba } from '../worlds/djerba/logic.js';
 import { mountRadio } from './radio.js';
 import { mountBoot } from '../../assets/gsb-boot.js?v=flow1';
@@ -450,6 +450,7 @@ const bagPanel=document.createElement('details');bagPanel.className='inventory-p
 const bagSummary=document.createElement('summary');bagSummary.textContent='Collected objects';bagPanel.append(bagSummary);
 const bagList=document.createElement('div');bagList.className='inventory-grid';bagPanel.append(bagList);nav.after(bagPanel);
 const keptNotes={
+  'ryder-vinyl':['◉ Ryder · Brique Beats Session 10','Eddisco · Secret Vibes · Virtual vinyl.'],
   'manar-vinyl':['El Manar vinyl','El Padre Del Pluma · Listen between tracks.'],
   'bamboo-swatch':['Bamboo swatch','Gigi · Look beneath the woven seat.'],
   'zou-windscreen':['Microphone windscreen','Zou · Visit La Marsa on the full map. Listen before 00:17.'],
@@ -468,6 +469,10 @@ function refreshBag(){bagList.replaceChildren();const items=Array.isArray(state.
     card.append(title,note);
     card.addEventListener('click',()=>{note.textContent=detail+' Still in the bag. ×1';card.setAttribute('aria-pressed','true');});
     bagList.append(card);
+    if(id==='ryder-vinyl'){
+      const a=document.createElement('a');a.textContent='Hamdi Ryder · SoundCloud ↗';
+      a.href='https://soundcloud.com/hamdiryder/brique-beats-session-10-hamdi-ryder';a.target='_blank';a.rel='noopener noreferrer';bagList.append(a);
+    }
   }
   if(!items.length)bagList.textContent='The bag is empty.';
 }

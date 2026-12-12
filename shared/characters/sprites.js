@@ -1,4 +1,7 @@
 const PALETTE = {
+  'npc:ryder':{hair:'#171421',coat:'#714193',trim:'#ffbc51',pants:'#262640',skin:'#bf8157',style:0},
+  'npc:jack':{hair:'#512f29',coat:'#1e6864',trim:'#00ff68',pants:'#362535',skin:'#d7946b',style:1},
+  'npc:guediri':{hair:'#281e29',coat:'#c25440',trim:'#ffe489',pants:'#273951',skin:'#ad6949',style:0},
   'npc:gigi': {hair:'#FF72B7',coat:'#2f695c',trim:'#f7ce72',pants:'#5a3d4b',skin:'#bf8667',style:1},
   'npc:padre': {hair:'#211d28',coat:'#2c344f',trim:'#00FF68',pants:'#363247',skin:'#bf8059',style:0},
   'npc:psypo': {hair:'#1e1922',coat:'#253349',trim:'#dbb978',pants:'#1a1a26',skin:'#c28a60',style:0},

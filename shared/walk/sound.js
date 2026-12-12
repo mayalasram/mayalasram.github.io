@@ -22,6 +22,11 @@ export function composeWalk(buffer,city,id,mode){
    const envelope=.5+.45*Math.sin(tau*t/4+ch*.65);
    const phase=(t+ch*2)%4;
    let v=slow*.45;
+   if(mode==='harbour'||mode==='orchard'){
+    const k=(phase+ch*.04)%1;
+    v+=mode==='harbour'?low*.38*envelope+.048*Math.sin(tau*99*t)*Math.sin(Math.PI*phase/4)**16:
+     low*.12+.018*Math.sin(tau*3600*k)*Math.sin(tau*14*k)**8*Math.sin(Math.PI*k)**4;
+   }
    if(mode==='waves')v+=(low*(city==='tunis'?.42:.28)+slow*.8)*envelope;
    if(mode==='traffic')v+=envelope*(slow+.024*Math.sin(tau*((city==='tunis'?68:58)*t+6*Math.sin(tau*t/8))));
    if(mode==='garden'){
@@ -80,7 +85,7 @@ export function soundControl(host,city){
  return {
   mute,
   volume:()=>enabled?Number(volume.value)/100:0,
-  change(place,inside){id=place.id;mode=texture(place.kind,inside);play()},
+  change(place,inside){id=place.id;mode=inside&&place.kind!=='cafe'?'courtyard':!inside&&id==='ajim'?'harbour':!inside&&id==='mellita'?'orchard':texture(place.kind,inside);play()},
   dispose(){
    mute();ctx?.close();journal.removeEventListener('click',mute);volume.removeEventListener('input',adjust);
    window.removeEventListener('pagehide',mute);document.removeEventListener('visibilitychange',hide);

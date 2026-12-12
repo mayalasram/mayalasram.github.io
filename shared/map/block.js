@@ -1,4 +1,4 @@
-import {paint} from '../walk/scenery.js?v=isle1';
+import {paint} from '../walk/scenery.js?v=crate1';
 import {createActor} from '../characters/sprites.js';
 
 // Route distance keeps neighbouring doors connected, including at junctions.

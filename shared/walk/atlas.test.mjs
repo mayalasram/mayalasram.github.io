@@ -33,7 +33,7 @@ for(const [city,data] of Object.entries(cities)){
   const ctx={save(){},restore(){},translate:mark,fillRect:mark,moveTo:mark,lineTo:mark,arc:mark,beginPath(){},stroke(){},fill(){},measureText:t=>({width:t.length*8}),fillText(t,x,y){mark(x,y)},createLinearGradient:()=>({addColorStop(){}})};
   for(const p of places.values()){
    h=0;paint(ctx,city,p);assert.ok(!hashes.has(h),p.name);hashes.add(h);
-   if(p.kind==='cafe'||p.shops?.length||p.id==='bourgo')paint(ctx,city,p,true);
+   if(['eddisco','mellita','temlel','houmt','erriadh','midoun','guellala'].includes(p.id)||p.kind==='cafe'||p.shops?.length||p.id==='bourgo')paint(ctx,city,p,true);
    network(ctx,city,data,p.lines[0],p);
   }
  });

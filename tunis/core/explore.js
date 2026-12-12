@@ -1,6 +1,6 @@
 import {gfLabel} from '../../shared/locale/lang.mjs';
 import {wanderer} from '../../shared/characters/cxstello.js?v=locker1';
-import {cities as walkCities} from '../../shared/walk/routes.js?v=isle1';
+import {cities as walkCities} from '../../shared/walk/routes.js?v=crate1';
 import {placeCard} from '../../shared/places/card.js?v=locker1';
 import { keycap } from '../../shared/shell/keycap.js';
 import { tunisCast } from '../../shared/audio/voices.js';
@@ -10,7 +10,7 @@ import { contour, speechBubble } from '../../assets/speech.js';
 import { direction, isConfirm, isMap, isTool, typingTarget } from '../../assets/controls.js';
 import { clips } from './data.js';
 import { createActor } from '../../shared/characters/sprites.js?v=field1';
-import { paintDistrict, paintDistrictFront } from './scenery.js?v=isle1';
+import { paintDistrict, paintDistrictFront } from './scenery.js?v=crate1';
 import { sampleClimate } from '../../shared/render/climate.js';
 import { syncWeatherBed } from '../../shared/render/weather-bed.js';
 import { shownName } from '../../shared/characters/names.js';

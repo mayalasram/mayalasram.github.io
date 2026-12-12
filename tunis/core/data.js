@@ -24,7 +24,7 @@ export const districts = [
     ally: 'Emine',
     item: 'club-ticket',
     itemName: 'club ticket',
-    line: 'Na77i chwaya mel bass, bech nti7ou el plafond!',
+    line: 'Ma fammech guest list rahou! Na77i chwaya mel bass, bech nti7ou el plafond!',
     revisit: 'The filters kept a little of you. The door is still open.',
     game: 'eq',
     clip: 'gammarth',

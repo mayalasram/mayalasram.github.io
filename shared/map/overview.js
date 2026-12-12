@@ -1,7 +1,7 @@
 import {chart,points,labelAt} from '../walk/island-chart.js';
-import {blockStops,paintBlock} from './block.js?v=isle1';
-import {network,layouts,badge} from "../walk/network.js?v=isle1";
-import {cities} from "../walk/routes.js?v=isle1";
+import {blockStops,paintBlock} from './block.js?v=crate1';
+import {network,layouts,badge} from "../walk/network.js?v=crate1";
+import {cities} from "../walk/routes.js?v=crate1";
 import {createActor} from "../characters/sprites.js";
 
 export function mapViewControls(view, changeView) {

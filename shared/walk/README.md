@@ -17,3 +17,9 @@ Future work includes more street-specific silhouettes, alley collision geometry,
 The Tunis network now has 86 stops including 13 island stops on four additional routes. Belgrade has 70. The Journal links to ./?city=tunis&stop=houmt&view=island and gallery.html#djerba filters the contact sheet. The Hammamet to El Kantara connection skips the intervening coast for gameplay. Neither map represents travel distances.
 
 Edit the quest catalogue in tunis/worlds/djerba/locations.json, the diagram in island-chart.js, the inset and routes in island.js and the illustrated scenes in island-art.js. Street details and neighbourhood previews also apply to the mainland. These are interpretations, not verified shop floor plans. Run node --test shared/walk/atlas.test.mjs from the repository root.
+
+## QA21 · Secret Vibes
+
+87 Tunis stops, 70 Belgrade. Route 04 places Eddisco schematically between Lafayette and Liberté. Use the supplied Maps pin for directions. Scouting is temporary. Winning in Love Tunis grants ryder-vinyl once. The virtual pressing references the Brique Beats session linked in the Como las Grecas interview. Music puzzles use synthesized material only. The characters, dialogue, bike hunt, sleeves and store art are fictional interpretations.
+
+Switch night lighting on all island streets. Courtyards open in Houmt Souk, Midoun, Erriadh, Mellita, Temlel and Guellala. Scouting audio adds generated harbour and orchard textures.

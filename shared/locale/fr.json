@@ -898,7 +898,7 @@
  "Save the Drums": "Sauve les percussions !",
  "COURTYARD": "COUR",
  "club ticket": "billet du club",
- "Na77i chwaya mel bass, bech nti7ou el plafond!": "Baisse un peu les basses, le plafond va nous tomber dessus !",
+ "Ma fammech guest list rahou! Na77i chwaya mel bass, bech nti7ou el plafond!": "Ma fammech guest list rahou! Baisse un peu les basses, le plafond va nous tomber dessus !",
  "The filters kept a little of you. The door is still open.": "Les filtres ont gardé une petite trace.",
  "Neighbor": "Voisin",
  "tea glass": "verre de thé",
@@ -1106,7 +1106,7 @@
  "High shelf: the ceiling is dull. Set High (4000 Hz) to +6 dB. Leave Low and Mid at 0.": "Son terne. Règle les aigus (4000 Hz) à +6 dB et laisse le reste à 0.",
  "Together now. Low −6 dB, Mid 0 dB, High +3 dB.": "Ensemble. Graves −6 dB, médiums 0 dB, aigus +3 dB.",
  "The shout sits in the middle, and the top is a little sharp. Low 0, Mid −6, High −3.": "Le cri est au milieu et les aigus piquent. Graves 0, médiums −6, aigus −3.",
- "Emine: Na77i chwaya mel bass, bech nti7ou el plafond! Three bands. Listen, then move one thing at a time.": "Emine · Na77i chwaya mel bass, bech nti7ou el plafond! Trois bandes. Écoute et ajuste une chose à la fois.",
+ "Emine: Ma fammech guest list rahou! Na77i chwaya mel bass, bech nti7ou el plafond! Three bands. Listen, then move one thing at a time.": "Emine · Ma fammech guest list rahou! Na77i chwaya mel bass, bech nti7ou el plafond! Trois bandes. Écoute et ajuste une chose à la fois.",
  "Challenge mix": "Mix défi",
  "Hide the numeric targets. Match the pink markers on the meter.": "Masque les valeurs. Vise les repères roses.",
  "Start / stop sound": "Activer / couper le son",
@@ -2035,5 +2035,13 @@
  "09 · Djerba · South transfer": "09 · Djerba · Liaison sud",
  "10 · Djerba · Markets": "10 · Djerba · Marchés",
  "11 · Djerba · East coast": "11 · Djerba · Côte est",
- "12 · Djerba · Potters": "12 · Djerba · Potiers"
+ "12 · Djerba · Potters": "12 · Djerba · Potiers",
+ "View all 157 locations ↗": "Voir les 157 lieux ↗",
+ "Enter courtyard": "Entrer dans la cour",
+ "Enter Eddisco": "Entrer chez Eddisco",
+ "Explore the courtyard. Choose Outside to return.": "Explore la cour. Choisis Dehors pour revenir.",
+ "Welcome to Eddisco Records.": "Bienvenue chez Eddisco Records.",
+ "Check the pin and arrange your visit before travelling.": "Vérifie le repère et prends rendez-vous avant de te déplacer.",
+ "Night walk": "Balade nocturne",
+ "Daylight": "Jour"
 }

@@ -14,6 +14,7 @@ export const records={
   'sidi-mahrez':{note:'The sunset terrace and its concert are fictional. The map shows the coast.'}
  },
  tunis:{
+  eddisco:{name:'Eddisco Records',area:'Tunis',pin:'https://maps.app.goo.gl/LXy4uDfCyLvCAgyx8',site:'https://www.discogs.com/fr/seller/Eddisco-Tunis/profile',intro:'Welcome to Eddisco Records.',note:'Check the pin and arrange your visit before travelling.'},
   lif:{name:'Barberianera · Hammam Lif',site:'https://barberianera.github.io/',source:'https://barberianera.github.io/',
    email:'barberianera@gmail.com',hours:'Mon–Sat 09:00–19:00 · Sunday closed',query:'Barberia Nera Hammam Lif Tunisia',
    intro:'Welcome to Barberianera. Meet Psypo in the mirror.',note:'The website uses Barberia Nera. The game interior and dialogue are imagined.'},

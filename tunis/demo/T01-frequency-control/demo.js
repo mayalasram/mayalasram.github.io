@@ -1,5 +1,5 @@
 import {brief} from '../../../shared/shell/brief.mjs';
-import { eq } from '../../games/eq.js?v=flow1';
+import { eq } from '../../games/eq.js?v=crate1';
 
 const root = document.querySelector('#scene');
 let cleanup = () => {};
