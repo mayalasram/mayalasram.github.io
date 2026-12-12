@@ -38,7 +38,7 @@ PLAYWRIGHT_PATH=/tmp/pw/node_modules/playwright/index.mjs node tools/girvinia-au
 
 Playwright is not a project dependency. The script serves the repo on `127.0.0.1` and writes `docs/audit/browser-results.json` plus `docs/audit/screenshots/`. The last run was 19 checks, 19 passed, Chromium 131 headless.
 
-The `browser-audit` workflow, after the fixes above, was run locally with the same Playwright Chromium: `map-exit-audit.mjs`, `urban-audit.mjs` (31), `audio-audit.mjs` (31), and `climate-audit.mjs` (5). Each exited 0. The workflow’s Node checks (`model`, `validate`, `names`, `urban-save`, `save`, `studio-reunion`) also exited 0.
+`urban-audit.mjs` (31), `audio-audit.mjs` (31), `climate-audit.mjs` (5), and the workflow’s Node checks (`model`, `validate`, `names`, `urban-save`, `save`, `studio-reunion`) each exited 0 on the earlier local Playwright. `map-exit-audit.mjs` was run again on Playwright 1.66, the headless shell the workflow installs, and exited 0. That script now focuses the map before Enter, and focuses the name field before confirming a character. On that Chrome build, focus can otherwise stay on the travel bar or the portrait, and the key never opens the street.
 
 ## Not done
 

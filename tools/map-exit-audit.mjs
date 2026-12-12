@@ -41,6 +41,30 @@ async function boot(page, path) {
   return errors;
 }
 
+async function confirmMap(page, key = 'Enter') {
+  // Chrome can leave focus on the travel bar after the character dialog closes.
+  // Enter then activates that button and the street never opens.
+  await page.locator('#panel canvas[data-map-view], #scene canvas[data-map-view]').last().focus();
+  await page.keyboard.press(key);
+}
+
+async function waitForStreet(page) {
+  const screen = page.locator('#screen');
+  try {
+    await screen.waitFor();
+  } catch (error) {
+    const state = await page.evaluate(() => ({
+      active: (document.activeElement?.tagName || '') + ' ' + (document.activeElement?.textContent || '').trim().slice(0, 48),
+      view: document.body.dataset.view || '',
+      paused: document.body.dataset.paused || '',
+      status: document.querySelector('#status')?.textContent || '',
+      dialogs: [...document.querySelectorAll('dialog[open]')].map((node) => node.className),
+      stageHidden: Boolean(document.querySelector('.stage')?.hidden)
+    }));
+    throw new Error('The street canvas stayed hidden. ' + JSON.stringify(state), { cause: error });
+  }
+}
+
 async function chooseCharacter(page, index, name, method = 'keyboard') {
   const cards = page.locator('.cast-card');
   if (method === 'mouse') {
@@ -55,6 +79,7 @@ async function chooseCharacter(page, index, name, method = 'keyboard') {
     throw new Error('Character was not selected before name entry.');
   }
   await page.locator('#cast-display-name').fill(name);
+  await page.locator('#cast-display-name').focus();
   if (method === 'mouse') await page.locator('#cast-start').click();
   else await page.keyboard.press('Enter');
   await page.locator('.cast-select-overlay').waitFor({ state: 'detached' });
@@ -90,8 +115,8 @@ try {
   const errors = await boot(page, base + '/arcades/index.html');
   await chooseCharacter(page, 0, 'Nika');
   await page.locator('[data-map-view="overview"]').waitFor();
-  await page.keyboard.press('Enter');
-  await page.locator('#screen').waitFor();
+  await confirmMap(page);
+  await waitForStreet(page);
   await page.locator('#screen').click();
   const door = await walkToward(page, () => {
     const canvas = document.querySelector('#screen');
@@ -112,7 +137,7 @@ try {
   }));
   record('exit shows the map instead of the street', mapView.stageHidden && /city map/i.test(mapView.status) && /map/i.test(mapView.map), JSON.stringify(mapView));
   await page.screenshot({ path: join(outDir, 'belgrade-map-exit.png') });
-  await page.keyboard.press('Enter');
+  await confirmMap(page);
   await page.waitForFunction(() => document.body.dataset.view === 'world' && /Arrived/i.test(document.querySelector('#status').textContent));
   const back = await page.evaluate(() => ({
     view: document.body.dataset.view,
@@ -162,7 +187,7 @@ try {
   const tunisErrors = await boot(tunis, base + '/tunis/index.html');
   await chooseCharacter(tunis, 0, 'Zoufri', 'mouse');
   await tunis.getByRole('heading', { name: 'WORLD MAP' }).waitFor();
-  await tunis.keyboard.press('Space');
+  await confirmMap(tunis, 'Space');
   await tunis.getByRole('heading', { name: 'Gammarth' }).waitFor();
   const district = await tunis.evaluate(() => ({
     heading: document.querySelector('#scene h2')?.textContent || '',
@@ -217,8 +242,8 @@ try {
   const phoneErrors = await boot(phone, base + '/arcades/index.html');
   await chooseCharacter(phone, 0, 'Nika');
   await phone.locator('[data-map-view="overview"]').waitFor();
-  await phone.keyboard.press('Enter');
-  await phone.locator('#screen').waitFor();
+  await confirmMap(phone);
+  await waitForStreet(phone);
   await phone.keyboard.press('KeyM');
   await phone.waitForFunction(() => document.body.dataset.view === 'map');
   const phoneMap = await phone.evaluate(() => ({
@@ -227,7 +252,7 @@ try {
     stageBox: document.querySelector('.stage').getBoundingClientRect().height
   }));
   record('phone map replaces the street', phoneMap.stageHidden && phoneMap.stageBox === 0 && phoneMap.mapTop >= 0, JSON.stringify(phoneMap));
-  await phone.keyboard.press('Space');
+  await confirmMap(phone, 'Space');
   await phone.waitForFunction(() => document.body.dataset.view === 'world');
   record('phone space enters the place', (await phone.locator('#screen').isVisible()), '');
   record('phone console', phoneErrors.length === 0, phoneErrors.join(' | '));
@@ -248,6 +273,7 @@ try {
     await keys.keyboard.press('ArrowRight');
     await keys.keyboard.press('Space');
     await keys.locator('#cast-display-name').waitFor({ state: 'visible' });
+    await keys.locator('#cast-display-name').focus();
     await keys.keyboard.press('Enter');
     await keys.locator('.cast-select-overlay').waitFor({ state: 'detached' });
     await keys.locator(game.destination).waitFor();
@@ -256,6 +282,7 @@ try {
     // One tap no longer crosses to the next stop. La Marsa sits east of Gammarth on the schematic.
     const toward = 'ArrowRight';
     const prompt = game.path === 'tunis' ? '🔓 La Marsa · Enter game' : '🔓 DIMM · Enter game';
+    await keys.locator('#panel canvas[data-map-view], #scene canvas[data-map-view]').last().focus();
     await keys.keyboard.down(toward);
     try {
       await keys.waitForFunction((wanted) => [...document.querySelectorAll('[aria-live="polite"], [role="status"]')].some((node) => node.textContent === wanted), prompt);
