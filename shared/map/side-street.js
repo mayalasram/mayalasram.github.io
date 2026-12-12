@@ -1,3 +1,4 @@
+import {glide} from './glide.js';
 import {badge} from '../walk/network.js?v=crate1';
 import {stopsFor} from './overview.js?v=crate1';
 import {gfLabel} from '../locale/lang.mjs';
@@ -45,7 +46,7 @@ export function mountSideStreet(canvas, options) {
   let stopped = false;
   let location = '';
   let enterButton;
-  canvas.style.touchAction = 'pan-y';
+  const stopGlide=glide(canvas,a=>{axis=a},true);
   g.imageSmoothingEnabled = false;
 
   function camera() {
@@ -79,6 +80,7 @@ export function mountSideStreet(canvas, options) {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = label;
+      button.className = 'glide-key';
       button.addEventListener('pointerdown', (event) => {
         event.preventDefault();
         button.setPointerCapture(event.pointerId);
@@ -208,7 +210,7 @@ export function mountSideStreet(canvas, options) {
     controls,
     setAxis(value) { axis = value; },
     stop() {
-      stopped = true;
+      stopGlide();stopped = true;
       cancelAnimationFrame(raf);
       window.removeEventListener('blur', resetInput);
       resetInput();

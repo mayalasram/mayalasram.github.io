@@ -1,3 +1,4 @@
+import {glide} from './glide.js';
 import {chart,points,labelAt} from '../walk/island-chart.js';
 import {blockStops,paintBlock} from './block.js?v=crate1';
 import {network,layouts,badge} from "../walk/network.js?v=crate1";
@@ -116,10 +117,11 @@ export function mountOverview(canvas,{theme,places,startId,actorId,onNear,local=
   }
   keys.set(key,step);
  }
+ const stopGlide=glide(canvas,(a,b)=>a||b?selectDirection([a,b],'drag'):keys.delete('drag'));
  function controls(enter){
   const row=document.createElement('div');row.className='map-walk-controls';
   for(const [text,a,b] of [['←',-1,0],['↑',0,-1],['↓',0,1],['→',1,0]]){
-   const btn=document.createElement('button');btn.type='button';btn.textContent=text;btn.style.touchAction='none';
+   const btn=document.createElement('button');btn.className='glide-key';btn.type='button';btn.textContent=text;btn.style.touchAction='none';
    btn.onpointerdown=e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);selectDirection([a,b],text)};
    btn.onlostpointercapture=btn.onpointercancel=btn.onpointerup=()=>keys.delete(text);
    btn.onclick=e=>{if(!e.detail)target={x:Math.max(13,Math.min(947,x+a*24)),y:clampY(y+b*24)}};
@@ -139,5 +141,5 @@ export function mountOverview(canvas,{theme,places,startId,actorId,onNear,local=
  }
  draw(0);raf=requestAnimationFrame(frame);window.addEventListener('blur',reset);
  return {selectDirection,reset,release:key=>keys.delete(key),nearest:()=>near,controls,placeAt,
-  stop(){cancelAnimationFrame(raf);window.removeEventListener('blur',reset)}};
+  stop(){stopGlide();cancelAnimationFrame(raf);window.removeEventListener('blur',reset)}};
 }

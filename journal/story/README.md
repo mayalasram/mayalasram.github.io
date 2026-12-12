@@ -22,3 +22,9 @@ The Journal opens the standalone story. The two campaigns open it after characte
 The 20 scenes use takes.mjs for bilingual lines and film.mjs for animated staging. The locations, speaker, clue and character intent guide each shot. Chapter 11 preserves the branching decision. Chapters 12 and 20 recall it. The final answer stays in memory. Action and calm share the existing chapter checkpoint, item list and endings. Changing mode restarts only the current take.
 
 Use arrows, Space, X or the on-screen controls. P pauses. Input and visibility listeners are released on exit. Run node --test journal/story/*.test.mjs to exercise progression, motion and choices. Simulations do not establish device compatibility or subjective difficulty.
+
+## QA26 · First arrival
+
+Each new story perspective opens on a fictional lost bag incident. Belt geometry and checkpoints live in belt.mjs, the Canvas renderer in terminal.mjs and input in arrival.mjs. Drag from the left half or use the slider, then tap the right half or the jump button. A quick upward stroke also jumps. Keyboard uses left/right and Space. Gold tags are an optional run score. Reaching the green case plays the reunion. Confirming or skipping writes only a separate gf.arrival.1 marker per save. Guests keep that marker in memory. Existing chapter progress bypasses first arrival. Replay from Chapters & objects. Reset by returning to the map before confirming. No changes to earlier save formats.
+
+Rollback baseline ff7e04c92a7cd055070000e664ff27a6823a4ced. Restore its code on a new branch. Old clients ignore the new marker.

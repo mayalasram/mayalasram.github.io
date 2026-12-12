@@ -1,13 +1,14 @@
+import {airport} from './arrival.mjs';
 import {cast,acts,choices,endings,ending} from './book.mjs';
 import {chapter,clear,fresh,key,valid} from './score.mjs';
 import {round,btn,el,ping} from './round.mjs';
-import {reel} from './film.mjs?v=film3';
+import {reel} from './film.mjs?v=flight1';
 import {take,words as w} from './takes.mjs';
-import {live} from './live.mjs?v=film3';
+import {live} from './live.mjs?v=flight1';
 import {chatter,hush} from '../../shared/audio/chatter.mjs';
 
 const sheet=document.createElement('link');
-sheet.rel='stylesheet';sheet.href=new URL('player.css?v=film3',import.meta.url);document.head.append(sheet);
+sheet.rel='stylesheet';sheet.href=new URL('player.css?v=flight1',import.meta.url);document.head.append(sheet);
 const memory=new Map();
 function notes(p,title){
  const d=el(p,'details');el(d,'summary',title);return d;
@@ -69,6 +70,7 @@ export function play(root,city,role,slot,extras=[]){
   el(hero,'small',slot===null?'Guest · memory only':writable?'Local story · autosave':'Storage conflict · progress in memory only');
   const progress=el(root,'progress');progress.max=20;progress.value=s.done;
   const board=notes(root,'Chapters & objects');
+  btn(board,w('00 · La valise perdue','00 · Lost luggage'),openArrival);
   el(board,'p','Only the story is sequential. All streets, artists and shops are optional.');
   for(let j=1;j<=20;j++){
    const row=chapter(city,j),line=el(board,'div');line.className='rt-line';
@@ -166,6 +168,20 @@ export function play(root,city,role,slot,extras=[]){
   endings.forEach((name,i)=>btn(controls,name,()=>{save({...s,finish:i});show(i)}));
   if(s.finish!==null)show(s.finish);
  }
- render(s.done||1,!!s.done);
+ const arrivalId='gf.arrival.1/'+id;
+ let seen=s.done>0||memory.has(arrivalId);
+ if(writable)try{seen ||= localStorage.getItem(arrivalId)!==null}catch{}
+ function openArrival(){
+  dispose();root.classList.remove('shooting');
+  cleanup=airport(root,city,role,won=>{
+   const mark=won?'found':'skipped';
+   memory.set(arrivalId,mark);
+   if(writable)try{
+    if(localStorage.getItem(arrivalId)!=='found')localStorage.setItem(arrivalId,mark);
+   }catch{/* tab only */}
+   render(s.done||1,!!s.done);
+  });
+ }
+ if(seen)render(s.done||1,!!s.done);else openArrival();
  return dispose;
 }

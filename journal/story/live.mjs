@@ -1,4 +1,4 @@
-import {make,step,shuffleCards,target} from './motion.mjs?v=film3';
+import {make,step,shuffleCards,target} from './motion.mjs?v=flight1';
 import {words as w} from './takes.mjs';
 import {btn,el,ping} from './round.mjs';
 
@@ -33,7 +33,8 @@ export function live(parent,canvas,reel,c,win){
  const controls=four?['left','up','down','right']:['beat','dawn'].includes(mode)?[]:arrows;
  if(['duel','carry','walk'].includes(mode))controls.push('guard');
  if(!['walk','carry','route'].includes(mode))controls.push('action');
- function clear(){capture=0;held.clear();press=false}
+ let finger=null;
+ function clear(){finger=null;capture=0;held.clear();press=false}
  function down(id,key){
   if(paused||done||held.has(id))return;
   held.set(id,key);if(key==='action'){
@@ -64,7 +65,27 @@ export function live(parent,canvas,reel,c,win){
   if(paused||!e.buttons)return;
   const r=canvas.getBoundingClientRect();s.pos=Math.max(0,Math.min(1,((e.clientX-r.left)*480/r.width-55)/370));
  };
- else if(controls.includes('action'))pointer(canvas,'action');
+ else if(controls.includes('left')){
+  help.textContent+=' '+w('Glisse pour te déplacer.','Drag to move.');
+  canvas.onpointerdown=e=>{
+   if(paused)return;
+   e.preventDefault();canvas.setPointerCapture(e.pointerId);
+   if(finger){if(buttons.action)down(e.pointerId,'action');return}
+   finger={x:e.clientX,y:e.clientY,id:e.pointerId};
+  };
+  canvas.onpointermove=e=>{
+   if(finger?.id!==e.pointerId||paused)return;
+   const x=e.clientX-finger.x,y=e.clientY-finger.y;
+   held.delete('drag');
+   if(mode==='jump'&&y< -24){press=true;finger.y=e.clientY}
+   if(four&&Math.abs(y)>Math.max(6,Math.abs(x)))held.set('drag',y<0?'up':'down');
+   else if(Math.abs(x)>5)held.set('drag',x<0?'left':'right');
+  };
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+   held.delete(e.pointerId);
+   if(finger?.id===e.pointerId){finger=null;held.delete('drag')}
+  };
+ }else if(controls.includes('action'))pointer(canvas,'action');
  const accessible=el(parent,'small',w('Clavier · flèches','Keyboard · arrows')+(buttons.action?' · '+w('Espace','Space')+' = '+labels.action:'')+(buttons.guard?' · X = '+labels.guard:''));
  accessible.className='film-keys';
  const pause=btn(parent,w('Pause','Pause'),()=>toggle(!paused));

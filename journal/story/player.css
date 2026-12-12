@@ -67,3 +67,38 @@ dialog.rt-modal[open]{height:100dvh;max-height:100dvh;border:none;overscroll-beh
 .rt .film-speech{position:relative;box-sizing:border-box;width:min(94%,60ch);padding:12px 17px;margin:-38px auto 14px;background:#fff0db;color:#14222c;border-radius:14px;box-shadow:0 6px 16px #090e1666;font:italic clamp(17px,2vw,21px)/1.27 Georgia,serif}
 .film-speech:before{content:"";position:absolute;bottom:99%;left:32%;border:10px solid transparent;border-bottom-color:#fff0db}
 .film-speech.speaker-1:before{left:65%}
+
+/* Arrivals. The stage keeps the same physical jump distances in portrait. */
+.rt.airport{max-width:960px;margin:auto;text-align:center;user-select:none;-webkit-user-select:none}
+.rt.airport h2{margin:.38em auto;font-size:clamp(20px,3.8vw,32px)}
+.rt.airport canvas.arrival-view{display:block;width:min(100%,96dvh);height:auto;aspect-ratio:16/9;image-rendering:auto;touch-action:none;border-radius:14px;outline-offset:2px}
+.rt.airport p{margin:12px auto;max-width:58ch;line-height:1.4}
+.arrival-controls{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px auto;max-width:610px}
+.rt.airport .arrival-controls button{flex:1;min-height:56px;touch-action:none}
+.arrival-rail{position:relative;flex:1.6;min-width:140px;height:58px;border:1px solid #597580;border-radius:32px;background:linear-gradient(90deg,#172934,#345565,#172934);font:600 12px/22px system-ui}
+.arrival-rail:after{content:'';position:absolute;left:calc(50% - 20px + var(--thumb,0px));bottom:4px;width:40px;height:30px;background:#f6e9cc;border-radius:17px;box-shadow:0 2px 10px #080d17}
+@media(max-width:650px) and (orientation:portrait){
+ .rt.airport canvas.arrival-view{width:100%;height:min(46dvh,107vw);aspect-ratio:auto}
+ .rt.airport p,.rt .film-task{font-size:14px}
+ .rt-page main,dialog.rt-modal[open]{padding:9px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ .rt.airport{display:grid;grid-template-columns:60% 40%;align-items:center}
+ .rt.airport canvas.arrival-view{grid-area:1/1/5/2;width:98%;height:min(69dvh,32vw);aspect-ratio:auto}
+ .rt.airport p{font-size:12px;margin:2px}
+ .rt.airport button{font-size:12px;padding:5px}
+ .arrival-rail{min-width:110px}
+}
+@media(pointer:coarse){
+ .rt .film-pad button[data-key]:is([data-key=left],[data-key=right],[data-key=up],[data-key=down]),.rt .film-keys{display:none}
+ .rt .film-pad button[data-key=action]{background:#32c96a;color:#0b1827}
+ .rt.shooting>canvas{max-width:100%;width:100%;border-radius:10px}
+ .rt .film-pad button{min-height:55px}
+}
+@media(pointer:coarse){
+ .map-walk-controls button.glide-key{display:none!important}
+ .map-walk-controls:before{content:'Drag on the map to move';display:block;font:14px/1.4 system-ui}
+ :lang(fr) .map-walk-controls:before{content:'Glisse sur la carte pour avancer'}
+}
+.rt.airport [hidden]{display:none!important}
+.rt.airport .arrival-controls,.rt.airport .arrival-view{-webkit-touch-callout:none;overscroll-behavior:contain}

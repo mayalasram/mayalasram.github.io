@@ -2,7 +2,7 @@ import {cast} from './book.mjs';
 import {paint} from '../../shared/walk/scenery.js?v=crate1';
 import {cities} from '../../shared/walk/routes.js?v=crate1';
 import {drawMapPlayer,drawPose} from '../../shared/characters/sprites.js?v=duet2';
-import {target,enemyX,patrol} from './motion.mjs?v=film3';
+import {target,enemyX,patrol} from './motion.mjs?v=flight1';
 import {words as w} from './takes.mjs';
 
 const ink='#101622',paper='#fff0d0',mint='#53edac',rose='#ff809b',gold='#ffcb77';
