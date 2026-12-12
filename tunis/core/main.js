@@ -8,13 +8,13 @@ import { guard } from './guard.js';
 import { createAudio } from './audio.js?v=flow1';
 import {SAVE_KEY} from './data.js';
 import { tunisSnapshot, loadState, writeState, clearState } from './save.js?v=duet1';
-import { mountMap } from './worldmap.js?v=tape1';
+import { mountMap } from './worldmap.js?v=isle1';
 import { mountOverworld } from './overworld.js?v=walk1';
 import { mountDistrict } from './explore.js?v=flow1';
 import { eq } from '../games/eq.js?v=flow1';
 import { drive } from '../games/drive.js?v=walk1';
 import { playable, districts, clips } from './data.js';
-import { mountDjerba } from '../worlds/djerba/play.js?v=tape1';
+import { mountDjerba } from '../worlds/djerba/play.js?v=isle1';
 import { ensureDjerba } from '../worlds/djerba/logic.js';
 import { mountRadio } from './radio.js';
 import { mountBoot } from '../../assets/gsb-boot.js?v=flow1';
@@ -123,7 +123,13 @@ function showOverworld() {
   cleanup = mountOverworld(scene, state, { save, showMap, enter: (district) => showDistrict(district) });
 }
 
+import {island as islandStops} from '../../shared/walk/island.js';
+let islandArrival=new URLSearchParams(location.search).get('island');
 function showMap(view = 'overview', startId = state.focus) {
+  if(islandStops.has(islandArrival)){
+    const start=islandArrival;islandArrival=null;
+    return showDjerba(start);
+  }
   view = view === 'side' ? 'side' : 'overview';
   audio.stopMusic();
   audio.stopAmbience();
@@ -141,7 +147,7 @@ function showMap(view = 'overview', startId = state.focus) {
     showMap: () => showMap(view),
     changeView: showMap,
     enter: (district) => showDistrict(district),
-    openDjerba: () => showDjerba(),
+    openDjerba: showDjerba,
     showFinale,
     openPatrol() {
       openMapRun({
@@ -156,7 +162,7 @@ function showMap(view = 'overview', startId = state.focus) {
   }, view, startId);
 }
 
-function showDjerba() {
+function showDjerba(start,shop=false) {
   audio.stopMusic();
   audio.stopAmbience(0.2);
   if (allowSound && !holdQuiet) audio.prime();
@@ -166,6 +172,8 @@ function showDjerba() {
   guideControls('Choose an action: tap a button, or Tab then Enter · Mainland map: return to Tunis.');
   ensureDjerba(state);
   cleanup = mountDjerba(scene, state, {
+    start:typeof start==='string'?start:null,shop,openIsland:showDjerba,
+    visit:id=>showDistrict(districts.find(d=>d.id===id)),
     save,
     audio,
     voice,

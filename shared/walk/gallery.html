@@ -20,20 +20,20 @@ main a:hover,main a:focus-visible{border-color:#00ff68;outline:2px solid #00ff68
 canvas{display:block;width:100%;height:auto;image-rendering:pixelated;aspect-ratio:8/3}
 strong,span{display:block;padding:8px 12px}span{color:#a5ebcc;font-size:12px;padding-bottom:0}
 .tunis span{color:#ffacbe}
-</style><link rel="stylesheet" href="../../shared/locale/ui.css"><script type="module" src="../../shared/locale/ui.mjs?v=tape1"></script><script type="module" src="../../shared/locale/invite.mjs"></script><script type="module" src="../shell/travel.mjs?v=duet1"></script></head>
+</style><link rel="stylesheet" href="../../shared/locale/ui.css"><script type="module" src="../../shared/locale/ui.mjs?v=isle1"></script><script type="module" src="../../shared/locale/invite.mjs"></script><script type="module" src="../shell/travel.mjs?v=duet1"></script></head>
 <body class="walk-page">
 <nav><a href="../../journal.html">← Journal</a> / <a href="./?v=fr1&amp;city=tunis">Walk Tunis</a> / <a href="./?v=fr1&amp;city=belgrade">Walk Belgrade</a></nav>
 <header><small>GIRVINIA_FLOOW &nbsp; / &nbsp; CITY WALKS</small><h1>Location book</h1>
 Pick a scene to start walking. Each preview uses the game's own scenery.</header>
 <button class="gf-share" data-propose="Business" aria-haspopup="dialog">＋ Add a business or organisation</button><form>
 <select aria-label="City"><option value="">Both cities</option><option value="tunis">Tunis</option><option value="belgrade">Belgrade</option></select>
-<select aria-label="Scene type"><option value="">All scenes</option><option value="centre">City centres</option><option value="cafe">Cafés</option><option value="game">Game entrances</option><option value="region">Regional roads</option><option value="coast">Coast &amp; Sava</option></select>
+<select aria-label="Scene type"><option value="">All scenes</option><option value="djerba">Djerba</option><option value="centre">City centres</option><option value="cafe">Cafés</option><option value="game">Game entrances</option><option value="region">Regional roads</option><option value="coast">Coast &amp; Sava</option></select>
 <input type="search" aria-label="Find a place" placeholder="Hafseya, Dorćol, Radès…"><button type="reset">Clear</button>
 </form>
 <output aria-live="polite"></output><main></main>
 <script type="module">
-import {cities} from './routes.js?v=duet1';
-import {paint,width,height} from './scenery.js?v=fr1';
+import {cities} from './routes.js?v=isle1';
+import {paint,width,height} from './scenery.js?v=isle1';
 const form=document.querySelector('form'),[city,group,search]=form.elements;
 const grid=document.querySelector('main'),count=document.querySelector('output');
 const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -44,26 +44,27 @@ const observer=new IntersectionObserver(entries=>{
   paint(target.getContext('2d'),key,cities[key].places.get(id));observer.unobserve(target);
  }
 },{rootMargin:'400px'});
-for(let i=0;i<8;i++)for(const [key,data] of Object.entries(cities)){
+for(let i=0;i<Math.max(...Object.values(cities).map(c=>c.lines.length));i++)for(const [key,data] of Object.entries(cities)){
  for(const p of data.places.values()){
   if(p.lines[0].index!==i)continue;
   const link=document.createElement('a'),c=document.createElement('canvas');
   const label=document.createElement('strong'),tag=document.createElement('span');
   c.width=width;c.height=height;c.dataset.address=key+'/'+p.id;c.setAttribute('aria-hidden','true');
-  link.href='./?v=fr1&city='+key+'&stop='+p.id;link.className=key;
-  tag.textContent=key.toUpperCase()+' / 0'+(i+1)+' · '+p.kind.toUpperCase()+(p.game?' / GAME':'');
-  label.textContent=p.name+' ↗';link.append(c,tag,label);grid.append(link);
+  link.href='./?v=isle1&city='+key+'&stop='+p.id;link.className=key;
+  tag.textContent=(p.island?'DJERBA':key.toUpperCase())+' / '+String(i+1).padStart(2,'0')+' · '+p.kind.toUpperCase()+(p.game?' / GAME':'');
+  label.textContent=p.name+(p.id==='bourgo'?' · Hands & Plants':p.shops?' · '+p.shops[0].name:'')+' ↗';link.append(c,tag,label);grid.append(link);
   cards.push({link,key,p,i});observer.observe(c);
  }
 }
 function filter(){
  let n=0;
  for(const {link,key,p,i} of cards){
-  const types={centre:i<5,cafe:p.kind==='cafe',game:!!p.game,region:i>5,coast:i===5};
-  link.hidden=!!((city.value&&key!==city.value)||(group.value&&!types[group.value])||!normalize(p.name).includes(normalize(search.value.trim())));
+  const types={djerba:p.island,centre:i<5,cafe:p.kind==='cafe',game:!!p.game||p.island,region:i>5,coast:i===5||p.island&&['port','bridge','water'].includes(p.kind)};
+  link.hidden=!!((city.value&&key!==city.value)||(group.value&&!types[group.value])||!normalize([p.name,p.island?'Djerba':'',p.id==='bourgo'?'Hands & Plants':'',p.shops?.[0]?.name||''].join(' ')).includes(normalize(search.value.trim())));
   if(!link.hidden)n++;
  }
  count.textContent=n+' / '+cards.length+' locations';
 }
+if(location.hash==='#djerba')group.value='djerba';
 form.oninput=filter;form.onreset=()=>requestAnimationFrame(filter);form.onsubmit=e=>e.preventDefault();filter();
 </script></body></html>

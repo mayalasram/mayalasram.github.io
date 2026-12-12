@@ -8,7 +8,7 @@ body{background:#141622;color:#fff0cf;font:16px/1.5 monospace;margin:0 auto;padd
 a{color:#00ff68}h1{margin:12px 0;font-size:clamp(26px,6vw,42px);letter-spacing:-.05em}
 select{width:100%;background:#fff0cf;color:#191d30;padding:12px;font:bold 16px monospace;margin:6px 0 16px}
 canvas{width:100%;image-rendering:pixelated}small{color:#cec8c1}nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-</style><link rel="stylesheet" href="../../shared/locale/ui.css"><script type="module" src="../../shared/locale/ui.mjs?v=tape1"></script><script type="module" src="../../shared/locale/invite.mjs"></script><script type="module" src="../shell/travel.mjs?v=duet1"></script></head><body>
+</style><link rel="stylesheet" href="../../shared/locale/ui.css"><script type="module" src="../../shared/locale/ui.mjs?v=isle1"></script><script type="module" src="../../shared/locale/invite.mjs"></script><script type="module" src="../shell/travel.mjs?v=duet1"></script></head><body>
 <nav><a href="../../journal.html#cities">← Journal</a> GIRVINIA’S ARCADES</nav>
 <h1>Field guide</h1><button class="gf-share" data-propose="Business" aria-haspopup="dialog">＋ Add a business or organisation</button>
 <label for="stops">Explore a place</label>
@@ -17,8 +17,8 @@ canvas{width:100%;image-rendering:pixelated}small{color:#cec8c1}nav{display:flex
 <section aria-live="polite">Loading places…</section>
 <a id="walk"></a>
 <script type="module">
-import {cities} from '../walk/routes.js?v=duet1';
-import {paint} from '../walk/scenery.js?v=fr1';
+import {cities} from '../walk/routes.js?v=isle1';
+import {paint} from '../walk/scenery.js?v=isle1';
 import {flowerShop,bambooShop} from './art.js?v=fr1';
 import {placeCard} from './card.js?v=fr1';
 import {describe} from './directory.js?v=flow1';
@@ -28,7 +28,7 @@ const places=new Map();
 async function start(){
  const island=await (await fetch('../../tunis/worlds/djerba/locations.json?v=fr1')).json();
  for(const city of ['djerba','tunis','belgrade']){
-  const list=city==='djerba'?island.places.flatMap(p=>[p,...(p.shops||[])]):[...cities[city].places.values()];
+  const list=city==='djerba'?island.places.flatMap(p=>[p,...(p.shops||[])]):[...cities[city].places.values()].filter(p=>!p.island);
   const group=document.createElement('optgroup');
   group.label={tunis:'Tunis & routes',belgrade:'Belgrade & routes',djerba:'Djerba'}[city];
   for(const p of list){
@@ -48,14 +48,15 @@ function show(){
  const query=new URLSearchParams({city,stop:p.id});
  history.replaceState(null,'','?'+query);
  document.querySelector('section').replaceChildren(placeCard(city,p,true));
- canvas.parentElement.hidden=island&&!['bourgo','cote-bamboo'].includes(p.id);
- canvas.height=island?200:180;
+ canvas.parentElement.hidden=false;
+ canvas.height=island&&['bourgo','cote-bamboo'].includes(p.id)?200:180;
  const ctx=canvas.getContext('2d');
  if(!island)paint(ctx,city,p,['shop','cafe'].includes(p.kind));
  else if(p.id==='bourgo')flowerShop(ctx);
  else if(p.id==='cote-bamboo')bambooShop(ctx);
- walk.href=island?'../../gf-core-preview/lab/?v=fr1&city=tunis':'../walk/?v=fr1&'+query;
- walk.textContent=island?'Open Love Tunis · choose Djerba on the map →':'Walk here →';
+ else paint(ctx,'tunis',cities.tunis.places.get(p.id));
+ walk.href='../walk/?v=isle1&'+new URLSearchParams({city:island?'tunis':city,stop:p.id==='cote-bamboo'?'tezdaine':p.id,...(island&&['cote-bamboo','bourgo'].includes(p.id)?{shop:'1'}:{})});
+ walk.textContent='Walk here →';
 }
 start().catch(e=>{console.error(e);document.querySelector('section').textContent='Guide unavailable. Reload to try again.'});
 </script></body></html>

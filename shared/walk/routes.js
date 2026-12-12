@@ -207,4 +207,5 @@ function build(rows){
  for(const line of lines)for(const id of line.stops)places.get(id).lines.push(line);
  return {places,lines};
 }
-export const cities={tunis:build(tunis),belgrade:build(belgrade)};
+import {addIsland} from './island.js';
+export const cities={tunis:addIsland(build(tunis)),belgrade:build(belgrade)};

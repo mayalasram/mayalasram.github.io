@@ -33,7 +33,7 @@ for(const [city,data] of Object.entries(cities)){
   const ctx={save(){},restore(){},translate:mark,fillRect:mark,moveTo:mark,lineTo:mark,arc:mark,beginPath(){},stroke(){},fill(){},measureText:t=>({width:t.length*8}),fillText(t,x,y){mark(x,y)},createLinearGradient:()=>({addColorStop(){}})};
   for(const p of places.values()){
    h=0;paint(ctx,city,p);assert.ok(!hashes.has(h),p.name);hashes.add(h);
-   if(p.kind==='cafe')paint(ctx,city,p,true);
+   if(p.kind==='cafe'||p.shops?.length||p.id==='bourgo')paint(ctx,city,p,true);
    network(ctx,city,data,p.lines[0],p);
   }
  });
@@ -62,4 +62,27 @@ test('Open lock is always drawn and only wins earn a tick',()=>{
  const ctx={save(){},restore(){},translate(){},fillRect(x,y,w,h){if(w===11&&h===8)locks++},beginPath(){},moveTo(){},lineTo(){},stroke(){ticks++}};
  badge(ctx,0,0,false);assert.deepEqual([locks,ticks],[1,0]);
  badge(ctx,0,0,true);assert.deepEqual([locks,ticks],[2,1]);
+});
+
+import {island,pins,stamped} from './island.js';
+import {points} from './island-chart.js';
+test('Djerba · both maps and every street use the island catalogue',()=>{
+ assert.equal(island.size,13);
+ for(const coords of [pins,points])assert.deepEqual(new Set(Object.keys(coords)),new Set(island.keys()));
+ for(const [id,p] of island){
+  assert.equal(cities.tunis.places.get(id).name,p.name);
+  assert.ok(cities.tunis.places.get(id).kind);
+  assert.ok(!cities.belgrade.places.has(id));
+  const [x,y]=points[id];
+  for(const [key,[a,b]] of Object.entries(points))if(key!==id)assert.ok(Math.hypot(x-a,y-b)>24);
+ }
+});
+test('Djerba · wins are specific to the activity',()=>{
+ for(const [id,key] of Object.entries({bourgo:'DJ01','sidi-mahrez':'DJ03',erriadh:'DJ04'})){
+  assert.ok(stamped(id,{quests:{[key]:'done'}}));
+  assert.ok(!stamped(id,{quests:{[key]:'active'}}));
+  assert.ok(!stamped(id,{},['bamboo-swatch']));
+ }
+ assert.ok(stamped('tezdaine',{},['bamboo-swatch']));
+ assert.ok(!stamped('tezdaine'));
 });

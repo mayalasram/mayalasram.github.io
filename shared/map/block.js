@@ -1,3 +1,4 @@
+import {paint} from '../walk/scenery.js?v=isle1';
 import {createActor} from '../characters/sprites.js';
 
 // Route distance keeps neighbouring doors connected, including at junctions.
@@ -15,7 +16,7 @@ export function blockStops(data,id){
   x:[480,160,800][i%3],y:i<3?195:365}));
 }
 
-export function paintBlock(g,theme,stops){
+export function paintBlock(g,theme,stops,data){
  const tn=theme==='tunis',ink='#141721',cream='#fff0cf';
  const box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
  box(0,0,960,560,tn?'#bb9881':'#818991');
@@ -41,6 +42,22 @@ export function paintBlock(g,theme,stops){
    box(x+side,y+105,48,40,ink);
    for(let n=0;n<6;n++)box(x+side-6+n*10,y+97,10,16,n%2?cream:accent);
    box(x+side+5,y+122,38,14,'#ffbf79');
+  }
+  // Each doorway previews its actual street. Cache once per neighbourhood.
+  if(data){
+   if(!s.preview){
+    const tile=document.createElement('canvas');tile.width=480;tile.height=180;
+    paint(tile.getContext('2d'),theme,data.places.get(s.street));
+    s.preview=tile;
+   }
+   const place=data.places.get(s.street);
+   const yArt=i<3?y+4:y+44;
+   const ySign=i<3?y+113:y+3;
+   g.imageSmoothingEnabled=false;
+   g.drawImage(s.preview,0,0,480,129,x-124,yArt,248,107);
+   box(x-124,ySign,248,39,ink);
+   g.fillStyle=place.island?'#8ef8ec':cream;
+   g.fillText(s.label.split(' · ')[0],x,ySign+26,230);
   }
   for(const dx of [-128,128]){
    box(x+dx-4,y+130,8,30,ink);

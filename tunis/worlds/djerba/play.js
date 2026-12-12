@@ -1,5 +1,5 @@
 import {brief} from '../../../shared/shell/brief.mjs';
-import {gfLabel} from '../../../shared/locale/lang.mjs?v=tape1';
+import {gfLabel} from '../../../shared/locale/lang.mjs?v=isle1';
 import {islandGuest} from '../../../shared/characters/cxstello.js?v=locker1';
 import {placeCard} from '../../../shared/places/card.js?v=locker1';
 import {chatter} from '../../../shared/audio/chatter.mjs';
@@ -14,7 +14,7 @@ import { openMapRun } from '../../../shared/encounters/map-run.js?v=flow1';
 import locations from './locations.json?v=locker1' with { type: 'json' };
 import references from '../../data/references.json' with { type: 'json' };
 import { speechBubble } from '../../../assets/speech.js';
-import { ORDERS, TERRACE_BEATS, ensureDjerba, judgeTap, orderMatches, project, remember, terraceBeat } from './logic.js';
+import { ORDERS, TERRACE_BEATS, ensureDjerba, judgeTap, orderMatches, remember, terraceBeat } from './logic.js';
 
 
 function button(label, action) {
@@ -91,48 +91,15 @@ function dialogue(scene, speaker, lines, actions, voice) {
   return box;
 }
 
-function drawIsland(canvas, state) {
-  const g = canvas.getContext('2d');
-  g.imageSmoothingEnabled = false;
-  g.fillStyle = '#7f9c98';
-  g.fillRect(0, 0, 480, 270);
-  g.fillStyle = '#d8c7a2';
-  g.beginPath();
-  g.ellipse(250, 130, 170, 90, 0, 0, Math.PI * 2);
-  g.fill();
-  g.strokeStyle = '#626862';
-  g.stroke();
-  g.fillStyle = '#7EBB89';
-  for (let i = 0; i < 8; i += 1) g.fillRect(80 + i * 28, 70 + (i % 3) * 18, 4, 10);
-  const bag = ensureDjerba(state);
-  for (const place of locations.places) {
-    const spot = project(place.lat, place.lon, locations.bounds, 480, 270);
-    const flower = place.id === 'bourgo';
-    const note = place.id === 'sidi-mahrez' && bag.flags.terrace;
-    g.fillStyle = flower ? '#F49BC2' : (place.kind === 'gate' ? '#A9DDB0' : '#454B47');
-    if (flower) {
-      g.beginPath();
-      g.arc(spot.x, spot.y, 6, 0, Math.PI * 2);
-      g.fill();
-      g.strokeStyle = '#F49BC2';
-      g.stroke();
-    } else g.fillRect(spot.x - 4, spot.y - 4, 8, 8);
-    if (note) {
-      g.fillStyle = '#39FF14';
-      g.font = '12px monospace';
-      gfLabel(g, '♪', spot.x + 8, spot.y);
-    }
-    g.fillStyle = '#303934';
-    g.font = '10px monospace';
-    if(place.shops){
-      g.fillStyle='#263b31';
-      g.fillRect(307,124,146,17);
-      g.fillStyle='#fff0cf';
-      gfLabel(g, place.name+' · '+place.shops[0].name,312,136);
-      g.fillStyle='#32C96A';
-      g.fillRect(spot.x-4,spot.y-4,8,8);
-    }else gfLabel(g, place.name, spot.x + 8, spot.y - 6);
-  }
+import {atlasButton} from '../../../shared/walk/atlas.js?v=isle1';
+import {paint} from '../../../shared/walk/scenery.js?v=isle1';
+import {chart,points,labelAt} from '../../../shared/walk/island-chart.js';
+import {stamped} from '../../../shared/walk/island.js';
+import {cities} from '../../../shared/walk/routes.js?v=isle1';
+
+function drawIsland(canvas,state){
+  const g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
+  chart(g,id=>stamped(id,ensureDjerba(state)));
 }
 
 function drawShop(canvas, frame) {
@@ -172,7 +139,21 @@ export function mountDjerba(scene, state, hooks) {
   let orderIndex = bag.orders || 0;
   const cleanups = [];
 
-  function home() {
+  function walk(id){
+    const b=atlasButton('tunis',state.character,hooks.visit,id,{
+      state,save:hooks.save,volume:hooks.volume,openIsland:hooks.openIsland,
+      quiet(){hooks.audio.stopMusic();hooks.audio.stopAmbience()}
+    });
+    b.textContent='Walk here →';return b;
+  }
+  function view(id){
+    const canvas=document.createElement('canvas'),place=cities.tunis.places.get(id);
+    canvas.width=480;canvas.height=180;canvas.setAttribute('aria-label',place.name);
+    paint(canvas.getContext('2d'),'tunis',place);
+    canvas.onclick=()=>walk(id).click();
+    return canvas;
+  }
+  function home(start=null,inside=false) {
     scene.replaceChildren();
     const title = document.createElement('h2');
     title.textContent = 'Djerba';
@@ -181,17 +162,17 @@ export function mountDjerba(scene, state, hooks) {
     canvas.width = 480;
     canvas.height = 270;
     canvas.setAttribute('aria-label', 'Djerba island map. Tap a marker or use the destination buttons.');
-    scene.append(title, note, canvas);
+    const explore=walk('houmt');explore.textContent='Walk Djerba';
+    scene.append(title, explore, button('Mainland map',hooks.showMap), canvas, note);
     drawIsland(canvas, state);
     const row = document.createElement('div');
     row.className = 'controls';
     scene.append(row);
     function terrace() {
       if (!bag.flags.terrace) {
-        remember(state, 'The terrace opens after the bouquet is delivered.');
-        hooks.save();
-        const feedback = scene.querySelector('[role="status"]');
-        feedback.textContent = 'Deliver the bouquet to open the terrace.';
+        scene.replaceChildren(view('sidi-mahrez'),walk('sidi-mahrez'),
+          paragraph('Deliver the bouquet to open the terrace.'),button('Hands & Plants',shop),
+          button('Island map',home),islandCard('sidi-mahrez'));
         return;
       }
       sunset();
@@ -200,21 +181,22 @@ export function mountDjerba(scene, state, hooks) {
     const actions = { bourgo: shop, erriadh: murals, guellala, 'sidi-mahrez': terrace };
     for (const place of locations.places) {
       const label = place.id === 'bourgo' ? 'Hands & Plants'
-        : place.id === 'sidi-mahrez' ? (bag.flags.terrace ? 'Tourist terrace' : 'Tourist terrace (locked)')
+        : place.id === 'sidi-mahrez' ? (bag.flags.terrace ? 'Tourist terrace' : 'Sidi Mahrez')
           : place.id === 'ajim' ? 'Ajim ferry' : place.name;
-      row.append(button(label, actions[place.id] || (() => visit(place))));
+      row.append(button('🔓 '+label+(stamped(place.id,bag)?' ✓':''), actions[place.id] || (() => visit(place))));
       for(const store of place.shops||[])row.append(button((state.items.includes('bamboo-swatch')?'🔓 ✓ ':'🔓 ')+store.name+' · '+place.name,()=>showShop(place,store)));
     }
     canvas.addEventListener('click', (event) => {
       const bounds = canvas.getBoundingClientRect();
       const x = (event.clientX - bounds.left) * canvas.width / bounds.width;
       const y = (event.clientY - bounds.top) * canvas.height / bounds.height;
+      const label=labelAt(x,y);
+      if(label)return (actions[label]||(()=>visit(locations.places.find(p=>p.id===label))))();
       let nearest = null;
       let distance = 16;
       for (const place of locations.places) {
-        const spot = project(place.lat, place.lon, locations.bounds, canvas.width, canvas.height);
-        if(place.shops && x>=307 && x<453 && y>=124 && y<141)return showShop(place,place.shops[0]);
-        const gap = Math.hypot(x - spot.x, y - spot.y);
+        const [u,v]=points[place.id];
+        const gap = Math.hypot(x-u,y-v);
         if (gap < distance) { distance = gap; nearest = place; }
       }
       if (nearest) (actions[nearest.id] || (() => visit(nearest)))();
@@ -223,10 +205,12 @@ export function mountDjerba(scene, state, hooks) {
     const feedback = paragraph('');
     feedback.setAttribute('role', 'status');
     scene.append(feedback);
-    row.append(
-      button('Journal', journal),
-      button('Mainland map', hooks.showMap)
-    );
+    row.append(button('Journal',journal));
+    const selected=locations.places.find(p=>p.id===start);
+    if(selected){
+      if(inside&&selected.shops)return showShop(selected,selected.shops[0]);
+      (actions[start]||(()=>visit(selected)))();
+    }
   }
 
   function showShop(place,store){
@@ -272,7 +256,7 @@ export function mountDjerba(scene, state, hooks) {
       },
       onClose: () => play.focus()
     }));
-    scene.append(title, paragraph(place.note), cleared, play, button('Island map', home));
+    scene.append(title, view(place.id),walk(place.id),paragraph(place.note), cleared, play, button('Island map', home));
     for(const store of place.shops||[])scene.append(button('Enter '+store.name,()=>showShop(place,store)));
     scene.append(islandCard(place.id));
     islandGuest(scene);
@@ -294,7 +278,7 @@ export function mountDjerba(scene, state, hooks) {
       },
       onClose: () => play.focus()
     }));
-    scene.append(title, stamp, play, button('Island map', home));
+    scene.append(title,view('guellala'),walk('guellala'), stamp, play, button('Island map', home));
     scene.append(islandCard('guellala'));
     islandGuest(scene);
     play.focus();
@@ -343,7 +327,7 @@ export function mountDjerba(scene, state, hooks) {
       })),
       button('Island map', home)
     );
-    scene.append(title, real, canvas, row);
+    scene.append(title,real,canvas,walk('bourgo'),row);
     scene.append(islandCard('bourgo',true));
     islandGuest(scene);
   }
@@ -698,7 +682,7 @@ function beginMurals() {
     scene.replaceChildren();
     const title = document.createElement('h2');
     title.textContent = 'Erriadh';
-    scene.append(title, paragraph('Djerbahood is a real place. These three walls are invented for the game. They are not copies of the street paintings.'));
+    scene.append(title,view('erriadh'),walk('erriadh'),paragraph('Djerbahood is a real place. These three walls are invented for the game. They are not copies of the street paintings.'));
     scene.append(islandCard('erriadh'));
     islandGuest(scene);
     const row = document.createElement('div');
@@ -746,6 +730,6 @@ function beginMurals() {
     scene.append(button('Island map', home));
   }
 
-  home();
+  home(hooks.start,hooks.shop);
   return () => cleanups.forEach((fn) => fn());
 }

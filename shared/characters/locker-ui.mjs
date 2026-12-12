@@ -64,7 +64,7 @@ export function jewellery(root,allowed=pieces){
  try{render(bag.list())}catch{status.textContent='Cannot read this locker. Existing data was left untouched.'}
  if(bag.mode==='preview'){
   const a=tag(group,'a','Keep them with a local profile → Worlds → Visit EKCCI');
-  a.href=new URL('../../gf-core-preview/lab/?v=locker1&city=tunis',import.meta.url).href;
+  a.href=new URL('../../gf-core-preview/lab/?v=isle1&city=tunis',import.meta.url).href;
   a.style.cssText='display:block;color:#00FF68;text-decoration:underline;padding:8px';
  }
 }

@@ -1,8 +1,8 @@
 import {cast,acts,choices,endings,ending} from './book.mjs';
 import {chapter,clear,fresh,key,valid} from './score.mjs';
 import {round,btn,el,ping} from './round.mjs';
-import {paint} from '../../shared/walk/scenery.js?v=locker1';
-import {cities} from '../../shared/walk/routes.js?v=duet1';
+import {paint} from '../../shared/walk/scenery.js?v=isle1';
+import {cities} from '../../shared/walk/routes.js?v=isle1';
 import {createActor} from '../../shared/characters/sprites.js?v=duet2';
 
 const sheet=document.createElement('link');

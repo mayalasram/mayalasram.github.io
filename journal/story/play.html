@@ -3,7 +3,7 @@
 <title>Room tone · Girvinia’s Arcades</title>
 <link rel="stylesheet" href="../../shared/locale/ui.css">
 <link rel="stylesheet" href="player.css">
-<script type="module" src="../../shared/locale/ui.mjs?v=tape1"></script>
+<script type="module" src="../../shared/locale/ui.mjs?v=isle1"></script>
 <script type="module" src="../../shared/shell/travel.mjs?v=duet1"></script>
 </head><body class="rt-page">
 <main><a href="./#overview">Story Room · all chapters & spoilers ↗</a>
@@ -21,7 +21,7 @@
 </main>
 <script type="module">
 import {cast} from './book.mjs';
-import {play} from './player.mjs';
+import {play} from './player.mjs?v=isle1';
 const get=id=>document.getElementById(id);
 let dispose;
 for(const city of Object.keys(cast)){

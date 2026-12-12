@@ -1,4 +1,4 @@
-import {tr} from '../../shared/locale/lang.mjs?v=tape1';
+import {tr} from '../../shared/locale/lang.mjs?v=isle1';
 import {locker,bindLocker} from '../../shared/characters/locker.mjs';
 import {showPieces} from '../../shared/characters/locker-ui.mjs?v=hood1';
 import {checkpoints} from './checkpoints.mjs';

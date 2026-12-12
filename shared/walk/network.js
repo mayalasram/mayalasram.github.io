@@ -1,12 +1,13 @@
 import {gfLabel} from '../locale/lang.mjs';
 // Deliberately schematic. Centre enlarged, intercity sections shortened.
+import {pins,inset} from './island.js';
 export const layouts={
  tunis:{
- kasbah:[125,246],kasbarue:[173,237],tribunal:[210,220],arous:[263,234],zitouna:[285,286],jemaa:[325,278],bhar:[375,264],france:[445,264],ind:[505,264],paris:[547,264],theatre:[585,264],bourg:[630,264],clock:[694,264],marine:[752,264],
+ ...pins,kasbah:[125,246],kasbarue:[173,237],tribunal:[210,220],arous:[263,234],zitouna:[285,286],jemaa:[325,278],bhar:[375,264],france:[445,264],ind:[505,264],paris:[547,264],theatre:[585,264],bourg:[630,264],clock:[694,264],marine:[752,264],
  pacha:[210,166],hafstreet:[272,166],hafsia:[338,166],swiqa:[293,111],halfa:[267,65],saadoun:[195,64],
  ramdhane:[249,196],chaoua:[217,266],attarine:[217,300],mrabet:[248,306],berka:[258,347],bey:[256,399],jedid:[226,452],jazira:[370,411],market:[446,362],gaulle:[445,309],
  manar:[407,39],park:[522,30],laf:[553,81],liberte:[547,133],passage:[492,159],thameur:[490,204],marseille:[630,201],carthage:[630,337],barca:[565,396],
- swayka:[363,110],carte:[376,212],zrark:[374,329],dzira:[444,454],
+ swayka:[363,110],carte:[376,212],zrark:[374,329],dzira:[476,397],
  lake:[788,207],aouina:[828,149],goulette:[879,205],kram:[895,167],car:[907,129],sbs:[918,84],marsa:[874,48],ekcci:[842,72],gam:[806,36],
  jelloud:[640,424],megrine:[691,385],rades:[748,359],meliane:[793,382],zahra:[843,391],bou:[884,413],lif:[901,463],chatt:[864,506],borj:[810,524],grom:[747,524],arg:[692,524],bir:[641,524],ham:[577,524],bay:[521,524],
  bardo:[140,65],manouba:[88,83],morn:[53,153],mejez:[53,221],beja:[53,307],salem:[53,396],jend:[53,501]
@@ -25,7 +26,7 @@ const labels={
  tunis:['kasbah','zitouna','bhar','marine','hafsia','swiqa','manar','park','passage','barca','market','gam','sbs','rades','lif','borj','ham','jend','beja','bardo','bourg'],
  belgrade:['trg','knez','kalemegdan','dorcol','bajloni','savamala','terazije','slavija','ada','blocks','zemun','groc','smed','noviSad','karl','drugstore','studio','zeleni']
 };
-export const colors=['#ffc885','#ff94af','#a9a2ff','#83d7ef','#d2dc91','#65dfc7','#f78664','#32C96A'];
+export const colors=['#ffc885','#ff94af','#a9a2ff','#83d7ef','#d2dc91','#65dfc7','#f78664','#32C96A','#68e7d7','#ffb47d','#75c5f7','#f995be'];
 export function network(g,city,data,line,place,won=()=>false){
  const points=layouts[city];
  g.fillStyle='#191e2b';g.fillRect(0,0,960,560);
@@ -48,6 +49,7 @@ export function network(g,city,data,line,place,won=()=>false){
  function dot(id,r,c){
   g.fillStyle=c;g.beginPath();g.arc(...points[id],r,0,Math.PI*2);g.fill();
  }
+ if(city==='tunis')inset(g);
  g.lineJoin='round';
  for(const a of [...data.lines.filter(a=>a!==line),line]){
   path(a.stops,'#12141d',10);path(a.stops,colors[a.index],a===line?7:4);

@@ -1,3 +1,5 @@
+import {details} from './street-details.js';
+import {islandStreet} from './island-art.js';
 import {gfLabel} from '../locale/lang.mjs';
 import {venueInterior} from '../places/art.js';
 import {accents} from './accents.js';
@@ -7,6 +9,7 @@ import {landscape} from '../render/landscape.js';
 const ink='#191d30',cream='#fff0cf',gold='#ffbb6b',pink='#ff91ab',mint='#00FF68';
 export const width=480, height=180;
 export function paint(g,city,place,inside=false){
+ if(city==="tunis"&&place.island)return islandStreet(g,place,inside);
  let passage=null;
  const tn=city==='tunis',k=place.kind;
  const seed=[...place.id].reduce((a,b)=>a*31+b.charCodeAt(0)>>>0,tn?97:131);
@@ -218,6 +221,7 @@ export function paint(g,city,place,inside=false){
   }
  }
  accents({box:b,disc:d,line:l,rand:r},city,place);
+ if(!inside&&place.id!=="ekcci")details(g,{box:b,disc:d,line:l,rand:r},city,place,passage);
  if(tn&&place.id==='ekcci'){
   if(inside){
    b(0,0,480,180,'#282535');b(0,115,480,65,'#836051');

@@ -1,6 +1,7 @@
-import {blockStops,paintBlock} from './block.js';
-import {network,layouts,badge} from "../walk/network.js?v=duet1";
-import {cities} from "../walk/routes.js?v=duet1";
+import {chart,points,labelAt} from '../walk/island-chart.js';
+import {blockStops,paintBlock} from './block.js?v=isle1';
+import {network,layouts,badge} from "../walk/network.js?v=isle1";
+import {cities} from "../walk/routes.js?v=isle1";
 import {createActor} from "../characters/sprites.js";
 
 export function mapViewControls(view, changeView) {
@@ -30,21 +31,23 @@ export function stopsFor(theme,places){
   return {...mission,id:mission?.id||p.id,street:p.id,label:p.name,x,y,walk:!mission};
  });
 }
-export function mountOverview(canvas,{theme,places,startId,actorId,onNear,local=false,won}){
- const data=cities[theme],stops=local?blockStops(data,startId):stopsFor(theme,places);
+export function mountOverview(canvas,{theme,places,startId,actorId,onNear,local=false,island=false,won}){
+ const data=cities[theme],stops=island?Object.entries(points).map(([street,[a,b]])=>({
+  street,id:street,label:data.places.get(street).name,walk:true,x:a*2,y:b*2
+ })):local?blockStops(data,startId):stopsFor(theme,places);
  const cleared=p=>won?won(p):stops.some(s=>s.street===p.id&&s.mark==='done');
  const clampY=y=>local?Math.max(180,Math.min(382,y)):Math.max(10,Math.min(551,y));
  const initial=stops.find(p=>p.id===startId||p.street===startId)||stops.find(p=>!p.walk)||stops[0];
  const actor=createActor(actorId,true),keys=new Map(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let {x,y}=initial,vx=0,vy=0,target,near,raf,last,enterButton;
- canvas.width=960;canvas.height=560;canvas.dataset.mapView=local?'neighbourhood':'overview';
+ canvas.width=960;canvas.height=560;canvas.dataset.mapView=island?'island':local?'neighbourhood':'overview';
  canvas.style.cssText='width:100%;max-width:100%;height:auto;image-rendering:pixelated;cursor:crosshair;touch-action:pan-y';
  const g=canvas.getContext('2d'),layer=document.createElement('canvas');
  layer.width=960;layer.height=560;
  const bg=layer.getContext('2d');
  g.imageSmoothingEnabled=false;
  function closest(a,b){
-  let best,range=local?58:29;
+  let best,range=local?58:island?39:29;
   for(const p of stops){
    const d=Math.hypot(a-p.x,b-p.y);
    if(d<range){best=p;range=d}
@@ -53,8 +56,13 @@ export function mountOverview(canvas,{theme,places,startId,actorId,onNear,local=
  }
  function base(p){
   const stop=data.places.get(p.street);
+  if(island){
+   bg.fillStyle='#15344c';bg.fillRect(0,0,960,560);
+   bg.save();bg.scale(2,2);chart(bg,id=>cleared(data.places.get(id)),p.street);bg.restore();
+   return;
+  }
   if(local){
-   paintBlock(bg,theme,stops);
+   paintBlock(bg,theme,stops,data);
    for(const s of stops)badge(bg,s.x-48,s.y-12,cleared(data.places.get(s.street)));
    return;
   }
@@ -123,7 +131,8 @@ export function mountOverview(canvas,{theme,places,startId,actorId,onNear,local=
  }
  function placeAt(e){
   const r=canvas.getBoundingClientRect(),a=(e.clientX-r.left)*960/r.width,b=(e.clientY-r.top)*560/r.height;
-  const p=local&&(b<171||b>389)?stops.find(s=>Math.abs(a-s.x)<134&&(b<171)===(s.y<280)):closest(a,b);
+  const named=island&&labelAt(a/2,b/2);
+  const p=named?stops.find(s=>s.street===named):local&&(b<171||b>389)?stops.find(s=>Math.abs(a-s.x)<134&&(b<171)===(s.y<280)):closest(a,b);
   if(p&&p===near){reset();return p;}
   canvas.focus({preventScroll:true});target=p||{x:Math.max(13,Math.min(947,a)),y:clampY(b)};
   return null;

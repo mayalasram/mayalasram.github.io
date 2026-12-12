@@ -1,14 +1,17 @@
-import {mountOverview} from '../map/overview.js?v=duet1';
+import {stamped} from './island.js';
+import {encounter} from '../../tunis/guests/room.mjs?v=tape1';
+import {drawPose} from '../characters/sprites.js?v=duet2';
+import {mountOverview} from '../map/overview.js?v=isle1';
 import {direction} from '../../assets/controls.js';
 import {tip} from '../locale/invite.mjs';
 import {openCommunity} from '../shell/community.js?v=fr1';
 import {soundControl} from './sound.js?v=duet1';
 import {moveFeet,floorAt} from './footpath.js';
-import {cities} from './routes.js?v=duet1';
-import {layouts,colors,network} from './network.js?v=duet1';
+import {cities} from './routes.js?v=isle1';
+import {layouts,colors,network} from './network.js?v=isle1';
 import {wanderer,displayCase} from '../characters/cxstello.js?v=exit2';
 import {placeCard} from '../places/card.js?v=flow1';
-import {paint,width,height} from './scenery.js?v=locker1';
+import {paint,width,height} from './scenery.js?v=isle1';
 import {createActor} from '../characters/sprites.js?v=field1';
 
 const el=(tag,cls,text='')=>{
@@ -38,7 +41,7 @@ export function atlasButton(city,actor,visit,start,studio){
 export function mountAtlas(root,{city,actor,visit,start,studio,close}){
  const data=cities[city],tn=city==='tunis';
  let place=data.places.get(start)||data.places.get(home(city)),line=place.lines[0];
- let x=240,y=151,inside=tn&&place.id==='ekcci'&&new URLSearchParams(location.search).get('shop')==='1',previous=0,frame,dx=0,dy=0,target=null;
+ let x=240,y=151,inside=place.kind==='shop'&&new URLSearchParams(location.search).get('shop')==='1',previous=0,frame,dx=0,dy=0,target=null;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const person=createActor(actor||(tn?'Zoufreya':'nika'),true);
  // Decorative pedestrians use the existing anonymous street cast only.
@@ -84,21 +87,22 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
  map.append(tools,invite,board,hint,strip);
  let aerial;
  const aerialBox=el('div','walk-aerial');
- const won=p=>p.id==='manar'?session.state?.items.includes('manar-vinyl'):p.id==='hafsia'?session.state?.items.includes('zou-windscreen'):session.won?.(p);
- const tabs=['City map','Neighbourhood','Street view'].map((name,i)=>button(name,()=>show(i)));
+ const won=p=>p.island?stamped(p.id,session.state?.djerba,session.state?.items):p.id==='manar'?session.state?.items.includes('manar-vinyl'):p.id==='hafsia'?session.state?.items.includes('zou-windscreen'):session.won?.(p);
+ const tabs=['City map','Neighbourhood','Street view',...(tn?['Djerba']:[])].map((name,i)=>button(name,()=>show(i)));
  function selected(i){tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}
  function show(i){
   const dest=aerial?.nearest()?.street;
   streetView();
   if(dest&&dest!==place.id)jump(dest);
   if(i===2){stage.focus();return}
+  if(i===3&&!place.island)jump('houmt');
   const local=i===1;
   selected(i);
   stop();
-  const c=canvas(960,560,local?'Neighbourhood':'Top-down map'),status=el('p','');
+  const c=canvas(960,560,i===3?'Djerba':local?'Neighbourhood':'Top-down map'),status=el('p','');
   status.setAttribute('aria-live','polite');c.tabIndex=0;
   aerialBox.replaceChildren(c,status,el('p','',local?'Tap a building to walk there. Tap again to enter its street.':'Tap a stop or use the arrows. Press Enter nearby to visit.'));
-  aerial=mountOverview(c,{theme:city,local,won,places:[],startId:place.id,actorId:actor||(tn?'Zoufreya':'nika'),
+  aerial=mountOverview(c,{theme:city,local,island:i===3,won,places:[],startId:place.id,actorId:actor||(tn?'Zoufreya':'nika'),
     onNear:(p,text)=>{status.textContent=text}});
   const visitStop=p=>{if(p){streetView();jump(p.street);if(!local)show(1)}};
   c.onclick=e=>visitStop(aerial.placeAt(e));
@@ -129,15 +133,25 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
   const near=n=>data.places.get(line.stops[i+n]);
   back.textContent=near(-1)?'← '+near(-1).name:'Start of walk';back.disabled=!near(-1)||inside;
   forward.textContent=near(1)?near(1).name+' →':'End of walk';forward.disabled=!near(1)||inside;
-  cafe.hidden=!['cafe','shop'].includes(place.kind);cafe.textContent=inside?'Outside':place.kind==='shop'?'Enter shop':'Enter café';
-  const entry=tn&&studioEntry(id,session);
+  cafe.hidden=!['cafe','shop'].includes(place.kind);cafe.textContent=inside?'Outside':place.kind==='shop'?id==='tezdaine'?'Enter Coté Bamboo':id==='bourgo'?'Hands & Plants':'Enter shop':'Enter café';
+  let entry=tn&&studioEntry(id,session);
+  if(place.island){
+   entry=el('div','walk-turns');
+   if(id==='tezdaine'&&inside)entry.append(encounter('gigi',session));
+   if(session.openIsland){
+    const label=id==='bourgo'?'Hands & Plants':id==='tezdaine'&&inside?'Coté Bamboo':'Island activity';
+    entry.append(button(label,()=>{close();session.openIsland(id,id==='tezdaine'&&inside)}));
+   }else{
+    const link=el('a','','Play island quests ↗');link.href='../../tunis/?island='+id;link.target='_blank';link.rel='noopener';link.onclick=()=>sound?.mute();entry.append(link);
+   }
+  }
   venue.hidden=!entry;venue.replaceChildren(...(entry?[entry]:[]));
   play.hidden=!visit||!place.game;
   guest=wanderer(city,new URLSearchParams(location.search).get('guest')==='cx',session.volume);
   display=tn&&inside&&place.id==='ekcci'?displayCase():null;
   visitor.replaceChildren(...(guest?[guest.button]:[]),...(display?[display.box]:[]));
-  info.replaceChildren(placeCard(city,place,inside||!!info.firstChild?.open));
-  placeName.textContent="🔓 "+place.name+(won(place)?" ✓":"")+(inside?' · Inside':'');
+  info.replaceChildren(placeCard(place.island?'djerba':city,id==='tezdaine'&&inside?place.shops[0]:place,inside||!!info.firstChild?.open));
+  placeName.textContent="🔓 "+(place.island?'Djerba · ':'')+place.name+(won(place)?" ✓":"")+(inside?' · Inside':'');
   route.value=line.index;select.value=id;
   turns.replaceChildren();
   if(!inside)for(const other of place.lines.filter(a=>a!==line)){
@@ -169,6 +183,7 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
  }
  route.onchange=()=>{
   const a=data.lines[Number(route.value)];
+  if(a.index===8&&!place.island){go('kantara',a);return}
   go(a.stops.includes(place.id)?place.id:a.stops[0],a);
  };
  function jump(id){go(id,line.stops.includes(id)?line:data.places.get(id).lines[0])}
@@ -229,6 +244,7 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
    g.fillStyle='#ffecbe9c';
    for(let i=0;i<12;i++)g.fillRect((i*71+Math.round(4*Math.sin(time/780+i)))%475,84+i%5*4,5,1);
   }
+  if(inside&&place.id==='tezdaine')drawPose(g,'npc:gigi','talk',reduced.matches?0:Math.floor(time/210)%4,308,54,3);
   guest?.draw(g,time,width,inside?165:145);
   g.save();g.translate(Math.round(x),Math.round(y));if(a<0)g.scale(-1,1);
   g.fillStyle='#1f183d75';g.fillRect(-13,-2,26,4);g.fillStyle='#00FF68';g.fillRect(-7,1,14,1);
@@ -269,7 +285,8 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
  window.addEventListener('blur',stop);
  arrive(place.id,line);
  const view=new URLSearchParams(location.search).get('view');
- if(close||view==='neighbourhood'||view==='city')show(view==='city'?0:1);
+ if(tn&&view==='island')show(3);
+ else if(close||view==='neighbourhood'||view==='city')show(view==='city'?0:1);
  else stage.focus({preventScroll:true});
  frame=requestAnimationFrame(tick);
  return ()=>{document.removeEventListener('close',refreshWin,true);aerial?.stop();sound?.dispose();cancelAnimationFrame(frame);window.removeEventListener('blur',stop);shell.remove()};
