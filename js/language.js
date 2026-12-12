@@ -2,7 +2,7 @@
   var copy = window.MAJA_COPY;
   if (!copy) return;
 
-  function apply(lang) {
+  function apply(lang, initial) {
     if (!copy[lang]) lang = "en";
     var pack = copy[lang];
     document.documentElement.lang = lang === "fr" ? "fr" : "en";
@@ -47,7 +47,12 @@
       btn.setAttribute("aria-pressed", on ? "true" : "false");
     });
 
-    try { localStorage.setItem("maja-lang", lang); } catch (e) {}
+    if (!initial) {
+      try {
+        localStorage.setItem("maja-lang", lang);
+        localStorage.setItem("maja-lang-selected", "1");
+      } catch (e) {}
+    }
     document.dispatchEvent(new CustomEvent("maja-lang", { detail: { lang: lang } }));
   }
 
@@ -57,10 +62,14 @@
     });
   });
 
-  var start = "en";
-  try { start = localStorage.getItem("maja-lang") || "en"; } catch (e) {}
-  if (start === "fr") apply("fr");
-  else apply("en");
+  var preferred = document.documentElement.getAttribute("data-default-lang");
+  var start = preferred || "en";
+  try {
+    // Older pages saved English even when nobody touched the selector.
+    var saved = localStorage.getItem("maja-lang");
+    if (saved === "fr" || (saved === "en" && (!preferred || localStorage.getItem("maja-lang-selected")))) start = saved;
+  } catch (e) {}
+  apply(start, true);
 
   window.majaApplyLang = apply;
 })();
