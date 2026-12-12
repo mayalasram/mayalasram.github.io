@@ -1,7 +1,7 @@
 import { arcadeSurface, stipple } from '../render/arcade-texture.js';
 import { keycap } from '../shell/keycap.js';
 import { direction } from '../../assets/controls.js';
-import { createActor } from '../characters/sprites.js';
+import { createActor } from '../characters/sprites.js?v=player1';
 import { openQuestDialog } from './quest-dialog.js';
 
 const MAP = [
@@ -62,7 +62,7 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
   const meter = document.createElement('p');
   view.board.append(canvas, meter);
   const g = canvas.getContext('2d');
-  const hero = createActor(character);
+  const hero = createActor(character, true);
   const cops = [createActor('npc:officer'), createActor('npc:officer')];
   let frame = 0;
   let held = null;

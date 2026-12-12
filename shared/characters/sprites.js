@@ -136,7 +136,7 @@ function paint(g, id, pose, frame, x, y, scale, direction = 'front') {
   if (pose === 'pull') px(1, y0(10), '#8C6239', 3, 4);
 }
 
-export function createActor(id) {
+export function createActor(id,player=false) {
   let pose = 'idle';
   let frame = 0;
   let time = 0;
@@ -161,6 +161,7 @@ export function createActor(id) {
       }
     },
     draw(g, x, y, scale = 1) {
+      if(player && drawProfile(g,id,pose,frame,x,y,scale,direction))return;
       paint(g, id, pose, frame, x, y, scale, direction);
     }
   };
@@ -168,4 +169,16 @@ export function createActor(id) {
 
 export function drawPose(g, id, pose, frame, x, y, scale = 1) {
   paint(g, id, POSES.includes(pose) ? pose : 'idle', frame, x, y, scale);
+}
+
+// Only callers painting the playable actor opt in. Portraits and NPCs use paint().
+function drawProfile(g,id,pose,frame,x,y,scale,direction){
+ if(typeof window==='undefined'||window.location?.hash!=='#gf'||window.parent===window)return false;
+ const session=window.parent.gfSession;
+ if(!session?.drawPlayer||session.role!==id)return false;
+ session.drawPlayer(g,pose,frame,x,y,scale,direction);
+ return true;
+}
+export function drawMapPlayer(g,id,pose,frame,x,y,scale){
+ if(!drawProfile(g,id,pose,frame,x,y,scale,'front'))drawPose(g,id,pose,frame,x,y,scale);
 }

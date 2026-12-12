@@ -1,6 +1,6 @@
 import { direction, isConfirm } from '../../assets/controls.js';
 import { districts } from './data.js';
-import { createActor } from '../../shared/characters/sprites.js';
+import { createActor } from '../../shared/characters/sprites.js?v=player1';
 
 /** Lightweight walkable Tunis coastal overview. Canvas 2D, no external assets. */
 export function mountOverworld(scene, state, hooks) {
@@ -75,7 +75,7 @@ export function mountOverworld(scene, state, hooks) {
   ];
   const roads = [[0,72,480,18],[0,146,480,18],[112,0,18,256],[220,0,18,256],[332,0,18,256]];
   const player = state.worldPosition && Number.isFinite(state.worldPosition.x) ? {x:state.worldPosition.x,y:state.worldPosition.y} : {x:42,y:80};
-  const avatar=createActor(state.character||'Zoufri'); avatar.set('walk');
+  const avatar=createActor(state.character||'Zoufri', true); avatar.set('walk');
   let raf=0,last=0,disposed=false,near=null;
   function blocked(x,y){return blocks.some(b=>x+5>b.x&&x-5<b.x+b.w&&y+5>b.y&&y-5<b.y+b.h);}
   function enter(){if (!near || inputBlocked()) return;state.focus=near.id;state.worldPosition={x:player.x,y:player.y};hooks.save();hooks.enter(districts.find(d=>d.id===near.id));}

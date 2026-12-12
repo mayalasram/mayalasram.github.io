@@ -46,3 +46,7 @@ Still verify actual mobile scrolling, focus and keyboard defaults, screen reader
 ## QA2 · Web identity update
 
 The primary web entry is https://mayalasram.github.io/gf-core-preview/lab/ . The local server is optional. Existing unused color changes remain available after locking. Earlier profiles get one post-lock family change without a write on restore. Export a fresh Passport after editing to preserve both counters. Limits apply to each profile snapshot and are not server-enforced.
+
+## QA5 · Playable profile update
+
+Open Journal → Play Tunis or Play Belgrade → Start. Choose guest or local profile. Edit beneath the pinned preview and use Save & choose a city. Radio or Camera sets the initial story path. Existing slots keep their tool. Pick a city, sound preference and Play. Integrated games use the saved appearance for the playable actor and skip the second cast choice. Use My character to edit your look. Changes only commit on Save. NPCs and standalone character selection retain their original sprites. The original cast and internal story IDs still drive dialogue, tools and quest continuity. The companion marker is a cosmetic preview, not an autonomous follower.

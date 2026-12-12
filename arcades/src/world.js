@@ -1,7 +1,7 @@
 import { namePlate, playerMarker } from '../../shared/characters/visibility.js';
 import { collectPickup } from './save.js';
-import { createActor } from '../../shared/characters/sprites.js';
-import { drawCast, drawItem, drawProp } from './sprites.js';
+import { createActor } from '../../shared/characters/sprites.js?v=player1';
+import { drawCast, drawItem, drawProp } from './sprites.js?v=player1';
 import { contour, speechBubble } from '../../assets/speech.js';
 import { createBelgradeStreet } from './street-life.js';
 import { publishClimate, sampleClimate } from '../../shared/render/climate.js';
@@ -43,7 +43,7 @@ export function mountWorld(opts) {
   let posed = 'idle';
   let vx = 0, vy = 0, facing = 1;
   const npcActors = new Map();
-  const actor = createActor(opts.state.character === 'vuk' ? 'vuk' : 'nika');
+  const actor = createActor(opts.state.character === 'vuk' ? 'vuk' : 'nika', true);
   const street = createBelgradeStreet(opts.state);
 
   function place(room) {

@@ -1,8 +1,9 @@
-import { mapViewControls, mountOverview } from '../../shared/map/overview.js';
+import {activePlayer} from '../../gf-core-preview/storage.mjs?v=player1';
+import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=player1';
 import { districts, playable } from './data.js';
 import { shownName } from '../../shared/characters/names.js';
 import { direction } from '../../assets/controls.js';
-import { mountSideStreet } from '../../shared/map/side-street.js';
+import { mountSideStreet } from '../../shared/map/side-street.js?v=player1';
 
 export function mountMap(scene, state, hooks, view = 'overview', startId = state.focus) {
   const side = view === 'side';
@@ -100,6 +101,7 @@ export function mountMap(scene, state, hooks, view = 'overview', startId = state
     scene.append(objective);
   }
 
+  if(!activePlayer()){
   const picker = document.createElement('div');
   picker.className = 'controls';
   picker.setAttribute('role', 'group');
@@ -119,6 +121,7 @@ export function mountMap(scene, state, hooks, view = 'overview', startId = state
       hooks.showMap();
     });
     picker.append(button);
+  }
   }
 
   const list = document.createElement('div');

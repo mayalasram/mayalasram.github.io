@@ -1,19 +1,20 @@
+import {activePlayer} from '../../gf-core-preview/storage.mjs?v=player1';
 import { keycap } from '../../shared/shell/keycap.js';
 import { updateSoundToggles } from '../../shared/shell/sound-toggle.js';
 import { belgradeCast, belgradeTakes, createVoicePlayer } from '../../shared/audio/voices.js';
-import { openMapRun } from '../../shared/encounters/map-run.js';
-import { mapViewControls, mountOverview } from '../../shared/map/overview.js';
+import { openMapRun } from '../../shared/encounters/map-run.js?v=player1';
+import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=player1';
 import { direction } from '../../assets/controls.js';
 import { finishQuest, remember } from '../../shared/encounters/model.js';
 import { deliverRecord } from './lost-record.js';
-import { drawItem } from './sprites.js';
-import { createActor } from '../../shared/characters/sprites.js';
+import { drawItem } from './sprites.js?v=player1';
+import { createActor } from '../../shared/characters/sprites.js?v=player1';
 import { createAudio } from './audio.js';
 import { loadContent } from './content.js';
 import { createInput } from './input.js';
 import { openEscape, openFrequency, openShopping } from './minigames.js';
 import { clearStory, emptyState, give, loadStory, note, qty, take, writeStory } from './save.js';
-import { mountWorld } from './world.js';
+import { mountWorld } from './world.js?v=player1';
 import { mountBoot } from '../../assets/gsb-boot.js';
 import { mountStage } from '../../shared/gameplay/stage.js';
 import { belgradeLevels } from '../../shared/gameplay/levels.js';
@@ -24,8 +25,8 @@ import { mountCharacterSelect } from '../../shared/characters/select.js';
 import { installModalGuard } from '../../shared/shell/modal-guard.js';
 import { cleanName, shownName } from '../../shared/characters/names.js';
 import { start, objectives, completeTask, advance, dialogue, choose, rename } from './studio-reunion.js';
-import { mountSideStreet } from '../../shared/map/side-street.js';
-import { CONTROL_LINE, mountPlatform } from '../../shared/gameplay/platform.js';
+import { mountSideStreet } from '../../shared/map/side-street.js?v=player1';
+import { CONTROL_LINE, mountPlatform } from '../../shared/gameplay/platform.js?v=player1';
 import { towerLevel } from '../../shared/gameplay/lots-01c.js';
 
 const demo = location.pathname.includes('/demo/');
@@ -1243,6 +1244,18 @@ function openPause() {
 }
 
 function showMenu(message) {
+  const profile=activePlayer();
+  if(profile){
+    if(message){profile.leave();return}
+    byId('welcome').hidden=true;
+    state.character=profile.role;
+    state.names=state.names||{};
+    state.names[profile.role] ||= 'Player';
+    state.seenIntro={nika:true,vuk:true};
+    enterWorld();
+    openMap('overview',state.room,true);
+    return;
+  }
   setMode('menu');
   if (input) input.setMode('ui');
   delete document.body.dataset.live;

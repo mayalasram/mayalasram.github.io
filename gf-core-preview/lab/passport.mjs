@@ -1,4 +1,4 @@
-import {avatar} from './avatar.mjs';
+import {avatar} from './avatar.mjs?v=player1';
 import {localAdapter} from './gf-storage.js?v=qa2';
 import {families} from './dna.mjs';
 import {saveEngine} from './saves.mjs';

@@ -7,7 +7,7 @@ out.mkdir(exist_ok=True)
 with sync_playwright() as runtime:
     browser=runtime.chromium.launch(executable_path=os.getenv('GF_CHROME'))
     errors=[]
-    for action in ['Space','Enter','mouse','touch']:
+    for action in ['mouse','touch']:
         touch=action=='touch'
         page=browser.new_page(viewport={'width':390 if touch else 1280,'height':844},has_touch=touch)
         page.on('pageerror',lambda e:errors.append(str(e)))
@@ -19,30 +19,21 @@ with sync_playwright() as runtime:
         page.click('#hubNav [data-go="identity"]')
         page.check('#consent')
         page.click('#guest')
-        page.wait_for_selector('#identityStatus:text("ephemeral")')
-        page.click('#validate')
-        page.wait_for_selector('#identityStatus:text("locked")')
-        page.click('#hubNav [data-go="worlds"]')
-        for city,cast in [('Belgrade',['Nika','Vuk']),('Tunis',['Zoufreya','Zoufri'])]:
+        page.select_option('#look-hair','Bun')
+        page.select_option('#look-accessory','Glasses')
+        page.select_option('#look-tool','Camera')
+        page.locator('#avatarSave').scroll_into_view_if_needed()
+        assert page.locator('#avatarPreview').bounding_box()['y'] >= 0
+        page.screenshot(path=out/f'studio-{action}.png')
+        page.click('#avatarSave')
+        for city in ['Belgrade','Tunis']:
             page.click('#choose'+city)
             frame=page.frame_locator('#stage iframe')
-            frame.get_by_text('SOUND OFF',exact=True).first.click()
+            frame.locator('.gsb-choice-button').last.click()
             frame.locator('.gsb-play').click()
-            cards=frame.locator('.cast-card')
-            cards.first.wait_for()
-            assert frame.locator('.cast-name').all_text_contents()==cast
-            page.screenshot(path=out/f'{city}-{action}.png')
-            if action=='mouse':
-                cards.nth(1).click()
-            elif touch:
-                cards.nth(1).tap()
-            else:
-                cards.first.focus()
-                for key in ['ArrowRight','ArrowLeft','ArrowDown','ArrowUp','ArrowRight',action]:
-                    page.keyboard.press(key)
-            assert frame.locator('#cast-display-name').input_value()==cast[1]
-            frame.locator('#cast-start').click()
-            cards.first.wait_for(state='detached')
+            frame.locator('[aria-label^="Top-down"]').first.wait_for()
+            assert frame.locator('.cast-card').count()==0
+            assert 'Camera' in page.inner_text('#label')
             page.screenshot(path=out/f'{city}-map-{action}.png')
             page.click('#return')
             assert page.locator('iframe').count()==0

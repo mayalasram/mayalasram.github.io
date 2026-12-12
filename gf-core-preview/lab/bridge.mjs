@@ -1,9 +1,9 @@
 import {checkpoints} from './checkpoints.mjs';
-import {registry} from './worlds.mjs';
-import {BELGRADE_CAST,TUNIS_CAST} from '../../shared/characters/cast.js';
-import {createActor} from '../../shared/characters/sprites.js';
-import {drawAvatar} from './avatar.mjs';
-import {palette} from './identity.mjs?v=qa2';
+
+
+
+import {drawAvatar,drawPlayer} from './avatar.mjs?v=player1';
+import {palette} from './identity.mjs?v=player1';
 import {saveEngine} from './saves.mjs';
 
 export function connect(identity,quiet){
@@ -47,13 +47,17 @@ export function connect(identity,quiet){
    const local=p.mode==='local';
    let record=local?engine.load(...scope):sessions.get(key);
    if(record&&!confirm('Resume '+world+' slot '+slot+' with autosave?'))return;
+   const saved=record?.snapshot?JSON.parse(record.snapshot).character:null;
+   const role=resolveRole(world,p.appearance.tool,saved);
+   const tool=['vuk','Zoufri'].includes(role)?'Camera':'Radio';
+   const appearance={...p.appearance,tool};
    const warning=byId('warning');
    warning.textContent='';
    quiet();
    const frame=document.createElement('iframe');
    frame.title=world==='tunis'?'Love Tunis':'Love Belgrade';
-   byId('label').textContent=p.family+' / '+slot+' / '+(local?'Autosave':'Guest · memory only');
-   drawAvatar(byId('profile').getContext('2d'),p.appearance,palette[p.color].analog);
+   byId('label').textContent=tool+' / '+slot+' / '+(local?'Autosave':'Guest · memory only');
+   drawAvatar(byId('profile').getContext('2d'),appearance,palette[p.color].analog);
    function write(value){
      if(window.gfSession!==adapter)return;
      try{
@@ -63,22 +67,27 @@ export function connect(identity,quiet){
        else sessions.set(key,record={...data,games:checkpoints(world,state)});
      }catch{warning.textContent='Save failed. Check storage or reopen this slot before continuing.'}
    }
-   const adapter={world,leave,getItem:k=>k.includes('.core.')?null:record?.snapshot??null,
+   const adapter={world,leave,role,
+     drawPlayer:(ctx,...args)=>drawPlayer(ctx,appearance,palette[p.color].analog,...args),
+     getItem:k=>k.includes('.core.')?null:record?.snapshot??null,
      setItem:(_,v)=>write(v),removeItem:()=>{warning.textContent='Original checkpoint retained until the next autosave.'}};
    window.gfSession=adapter;
-   frame.src='../../'+(world==='tunis'?'tunis':'arcades')+'/index.html#gf';
+   frame.src='../../'+(world==='tunis'?'tunis':'arcades')+'/index.html?v=player1#gf';
    dialog.append(frame);dialog.showModal();frame.focus();
  }
- for(const [id,world,cast] of [['chooseBelgrade','belgrade',BELGRADE_CAST],['chooseTunis','tunis',TUNIS_CAST]]){
+ for(const [id,world] of [['chooseBelgrade','belgrade'],['chooseTunis','tunis']]){
    const button=byId(id);
    button.textContent=world==='tunis'?'Love Tunis':'Love Belgrade';
-   for(const person of cast){
-     const c=document.createElement('canvas');
-     c.width=96;c.height=120;c.setAttribute('aria-hidden','true');
-     const actor=createActor(person.id);actor.set('idle');actor.draw(c.getContext('2d'),16,8,4);
-     button.append(c,document.createTextNode(person.name));
-   }
-   const roles=document.createElement('small');roles.style.display='block';roles.textContent=registry.list(world).map(e=>e.game+' · '+e.cast[0].split(':')[2]).join(' / ');button.append(roles);
+   const roles=document.createElement('small');
+   roles.style.display='block';
+   roles.textContent=world==='tunis'?'Explore the coast →':'Explore the city →';
+   button.append(roles);
    button.onclick=()=>{try{launch(world)}catch(e){status.textContent='Cannot open slot. '+e.message}};
  }
+}
+
+export function resolveRole(world,tool,saved){
+ const pair=world==='tunis'?['Zoufreya','Zoufri']:['nika','vuk'];
+ if(saved && !pair.includes(saved))throw Error('Unexpected story path');
+ return saved||pair[Number(tool==='Camera')];
 }

@@ -1,6 +1,6 @@
 import { arcadeSurface, stipple } from '../../shared/render/arcade-texture.js';
 import { direction } from '../../assets/controls.js';
-import { createActor } from '../../shared/characters/sprites.js';
+import { createActor } from '../../shared/characters/sprites.js?v=player1';
 import { openQuestDialog } from '../../shared/encounters/quest-dialog.js';
 import { keycap } from '../../shared/shell/keycap.js';
 
@@ -57,7 +57,7 @@ export function rideBicycle({ character, onStart, onBeat, onWin, onClose }) {
   const pedal = keycap(view.button('Pedal', advance), 'SPACE', 'Pedal');
   const retry = view.button('Try again', reset);
   const g = canvas.getContext('2d');
-  const actor = createActor(character);
+  const actor = createActor(character, true);
   let lane, stretch, bumps, finished, origin, frame, rolling;
   let disposed = false;
   let beatFrame, beatStart, beatCount, lastBeat, spare;

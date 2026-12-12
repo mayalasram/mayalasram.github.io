@@ -10,14 +10,43 @@ dialog[open]{display:flex;flex-direction:column}dialog header{display:flex;align
 @media(max-width:560px){body{padding:8px}section{padding:10px}#chooseBelgrade,#chooseTunis{width:95%}.guide-panel{flex-wrap:wrap}}
 #continueCity,#welcomeActions button:first-child,button.destination{background:#32C96A;color:#102416;font-weight:bold}
 #destination{color:#00FF68;font-weight:bold}
-</style><h1>GIRVINIA_FLOOW / ARCADES</h1><nav id="hubNav" aria-label="Main navigation"><button data-go="welcome">Home</button><button data-go="identity">Identity</button><button data-go="studio">Studio</button><button data-go="worlds">Worlds</button><button data-go="culture">Music &amp; Safe</button><button data-go="trace">GF/TRACE</button><button data-go="passport">Passport</button><button data-go="lab">Creative Lab</button></nav><aside id="characterGuide" class="guide-panel" aria-label="Character guide"><canvas width="48" height="64" role="img"></canvas><div><strong data-guide-name></strong><p data-guide-message aria-live="polite"></p></div></aside><section class="welcome" data-route="welcome"><p>GIRVINIA_FLOOW PRESENTS</p><img src="sprite.png" alt="Creator avatar"><h2 tabindex="-1">GIRVINIA'S ARCADES</h2><p>Created and developed by Girvinia_Floow</p><p id="destination" hidden></p><div id="welcomeActions"><button data-go="identity">Create, restore or play as guest</button><button data-go="passport">Recover your passport</button><button data-go="worlds">Explore worlds</button><button data-go="culture">Music &amp; Culture</button><button data-go="trace">Leave a Trace / Broadcast Your Signal</button></div><p>Prototype hub — no live payments or connected accounts.</p></section><section data-route="lab"><h2 tabindex="-1">Journal music lifecycle test</h2><button id="journalToggle" aria-pressed="false">Sound OFF</button><label>Volume <input id="journalVolume" type="range" min="0" max="100" value="20"></label><button id="gameEnter">Simulate game entry</button><button id="gameExit">Return to Journal</button><p id="journalStatus" role="status"></p></section><section data-route="lab"><h2 tabindex="-1">Creator / GF-CREATOR-001</h2><img src="sprite.png" alt="Creator pixel sprite"><div id="objects"></div></section><section data-route="identity"><h2 tabindex="-1">Player identity</h2><label><input type="checkbox" id="consent"> I agree to the selected mode; local mode stores my identity on this browser.</label><div><button id="local">Create local</button><button id="guest">Temporary guest</button><button id="restore">Restore local</button><button disabled>Connected — pending</button></div><label>Color <select id="identityColor"></select></label><button id="changeColor">Confirm one-time color change</button><p>Your signature seed stays with you. You can change your assigned color once, before or after locking. Choose your family in Studio.</p><button data-go="studio">Customize in Studio</button><button id="validate">Lock identity</button><p id="identityStatus" role="status"></p><button id="continueCity" hidden>Choose a city →</button></section><section id="avatarStudio" data-route="studio"><button data-go="identity">Back to Identity</button><h2>Character Creation Studio</h2><canvas id="avatarPreview" width="48" height="64" style="image-rendering:pixelated;width:192px" aria-label="Avatar preview"></canvas><div id="avatarFields"></div><button id="avatarSave">Save appearance</button><p>Change your look anytime. Your seed and progress stay the same.</p><p id="avatarStatus" role="status"></p></section><section data-route="studio"><h2 tabindex="-1">Player DNA</h2><label>Family <select id="family"><option>Lily</option><option>Circuit</option><option>Numerical</option><option>Bloom</option></select></label><p id="familyRule" role="status">Choose an identity to save your pattern.</p><button id="fresh">Start another guest</button><button id="play">Listen</button><button id="stop">Stop</button><p id="status" role="status"></p><canvas id="art" width="240" height="240" aria-label="Procedural signature"></canvas></section><section data-route="studio"><h2 tabindex="-1">Living companion</h2><p>Move the pointer or tap the stage. Discover triggers a visual reaction.</p><canvas id="comp" width="320" height="180" aria-label="Creator and player companions"></canvas><div><button id="discover">Discover</button><label><input type="checkbox" id="motion">Reduce motion</label></div><p>Left: creator Circuit Lily. Right: player companion.</p></section><section data-route="lab"><h2 tabindex="-1">Creator animation study</h2><canvas id="actor" width="144" height="192" aria-label="Animated creator sprite" style="image-rendering:pixelated"></canvas><div><label>Action <select id="action"></select></label><label>Direction <select id="direction"></select></label><label><input id="actorReduce" type="checkbox">Reduce motion</label></div></section><section data-route="lab"><h2 tabindex="-1">Creator sound studies</h2><div id="soundbank"></div></section><section data-route="worlds"><h2 tabindex="-1">Choose your world</h2><p>Choose a city and a slot. Local profiles autosave here. Guest progress ends when you reload or leave this page. Standalone saves stay separate.</p><button data-go="identity">Identity</button><label>Campaign <select id="campaign"><option value="a">Slot A</option><option value="b">Slot B</option></select></label><p></p><button id="chooseBelgrade">Love Belgrade</button><button id="chooseTunis">Tunis</button><p id="worldRoster" role="status">Choose a city to begin.</p><details hidden><h3>Game save simulator (test data only)</h3><label>World <select id="saveWorld"><option>belgrade</option><option>tunis</option></select></label><label>Game <select id="saveGame"><option>one</option><option>two</option></select></label><label>Slot <select id="saveSlot"><option>a</option><option>b</option></select></label><label>Progress <input id="saveProgress" type="number" min="0" max="100" value="0"></label><label>Inventory IDs (comma separated) <input id="saveItems"></label><button id="loadGame">Load slot</button><button id="writeGame">Save slot</button><p id="saveStatus" role="status"></p></details></section><section data-route="culture"><h2 tabindex="-1">GF Music &amp; Culture / Personal Safe</h2><p>Eight interactive demo areas. Validate a local or guest identity to collect records.</p><button id="safeCheck">Inspect game collections</button><div id="safeRows" role="status"></div><div id="culture"></div></section><section data-route="trace"><h2 tabindex="-1">GF/TRACE — Leave a Trace / Broadcast Your Signal</h2><div id="trace"></div></section><section id="passport" data-route="passport"></section><dialog id="stage" aria-label="Arcade"><header><button id="return">← Worlds</button><canvas id="profile" width="48" height="64"></canvas><span id="label"></span><span id="warning" role="alert"></span></header></dialog><script type="module">
+</style><link rel="stylesheet" href="studio.css?v=player1"><h1>GIRVINIA_FLOOW / ARCADES</h1><nav id="hubNav" aria-label="Main navigation"><button data-go="welcome">Home</button><button data-go="identity">Profile</button><button data-go="studio">My character</button><button data-go="worlds">Worlds</button><button data-go="culture">Music &amp; Safe</button><button data-go="trace">GF/TRACE</button><button data-go="passport">Passport</button><button data-go="lab">Creative Lab</button></nav><aside id="characterGuide" class="guide-panel" aria-label="Character guide"><canvas width="48" height="64" role="img"></canvas><div><strong data-guide-name></strong><p data-guide-message aria-live="polite"></p></div></aside><section class="welcome" data-route="welcome"><p>GIRVINIA_FLOOW PRESENTS</p><img src="sprite.png" alt="Creator avatar"><h2 tabindex="-1">GIRVINIA'S ARCADES</h2><p>Created and developed by Girvinia_Floow</p><p id="destination" hidden></p><div id="welcomeActions"><button data-go="identity">Create or restore a character</button><button data-go="passport">Recover your passport</button><button data-go="worlds">Explore worlds</button><button data-go="culture">Music &amp; Culture</button><button data-go="trace">Leave a Trace / Broadcast Your Signal</button></div><p>Prototype hub — no live payments or connected accounts.</p></section><section data-route="lab"><h2 tabindex="-1">Journal music lifecycle test</h2><button id="journalToggle" aria-pressed="false">Sound OFF</button><label>Volume <input id="journalVolume" type="range" min="0" max="100" value="20"></label><button id="gameEnter">Simulate game entry</button><button id="gameExit">Return to Journal</button><p id="journalStatus" role="status"></p></section><section data-route="lab"><h2 tabindex="-1">Creator / GF-CREATOR-001</h2><img src="sprite.png" alt="Creator pixel sprite"><div id="objects"></div></section><section id="mode" data-route="identity">
+<h2 tabindex="-1">01 / Choose how to play</h2>
+<p>Use the same character in both cities. A guest lasts until you reload. A local profile saves your character and progress in this browser.</p>
+<label><input type="checkbox" id="consent"> I agree to the storage rules for my choice.</label>
+<button id="guest">Temporary guest</button><button id="local">Create local profile</button><button id="restore">Restore local</button>
+<p id="identityStatus" role="status"></p><button id="continueCity" hidden>Continue to cities →</button>
+</section>
+<section id="avatarStudio" data-route="studio">
+<div class="sticky">
+<h2 tabindex="-1">02 / Your playable character</h2>
+<div class="showcase">
+<canvas id="avatarPreview" width="48" height="64" aria-label="Live preview of your playable avatar"></canvas>
+<canvas id="art" width="240" height="240" aria-label="Live preview of your DNA pattern"></canvas>
+</div>
+<output id="liveLook"></output>
+</div>
+<div class="edit">
+<h3>Appearance</h3>
+<div id="avatarFields"></div>
+<p class="tip">Your tool sets the story path for new saves. Existing slots keep their original tool. Choose Radio to listen or Camera to photograph.</p>
+<h3>Signature</h3>
+<div class="dnaFields"><label>Color<select id="identityColor"></select></label>
+<label>DNA family<select id="family"><option>Lily</option><option>Circuit</option><option>Numerical</option><option>Bloom</option></select></label></div>
+<p class="tip" id="familyRule"></p>
+<button id="play">Listen to my signature</button><button id="stop">Stop</button>
+<span id="status" hidden></span>
+<button id="avatarSave">Save &amp; choose a city →</button>
+<p id="avatarStatus" role="status"></p>
+</div></section>
+<section data-route="lab"><h2 tabindex="-1">Living companion</h2><p>Move the pointer or tap the stage. Discover triggers a visual reaction.</p><canvas id="comp" width="320" height="180" aria-label="Creator and player companions"></canvas><div><button id="discover">Discover</button><label><input type="checkbox" id="motion">Reduce motion</label></div><p>Left: creator Circuit Lily. Right: player companion.</p></section><section data-route="lab"><h2 tabindex="-1">Creator animation study</h2><canvas id="actor" width="144" height="192" aria-label="Animated creator sprite" style="image-rendering:pixelated"></canvas><div><label>Action <select id="action"></select></label><label>Direction <select id="direction"></select></label><label><input id="actorReduce" type="checkbox">Reduce motion</label></div></section><section data-route="lab"><h2 tabindex="-1">Creator sound studies</h2><div id="soundbank"></div></section><section data-route="worlds"><h2 tabindex="-1">03 / Choose your world</h2><canvas id="readyPlayer" width="48" height="64" aria-label="Your saved player" style="width:84px"></canvas><button data-go="studio">Edit character</button><p>You play as your own character. Choose a city and a slot. Local profiles autosave here. Guest progress ends when you reload or leave this page. Standalone saves stay separate.</p><button data-go="identity">Profile</button><label>Campaign <select id="campaign"><option value="a">Slot A</option><option value="b">Slot B</option></select></label><p></p><button id="chooseBelgrade">Love Belgrade</button><button id="chooseTunis">Tunis</button><p id="worldRoster" role="status">Choose a city to begin.</p><details hidden><h3>Game save simulator (test data only)</h3><label>World <select id="saveWorld"><option>belgrade</option><option>tunis</option></select></label><label>Game <select id="saveGame"><option>one</option><option>two</option></select></label><label>Slot <select id="saveSlot"><option>a</option><option>b</option></select></label><label>Progress <input id="saveProgress" type="number" min="0" max="100" value="0"></label><label>Inventory IDs (comma separated) <input id="saveItems"></label><button id="loadGame">Load slot</button><button id="writeGame">Save slot</button><p id="saveStatus" role="status"></p></details></section><section data-route="culture"><h2 tabindex="-1">GF Music &amp; Culture / Personal Safe</h2><p>Eight interactive demo areas. Validate a local or guest identity to collect records.</p><button id="safeCheck">Inspect game collections</button><div id="safeRows" role="status"></div><div id="culture"></div></section><section data-route="trace"><h2 tabindex="-1">GF/TRACE — Leave a Trace / Broadcast Your Signal</h2><div id="trace"></div></section><section id="passport" data-route="passport"></section><dialog id="stage" aria-label="Arcade"><header><button id="return">← Worlds</button><canvas id="profile" width="48" height="64"></canvas><span id="label"></span><span id="warning" role="alert"></span></header></dialog><script type="module">
 import {JournalAudio} from './journal.mjs';
 import {readPreferences,writePreferences} from './preferences.mjs';
 const storage={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};const prefs=readPreferences(storage);
 const journal=new JournalAudio(), jt=document.getElementById('journalToggle');journal.volume=prefs.volume;document.getElementById("journalVolume").value=prefs.volume*100;function refresh(){jt.textContent=journal.enabled?'Sound ON':'Sound OFF';jt.setAttribute('aria-pressed',String(journal.enabled));document.getElementById('journalStatus').textContent=journal.source?'Playing':journal.active?'Silent':'Game active — Journal silent';}async function sync(){try{await journal.sync()}catch(e){document.getElementById('journalStatus').textContent='Audio unavailable';}refresh();}jt.onclick=async()=>{journal.enabled=!journal.enabled;writePreferences(storage,journal);if(journal.enabled&&audio){await audio.close();audio=null}sync()};document.getElementById('journalVolume').oninput=e=>{journal.setVolume(Number(e.target.value)/100);writePreferences(storage,journal)};document.getElementById('gameEnter').onclick=()=>{journal.active=false;sync()};document.getElementById('gameExit').onclick=()=>{journal.active=true;sync()};document.addEventListener('visibilitychange',sync);window.addEventListener('pagehide',()=>{journal.active=false;journal.sync()});window.addEventListener('pageshow',e=>{if(e.persisted){journal.active=true;sync()}});if(prefs.enabled)document.getElementById('journalStatus').textContent='Previously enabled — press Sound ON to resume';
 import {sounds,score,playScore} from "./sound.mjs";
 import {colors} from "./palette.mjs";
-import {identityController,palette as identityPalette} from './identity.mjs?v=qa2';
+import {identityController,palette as identityPalette} from './identity.mjs?v=player1';
 const identity=identityController(storage);
 import {saveEngine} from './saves.mjs';
 const saves=saveEngine(storage);let loaded=null;
@@ -27,34 +56,40 @@ function saveAction(fn){try{fn()}catch(e){el('saveStatus').textContent=e.message
 el('loadGame').onclick=()=>saveAction(()=>{const a=scope(),r=saves.load(...a);loaded={scope:scopeId(a),revision:r?.revision??0};el('saveProgress').value=r?.progress??0;el('saveItems').value=r?.inventory.join(',')??'';el('saveStatus').textContent=r?'Loaded revision '+r.revision:'Empty slot'});
 el('writeGame').onclick=()=>saveAction(()=>{const a=scope();if(loaded?.scope!==scopeId(a))throw Error('Load selected slot first');const r=saves.save(...a,{progress:Number(el('saveProgress').value),inventory:el('saveItems').value.split(',').map(x=>x.trim()).filter(Boolean)},loaded.revision);loaded.revision=r.revision;el('saveStatus').textContent='Saved revision '+r.revision});
 
-function playerColors(s){const p=identity.current;return p&&p.id===s?[identityPalette[p.color].analog,identityPalette[p.color].neon]:colors(s)}
+function playerColors(s){const p=identity.current;return p&&p.id===s?[identityPalette[el('identityColor').value||p.color].analog,identityPalette[el('identityColor').value||p.color].neon]:colors(s)}
 import {actions,directions,poseAt,renderActor} from "./animation.mjs";
 const ac=document.getElementById("actor").getContext("2d"), image=new Image(); image.src="sprite.png"; for(const [id,values] of [["action",actions],["direction",directions]]) for(const value of values) document.getElementById(id).add(new Option(value,value)); document.getElementById("actorReduce").checked=matchMedia("(prefers-reduced-motion: reduce)").matches; function actorFrame(ms){ac.clearRect(0,0,144,192);if(image.complete&&image.naturalWidth){ac.save();ac.scale(3,3);renderActor(ac,image,0,0,poseAt(document.getElementById("action").value,document.getElementById("direction").value,ms/1000,document.getElementById("actorReduce").checked));ac.restore()}requestAnimationFrame(actorFrame)}requestAnimationFrame(actorFrame);
 import {advance,pose} from './companion.mjs';
-import {dna,notes} from './dna.mjs';let seed=crypto.randomUUID(),audio=null;const $=id=>document.getElementById(id),ctx=$('art').getContext('2d');function draw(){const f=$('family').value;ctx.clearRect(0,0,240,240);[ctx.strokeStyle,ctx.fillStyle]=playerColors(seed);ctx.lineWidth=1;for(const [i,p] of dna(seed,f).entries()){ctx.save();ctx.translate(120,120);ctx.rotate(p.a);ctx.beginPath();if(f==='Lily')ctx.ellipse(0,-p.r/2,p.w,p.r/2,0,0,Math.PI*2);else if(f==='Circuit'){ctx.moveTo(0,0);ctx.lineTo(0,-p.r);ctx.lineTo(p.w,-p.r-12);}else if(f==='Bloom'){ctx.rotate(i*2.39996-p.a);ctx.arc(Math.sqrt(i)*17,0,p.w,0,Math.PI*2);}else{ctx.restore();ctx.font='18px monospace';ctx.fillText(p.n,55+i%6*25,80+Math.floor(i/6)*27);continue}ctx.stroke();ctx.restore()}$('status').textContent=f+' / session preview';} function showIdentity(){const p=identity.current;if(!p)return;$('continueCity').hidden=!p.locked;seed=p.id;$('family').value=p.family;$('family').disabled=p.familyChanges===1;
-$('familyRule').textContent=p.familyChanges?'Family change used · '+p.family:p.locked?'One family change left. Your color stays the same.':'Try any pattern before locking. You can change family once afterward.';
-$('identityColor').disabled=p.changes===1;
-$('fresh').hidden=true;
-$('identityColor').value=p.color;$('changeColor').disabled=p.changes===1;$('validate').disabled=p.locked;$('identityStatus').textContent=p.mode+' / '+(p.locked?'locked':'preview')+' / '+p.color+' / '+(p.changes?'color change used':'one color change left');draw();refreshAvatar()}
-async function act(fn){try{await fn();showIdentity()}catch(e){$('identityStatus').textContent=e.message}}
-for(const k of Object.keys(identityPalette))$('identityColor').add(new Option(k,k));
-$('local').onclick=()=>act(()=>identity.start('local',$('consent').checked));$('guest').onclick=()=>act(()=>identity.start('ephemeral',$('consent').checked));$('restore').onclick=()=>act(()=>{if(!$('consent').checked)throw Error('Consent required');identity.restore()});$('changeColor').onclick=()=>{
- const p=identity.current,c=$('identityColor').value;
- if(!p||p.color===c){$('identityStatus').textContent=p?'Select a different color first.':'Choose an identity first.';return}
- if(confirm('Use your only color change for '+c+'?'))act(()=>identity.color(c,true));
- else $('identityColor').value=p.color;
-};
-$('validate').onclick=()=>{if(confirm('Keep this seed and starting family? You can change family once afterward.'))act(()=>identity.validate())};
-$('family').onchange=()=>{
- const p=identity.current,f=$('family').value;
- if(!p){draw();return}
- if(p.locked&&!confirm('Change '+p.family+' to '+f+'? This uses your only family change.')){
-   $('family').value=p.family;return;
- }
- try{identity.family(f,true);showIdentity()}
- catch(e){$('family').value=p.family;$('familyRule').textContent=e.message}
-};
-$('fresh').onclick=()=>act(()=>identity.start('ephemeral',$('consent').checked));$('stop').onclick=()=>{if(audio){audio.close();audio=null}};$('play').onclick=async()=>{journal.enabled=false;await sync();if(audio)await audio.close();audio=new AudioContext();await audio.resume();const t=audio.currentTime;notes(seed).forEach((hz,i)=>{const o=audio.createOscillator(),g=audio.createGain(),p=audio.createStereoPanner();o.frequency.value=hz;p.pan.value=i%2?.45:-.45;g.gain.setValueAtTime(0,t+i*.18);g.gain.linearRampToValueAtTime(.06,t+i*.18+.025);g.gain.exponentialRampToValueAtTime(.001,t+i*.18+.3);o.connect(g).connect(p).connect(audio.destination);o.start(t+i*.18);o.stop(t+i*.18+.31)})};
+import {dna,notes} from './dna.mjs';let seed=crypto.randomUUID(),audio=null;const $=id=>document.getElementById(id),ctx=$('art').getContext('2d');function draw(){const f=$('family').value;ctx.clearRect(0,0,240,240);[ctx.strokeStyle,ctx.fillStyle]=playerColors(seed);ctx.lineWidth=1;for(const [i,p] of dna(seed,f).entries()){ctx.save();ctx.translate(120,120);ctx.rotate(p.a);ctx.beginPath();if(f==='Lily')ctx.ellipse(0,-p.r/2,p.w,p.r/2,0,0,Math.PI*2);else if(f==='Circuit'){ctx.moveTo(0,0);ctx.lineTo(0,-p.r);ctx.lineTo(p.w,-p.r-12);}else if(f==='Bloom'){ctx.rotate(i*2.39996-p.a);ctx.arc(Math.sqrt(i)*17,0,p.w,0,Math.PI*2);}else{ctx.restore();ctx.font='18px monospace';ctx.fillText(p.n,55+i%6*25,80+Math.floor(i/6)*27);continue}ctx.stroke();ctx.restore()}$('status').textContent=f+' / session preview';} function showIdentity(){
+ const p=identity.current;
+ if(!p)return;
+ seed=p.id;
+ drawAvatar(el("readyPlayer").getContext("2d"),p.appearance,identityPalette[p.color].analog);
+ $('continueCity').hidden=!p.locked;
+ $('identityColor').value=p.color;
+ $('identityColor').disabled=!!p.changes;
+ $('family').value=p.family;
+ $('family').disabled=!!p.familyChanges;
+ $('familyRule').textContent=(p.changes?'Color change used.':'One color change available.')+' '+
+   (p.familyChanges?'Family change used.':p.locked?'One family change available.':'Choose your starting family now. You can change it once later.')+' Preview freely before saving.';
+ $('identityStatus').textContent=p.mode==='local'?'Local profile ready.':'Playing as a temporary guest.';
+ $('avatarStatus').textContent='';
+ refreshAvatar();
+}
+for(const k of Object.keys(identityPalette))$('identityColor').add(new Option(k.replaceAll('_',' '),k));
+async function startProfile(mode){
+ try{
+  if(!$('consent').checked)throw Error('Check the storage agreement above to continue.');
+  if(mode==='restore')identity.restore();
+  else await identity.start(mode,true);
+  showIdentity();
+  hub.go(mode==='restore'&&identity.current.locked?'worlds':'studio');
+ }catch(e){$('identityStatus').textContent=e.message}
+}
+$('local').onclick=()=>startProfile('local');
+$('guest').onclick=()=>startProfile('ephemeral');
+$('restore').onclick=()=>startProfile('restore');
+$('stop').onclick=()=>{if(audio){audio.close();audio=null}};$('play').onclick=async()=>{journal.enabled=false;await sync();if(audio)await audio.close();audio=new AudioContext();await audio.resume();const t=audio.currentTime;notes(seed).forEach((hz,i)=>{const o=audio.createOscillator(),g=audio.createGain(),p=audio.createStereoPanner();o.frequency.value=hz;p.pan.value=i%2?.45:-.45;g.gain.setValueAtTime(0,t+i*.18);g.gain.linearRampToValueAtTime(.06,t+i*.18+.025);g.gain.exponentialRampToValueAtTime(.001,t+i*.18+.3);o.connect(g).connect(p).connect(audio.destination);o.start(t+i*.18);o.stop(t+i*.18+.31)})};
 for(const [i,name] of sounds.entries()){const b=document.createElement('button');b.textContent=`GF-SND-${String(i+1).padStart(3,'0')} ${name}`;b.onclick=async()=>{journal.enabled=false;await sync();if(audio){await audio.close();audio=null}audio=new AudioContext();await audio.resume();playScore(audio,score(i))};$('soundbank').append(b)}
 const objects=[['001','Recorder','<rect x="30" y="22" width="40" height="65"/><path d="M32 22L25 8H40L46 22M54 22L60 8H75L68 22"/><rect x="38" y="30" width="24" height="20" fill="#32C96A"/><circle cx="50" cy="67" r="8"/>'],['002','Headphones','<path d="M20 60V40a30 30 0 0 1 60 0v20" fill="none" stroke-width="8"/><rect x="13" y="43" width="22" height="34"/><rect x="65" y="43" width="22" height="34"/><path d="M76 77v15H50" fill="none"/>'],['003','Cassette','<rect x="10" y="25" width="80" height="50"/><rect x="17" y="31" width="66" height="15" fill="#32C96A"/><circle cx="32" cy="57" r="8"/><circle cx="68" cy="57" r="8"/>'],['004','Notebook','<rect x="20" y="10" width="60" height="80"/><path d="M30 10v80M50 25v40M35 45h30M38 33l24 24M62 33L38 57" stroke="#32C96A"/>'],['005','Lighter','<rect x="33" y="38" width="34" height="50"/><rect x="33" y="26" width="34" height="12"/><path d="M50 24Q35 15 50 4Q65 18 50 24" fill="#32C96A"/>']];for(const [id,name,shape] of objects){const el=document.createElement('figure');el.innerHTML=`<svg viewBox="0 0 100 100" fill="#484C4B" stroke="#BFC7CC" stroke-width="2" aria-hidden="true">${shape}</svg><figcaption>${name}<br>GF-OBJ-${id}</figcaption>`;$('objects').append(el)}draw();
 const stage=$('comp'),c=stage.getContext('2d');let pos={x:230,y:90},target={...pos},last=0,reaction=0;const media=matchMedia('(prefers-reduced-motion: reduce)');$('motion').checked=media.matches;stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();target={x:Math.max(155,Math.min(280,(e.clientX-r.left)*320/r.width)),y:Math.max(40,Math.min(140,(e.clientY-r.top)*180/r.height))}});$('discover').onclick=()=>{reaction=1;};
@@ -63,17 +98,65 @@ function frame(ms){const dt=last?(ms-last)/1000:0;last=ms;const reduced=$('motio
 import {mountCulture} from './culture-ui.mjs';
 mountCulture(el('culture'),{storage,player:()=>identity.current,listen:async()=>{if(audio){await audio.close();audio=null}journal.active=true;journal.enabled=true;await sync()},stop:()=>{journal.enabled=false;sync()}});
 import {mountTrace} from './trace-ui.mjs';mountTrace(el('trace'),()=>identity.current);
-import {mountPassport} from './passport-ui.mjs?v=qa2';mountPassport(el('passport'),{player:()=>identity.current,restore:()=>{identity.restore();showIdentity();loaded=null}});
-import {avatar,options,drawAvatar} from './avatar.mjs';
-const fields={};for(const [key,values] of Object.entries(options)){const label=document.createElement('label');label.textContent=key+' ';const select=document.createElement('select');for(const v of values)select.add(new Option(v,v));label.append(select);el('avatarFields').append(label);fields[key]=select;select.onchange=previewAvatar;}
-function previewAvatar(){drawAvatar(el('avatarPreview').getContext('2d'),Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value])),identity.current?identityPalette[identity.current.color].analog:'#32C96A')}
-function refreshAvatar(){const a=avatar(identity.current?.appearance);for(const k of Object.keys(fields))fields[k].value=a[k];previewAvatar()}
-el('avatarSave').onclick=()=>{try{identity.appearance(Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value])));el('avatarStatus').textContent='Appearance saved; identity and progress unchanged.'}catch(e){el('avatarStatus').textContent=e.message}};refreshAvatar();
+import {mountPassport} from './passport-ui.mjs?v=player1';mountPassport(el('passport'),{player:()=>identity.current,restore:()=>{identity.restore();showIdentity();loaded=null}});
+import {avatar,options,drawAvatar} from './avatar.mjs?v=player1';
+const fields={};
+const labels={hairColor:'Hair color',skin:'Skin tone',top:'Top',bottom:'Bottom',shoes:'Shoes',accessory:'Accessory',hair:'Hair',companion:'Companion',tool:'Starting tool'};
+const shades=['Light','Warm','Bronze','Deep'],hairNames=['Black','Brown','Silver','Blond'];
+for(const [key,values] of Object.entries(options)){
+ const label=document.createElement('label'),select=document.createElement('select');
+ label.textContent=labels[key];select.id='look-'+key;
+ values.forEach((v,i)=>select.add(new Option(key==='skin'?shades[i]:key==='hairColor'?hairNames[i]:v,v)));
+ label.append(select);el('avatarFields').append(label);fields[key]=select;
+}
+function draft(){return Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]))}
+function previewAvatar(){
+ const look=draft(),color=el('identityColor').value;
+ drawAvatar(el('avatarPreview').getContext('2d'),look,identityPalette[color].analog);
+ el('liveLook').textContent=[look.tool,color.replaceAll('_',' '),el('family').value].join(' · ');
+ draw();
+}
+function refreshAvatar(){
+ const a=avatar(identity.current?.appearance);
+ for(const k of Object.keys(fields))fields[k].value=a[k];
+ previewAvatar();
+}
+for(const select of document.querySelectorAll('#avatarStudio select')){
+ select.oninput=select.onchange=previewAvatar;
+ select.onfocus=()=>{
+   const top=el('avatarStudio').querySelector('.sticky').getBoundingClientRect().bottom;
+   const rect=select.getBoundingClientRect();
+   if(rect.top<top+24)window.scrollBy(0,rect.top-top-36);
+ };
+}
+el('avatarSave').onclick=()=>{
+ try{
+   const p=identity.current;
+   if(!p){hub.go('identity');return}
+   const color=el('identityColor').value,family=el('family').value;
+   const costs=[];
+   if(color!==p.color)costs.push('color');
+   if(p.locked&&family!==p.family)costs.push('family');
+   if(costs.length&&!confirm('Use your one-time '+costs.join(' and ')+' change?'))return;
+   identity.finish(draft(),color,family,true);
+   showIdentity();
+   hub.go('worlds');
+ }catch(e){el('avatarStatus').textContent=e.message}
+};
+refreshAvatar();
 import {mountGuide} from './guides.mjs';
 const updateGuide=mountGuide(document.getElementById('characterGuide'));
 import {mountWelcome} from './welcome.mjs';
-const hub=mountWelcome({root:document.body,panels:[...document.querySelectorAll('section[data-route]')],onRoute:route=>{updateGuide(route);journal.enabled=false;sync();if(audio){audio.close();audio=null}}});
-import {connect} from './bridge.mjs?v=qa2';
+const hub=mountWelcome({root:document.body,panels:[...document.querySelectorAll('section[data-route]')],onRoute:route=>{
+ if((route==='studio'&&!identity.current)||(route==='worlds'&&!identity.current?.locked)){
+   hub.go(identity.current?'studio':'identity');return;
+ }
+ updateGuide(route);
+ if(['studio','worlds','identity'].includes(route))requestAnimationFrame(()=>{
+   if(hub.current===route)document.querySelector('section[data-route="'+route+'"]').scrollIntoView({block:'start'});
+ });
+ journal.enabled=false;sync();if(audio){audio.close();audio=null}}});
+import {connect} from './bridge.mjs?v=player1';
 connect(identity,()=>{journal.enabled=false;journal.stop();if(audio){audio.close();audio=null}});
 const city=new URLSearchParams(location.search).get('city');
 const requestedCity=city==='tunis'?'Tunis':city==='belgrade'?'Belgrade':null;
@@ -81,7 +164,7 @@ if(requestedCity){
  const cityButton=el('choose'+requestedCity);
  cityButton.classList.add('destination');
  el('destination').hidden=false;
- el('destination').textContent='LOVE '+requestedCity.toUpperCase()+' / '+(city==='tunis'?'Zoufreya + Zoufri':'Nika + Vuk');
+ el('destination').textContent='LOVE '+requestedCity.toUpperCase()+' / Your character travels with you.';
  el('welcomeActions').firstElementChild.textContent='Start Love '+requestedCity+' →';
  el('continueCity').textContent='Choose a slot for Love '+requestedCity+' →';
  el('worldRoster').textContent='Love '+requestedCity+' selected. Choose your slot, then press the green city button.';

@@ -9,4 +9,5 @@ if(typeof window!=='undefined' && window.location?.hash==='#gf'){
  back.onclick=e=>{e.preventDefault();session.leave()};
  document.querySelectorAll('a[href*="demo"]').forEach(a=>a.hidden=true);
 }
+export function activePlayer(){return session}
 export function storage(){return session||localStorage}

@@ -1,6 +1,6 @@
 import { keycap } from '../../shared/shell/keycap.js';
 import { direction } from '../../assets/controls.js';
-import { createActor } from '../../shared/characters/sprites.js';
+import { createActor } from '../../shared/characters/sprites.js?v=player1';
 import { freshChase, stepChase } from '../../shared/encounters/chase.js';
 import { openQuestDialog } from '../../shared/encounters/quest-dialog.js';
 import { drawInstrument } from './percussion-duo.js';
@@ -73,7 +73,7 @@ export function openChase({ route, character, onStart, onResult, onClose }) {
   canvas.setAttribute('aria-label', 'Side-scrolling street with visible patrol officers, hurdles and blue tickets');
   view.board.append(canvas);
   const g = canvas.getContext('2d');
-  const runner = createActor(character);
+  const runner = createActor(character, true);
   const partners = (route.kind === 'duo' ? ['npc:rambo', 'npc:borhen'] : ['npc:hamma']).map(createActor);
   const officers = [createActor('npc:officer'), createActor('npc:officer')];
   const held = new Map();

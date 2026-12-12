@@ -1,4 +1,4 @@
-import { drawPose } from '../characters/sprites.js';
+import { drawMapPlayer } from '../characters/sprites.js?v=player1';
 
 function band(g, color, y, h, w) {
   g.fillStyle = color;
@@ -109,7 +109,7 @@ export function paintTunisMap(g, nodes, character) {
   block(g, 40, 118, 16, 12, '#D9C7A2', '#6E5344');
   g.fillStyle = '#777D77';
   g.fillRect(200, 96, 28, 16);
-  g.fillStyle = '#39FF14';
+  g.fillStyle = '#00FF68';
   g.fillRect(208, 100, 6, 4);
   g.fillStyle = '#102416';
   g.font = '10px monospace';
@@ -150,9 +150,9 @@ export function paintTunisMap(g, nodes, character) {
     g.strokeStyle = '#102416';
     g.strokeRect(node.x, node.y, 14, 14);
     if (node.selected) {
-      g.strokeStyle = '#39FF14';
+      g.strokeStyle = '#00FF68';
       g.strokeRect(node.x - 3, node.y - 3, 20, 20);
-      drawPose(g, character || 'Zoufri', 'idle', 0, node.x - 18, node.y - 8, 1);
+      drawMapPlayer(g, character || 'Zoufri', 'idle', 0, node.x - 18, node.y - 8, 1);
     }
     g.fillStyle = '#F4F1EA';
     g.fillRect(node.x - 2, node.y + 16, Math.min(86, node.name.length * 6 + 6), 12);
@@ -230,9 +230,9 @@ export function paintBelgradeMap(g, places, character) {
     block(g, place.x - 6, place.y - 14, 18, 12, place.here ? '#E7E4DC' : '#D0D2CC', '#454B47');
     g.fillStyle = place.color;
     g.fillRect(place.x, place.y, 10, 10);
-    g.strokeStyle = place.here ? '#39FF14' : '#102416';
+    g.strokeStyle = place.here ? '#00FF68' : '#102416';
     g.strokeRect(place.x - 2, place.y - 2, 14, 14);
-    if (place.here) drawPose(g, character || 'nika', 'idle', 1, place.x - 16, place.y - 10, 1);
+    if (place.here) drawMapPlayer(g, character || 'nika', 'idle', 1, place.x - 16, place.y - 10, 1);
     g.fillStyle = '#F4F1EA';
     const label = place.name + (place.badge ? ' ' + place.badge : '');
     g.fillRect(place.x + 12, place.y - 2, Math.min(120, label.length * 6 + 4), 12);

@@ -1,6 +1,6 @@
 import { keycap } from '../shell/keycap.js';
 import { overlaps } from './collision.js';
-import { createActor } from '../characters/sprites.js';
+import { createActor } from '../characters/sprites.js?v=player1';
 import { resumeInGesture } from '../audio/resume.js';
 
 export const FEEL = Object.freeze({
@@ -1013,7 +1013,7 @@ export function mountPlatform(canvas, level, options = {}) {
   session.toolLine = options.toolLine || '';
   session.intro = options.intro || '';
   const bed = startBed(level.id, options.output || null);
-  if (options.actorId) session.actor = createActor(options.actorId);
+  if (options.actorId) session.actor = createActor(options.actorId, true);
   if (bed && options.audible && options.audible()) bed.arm(true);
   let last = performance.now();
   let raf = 0;

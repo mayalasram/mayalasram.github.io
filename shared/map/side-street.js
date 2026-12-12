@@ -1,5 +1,5 @@
 import { playerMarker } from '../characters/visibility.js';
-import { createActor } from '../characters/sprites.js';
+import { createActor } from '../characters/sprites.js?v=player1';
 import { cityRoutes } from './city-routes.js';
 import { drawDistrict } from './side-street-scenery.js';
 
@@ -13,7 +13,7 @@ export function mountSideStreet(canvas, options) {
   const route = cityRoutes[options.theme];
   const places = options.places.map((place) => ({ ...place, x: route.places[place.id] }));
   const world = Math.max(...places.map((place) => place.x)) + 180;
-  const actor = createActor(options.actorId || 'npc:walker');
+  const actor = createActor(options.actorId || 'npc:walker', true);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const walkers = [createActor('npc:walker-a'), createActor('npc:walker-b')];
   const g = canvas.getContext('2d');

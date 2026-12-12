@@ -1,13 +1,14 @@
+import {activePlayer} from '../../gf-core-preview/storage.mjs?v=player1';
 import { updateSoundToggles } from '../../shared/shell/sound-toggle.js';
 import { createVoicePlayer, tunisTakes } from '../../shared/audio/voices.js';
 import { finishQuest } from '../../shared/encounters/model.js';
-import { openMapRun } from '../../shared/encounters/map-run.js';
+import { openMapRun } from '../../shared/encounters/map-run.js?v=player1';
 import { guard } from './guard.js';
 import { createAudio } from './audio.js';
 import { loadState, writeState, clearState } from './save.js';
-import { mountMap } from './worldmap.js';
-import { mountOverworld } from './overworld.js';
-import { mountDistrict } from './explore.js';
+import { mountMap } from './worldmap.js?v=player1';
+import { mountOverworld } from './overworld.js?v=player1';
+import { mountDistrict } from './explore.js?v=player1';
 import { eq } from '../games/eq.js';
 import { drive } from '../games/drive.js';
 import { playable, districts, clips } from './data.js';
@@ -23,7 +24,7 @@ import { TUNIS_CAST } from '../../shared/characters/cast.js';
 import { mountCharacterSelect } from '../../shared/characters/select.js';
 import { installModalGuard } from '../../shared/shell/modal-guard.js';
 import { cleanName, shownName } from '../../shared/characters/names.js';
-import { CONTROL_LINE, mountPlatform } from '../../shared/gameplay/platform.js';
+import { CONTROL_LINE, mountPlatform } from '../../shared/gameplay/platform.js?v=player1';
 import { harbourLevel } from '../../shared/gameplay/lots-01c.js';
 
 const scene = document.querySelector('#scene');
@@ -464,7 +465,7 @@ reset.addEventListener('click', () => {
   reset.textContent = 'Reset local progress';
   audio.stopAmbience();
   clearState();
-  state.character = 'Zoufri';
+  state.character = activePlayer()?.role || 'Zoufri';
   state.names = {};
   state.items = [];
   state.done = [];
@@ -538,6 +539,16 @@ function make(label, action) {
 }
 
 function showSelect() {
+  const profile=activePlayer();
+  if(profile){
+    state.character=profile.role;
+    state.names=state.names||{};
+    state.names[profile.role] ||= 'Player';
+    state.introSeen=true;
+    save();
+    showMap();
+    return;
+  }
   clearScene();
   cleanup = mountCharacterSelect(scene, {
     title: 'LOVE TUNIS — CHOOSE YOUR PERSPECTIVE',

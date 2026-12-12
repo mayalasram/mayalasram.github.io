@@ -1,4 +1,4 @@
-import {avatar} from './avatar.mjs';
+import {avatar} from './avatar.mjs?v=player1';
 import {createIdentity,changeColor,lockIdentity} from './gf-player.js?v=qa2';
 import {palette} from './gf-palette.js';
 import {localAdapter} from './gf-storage.js?v=qa2';
@@ -45,6 +45,14 @@ export function identityController(storage){
      return commit({...player,family:f,familyChanges:player.locked?1:0});
    },
    color(c,confirmed){return commit(changeColor(player,c,confirmed))},
+   // Apply the entire draft in a single write so a failed save spends no changes.
+   finish(look,color,family,confirmed=false){
+     if(!player||!families.includes(family))throw Error('Choose an identity and family first');
+     const changed=player.locked&&family!==player.family;
+     if(changed&&(!confirmed||player.familyChanges))throw Error('Family change unavailable');
+     const next=color===player.color?player:changeColor(player,color,confirmed);
+     return commit(lockIdentity({...next,appearance:avatar(look),family,familyChanges:changed?1:player.familyChanges}));
+   },
    validate(){
      if(!player)throw Error('Choose identity first');
      return commit(lockIdentity(player));

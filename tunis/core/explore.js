@@ -5,7 +5,7 @@ import { color, heart, neon } from './visual.js';
 import { contour, speechBubble } from '../../assets/speech.js';
 import { direction, isConfirm, isMap, isTool, typingTarget } from '../../assets/controls.js';
 import { clips } from './data.js';
-import { createActor } from '../../shared/characters/sprites.js';
+import { createActor } from '../../shared/characters/sprites.js?v=player1';
 import { paintDistrict, paintDistrictFront } from './scenery.js';
 import { sampleClimate } from '../../shared/render/climate.js';
 import { syncWeatherBed } from '../../shared/render/weather-bed.js';
@@ -47,7 +47,7 @@ export function mountDistrict(scene, district, state, hooks) {
   let vx = 0, vy = 0;
   const npcActor = createActor('npc:' + district.ally);
   let posed = 'idle';
-  const actor = createActor(state.character);
+  const actor = createActor(state.character, true);
   const street = createStreet({
     district,
     state,
