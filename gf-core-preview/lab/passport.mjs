@@ -12,6 +12,7 @@ export function parsePassport(raw){
  const d=JSON.parse(raw);if(d?.format!=='gfpassport'||d.version!==1||!Array.isArray(d.saves)||d.saves.length>500)throw Error('Unsupported passport');
  const p=d.player;if(!p||p.mode!=='local'||!p.locked||!uuid.test(p.characterId)||!families.includes(p.family))throw Error('Invalid identity');
  const clean=Object.fromEntries(['version','id','mode','paletteVersion','color','changes','locked','family','characterId'].map(k=>[k,p[k]]));
+ clean.familyChanges=p.familyChanges===undefined?0:p.familyChanges;
  clean.appearance=avatar(p.appearance);
  const temp=memory();localAdapter(temp).save(clean);localAdapter(temp).load();
  const seen=new Set(), saves=[];for(const s of d.saves){if(!s||![s.world,s.game,s.slot].every(x=>typeof x==='string'&&token.test(x)))throw Error('Invalid scope');const k=`gf:save:v1:${p.id}:${p.characterId}:${s.world}:${s.game}:${s.slot}`;if(seen.has(k))throw Error('Duplicate save');seen.add(k);const r=s.record; if(!r||r.scope!==k)throw Error('Invalid record scope');temp.setItem(k,JSON.stringify(r));const checked=saveEngine(temp).load(clean,s.world,s.game,s.slot);saves.push([k,JSON.stringify({version:1,scope:k,...checked})]);}

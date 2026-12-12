@@ -6,7 +6,7 @@ export async function createIdentity(mode,{accepted=false}={}){
  const id=newId(); return Object.freeze({version:1,id,mode,paletteVersion:1,color:await initialColor(id),changes:0,locked:false});
 }
 export function changeColor(p,color,confirmed=false){
- if(!confirmed||p.locked||p.changes!==0||!Object.hasOwn(palette,color)||p.color===color) throw Error('Color change unavailable');
+ if(!confirmed||p.changes!==0||!Object.hasOwn(palette,color)||p.color===color) throw Error('Color change unavailable');
  return Object.freeze({...p,color,changes:1});
 }
 export const lockIdentity=p=>Object.freeze({...p,locked:true});
