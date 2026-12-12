@@ -514,6 +514,7 @@ import {levels,active,stun,contact,collect,progress} from './journal/maze-rules.
   document.addEventListener('gf:exit-open',suspend);
   get('menu').onclick=()=>{
     state='idle';level.disabled=false;playBtn.hidden=hint.hidden=false;dialog.hidden=true;
+    try{resume.hidden=!savedRound()}catch{}
     announce('Choose a level');newRound();publish();draw();level.focus();
   };
   level.onchange=()=>{newRound();draw();publish()};

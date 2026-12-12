@@ -26,3 +26,21 @@ test('voice notes are bounded, distinct and pause at punctuation',()=>{
  assert.ok(phrase('nour','a.b')[1].t>phrase('nour','ab')[1].t);
  assert.ok(phrase('vuk','hello '.repeat(100)).at(-1).t<1.55);
 });
+test('digital fallback schedules soft syllables only when enabled and disconnects on stop',async()=>{
+ const {createVoicePlayer}=await import('../audio/voices.js');
+ let gain=0,starts=0,disconnects=0;
+ globalThis.document={hidden:false};
+ const param={setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}};
+ globalThis.AudioContext=class{
+  currentTime=0;
+  resume(){return Promise.resolve()}
+  createGain(){return {gain:param,connect:n=>n,disconnect(){disconnects++}}}
+  createOscillator(){return {frequency:param,connect:n=>n,start(){starts++},stop(){}}}
+ };
+ try{
+  const player=createVoicePlayer({ana:{}},()=>gain);
+  player.play('ana','Hello');assert.equal(starts,0);
+  gain=.5;player.play('ana','Hello');assert.equal(starts,5);
+  player.stop();assert.equal(disconnects,1);
+ }finally{delete globalThis.AudioContext;delete globalThis.document}
+});

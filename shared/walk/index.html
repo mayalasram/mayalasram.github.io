@@ -7,7 +7,7 @@
 <div id="walks"></div>
 <footer>Scouting mode · No saves. Distances and turns are condensed. Café interiors are imagined. <a href="../../gf-core-preview/lab/?v=fr1">Play with your character →</a></footer>
 <script type="module">
-import {mountAtlas} from './atlas.js?v=exit1';
+import {mountAtlas} from './atlas.js?v=exit2';
 const params=new URLSearchParams(location.search);
 if(location.hash==='#gf'&&window.parent!==window){document.querySelector('footer').textContent='Use Worlds to return to your locker.';document.querySelector('nav').hidden=true;}
 mountAtlas(document.querySelector('#walks'),{city:params.get('city')==='belgrade'?'belgrade':'tunis',start:params.get('stop')});

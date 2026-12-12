@@ -4,7 +4,7 @@ import {soundControl} from './sound.js?v=exit1';
 import {moveFeet,floorAt} from './footpath.js';
 import {cities} from './routes.js?v=locker1';
 import {layouts,colors,network} from './network.js?v=locker1';
-import {wanderer,displayCase} from '../characters/cxstello.js?v=exit1';
+import {wanderer,displayCase} from '../characters/cxstello.js?v=exit2';
 import {placeCard} from '../places/card.js?v=locker1';
 import {paint,width,height} from './scenery.js?v=locker1';
 import {createActor} from '../characters/sprites.js?v=field1';
@@ -92,7 +92,7 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
   const entry=tn&&studioEntry(id,session);
   venue.hidden=!entry;venue.replaceChildren(...(entry?[entry]:[]));
   play.hidden=!visit||!place.game;
-  guest=wanderer(city,new URLSearchParams(location.search).get('guest')==='cx');
+  guest=wanderer(city,new URLSearchParams(location.search).get('guest')==='cx',session.volume);
   display=tn&&inside&&place.id==='ekcci'?displayCase():null;
   visitor.replaceChildren(...(guest?[guest.button]:[]),...(display?[display.box]:[]));
   info.replaceChildren(placeCard(city,place,inside||!!info.firstChild?.open));

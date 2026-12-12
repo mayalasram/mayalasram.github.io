@@ -23,8 +23,8 @@ function portrait(g,x,y,s,frame){
  b(0,-10,1,3);b(-3,-6,7,1,'#d5d3de');b(3,-5,1,2);
  g.restore();
 }
-export function talk(){
- document.dispatchEvent(new CustomEvent('gf:talk',{detail:{actor:'cxstello',line:'My jewellery. My city.',volume:document.body.dataset.sound==='on'?.45:0}}));
+export function talk(volume){
+ document.dispatchEvent(new CustomEvent('gf:talk',{detail:{actor:'cxstello',line:'My jewellery. My city.',volume:typeof volume==='number'?volume:(document.body.dataset.sound==='on' ? .45 : 0)}}));
  const d=document.createElement('dialog');
  d.setAttribute('aria-label',artist.name);
  d.style.cssText='background:#201e28;color:#fff3dd;border:3px solid #fc91cf;width:min(92vw,410px);padding:18px;font:15px/1.45 monospace;overflow-wrap:anywhere';
@@ -42,12 +42,12 @@ export function talk(){
  const close=add('button','Back to the street');close.style.cssText='color:#211c2b;background:#ff9dcc;padding:12px;font:bold 14px monospace';close.onclick=()=>d.close();
  d.onclose=()=>d.remove();document.body.append(d);d.showModal();close.focus();
 }
-export function wanderer(city,preview=false){
+export function wanderer(city,preview=false,volume){
  if(!appears(city,Math.random(),preview))return null;
  const button=document.createElement('button');
  button.type='button';button.textContent='!  Talk to '+artist.name;
  button.style.cssText='color:#ffd9ed;background:#302436;border:1px solid #ffa2d5;min-height:44px;font:bold 13px monospace;padding:9px;max-width:100%;overflow-wrap:anywhere';
- button.onclick=talk;
+ button.onclick=()=>talk(volume?.());
  const phase=Math.random()*6.28,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let x,y;
  return {button,draw(g,time,w,feet,scale=2){
