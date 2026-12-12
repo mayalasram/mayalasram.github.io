@@ -50,3 +50,7 @@ test('Missed jumps and an unguarded duel end the take',()=>{
   assert.ok(s.lost);
  }
 });
+test('Call sheet asks for four strikes and the next loop leaves a rest',()=>{
+ assert.equal(make(10).beats.length,4);
+ assert.ok(!make(14).beats.includes(4));
+});

@@ -1,4 +1,4 @@
-import {make,step,shuffleCards,target} from './motion.mjs';
+import {make,step,shuffleCards,target} from './motion.mjs?v=film3';
 import {words as w} from './takes.mjs';
 import {btn,el,ping} from './round.mjs';
 

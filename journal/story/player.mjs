@@ -1,13 +1,13 @@
 import {cast,acts,choices,endings,ending} from './book.mjs';
 import {chapter,clear,fresh,key,valid} from './score.mjs';
 import {round,btn,el,ping} from './round.mjs';
-import {reel} from './film.mjs';
+import {reel} from './film.mjs?v=film3';
 import {take,words as w} from './takes.mjs';
-import {live} from './live.mjs?v=film2';
+import {live} from './live.mjs?v=film3';
 import {chatter,hush} from '../../shared/audio/chatter.mjs';
 
 const sheet=document.createElement('link');
-sheet.rel='stylesheet';sheet.href=new URL('player.css?v=film2',import.meta.url);document.head.append(sheet);
+sheet.rel='stylesheet';sheet.href=new URL('player.css?v=film3',import.meta.url);document.head.append(sheet);
 const memory=new Map();
 function notes(p,title){
  const d=el(p,'details');el(d,'summary',title);return d;

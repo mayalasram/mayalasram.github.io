@@ -26,7 +26,7 @@ export function make(n,call=0){
  return {n,mode,t:0,score:0,life:3,win:false,hit:0,flash:0,x:30,y:ledges[0][1],vx:0,vy:0,floor:0,ledges,
   map:layout(n),path,col:1,row:1,wait:0,foe:369,guard:false,attack:0,stun:0,wind:0,cycle:1.8,enemy:5,combo:0,
   pos:.05,lock:0,targets:targets[n],drops:[],spawn:0,serial:0,sum:0,
-  beats:n===8?[1,2,3,4]:n===10?[1,1.5,2.5,3,4.5,5]:[1,2,3,5,6,7],cursor:0,
+  beats:n===8?[1,2,3,4]:n===10?[1,1.5,2.5,3]:[1,2,3,5,6,7],cursor:0,
   deck:[0,1,2,0,1,2].map((v,i)=>({v,i,done:false})),open:[],index:0};
 }
 export function shuffleCards(s,random=Math.random){

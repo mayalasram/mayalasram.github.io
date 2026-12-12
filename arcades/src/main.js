@@ -1,7 +1,7 @@
 import '../../shared/characters/speech.js?v=say2';
 import {brief} from '../../shared/shell/brief.mjs';
-import {gfLabel} from '../../shared/locale/lang.mjs?v=film2';
-import {tr} from '../../shared/locale/lang.mjs?v=film2';
+import {gfLabel} from '../../shared/locale/lang.mjs?v=film3';
+import {tr} from '../../shared/locale/lang.mjs?v=film3';
 import {cities as walkCities} from '../../shared/walk/routes.js?v=crate1';
 import {placeCard} from '../../shared/places/card.js';
 import {vignette} from '../../shared/render/vignettes.js';
@@ -975,7 +975,7 @@ function requestMap() {
   openMap();
 }
 
-import {storyButton} from '../../journal/story/player.mjs?v=film2';
+import {storyButton} from '../../journal/story/player.mjs?v=film3';
 function openMap(view = 'overview', preferredId, resumeSaved = false) {
   const side = view === 'side';
   clearMapKeys();
