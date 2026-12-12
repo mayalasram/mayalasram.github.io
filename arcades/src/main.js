@@ -1,4 +1,5 @@
-import {atlasButton} from '../../shared/walk/atlas.js?v=book2';
+import {vignette} from '../../shared/render/vignettes.js';
+import {atlasButton} from '../../shared/walk/atlas.js?v=rooftop1';
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
 import { keycap } from '../../shared/shell/keycap.js';
 import { updateSoundToggles } from '../../shared/shell/sound-toggle.js';
@@ -13,7 +14,7 @@ import { createActor } from '../../shared/characters/sprites.js?v=field1';
 import { createAudio } from './audio.js';
 import { loadContent } from './content.js';
 import { createInput } from './input.js';
-import { openEscape, openFrequency, openShopping } from './minigames.js?v=walk1';
+import { openEscape, openFrequency, openShopping } from './minigames.js?v=rooftop1';
 import { clearStory, emptyState, give, loadStory, note, qty, take, writeStory } from './save.js';
 import { mountWorld } from './world.js?v=walk1';
 import { mountBoot } from '../../assets/gsb-boot.js?v=field1';
@@ -507,7 +508,7 @@ function showEcho() {
     note(state, `${echo.name}: ${echo.text}`);
     persist();
   }
-  panel(echo.name, paragraphs([echo.text]));
+  panel(echo.name, [vignette('tone'),...paragraphs([echo.text])]);
 }
 
 function startShopping() {

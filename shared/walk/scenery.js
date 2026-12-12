@@ -5,6 +5,7 @@ import {landscape} from '../render/landscape.js';
 const ink='#191d30',cream='#fff0cf',gold='#ffbb6b',pink='#ff91ab',mint='#00FF68';
 export const width=480, height=180;
 export function paint(g,city,place,inside=false){
+ let passage=null;
  const tn=city==='tunis',k=place.kind;
  const seed=[...place.id].reduce((a,b)=>a*31+b.charCodeAt(0)>>>0,tn?97:131);
  const {box:b,disc:d,line:l,sky,skyline,palm,cable,rail,pavement,rand:r}=landscape(g,seed);
@@ -140,6 +141,7 @@ export function paint(g,city,place,inside=false){
    // fronts are address-seeded so neighbouring streets have different rhythms.
    const shops=tn?['LIVRES','ATELIER','TISSUS','DISQUES','ÉPICES']:['KNJIGE','ATELJE','PLOČE','PEKARA','FOTO'];
    const gap=100+r(220),opening=k==='blocks'?24:42+r(40);
+   passage={x:Math.round(gap+opening/2)+6,radius:Math.max(9,Math.floor(opening/2)-14)};
    const sections=[[0,gap],[gap+opening,480]];
    for(const [start,end] of sections){
     let x=start;
@@ -232,4 +234,5 @@ export function paint(g,city,place,inside=false){
   if(['cafe','avenue','square','water'].includes(k))for(const x of [65,120,357,414])table(x,131);
   for(let i=0;i<110;i++)b(r(width),172+r(8),r(8)+1,1,'#191b3640');
  }
+ return inside?null:passage;
 }

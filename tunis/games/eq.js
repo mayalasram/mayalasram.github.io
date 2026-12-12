@@ -1,3 +1,4 @@
+import {vignette} from '../../shared/render/vignettes.js';
 /**
  * T01 Frequency Control.
  * Signal, when audio is running:
@@ -31,7 +32,7 @@ export function eq(root, finish, options = {}) {
 
   const intro = document.createElement('p');
   intro.textContent = 'Emine: Na77i chwaya mel bass, bech nti7ou el plafond! Three bands. Listen, then move one thing at a time.';
-  root.append(intro);
+  root.append(vignette('tunis-mix'),intro);
   const mode = document.createElement('button');
   mode.type = 'button';
   mode.textContent = 'Challenge mix';

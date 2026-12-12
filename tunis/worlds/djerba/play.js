@@ -1,3 +1,4 @@
+import {vignette} from '../../../shared/render/vignettes.js';
 import { openWeddingBouquet } from './wedding.js';
 import { openPottery } from './pottery.js';
 import { openMapRun } from '../../../shared/encounters/map-run.js';
@@ -541,7 +542,7 @@ export function mountDjerba(scene, state, hooks) {
     scene.replaceChildren();
     const title = document.createElement('h2');
     title.textContent = 'Flowers Without a Name';
-    scene.append(title, paragraph('One flower is left. This does not decide an ending.'));
+    scene.append(title, vignette('flower'), paragraph('One flower is left. This does not decide an ending.'));
     const row = document.createElement('div');
     row.className = 'controls';
     row.append(

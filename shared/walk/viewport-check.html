@@ -4,7 +4,7 @@
 <body><h1>City walks / viewport checks</h1><main></main>
 <script type="module">
 // Same-origin, fixed viewport checks. No accounts, saves, synthetic input or network logging.
-for(const [width,path] of [[320,'./?v=book2&city=tunis&stop=hafsia'],[390,'./?v=book2&city=belgrade&stop=skadarlija'],[360,'gallery.html?v=book3']]){
+for(const [width,path] of [[320,'./?v=rooftop1&city=tunis&stop=hafsia'],[390,'./?v=rooftop1&city=belgrade&stop=skadarlija'],[360,'gallery.html?v=rooftop1']]){
  const block=document.createElement('div'),frame=document.createElement('iframe'),out=document.createElement('output');
  frame.width=width;frame.height=780;frame.title=width+'px '+path;
  frame.onload=()=>{

@@ -1,6 +1,8 @@
+import {soundControl} from './sound.js';
+import {moveFeet,floorAt} from './footpath.js';
 import {cities} from './routes.js';
 import {layouts,colors,network} from './network.js';
-import {paint,width,height} from './scenery.js?v=book2';
+import {paint,width,height} from './scenery.js?v=rooftop1';
 import {createActor} from '../characters/sprites.js?v=field1';
 
 const el=(tag,cls,text='')=>{
@@ -43,8 +45,10 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
  heading.append(el('strong','',tn?'01 / TUNIS':'02 / BELGRADE'),el('span','',data.places.size+' STOPS'));
  if(close)heading.append(button('Back to game ×',close));
  else{
-  const swap=el('a','',tn?'Belgrade ↗':'Tunis ↗');swap.href='?v=book2&city='+(tn?'belgrade':'tunis');heading.append(swap);
+  const swap=el('a','',tn?'Belgrade ↗':'Tunis ↗');swap.href='?v=rooftop1&city='+(tn?'belgrade':'tunis');heading.append(swap);
  }
+ const sound=close?null:soundControl(heading,city);
+ let gap;
  const back=button('',()=>step(-1)),forward=button('',()=>step(1));
  const cafe=button('Enter café',()=>{inside=!inside;arrive(place.id,line,240)});
  const play=button('Enter game',()=>{if(place.game&&visit){close();visit(place.game)}});
@@ -82,7 +86,15 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
    const b=button(data.places.get(key).name,()=>go(key,line));
    if(key===id)b.setAttribute('aria-current','location');return b;
   }));
-  paint(bg,city,place,inside);
+  gap=paint(bg,city,place,inside);
+  sound?.change(place,inside);
+  note.textContent=inside?'Walk between the tables. Choose Outside to return.':
+   'Arrows or tap to walk. Cross either edge to continue.'+(gap?' Walk up the marked steps to '+(place.lines.length>1?'turn onto another route.':'reach the next street.'):'');
+  if(gap){
+   bg.fillStyle='#171b28';bg.fillRect(gap.x-7,95,15,14);
+   bg.fillStyle='#00ff68';bg.fillRect(gap.x,99,2,8);
+   for(let j=0;j<5;j++)bg.fillRect(gap.x-j,98+j,2*j+2,1);
+  }
   network(chart,city,data,line,place);
   render(0,0,0);
  }
@@ -110,7 +122,7 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
   if(key)jump(key);
  };
  stage.onclick=e=>{
-  const [a,b]=coords(stage,e);target=[a,Math.max(139,Math.min(173,b))];stage.focus({preventScroll:true});
+  const [a,b]=coords(stage,e);target=gap&&Math.abs(a-gap.x)<22&&b<123?[gap.x,103]:[a,Math.min(173,Math.max(floorAt(place,inside,gap,a),b))];stage.focus({preventScroll:true});
  };
  function stop(){dx=dy=0;target=null}
  function key(e){
@@ -163,10 +175,17 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
   let a=dx,b=dy;
   if(target){
    a=Math.abs(target[0]-x)>4?Math.sign(target[0]-x):0;
-   b=Math.abs(target[1]-y)>4?Math.sign(target[1]-y):0;
+   b=Math.abs(target[1]-y)>3?Math.sign(target[1]-y):0;
+   if(a&&y<floorAt(place,inside,gap,x+a*5))b=1;
+   else if(a&&target[1]<136)b=y<136?1:0;
    if(!a&&!b)target=null;
   }
-  x+=a*105*dt;y=Math.max(139,Math.min(173,y+b*63*dt));
+  [x,y]=moveFeet(place,inside,gap,x,y,x+a*105*dt,y+b*63*dt);
+  if(gap&&y<108){
+   const next=place.lines.find(l=>l!==line)||line;
+   const i=next.stops.indexOf(place.id);
+   stop();arrive(next.stops[i+1]||next.stops[i-1],next);
+  }
   if(x<10||x>470){
    const n=x<10?-1:1,id=line.stops[line.stops.indexOf(place.id)+n];
    if(id&&!inside)arrive(id,line,n<0?461:19);
@@ -178,5 +197,5 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
  }
  window.addEventListener('blur',stop);
  arrive(place.id,line);if(!close)stage.focus({preventScroll:true});frame=requestAnimationFrame(tick);
- return ()=>{cancelAnimationFrame(frame);window.removeEventListener('blur',stop);shell.remove()};
+ return ()=>{sound?.dispose();cancelAnimationFrame(frame);window.removeEventListener('blur',stop);shell.remove()};
 }

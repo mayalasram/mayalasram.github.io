@@ -1,3 +1,4 @@
+import {vignette} from '../../shared/render/vignettes.js';
 import {landscape} from '../../shared/render/landscape.js';
 import { arcadeSurface, stipple } from '../../shared/render/arcade-texture.js';
 import { qty, take } from './save.js';
@@ -67,7 +68,7 @@ export function openShopping(opts) {
       opts.hud();
     }));
     pick = (index) => choices[index].click();
-    opts.panel.replaceChildren(paragraph('The order is in the journal, not on this counter.'), ...choices, button('Leave', () => finish(false)));
+    opts.panel.replaceChildren(vignette('kiosk'),paragraph('The order is in the journal, not on this counter.'), ...choices, button('Leave', () => finish(false)));
   };
   ask();
   return () => window.removeEventListener('keydown', onKey);
@@ -121,7 +122,7 @@ export function openFrequency(opts) {
   paint();
   opts.say('Match each slider bar to its gold mark, then check the mix.');
   opts.panel.replaceChildren(
-    paragraph('Use the sliders to line up the green bars with the gold marks. With sound on, you can also hear the mix.'),
+    vignette('belgrade-mix'),paragraph('Use the sliders to line up the green bars with the gold marks. With sound on, you can also hear the mix.'),
     meter,
     ...sliders,
     button('Check the mix', () => {
