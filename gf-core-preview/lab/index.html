@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Girvinia’s Arcades · Studio</title><link rel=icon href=data:,><style>body{background:#202222;color:#d3d6d1;font:16px monospace;max-width:850px;margin:auto;padding:24px}h1{color:#32c96a}button,select{font:inherit;background:#343938;color:#eceae1;border:1px solid #649a78;padding:10px;margin:4px}section{border:1px solid #484c4b;padding:16px;margin:12px 0}canvas{width:min(100%,320px);height:auto;background:#151818}img{image-rendering:pixelated;width:144px}#objects{display:flex;flex-wrap:wrap;gap:8px}#objects figure{margin:0;padding:8px;border:1px solid #484c4b;text-align:center}svg{width:76px;height:76px}button:focus-visible{outline:3px solid #00ff68}.trace-preview{background:repeating-linear-gradient(0deg,#343938 0px,#343938 23px,#484c4b 24px);border:2px solid #32c96a;padding:24px;color:#eceae1;overflow-wrap:anywhere}.trace-preview strong{font-size:1.5em;color:#32c96a}#trace label{display:block;margin:8px 0}#trace input{max-width:95%;background:#343938;color:#eceae1;border:1px solid #649a78;padding:8px}[hidden]{display:none!important}nav{display:flex;flex-wrap:wrap;gap:4px}nav button[aria-current="page"]{border-color:#00ff68;color:#00ff68}.welcome{text-align:center;padding:32px 12px}.welcome img{width:96px}.welcome h2{color:#32c96a;font-size:clamp(24px,5vw,40px)}.welcome button{display:block;margin:10px auto;min-width:min(90%,300px)}h2:focus{outline:none} .guide-panel{display:flex;align-items:center;gap:18px;padding:12px;border:1px solid #484C4B;background:#292d2b;margin:16px 0}.guide-panel canvas{width:96px;height:128px;image-rendering:pixelated;flex:none}.guide-panel p{margin:6px 0}.guide-panel strong{font-size:1.1em}@media(max-width:420px){.guide-panel canvas{width:72px;height:96px}.guide-panel{gap:10px}} </style><style>
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Girvinia’s Arcades · Studio</title><link rel=icon href=data:,><style>body{background:#202222;color:#d3d6d1;font:16px monospace;max-width:850px;margin:auto;padding:24px}h1{color:#32c96a}button,select{font:inherit;background:#343938;color:#eceae1;border:1px solid #649a78;padding:10px;margin:4px}section{border:1px solid #484c4b;padding:16px;margin:12px 0}canvas{width:min(100%,320px);height:auto;background:#151818}img{image-rendering:pixelated;width:144px}#objects{display:flex;flex-wrap:wrap;gap:8px}#objects figure{margin:0;padding:8px;border:1px solid #484c4b;text-align:center}svg{width:76px;height:76px}button:focus-visible{outline:3px solid #00ff68}.trace-preview{background:repeating-linear-gradient(0deg,#343938 0px,#343938 23px,#484c4b 24px);border:2px solid #32c96a;padding:24px;color:#eceae1;overflow-wrap:anywhere}.trace-preview strong{font-size:1.5em;color:#32c96a}#trace label{display:block;margin:8px 0}#trace input{max-width:95%;background:#343938;color:#eceae1;border:1px solid #649a78;padding:8px}[hidden]{display:none!important}nav{display:flex;flex-wrap:wrap;gap:4px}nav button[aria-current="page"]{border-color:#00ff68;color:#00ff68}.welcome{text-align:center;padding:32px 12px}.welcome img{width:96px}.welcome h2{color:#32c96a;font-size:clamp(24px,5vw,40px)}.welcome button{display:block;margin:10px auto;min-width:min(90%,300px)}h2:focus{outline:none} .guide-panel{display:flex;align-items:center;gap:18px;padding:12px;border:1px solid #484C4B;background:#292d2b;margin:16px 0}.guide-panel canvas{width:96px;height:128px;image-rendering:pixelated;flex:none}.guide-panel p{margin:6px 0}.guide-panel strong{font-size:1.1em}@media(max-width:420px){.guide-panel canvas{width:72px;height:96px}.guide-panel{gap:10px}} </style><style>
 [hidden]{display:none!important} body{overflow-wrap:anywhere;background:repeating-linear-gradient(175deg,#202222,#202222 3px,#222525 4px)}
 button{cursor:pointer;min-height:44px}button:hover,button[aria-current=page]{border-color:#00FF68;color:#00FF68}
 input,select,canvas,button{max-width:100%;box-sizing:border-box} canvas{image-rendering:pixelated}
@@ -10,16 +10,18 @@ dialog[open]{display:flex;flex-direction:column}dialog header{display:flex;align
 @media(max-width:560px){body{padding:8px}section{padding:10px}#chooseBelgrade,#chooseTunis{width:95%}.guide-panel{flex-wrap:wrap}}
 #continueCity,#welcomeActions button:first-child,button.destination{background:#32C96A;color:#102416;font-weight:bold}
 #destination{color:#00FF68;font-weight:bold}
-</style><link rel="stylesheet" href="studio.css?v=field1"><link rel="stylesheet" href="../../shared/locale/ui.css"><script type="module" src="../../shared/locale/ui.mjs?v=crate1"></script><script type="module" src="../../shared/locale/invite.mjs"></script><script type="module" src="../../shared/shell/travel.mjs?v=duet1"></script><h1>GIRVINIA_FLOOW / ARCADES</h1><nav id="hubNav" aria-label="Main navigation"><button data-go="welcome">Home</button><button data-go="identity">Profile</button><button data-go="studio">My character</button><button data-go="worlds">Worlds</button><button data-go="culture">Music &amp; Safe</button><details><summary>More options</summary><button data-go="trace">GF/TRACE</button><button data-go="passport">Passport</button><button data-go="lab">Creative Lab</button></details></nav><aside id="characterGuide" class="guide-panel" aria-label="Character guide"><canvas width="48" height="64" role="img"></canvas><div><strong data-guide-name></strong><p data-guide-message aria-live="polite"></p></div></aside><section class="welcome" data-route="welcome"><p>GIRVINIA_FLOOW PRESENTS</p><img src="sprite.png" alt="Creator avatar"><h2 tabindex="-1">GIRVINIA'S ARCADES</h2><p>Created and developed by Girvinia_Floow</p><p id="destination" hidden></p><div id="welcomeActions"><button data-go="identity">Create or restore a character</button><details><summary>Other ways to explore</summary><button data-go="passport">Recover your passport</button><button data-go="worlds">Explore worlds</button><button data-go="culture">Music &amp; Culture</button><button data-go="trace">Leave a Trace / Broadcast Your Signal</button></details></div><p>Prototype hub — no live payments or connected accounts.</p></section><section data-route="lab"><h2 tabindex="-1">Journal music lifecycle test</h2><button id="journalToggle" aria-pressed="false">Sound OFF</button><label>Volume <input id="journalVolume" type="range" min="0" max="100" value="20"></label><button id="gameEnter">Simulate game entry</button><button id="gameExit">Return to Journal</button><p id="journalStatus" role="status"></p></section><section data-route="lab"><h2 tabindex="-1">Creator / GF-CREATOR-001</h2><img src="sprite.png" alt="Creator pixel sprite"><div id="objects"></div></section><section id="mode" data-route="identity">
-<h2 tabindex="-1">01 / Choose how to play</h2>
-<p>Use the same character in both cities. A guest lasts until you reload. A local profile saves your character and progress in this browser.</p>
-<label><input type="checkbox" id="consent"> I agree to the storage rules for my choice.</label>
-<button id="guest">Temporary guest</button><button id="local">Create local profile</button><button id="restore">Restore local</button>
+</style><link rel="stylesheet" href="studio.css?v=easy1"><link rel="stylesheet" href="../../shared/locale/ui.css"><script type="module" src="../../shared/locale/ui.mjs?v=easy1"></script><script type="module" src="../../shared/locale/invite.mjs"></script><script type="module" src="../../shared/shell/travel.mjs?v=duet1"></script><h1>GIRVINIA_FLOOW / ARCADES</h1><nav id="hubNav" aria-label="Main navigation"><details id="menu"><summary>Menu</summary><button data-go="welcome">Home</button><button data-go="identity">Profile</button><button data-go="studio">My character</button><button data-go="worlds">Worlds</button><button data-go="culture">Music &amp; Safe</button><button data-go="trace">GF/TRACE</button><button data-go="passport">Passport</button><button data-go="lab">Creative Lab</button></details></nav><aside id="characterGuide" class="guide-panel" aria-label="Character guide"><canvas width="48" height="64" role="img"></canvas><div><strong data-guide-name></strong><p data-guide-message aria-live="polite"></p></div></aside><section class="welcome" data-route="welcome"><p>GIRVINIA_FLOOW PRESENTS</p><img src="sprite.png" alt="Creator avatar"><h2 tabindex="-1">GIRVINIA'S ARCADES</h2><p>Created and developed by Girvinia_Floow</p><p id="destination" hidden></p><div id="welcomeActions"><button data-go="identity">Start playing →</button><details><summary>Other ways to explore</summary><button data-go="passport">Recover your passport</button><button data-go="worlds">Explore worlds</button><button data-go="culture">Music &amp; Culture</button><button data-go="trace">Leave a Trace / Broadcast Your Signal</button></details></div><p>Prototype hub — no live payments or connected accounts.</p></section><section data-route="lab"><h2 tabindex="-1">Journal music lifecycle test</h2><button id="journalToggle" aria-pressed="false">Sound OFF</button><label>Volume <input id="journalVolume" type="range" min="0" max="100" value="20"></label><button id="gameEnter">Simulate game entry</button><button id="gameExit">Return to Journal</button><p id="journalStatus" role="status"></p></section><section data-route="lab"><h2 tabindex="-1">Creator / GF-CREATOR-001</h2><img src="sprite.png" alt="Creator pixel sprite"><div id="objects"></div></section><section id="mode" data-route="identity">
+<h2 tabindex="-1">Keep your progress?</h2>
+<p id="privacy">Save your character and both adventures in this browser. No account needed.</p>
+<button id="local" aria-describedby="privacy">Save on this device →</button>
+<button id="restore" hidden>Continue my adventure →</button>
+<button id="guest" aria-describedby="temporary">Play as a guest</button>
+<p id="temporary">Guest progress disappears when you leave or reload.</p>
 <p id="identityStatus" role="status"></p><button id="continueCity" hidden>Continue to cities →</button>
 </section>
 <section id="avatarStudio" data-route="studio">
 <div class="sticky">
-<h2 tabindex="-1">02 / Your playable character</h2>
+<h2 tabindex="-1"><span id="stepNumber"></span><progress id="stepProgress" max="11" value="1" aria-label="Customization"></progress></h2>
 <div class="showcase">
 <canvas id="avatarPreview" width="48" height="64" aria-label="Live preview of your playable avatar"></canvas>
 <canvas id="art" width="240" height="240" aria-label="Live preview of your DNA pattern"></canvas>
@@ -27,19 +29,22 @@ dialog[open]{display:flex;flex-direction:column}dialog header{display:flex;align
 <output id="liveLook"></output>
 </div>
 <div class="edit">
-<h3>Appearance</h3>
+<h3 id="stepTitle" tabindex="-1" aria-live="polite"></h3>
+<div id="stepChoices" role="group" aria-labelledby="stepTitle"></div>
+<p id="toolHint"></p><p id="familyHint">Your pattern changes with the family. Try all four before saving.</p>
 <div id="avatarFields"></div>
-<p class="tip">Your tool sets the story path for new saves. Existing slots keep their original tool. Choose Radio to listen or Camera to photograph.</p>
+<p class="tip">You can change your look later. Existing games keep their original tool.</p>
 <h3>Signature</h3>
 <div class="dnaFields"><label>Color<select id="identityColor"></select></label>
 <label>DNA family<select id="family"><option>Lily</option><option>Circuit</option><option>Numerical</option><option>Bloom</option></select></label></div>
 <p class="tip" id="familyRule"></p>
 <button id="play">Listen to my signature</button><button id="stop">Stop</button>
 <span id="status" hidden></span>
-<button id="avatarSave">Save &amp; choose a city →</button>
+<div class="stepRow"><button id="stepBack">← Back</button><button id="stepNext">Next →</button></div>
+<button id="avatarSave">Choose a city →</button>
 <p id="avatarStatus" role="status"></p>
 </div></section>
-<section data-route="lab"><h2 tabindex="-1">Living companion</h2><p>Move the pointer or tap the stage. Discover triggers a visual reaction.</p><canvas id="comp" width="320" height="180" aria-label="Creator and player companions"></canvas><div><button id="discover">Discover</button><label><input type="checkbox" id="motion">Reduce motion</label></div><p>Left: creator Circuit Lily. Right: player companion.</p></section><section data-route="lab"><h2 tabindex="-1">Creator animation study</h2><canvas id="actor" width="144" height="192" aria-label="Animated creator sprite" style="image-rendering:pixelated"></canvas><div><label>Action <select id="action"></select></label><label>Direction <select id="direction"></select></label><label><input id="actorReduce" type="checkbox">Reduce motion</label></div></section><section data-route="lab"><h2 tabindex="-1">Creator sound studies</h2><div id="soundbank"></div></section><section data-route="worlds"><h2 tabindex="-1">03 / Choose your world</h2><canvas id="readyPlayer" width="48" height="64" aria-label="Your saved player" style="width:84px"></canvas><button data-go="studio">Edit character</button><p>You play as your own character. Choose a city and a slot. Local profiles autosave here. Guest progress ends when you reload or leave this page. Standalone saves stay separate.</p><button data-go="identity">Profile</button><label>Campaign <select id="campaign"><option value="a">Slot A</option><option value="b">Slot B</option></select></label><p></p><button id="chooseBelgrade">Love Belgrade</button><button id="chooseTunis">Tunis</button><p><button id="shopVisit">Visit EKCCI · collect jewellery</button> <button data-go="culture">My locker</button></p><div data-discovery></div><p id="worldRoster"  role="status">Choose a city to begin.</p><details hidden><h3>Game save simulator (test data only)</h3><label>World <select id="saveWorld"><option>belgrade</option><option>tunis</option></select></label><label>Game <select id="saveGame"><option>one</option><option>two</option></select></label><label>Slot <select id="saveSlot"><option>a</option><option>b</option></select></label><label>Progress <input id="saveProgress" type="number" min="0" max="100" value="0"></label><label>Inventory IDs (comma separated) <input id="saveItems"></label><button id="loadGame">Load slot</button><button id="writeGame">Save slot</button><p id="saveStatus" role="status"></p></details></section><section data-route="culture"><h2 tabindex="-1">GF Music &amp; Culture / Personal Safe</h2><p>Eight interactive demo areas. Validate a local or guest identity to collect records.</p><h3>My locker · SpineCorteks</h3><p id="lockerMode"></p><div id="lockerTray" role="status"></div><button data-go="worlds">Worlds · visit EKCCI</button> <button id="safeCheck">Inspect game collections</button><div id="safeRows" role="status"></div><div id="culture"></div></section><section data-route="trace"><h2 tabindex="-1">GF/TRACE — Leave a Trace / Broadcast Your Signal</h2><button class="gf-share" data-propose="Business" aria-haspopup="dialog">＋ Add a business or organisation</button><div id="trace"></div></section><section id="passport" data-route="passport"></section><dialog id="stage" aria-label="Arcade"><header><button id="return">← Worlds</button><canvas id="profile" width="48" height="64"></canvas><span id="label"></span><span id="warning" role="alert"></span></header></dialog><script type="module">
+<section data-route="lab"><h2 tabindex="-1">Living companion</h2><p>Move the pointer or tap the stage. Discover triggers a visual reaction.</p><canvas id="comp" width="320" height="180" aria-label="Creator and player companions"></canvas><div><button id="discover">Discover</button><label><input type="checkbox" id="motion">Reduce motion</label></div><p>Left: creator Circuit Lily. Right: player companion.</p></section><section data-route="lab"><h2 tabindex="-1">Creator animation study</h2><canvas id="actor" width="144" height="192" aria-label="Animated creator sprite" style="image-rendering:pixelated"></canvas><div><label>Action <select id="action"></select></label><label>Direction <select id="direction"></select></label><label><input id="actorReduce" type="checkbox">Reduce motion</label></div></section><section data-route="lab"><h2 tabindex="-1">Creator sound studies</h2><div id="soundbank"></div></section><section data-route="worlds"><h2 tabindex="-1">Choose your world</h2><canvas id="readyPlayer" width="48" height="64" aria-label="Your saved player" style="width:84px"></canvas><button data-go="studio">Edit character</button><details id="slotOptions"><summary>Save slots</summary><label>Campaign <select id="campaign"><option value="a">Slot A</option><option value="b">Slot B</option></select></label><p>Each city has its own progress.</p></details><p></p><button id="chooseBelgrade">Love Belgrade</button><button id="chooseTunis">Tunis</button><details><summary>More options</summary><p><button id="shopVisit">Visit EKCCI · collect jewellery</button> <button data-go="culture">My locker</button></p><div data-discovery></div></details><p id="worldRoster"  role="status">Choose a city to begin.</p><details hidden><h3>Game save simulator (test data only)</h3><label>World <select id="saveWorld"><option>belgrade</option><option>tunis</option></select></label><label>Game <select id="saveGame"><option>one</option><option>two</option></select></label><label>Slot <select id="saveSlot"><option>a</option><option>b</option></select></label><label>Progress <input id="saveProgress" type="number" min="0" max="100" value="0"></label><label>Inventory IDs (comma separated) <input id="saveItems"></label><button id="loadGame">Load slot</button><button id="writeGame">Save slot</button><p id="saveStatus" role="status"></p></details></section><section data-route="culture"><h2 tabindex="-1">GF Music &amp; Culture / Personal Safe</h2><p>Eight interactive demo areas. Validate a local or guest identity to collect records.</p><h3>My locker · SpineCorteks</h3><p id="lockerMode"></p><div id="lockerTray" role="status"></div><button data-go="worlds">Worlds · visit EKCCI</button> <button id="safeCheck">Inspect game collections</button><div id="safeRows" role="status"></div><div id="culture"></div></section><section data-route="trace"><h2 tabindex="-1">GF/TRACE — Leave a Trace / Broadcast Your Signal</h2><button class="gf-share" data-propose="Business" aria-haspopup="dialog">＋ Add a business or organisation</button><div id="trace"></div></section><section id="passport" data-route="passport"></section><dialog id="stage" aria-label="Arcade"><header><button id="return">← Worlds</button><canvas id="profile" width="48" height="64"></canvas><span id="label"></span><span id="warning" role="alert"></span></header></dialog><script type="module">
 import {output as gfOutput} from '../../shared/audio/output.mjs';
 import {JournalAudio} from './journal.mjs?v=flow1';
 import {readPreferences,writePreferences} from './preferences.mjs';
@@ -78,14 +83,26 @@ import {dna,notes} from './dna.mjs';let seed=crypto.randomUUID(),audio=null;cons
  refreshAvatar();
 }
 for(const k of Object.keys(identityPalette))$('identityColor').add(new Option(k.replaceAll('_',' '),k));
+let busy=false;
+function profileOptions(){
+ let saved=false;
+ try{saved=!!storage.getItem('gf:identity:v1')}catch{}
+ $('restore').hidden=!saved;
+ $('local').hidden=saved;
+ if(!identity.current)$('campaign').value='a';
+ if(saved)$('restore').after($('slotOptions'));
+}
 async function startProfile(mode){
+ if(busy)return;
+ busy=true;
  try{
-  if(!$('consent').checked)throw Error('Check the storage agreement above to continue.');
+  // The labelled local button explicitly opts in. Guest data stays in memory.
   if(mode==='restore')identity.restore();
   else await identity.start(mode,true);
   showIdentity();
-  hub.go(mode==='restore'&&identity.current.locked?'worlds':'studio');
- }catch(e){$('identityStatus').textContent=e.message}
+  if(mode==='restore'&&identity.current.locked)enterWorld();
+  else hub.go('studio');
+ }catch(e){$('identityStatus').textContent=e.message}finally{busy=false}
 }
 $('local').onclick=()=>startProfile('local');
 $('guest').onclick=()=>startProfile('ephemeral');
@@ -108,7 +125,7 @@ for(const [key,values] of Object.entries(options)){
  const label=document.createElement('label'),select=document.createElement('select');
  label.textContent=labels[key];select.id='look-'+key;
  values.forEach((v,i)=>select.add(new Option(key==='skin'?shades[i]:key==='hairColor'?hairNames[i]:v,v)));
- label.append(select);el('avatarFields').append(label);fields[key]=select;
+ for(const option of select.options)option.dataset.original=option.text;label.append(select);el('avatarFields').append(label);fields[key]=select;
 }
 function draft(){return Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]))}
 function previewAvatar(){
@@ -141,16 +158,29 @@ el('avatarSave').onclick=()=>{
    if(costs.length&&!confirm(document.documentElement.lang==='fr'?'Utiliser ton unique changement de '+costs.map(k=>k==='color'?'couleur':'famille').join(' et de ')+' ?':'Use your one-time '+costs.join(' and ')+' change?'))return;
    identity.finish(draft(),color,family,true);
    showIdentity();
-   hub.go('worlds');
+   enterWorld();
  }catch(e){el('avatarStatus').textContent=e.message}
 };
 refreshAvatar();
 import {mountGuide} from './guides.mjs';
 const updateGuide=mountGuide(document.getElementById('characterGuide'));
+import {studioSteps} from './steps.mjs';
+const resetSteps=studioSteps(fields,labels);
+function enterWorld(){
+ hub.go('worlds');
+ if(requestedCity&&!el('slotOptions').open)el('choose'+requestedCity).click();
+}
 import {mountWelcome} from './welcome.mjs';
 const hub=mountWelcome({root:document.body,panels:[...document.querySelectorAll('section[data-route]')],onRoute:route=>{
  if((route==='studio'&&!identity.current)||(route==='worlds'&&!identity.current?.locked)){
    hub.go(identity.current?'studio':'identity');return;
+ }
+ el('menu').open=false;
+ if(route==='identity')profileOptions();
+ if(route==='worlds')el('chooseBelgrade').before(el('slotOptions'));
+ if(route==='studio'){
+  resetSteps();
+  el('avatarSave').textContent=requestedCity&&!el('slotOptions').open?'Play '+requestedCity+' →':'Choose a city →';
  }
  updateGuide(route);
  if(['studio','worlds','identity'].includes(route))requestAnimationFrame(()=>{
@@ -170,5 +200,8 @@ if(requestedCity){
  el('continueCity').textContent='Choose a slot for Love '+requestedCity+' →';
  el('worldRoster').textContent='Love '+requestedCity+' selected. Choose your slot, then press the green city button.';
 }
-el('continueCity').onclick=()=>{hub.go('worlds');el('campaign').focus()};
+el('continueCity').onclick=()=>hub.go('worlds');
+el('worldRoster').textContent='';
+el('continueCity').textContent='Choose a city →';
+if(requestedCity)hub.go('identity');
 </script></html>

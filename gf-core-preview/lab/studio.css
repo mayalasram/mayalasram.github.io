@@ -22,3 +22,30 @@
 #avatarStudio .tip{color:#b2c0ba;font-size:14px}
 @media(max-width:500px){#avatarFields,.dnaFields{gap:14px 9px}#avatarStudio select{font-size:16px;padding:7px 3px}#avatarStudio label{font-size:13px}.sticky h2{display:none}#hubNav button{font-size:14px;padding:6px;margin:2px}}
 @media(max-height:500px){#avatarStudio .sticky{padding:4px}#avatarStudio .sticky h2,#liveLook{display:none}#avatarStudio .showcase canvas,#avatarStudio #art{height:70px}}
+
+/* Guided entry. Keep the player's preview above one decision at a time. */
+#hubNav,#stepChoices,.stepRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#hubNav details{flex:1}
+#hubNav summary,.welcome summary,#mode summary,[data-route=worlds] summary{padding:12px 4px;cursor:pointer;color:#a7e5bf}
+#hubNav button,#stepChoices button,.stepRow button{margin:0}
+#hubNav .gf-language{margin-right:auto}
+#mode,#avatarStudio,.welcome,[data-route=worlds]{max-width:620px;margin:14px auto;box-sizing:border-box}
+#mode button,#welcomeActions>button{width:100%;margin:5px 0;min-height:50px}
+#mode #guest{background:#272f32;color:#e6eee7}
+#mode #restore,#stepChoices button[aria-pressed=true]{background:#32C96A;color:#102416;font-weight:bold}
+#stepChoices button{flex:1 0 105px;min-height:48px}
+#stepChoices button:disabled{opacity:.8}
+#avatarStudio .edit>h3:not(#stepTitle),#avatarFields{display:none}
+#avatarStudio .dnaFields{display:block}
+#avatarStudio .dnaFields label[hidden]{display:none}
+#avatarStudio .edit #stepTitle{font-size:20px;margin:0 0 14px;color:#eceae1;scroll-margin-top:40vh}
+#avatarStudio .edit p{margin:10px 0}
+#avatarStudio .sticky{position:sticky;top:0}
+#avatarStudio .sticky h2{display:flex;align-items:center;gap:12px;font-size:14px;margin:0 0 7px}
+#stepProgress{flex:1;height:6px;accent-color:#00ff68}
+.stepRow{margin-top:14px}
+.stepRow #stepNext{flex:1}
+#avatarStudio #avatarSave{margin:10px 0 0}
+#avatarStatus:empty,#identityStatus:empty,#worldRoster:empty{display:none}
+#avatarStudio .edit :focus-visible{outline:2px solid #00ff68;outline-offset:3px}
+@media(max-height:500px){#avatarStudio .sticky{position:static}}

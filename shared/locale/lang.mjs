@@ -1,4 +1,4 @@
-import copy from './fr.json?v=crate1' with {type:'json'};
+import copy from './fr.json?v=easy1' with {type:'json'};
 const clean=s=>s.trim().replace(/\s+/g,' ');
 export function translate(source,lang='fr'){
  if(lang!=='fr'||typeof source!=='string'||!source.trim())return source;

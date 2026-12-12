@@ -1,7 +1,7 @@
-import {translate} from './lang.mjs?v=crate1';
+import {translate} from './lang.mjs?v=easy1';
 const root=document.documentElement,cache=new WeakMap();
 let lang=root.lang==='fr'?'fr':'en';
-try{if(localStorage.getItem('maja-lang')==='fr')lang='fr'}catch{}
+try{const saved=localStorage.getItem('maja-lang');if(saved==='fr'||saved==='en')lang=saved}catch{}
 try{if(location.hash==='#gf'&&parent!==window)lang=parent.document.documentElement.lang}catch{}
 const attributes=['aria-label','title','placeholder','alt'];
 function apply(node,attr){

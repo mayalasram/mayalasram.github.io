@@ -1,18 +1,18 @@
-<!doctype html><html lang="en"><head>
+<!doctype html><html lang="fr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Room tone · Girvinia’s Arcades</title>
 <link rel="stylesheet" href="../../shared/locale/ui.css">
 <link rel="stylesheet" href="player.css">
-<script type="module" src="../../shared/locale/ui.mjs?v=crate1"></script>
+<script type="module" src="../../shared/locale/ui.mjs?v=easy1"></script>
 <script type="module" src="../../shared/shell/travel.mjs?v=duet1"></script>
 </head><body class="rt-page">
 <main><a href="./#overview">Story Room · all chapters & spoilers ↗</a>
 <section id="intro">
 <h1>ROOM TONE <span>00:17</span></h1>
 <p>Someone cut seventeen seconds from a recording. What did the other person say before leaving?</p>
-<p>Pick a perspective. Complete one city to reach dawn.</p>
-<label><input type="checkbox" id="remember"> Save this story on this device</label>
-<div id="cast"></div>
+<p>Where do you want to begin?</p>
+<div id="cities"></div><div id="role" hidden><button id="back">← Change city</button><p>Radio · Listen for hidden sounds.</p><p>Camera · Find clues in the frame.</p><label><input type="checkbox" id="remember"> Save this story on this device</label>
+<div id="cast"></div></div>
 <details><summary>What is an Echo?</summary>
 <p>A short replay with one changed detail. Open it after a win or revisit it in Chapters & objects. You never need it to unlock the next game.</p></details>
 </section>
@@ -24,7 +24,17 @@ import {cast} from './book.mjs';
 import {play} from './player.mjs?v=crate1';
 const get=id=>document.getElementById(id);
 let dispose;
-for(const city of Object.keys(cast)){
+let selected;
+get('back').onclick=()=>{
+ get('role').hidden=true;get('cities').hidden=false;selected.focus();
+};
+for(const city of ['Tunis','Belgrade']){
+ const pick=document.createElement('button');pick.textContent='Love '+city;get('cities').append(pick);
+ pick.onclick=()=>{
+  selected=pick;get('cities').hidden=true;get('role').hidden=false;
+  for(const pane of get('cast').children)pane.hidden=pane!==row;
+  row.querySelector('button').focus();
+ };
  const row=document.createElement('article');get('cast').append(row);
  const title=document.createElement('h2');title.textContent='Love '+city;row.append(title);
  cast[city].forEach((actor,i)=>{
@@ -35,5 +45,5 @@ for(const city of Object.keys(cast)){
   };row.append(b);
  });
 }
-get('switch').onclick=()=>{dispose?.();get('story').replaceChildren();get('intro').hidden=false;get('switch').hidden=true};
+get('switch').onclick=()=>{dispose?.();get('story').replaceChildren();get('intro').hidden=false;get('switch').hidden=true;get('back').click()};
 </script></body></html>
