@@ -1,4 +1,5 @@
-import {atlasButton} from '../../shared/walk/atlas.js?v=duet2';
+import {storyButton} from '../../journal/story/player.mjs';
+import {atlasButton} from '../../shared/walk/atlas.js?v=tape1';
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
 import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=duet1';
 import { districts, playable } from './data.js';
@@ -16,6 +17,7 @@ export function mountMap(scene, state, hooks, view = 'overview', startId = state
     won:launchStreetStatus,
     state,save:hooks.save,volume:hooks.voiceVolume,quiet(){hooks.audio.stopMusic();hooks.audio.stopAmbience()}
   });
+  views.append(storyButton('Tunis',state,activePlayer(),()=>{hooks.audio.stopMusic();hooks.audio.stopAmbience()}));
   views.prepend(launchStreet(()=>street.nearest()?.street||street.nearest()?.id||startId||'bhar'));
   scene.append(title,views);
   const canvas = document.createElement('canvas');

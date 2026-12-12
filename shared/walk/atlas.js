@@ -21,7 +21,7 @@ function canvas(w,h,label){
  const c=el('canvas','');c.width=w;c.height=h;c.setAttribute('aria-label',label);return c;
 }
 const home=city=>city==='tunis'?'bhar':'trg';
-import {studioEntry} from '../../tunis/zou/studio.mjs?v=duet2';
+import {studioEntry} from '../../tunis/zou/studio.mjs?v=tape1';
 export function atlasButton(city,actor,visit,start,studio){
  const launch=button('Neighbourhood',()=>{
   const initial=typeof start==='function'?start():start;

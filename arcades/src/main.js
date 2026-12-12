@@ -1,10 +1,10 @@
 import {brief} from '../../shared/shell/brief.mjs';
-import {gfLabel} from '../../shared/locale/lang.mjs?v=duet2';
-import {tr} from '../../shared/locale/lang.mjs?v=duet2';
+import {gfLabel} from '../../shared/locale/lang.mjs?v=tape1';
+import {tr} from '../../shared/locale/lang.mjs?v=tape1';
 import {cities as walkCities} from '../../shared/walk/routes.js';
 import {placeCard} from '../../shared/places/card.js';
 import {vignette} from '../../shared/render/vignettes.js';
-import {atlasButton} from '../../shared/walk/atlas.js?v=duet2';
+import {atlasButton} from '../../shared/walk/atlas.js?v=tape1';
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
 import { keycap } from '../../shared/shell/keycap.js';
 import { updateSoundToggles } from '../../shared/shell/sound-toggle.js';
@@ -968,6 +968,7 @@ function requestMap() {
   openMap();
 }
 
+import {storyButton} from '../../journal/story/player.mjs';
 function openMap(view = 'overview', preferredId, resumeSaved = false) {
   const side = view === 'side';
   clearMapKeys();
@@ -1024,6 +1025,7 @@ function openMap(view = 'overview', preferredId, resumeSaved = false) {
     else if (place) visit(place.id);
   }
   const views = mapViewControls(view, next => openMap(next, mapStreet.nearest()?.id, resumeSaved));
+  views.append(storyButton('Belgrade',state,activePlayer(),()=>{audio.stopMusic();audio.stopBed(.05)}));
   views.prepend(walkAt(()=>mapStreet.nearest()?.street||mapStreet.nearest()?.id||startId||'trg'));
   const mapControls = [mapStreet.controls(enterNearby)];
   board.addEventListener('click', (event) => {

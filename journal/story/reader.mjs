@@ -1,6 +1,7 @@
-import {status} from './status.mjs';
+import {chapter} from './score.mjs';
+const status=(city,n)=>chapter(city,n).item+' · '+chapter(city,n).use;
 import {acts,chapters,choices,endings,ending} from './book.mjs';
-import {sides} from './sides.mjs?v=locker1';
+import {sides} from './sides.mjs?v=tape1';
 const get=id=>document.getElementById(id);
 const add=(root,tag,text)=>{const el=document.createElement(tag);el.textContent=text;root.append(el);return el};
 let page=0;
@@ -17,7 +18,7 @@ function show(index,focus=true){
  const query=new URLSearchParams({chapter:index+1,as:get('who').value});
  history.replaceState(null,'','?'+query+(focus?'':location.hash));
  const target=get('scene'),[title,b,t,echo,clue]=chapters[index];
- const [game,action]=world()==='Belgrade'?b:t;
+ const {name:game,scene:action}=chapter(world(),index+1);
  target.replaceChildren();
  add(target,'em',acts[Math.floor(page/5)]+' / '+(page+1)+' of 20');
  add(target,'h2',title);
@@ -43,7 +44,8 @@ chapters.forEach(([title,b,t,echo,clue],i)=>{
  add(d,'summary',(i+1)+' · '+title);
  const row=add(d,'div','');row.className='branches';
  for(const [city,[game,text]] of [['Belgrade',b],['Tunis',t]]){
-  const col=add(row,'div','');add(col,'b',city+' · '+game);add(col,'p',text);add(col,'small',status(city,i+1));
+  const col=add(row,'div','');const rowData=chapter(city,i+1);
+  add(col,'b',city+' · '+rowData.name);add(col,'p',rowData.scene);add(col,'em',rowData.item);add(col,'p',rowData.use);add(col,'small',rowData.hint);
  }
  add(d,'p','Echo · '+echo);add(d,'em',clue);
 });

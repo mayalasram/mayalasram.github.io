@@ -1,5 +1,10 @@
 // World, return chapter, quest, action and optional payoff.
 export const sides=[
+['Tunis',1,'Zou · The Good Tone Studio','The wind drops. Two scrapes, a chair each.'],
+['Tunis',14,'El Padre Del Pluma · El Manar','The silent bar is on both records. The groove never stopped.'],
+['Tunis',16,'Gigi · Coté Bamboo','The woven seat answers the knock. The room was never empty.'],
+['Tunis',5,'Psypo · Barberianera','A conversation in Hammam Lif. No mission required.'],
+['Tunis',12,'Hands & Plants · Djerba','The bouquet, delivery and sunset games remain an optional island story.'],
 ['Journal',1,'Midnight maze','Clear the last dot. The pink timer becomes a second hand in the replay. A heart gives another attempt, never a better ending.'],
 ['Belgrade',2,'Grandma’s Shopping List','The kiosk returns the list with three ticks. Baka Zora has gone by bicycle. The flower tick shines through the receipt. Skip the errand and Ana finds a carbon copy.'],
 ['Belgrade',4,'Luka’s river clue','Read the bicycle hint before Luka leaves. Follow it to Mila for the key. The hint stays in the notebook.'],

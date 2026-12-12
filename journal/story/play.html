@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Room tone · Girvinia’s Arcades</title>
+<link rel="stylesheet" href="../../shared/locale/ui.css">
+<link rel="stylesheet" href="player.css">
+<script type="module" src="../../shared/locale/ui.mjs?v=tape1"></script>
+<script type="module" src="../../shared/shell/travel.mjs?v=duet1"></script>
+</head><body class="rt-page">
+<main><a href="./#overview">Story Room · all chapters & spoilers ↗</a>
+<section id="intro">
+<h1>ROOM TONE <span>00:17</span></h1>
+<p>Someone cut seventeen seconds from a recording. What did the other person say before leaving?</p>
+<p>Pick a perspective. Complete one city to reach dawn.</p>
+<label><input type="checkbox" id="remember"> Save this story on this device</label>
+<div id="cast"></div>
+<details><summary>What is an Echo?</summary>
+<p>A short replay with one changed detail. Open it after a win or revisit it in Chapters & objects. You never need it to unlock the next game.</p></details>
+</section>
+<button hidden id="switch">Change perspective</button>
+<section id="story"></section>
+</main>
+<script type="module">
+import {cast} from './book.mjs';
+import {play} from './player.mjs';
+const get=id=>document.getElementById(id);
+let dispose;
+for(const city of Object.keys(cast)){
+ const row=document.createElement('article');get('cast').append(row);
+ const title=document.createElement('h2');title.textContent='Love '+city;row.append(title);
+ cast[city].forEach((actor,i)=>{
+  const b=document.createElement('button');b.textContent=actor+(i?' · Camera':' · Radio');
+  b.onclick=()=>{
+   get('intro').hidden=true;get('switch').hidden=false;
+   dispose=play(get('story'),city,i,get('remember').checked?'direct':null);
+  };row.append(b);
+ });
+}
+get('switch').onclick=()=>{dispose?.();get('story').replaceChildren();get('intro').hidden=false;get('switch').hidden=true};
+</script></body></html>

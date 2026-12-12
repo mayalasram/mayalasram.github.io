@@ -1,5 +1,5 @@
 import {brief} from '../../../shared/shell/brief.mjs';
-import {gfLabel} from '../../../shared/locale/lang.mjs?v=duet2';
+import {gfLabel} from '../../../shared/locale/lang.mjs?v=tape1';
 import {islandGuest} from '../../../shared/characters/cxstello.js?v=locker1';
 import {placeCard} from '../../../shared/places/card.js?v=locker1';
 import {chatter} from '../../../shared/audio/chatter.mjs';
@@ -165,7 +165,7 @@ const ISLAND_RUNS = {
   kantara: { title: 'Causeway signals', token: 'signal lamps', color: '#AF785E', seconds: 36, reverse: true }
 };
 
-import {encounter} from '../../guests/room.mjs?v=duet2';
+import {encounter} from '../../guests/room.mjs?v=tape1';
 import {scene as guestScene} from '../../guests/art.mjs?v=duet2';
 export function mountDjerba(scene, state, hooks) {
   const bag = ensureDjerba(state);

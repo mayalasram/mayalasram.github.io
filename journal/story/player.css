@@ -1,0 +1,33 @@
+.rt-page{margin:0;min-height:100vh;background:repeating-linear-gradient(165deg,#191923,#191923 5px,#1d1e27 5px,#1d1e27 6px)}
+.rt-page main,dialog.rt-modal{color:#fff0db;font:16px/1.46 monospace;text-align:left;box-sizing:border-box}
+.rt-page main{max-width:760px;padding:22px;margin:auto}
+dialog.rt-modal{position:fixed;inset:0;margin:auto;width:min(96vw,700px);max-height:94dvh;background:#1a1d26;border:2px solid #32c96a;padding:12px;overflow:auto}
+.rt-modal::backdrop{background:#11121bed}
+.rt-page h1{letter-spacing:-.05em;font:bold clamp(32px,7vw,62px) monospace;margin:.45em 0}
+.rt-page h1 span,.rt em{color:#ff8abd}
+.rt-page article,.rt-line{padding:10px;margin:12px 0;background:#242833;border-left:4px solid #32c96a}
+.rt-page article h2{margin:0 0 8px}
+.rt-page a,.rt-page summary,.rt summary,.rt strong{color:#00ff68}
+.rt-page summary,.rt summary{cursor:pointer;padding:10px 0}
+.rt-page button,.rt-modal>div button{background:#2a303d;color:#fff3e1;border:1px solid #828b92;font:700 15px monospace;min-width:44px;min-height:44px;cursor:pointer;margin:3px;padding:9px;max-width:98%;text-transform:none}
+.rt-page button:hover,.rt-modal>div button:hover,.rt button:focus-visible,.rt button[aria-pressed=true],.rt button.rt-primary,.rt button.target{color:#101618;background:#00ff68}
+.rt button:disabled{opacity:.53;cursor:default}
+.rt button.here{background:#ff8abd;color:#17151d}
+.rt header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;position:static;background:none;padding:4px}
+.rt small{display:block;color:#c6c9d1;font:14px/1.4 monospace}
+.rt progress,.rt input,.rt textarea{width:100%;accent-color:#00ff68;box-sizing:border-box}
+.rt textarea{min-height:72px;background:#32343d;color:white;font-size:16px}
+.rt progress{height:9px}
+.rt input{height:26px;margin:0}
+.rt canvas{display:block;width:100%;height:auto;image-rendering:pixelated;margin:6px auto;max-height:26dvh;object-fit:contain}
+.rt h2{font:bold 23px monospace;margin:6px 0;color:#fff3e1}
+.rt p{margin:7px 0}
+.rt-round{background:#10131c;padding:10px;margin-bottom:5px;text-align:center}
+.rt-round canvas{max-height:44px;object-fit:fill;margin:2px 0}
+.rt-round label{display:block}
+.rt-round [role=status]{color:#ff94bf}
+.rt-board{display:grid;max-width:285px;margin:auto}
+.rt-board button{margin:1px!important;width:auto!important;font-size:21px!important;padding:1px!important}
+.rt-board button:disabled{background:#414855;color:#a1a8ba}
+.rt-line button{text-align:left}
+.rt{scroll-margin-top:85px;overflow-wrap:anywhere}

@@ -1,3 +1,4 @@
+import {artistCard} from './artist.mjs';
 import {scene} from './art.mjs?v=duet2';
 import {award,rewards,furniture,rotate,fit,onOne} from './logic.mjs';
 import {decks} from './decks.mjs?v=duet2';
@@ -30,10 +31,12 @@ function open(id,session,label){
  const canvas=add(d,'canvas'),paint=scene(canvas,id);
  canvas.setAttribute('aria-label',names[id]);
  const line=add(d,'p',shop?tr('Ahla! I’m Gigi. Can we fit all four pieces and still wheel a chair through the shop?','Ahla ! Moi, c’est Gigi. On peut installer les quatre meubles et laisser passer un fauteuil ?'):tr('Ahla bik! Two records, one dance floor. Let’s change the track without losing the dancers.','Ahla bik ! Deux disques, une piste. On change de morceau sans perdre les danseurs.'));
+ const artist=shop?null:artistCard(d,()=>{hush();music.stop();if(!playing)audioChange();hush()});
  const work=add(d,'div');
  const goal=shop?tr('Rotate the piece, then tap its top-left corner on the plan. Keep the striped aisle clear.','Tourne le meuble puis touche son coin supérieur gauche sur le plan. Garde le passage rayé libre.'):tr('Match B to A, start on beat one, blend halfway, swap the bass on the next phrase and fade to B.','Cale B sur A, lance sur le premier temps, mélange à mi-course, échange les basses à la phrase suivante puis passe sur B.');
  add(work,'p',goal);
  button(work,'OK',()=>{
+  artist?.stop();if(artist)artist.card.hidden=true;
   hush();work.replaceChildren();line.remove();started=true;
   const help=add(d,'details');add(help,'summary',tr('How to play','Comment jouer'));add(help,'p',goal);
   if(shop){pose='push';arrange(work,win)}
@@ -41,6 +44,7 @@ function open(id,session,label){
  });
  button(d,tr('Leave','Sortir'),()=>d.close());
  function audioChange(){
+  artist?.stop();
   playing=!playing;d.setAttribute('data-playing',String(playing));
   if(!playing){music.stop();hush()}
   else if(!started)chatter(id,line.textContent,.6);
@@ -49,7 +53,7 @@ function open(id,session,label){
  d.dataset.playing='false';d.addEventListener('duet-toggle',audioChange);
  if(audio)audioChange();
  function win(){
-  finished=true;pose='win';update=()=>{};work.replaceChildren();
+  finished=true;if(artist)artist.card.hidden=false;pose='win';update=()=>{};work.replaceChildren();
   if(award(session.state.items,id))session.save?.();
   label();
   add(work,'h3',shop?tr('✓ Room to move · Bamboo swatch','✓ Passage libre · Échantillon de bambou'):tr('✓ Clean transition · El Manar vinyl','✓ Transition réussie · Vinyle d’El Manar'));
@@ -65,7 +69,7 @@ function open(id,session,label){
   if(t-last>=48){paint(still?0:t,pose);update();last=t}
   frame=requestAnimationFrame(tick);
  }
- function silence(){if(playing)audioChange()}
+ function silence(){artist?.stop();if(playing)audioChange()}
  function hide(){if(document.hidden)silence()}
  document.addEventListener('visibilitychange',hide);
  document.addEventListener('gf:exit-open',silence);

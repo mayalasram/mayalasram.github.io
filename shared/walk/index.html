@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>City walks · Girvinia’s Arcades</title><link rel="stylesheet" href="atlas.css?v=hood1"><link rel="stylesheet" href="../places/card.css"><link rel="stylesheet" href="../../shared/locale/ui.css"><script type="module" src="../../shared/locale/ui.mjs?v=duet2"></script><script type="module" src="../../shared/locale/invite.mjs"></script><link rel="stylesheet" href="../../tunis/zou/studio.css?v=duet1"><script type="module" src="../shell/travel.mjs?v=duet1"></script></head>
+<title>City walks · Girvinia’s Arcades</title><link rel="stylesheet" href="atlas.css?v=hood1"><link rel="stylesheet" href="../places/card.css"><link rel="stylesheet" href="../../shared/locale/ui.css"><script type="module" src="../../shared/locale/ui.mjs?v=tape1"></script><script type="module" src="../../shared/locale/invite.mjs"></script><link rel="stylesheet" href="../../tunis/zou/studio.css?v=duet1"><script type="module" src="../shell/travel.mjs?v=duet1"></script></head>
 <body class="walk-page">
 <nav><a href="../../journal.html">← Journal</a> &nbsp; / &nbsp; GIRVINIA’S ARCADES &nbsp; / &nbsp; <a href="gallery.html?v=fr1">All locations</a> · <a href="../places/">Field guide</a>  <button type="button" id="gf-ambient" aria-pressed="false">Journal ambient · off</button> <input type="range" min="0" max="100" value="20" id="gf-volume" aria-label="Journal volume"></nav>
 <script type="module" src="../../gf-core-preview/ambient.mjs?v=flow1"></script>
 <div id="walks"></div>
 <footer>Scouting mode · No saves. Distances and turns are condensed. Café interiors are imagined. <a href="../../gf-core-preview/lab/?v=fr1">Play with your character →</a></footer>
 <script type="module">
-import {mountAtlas} from './atlas.js?v=duet2';
+import {mountAtlas} from './atlas.js?v=tape1';
 const params=new URLSearchParams(location.search);
 if(location.hash==='#gf'&&window.parent!==window){document.querySelector('footer').textContent='Use Worlds to return to your locker.';document.querySelector('nav').hidden=true;}
 mountAtlas(document.querySelector('#walks'),{city:params.get('city')==='belgrade'?'belgrade':'tunis',start:params.get('stop')});

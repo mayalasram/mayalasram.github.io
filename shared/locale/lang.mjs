@@ -1,8 +1,10 @@
-import copy from './fr.json?v=duet2' with {type:'json'};
+import copy from './fr.json?v=tape1' with {type:'json'};
 const clean=s=>s.trim().replace(/\s+/g,' ');
 export function translate(source,lang='fr'){
  if(lang!=='fr'||typeof source!=='string'||!source.trim())return source;
  const key=clean(source);
+ const progress=key.match(/^(✓ |🔓 |🔒 )(.+)$/);
+ if(progress)return source.replace(source.trim(),()=>progress[1]+translate(progress[2]));
  let result=Object.hasOwn(copy,key)?copy[key]:null;
  if(!result){
   const patterns=[
