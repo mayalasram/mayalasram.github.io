@@ -72,7 +72,7 @@ export function connect(identity,quiet){
      getItem:k=>k.includes('.core.')?null:record?.snapshot??null,
      setItem:(_,v)=>write(v),removeItem:()=>{warning.textContent='Original checkpoint retained until the next autosave.'}};
    window.gfSession=adapter;
-   frame.src='../../'+(world==='tunis'?'tunis':'arcades')+'/index.html?v=walk1#gf';
+   frame.src='../../'+(world==='tunis'?'tunis':'arcades')+'/index.html?v=book2#gf';
    dialog.append(frame);dialog.showModal();frame.focus();
  }
  for(const [id,world] of [['chooseBelgrade','belgrade'],['chooseTunis','tunis']]){

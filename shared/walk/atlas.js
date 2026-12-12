@@ -1,6 +1,6 @@
 import {cities} from './routes.js';
 import {layouts,colors,network} from './network.js';
-import {paint,width,height} from './scenery.js';
+import {paint,width,height} from './scenery.js?v=book2';
 import {createActor} from '../characters/sprites.js?v=field1';
 
 const el=(tag,cls,text='')=>{
@@ -19,7 +19,7 @@ export function atlasButton(city,actor,visit,start){
   document.body.append(modal);
   const dispose=mountAtlas(modal,{city,actor,visit,start,close:()=>modal.close()});
   modal.addEventListener('close',()=>{dispose();modal.remove();if(launch.isConnected)launch.focus()},{once:true});
-  modal.showModal();
+  modal.showModal();modal.querySelector('canvas').focus({preventScroll:true});
  });
  launch.className='walk-launch';return launch;
 }
@@ -30,6 +30,8 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
  let x=240,y=151,inside=false,previous=0,frame,dx=0,dy=0,target=null;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const person=createActor(actor||(tn?'Zoufreya':'nika'),true);
+ // Decorative pedestrians use the existing anonymous street cast only.
+ const walkers=['npc:walker-a','npc:walker-b'].map(id=>createActor(id));
  const shell=el('div','walk'),hero=el('div','walk-hero'),map=el('div','walk-map');
  const placeName=el('h2',''),route=el('select',''),select=el('select',''),turns=el('div','walk-turns');
  const live=el('div','walk-now'),tools=el('div','walk-tools'),pad=el('div','walk-pad');
@@ -139,6 +141,19 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
     }
    }
   }
+  if(!inside&&!['field','orchard','pine','bridge'].includes(place.kind)){
+   walkers.forEach((walker,i)=>{
+    const t=reduced.matches?0:time;
+    const u=Math.round((t*.015+place.name.length*9+i*139)%520)-20;
+    g.save();g.translate(i?480-u:u,132-i*5);if(i)g.scale(-1,1);
+    g.fillStyle='#2c1e364d';g.fillRect(-8,-1,17,3);
+    walker.draw(g,-8,-22,1);g.restore();
+   });
+  }
+  if(!inside&&['water','bridge','port'].includes(place.kind)&&!reduced.matches){
+   g.fillStyle='#ffecbe9c';
+   for(let i=0;i<12;i++)g.fillRect((i*71+Math.round(4*Math.sin(time/780+i)))%475,84+i%5*4,5,1);
+  }
   g.save();g.translate(Math.round(x),Math.round(y));if(a<0)g.scale(-1,1);
   g.fillStyle='#1f183d75';g.fillRect(-13,-2,26,4);g.fillStyle='#00FF68';g.fillRect(-7,1,14,1);
   person.draw(g,-16,-43,2);g.restore();
@@ -157,10 +172,11 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
    if(id&&!inside)arrive(id,line,n<0?461:19);
    else{x=n<0?10:470;target=null}
   }
+  if(!reduced.matches)for(const w of walkers){w.set('walk');w.face(1,0);w.step(dt)}
   person.set(a||b?'walk':'idle');person.face(a,b);if(!reduced.matches||a||b)person.step(dt);
   render(now,a,b);frame=requestAnimationFrame(tick);
  }
  window.addEventListener('blur',stop);
- arrive(place.id,line);frame=requestAnimationFrame(tick);
+ arrive(place.id,line);if(!close)stage.focus({preventScroll:true});frame=requestAnimationFrame(tick);
  return ()=>{cancelAnimationFrame(frame);window.removeEventListener('blur',stop);shell.remove()};
 }

@@ -11,7 +11,7 @@ for(const [width,path] of [[320,'./?city=tunis&stop=hafsia'],[390,'./?city=belgr
   const doc=frame.contentDocument;
   const elements=[...doc.querySelectorAll('button,select,input')].filter(e=>!e.hidden);
   const small=elements.filter(e=>e.getBoundingClientRect().height<44).length;
-  const overflow=doc.documentElement.scrollWidth-width;
+  const overflow=doc.documentElement.scrollWidth-doc.documentElement.clientWidth;
   const loaded=!!doc.querySelector('canvas');
   out.textContent=width+'px · '+(loaded&&overflow===0&&!small?'PASS':'REVIEW')+' · '+overflow+'px overflow · '+small+' short controls';
  };

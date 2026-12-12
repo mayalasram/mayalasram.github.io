@@ -40,8 +40,9 @@ export function paint(g,city,place,inside=false){
   for(let i=0;i<5;i++)for(const a of [-7,6])b(x+a,y-22+i*4,2,1,gold);
   b(x-3,y-13,2,3,cream);b(x+3,y-13,2,3,cream);
  }
- function facade(x,y,w,shop=false){
+ function facade(x,y,w,shop=false,label=''){
   const wall=pick(masonry);
+  if(!tn&&k==='lane')b(x+4,y-13,12,10,'#714856');
   b(x,y,w,120-y,wall);b(x,y,6,120-y,'#35274448');
   if(!tn&&k!=='blocks'){
    for(let j=0;j<11;j++)b(x+j,y-j,w-2*j,1,'#854958');
@@ -64,9 +65,14 @@ export function paint(g,city,place,inside=false){
    b(x+5,87,w-10,32,ink);
    for(let a=x+8;a<x+w-14;a+=12)b(a,90,10,23,night?'#6d385f':'#996459');
    door(x+Math.floor(w/2),120);awning(x+2,81,w-6,accent);
-   sign(x+w/2,65,k==='market'?(tn?'SOUK':'PIJACA'):night?place.name.toUpperCase().slice(0,12):tn?'CAFÉ':'KAFE',night?mint:cream);
+   sign(x+w/2,65,label|| (tn?'CAFÉ':'KAFE'),night?mint:cream);
   }else door(x+Math.floor(w/2),120);
-  if(tn)for(let i=0;i<34;i++)d(x+r(22),y+r(15),r(3)+1,pick(['#315258','#cc5074','#f385a7','#f7acc1']));
+  if(!tn&&k!=='blocks'){
+   for(let a=x+6;a<x+w-8;a+=14){
+    b(a,y+2,5,4,'#ebc7aa');b(a,y+6,5,1,'#795460');
+   }
+  }
+  if(tn&&r(4))for(let i=0;i<34;i++)d(x+r(22),y+r(15),r(3)+1,pick(['#315258','#cc5074','#f385a7','#f7acc1']));
  }
  function table(x,y){
   for(const a of [-16,12]){b(x+a,y-13,2,13,ink);b(x+a-3,y-7,9,2,'#b3684b');b(x+a+4,y-6,1,6,ink)}
@@ -129,8 +135,52 @@ export function paint(g,city,place,inside=false){
   }
  }else{
   const close=['lane','market','club','cafe','blocks'].includes(k);
-  const count=close?6:2;
-  for(let i=0;i<count;i++)facade(close?i*80:i*390,(k==='blocks'?3:20)+r(28),close?80:90,close?i%2===0:k==='avenue');
+  if(close){
+   // Keep a sightline through the block. Individual doors, storeys and shop
+   // fronts are address-seeded so neighbouring streets have different rhythms.
+   const shops=tn?['LIVRES','ATELIER','TISSUS','DISQUES','ÉPICES']:['KNJIGE','ATELJE','PLOČE','PEKARA','FOTO'];
+   const gap=100+r(220),opening=k==='blocks'?24:42+r(40);
+   const sections=[[0,gap],[gap+opening,480]];
+   for(const [start,end] of sections){
+    let x=start;
+    while(x<end){
+     const left=end-x;
+     const w=left<144?left:Math.min(left-68,68+r(46));
+     const shop=k!=='blocks'&&(k==='market'||(x===0&&k!=='lane')||r(3)===1);
+     let name=shops.splice(r(shops.length),1)[0];
+     if(x===0&&night)name=place.name.toUpperCase().slice(0,10);
+     if(x===0&&k==='cafe')name=tn?'CAFÉ':'KAFE';
+     if(x===0&&k==='market')name=tn?'SOUK':'PIJACA';
+     facade(x,k==='blocks'?4+r(14):13+r(41),w,shop,name);
+     x+=w;
+    }
+   }
+   for(let j=0;j<7;j++){
+    const w=opening-20+j*3;
+    b(gap+10-j,98+j*3,w,3,j%2?'#746172':'#c09787');
+    b(gap+10-j,98+j*3,w,1,cream);
+   }
+   if(k==='lane'&&tn){
+    const cx=gap+Math.floor(opening/2);
+    b(gap,52,opening,29,'#f1d8b5');
+    for(let i=0;i<opening;i++){
+     const h=Math.round(14*(1-Math.sin(Math.PI*i/opening)));
+     b(gap+i,81,1,h,'#e4bc98');
+    }
+    b(cx-8,56,16,16,blue);b(cx-2,56,2,16,cream);b(cx-10,72,20,2,cream);
+   }else if(k!=='blocks')tree(gap+12,121,40+r(23));
+   if(k==='lane'){
+    const a=gap-35;
+    cable(a,40,a+opening+75,44,12);
+    for(let j=0;j<6;j++){
+     const t=(j+1)/8,u=a+(opening+75)*t,v=40+4*t+48*t*(1-t);
+     b(u,v,11,8+r(8),pick([cream,accent,pink,'#639eaa']));b(u+2,v-1,1,3,ink);
+    }
+   }
+  }else{
+   facade(0,16+r(33),82+r(17),k==='avenue',tn?'PRESSE':'ŠTAMPA');
+   facade(390,20+r(28),90,k==='avenue');
+  }
   if(['tower','clock','gate','ruins','theatre'].includes(k)){
    const wall=tn?'#dbac7b':'#ad7670';
    if(k==='gate'||k==='ruins'){

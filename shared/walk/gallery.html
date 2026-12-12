@@ -33,7 +33,7 @@ Pick a scene to start walking. Each preview uses the game's own scenery.</header
 <output aria-live="polite"></output><main></main>
 <script type="module">
 import {cities} from './routes.js';
-import {paint,width,height} from './scenery.js';
+import {paint,width,height} from './scenery.js?v=book2';
 const form=document.querySelector('form'),[city,group,search]=form.elements;
 const grid=document.querySelector('main'),count=document.querySelector('output');
 const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();

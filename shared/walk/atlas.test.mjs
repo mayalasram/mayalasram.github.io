@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import {cities} from './routes.js';
 import {layouts,network} from './network.js';
-import {paint} from './scenery.js';
+import {paint} from './scenery.js?v=book2';
 import {districts} from '../../tunis/core/data.js';
 const original=JSON.parse(readFileSync('arcades/data/world.json')).locations;
 for(const [city,data] of Object.entries(cities)){

@@ -1,4 +1,4 @@
-import {atlasButton} from '../../shared/walk/atlas.js';
+import {atlasButton} from '../../shared/walk/atlas.js?v=book2';
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
 import { keycap } from '../../shared/shell/keycap.js';
 import { updateSoundToggles } from '../../shared/shell/sound-toggle.js';
