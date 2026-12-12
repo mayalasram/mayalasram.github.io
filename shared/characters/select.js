@@ -8,6 +8,10 @@ style.textContent = `
   box-sizing:border-box; overflow:auto; padding:clamp(12px,3vw,32px);
   background:rgba(8,14,9,.94); color:#D0D2CC;
   font-family:ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding-top:64px;
+}
+@media (max-width:720px) {
+  .cast-select-overlay { padding-top:136px; }
 }
 .cast-select-panel {
   box-sizing:border-box; width:min(100%,980px); max-height:94dvh; overflow:auto;
@@ -38,7 +42,7 @@ style.textContent = `
 .cast-select-overlay button { min-height:44px; padding:9px 14px; color:#102416; background:#D0D2CC; border:2px solid #454B47; border-top-color:#F4F1EA; border-left-color:#F4F1EA; font:inherit; cursor:pointer; }
 .cast-select-overlay button:disabled { opacity:.5; cursor:not-allowed; }
 .cast-select-hint { color:#B6FF00; font-size:.76rem; line-height:1.5; margin:10px 0 0; }
-body:has(.cast-select-overlay) .gf-language { position:fixed; z-index:2147483601; right:12px; bottom:12px; background:#181b22; box-shadow:0 0 0 2px #00FF68; }
+.cast-select-panel > .gf-language { margin:0 0 12px; }
 @media(max-width:640px) {
   .cast-grid { grid-template-columns:1fr; }
   .cast-card { grid-template-columns:76px minmax(0,1fr); }
@@ -146,6 +150,9 @@ export function mountCharacterSelect(parent, options) {
   const hint=document.createElement('p'); hint.className='cast-select-hint';
   hint.textContent='CONTROLS: tap a portrait, then confirm. A second tap on the same portrait also starts. ← / → to move · SPACE / ENTER to select.';
   panel.append(hint);
+  const language=document.querySelector?.('.gf-language');
+  const languageHome=language?.parentElement;
+  if(language)panel.prepend(language);
   root.append(panel);
   parent.append(root);
 
@@ -222,5 +229,5 @@ export function mountCharacterSelect(parent, options) {
     raf=requestAnimationFrame(tick);
   }
   raf=requestAnimationFrame(tick);
-  return ()=>{disposed=true;cancelAnimationFrame(raf);keyHost.removeEventListener('keydown',onKey,true);keyHost.removeEventListener('keyup',onKeyUp,true);root.remove();};
+  return ()=>{disposed=true;cancelAnimationFrame(raf);keyHost.removeEventListener('keydown',onKey,true);keyHost.removeEventListener('keyup',onKeyUp,true);if(language&&languageHome)languageHome.prepend(language);root.remove();};
 }

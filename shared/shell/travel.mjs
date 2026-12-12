@@ -134,25 +134,34 @@ import {audioGate} from '../audio/output.mjs';
 let allowed=true;
 const sound=button(bar,'Sound','Son',()=>{
  const native=source();
+ const want=sound.getAttribute('aria-pressed')!=='true';
  if(native?.matches('.duet')){
-  if(native.dataset.playing!=='true')gate(true);
+  if(want&&native.dataset.playing!=='true')gate(true);
+  if((native.dataset.playing==='true')===want){renderAudio();return}
   native.dispatchEvent(new Event('duet-toggle'));renderAudio();return;
  }
  if(native?.closest('.zou-room')){
-  if(native.paused){gate(true);native.closest('section').querySelector('button').click()}
-  else native.pause();
-  renderAudio();return;
+  if(want&&native.paused){gate(true);native.closest('section').querySelector('button').click()}
+  else if(!want&&!native.paused)native.pause();
+  allowed=want;renderAudio();return;
  }
- if(native&&!native.disabled){
-  if(native.matches('[data-game-sound-toggle]'))native.dispatchEvent(new Event('game-sound-toggle'));
-  else native.click();
-  allowed=native.getAttribute('aria-pressed')==='true';
- }else allowed=!allowed;
- gate(allowed);
+ // Journal ambient updates aria-pressed after an async resume. Reading it in
+ // the same turn used to treat "turn on" as a failure and immediately stop it.
+ const live=native&&!native.disabled&&!native.hidden;
+ if(live){
+  const on=native.getAttribute('aria-pressed')==='true'||(native.tagName==='AUDIO'&&!native.paused);
+  if(on!==want){
+   if(native.matches('[data-game-sound-toggle]'))native.dispatchEvent(new Event('game-sound-toggle'));
+   else native.click();
+  }
+ }
+ allowed=want;
+ gate(want);
 });
 sound.className='gf-mix';
 function source(){
- return document.querySelector('.duet[open]')||document.querySelector('.zou-room[open] audio')||document.querySelector('[data-street-audio]')||document.querySelector('[data-game-sound-toggle]:not([hidden]),#maze-sound,[data-street-audio],#journalToggle,#gf-ambient');
+ const nodes=[...document.querySelectorAll('.duet[open], .zou-room[open] audio, [data-street-audio], [data-game-sound-toggle]:not([hidden]), #maze-sound, #journalToggle, #gf-ambient')];
+ return nodes.find(node=>!node.disabled&&!node.hidden)||nodes[0]||null;
 }
 function gate(on){
  allowed=on;audioGate(on);
