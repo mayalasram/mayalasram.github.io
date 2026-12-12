@@ -94,13 +94,19 @@ function paint(g, id, pose, frame, x, y, scale, direction = 'front') {
   if (id === 'Zoufreya') px(5, y0(10), '#FF69B4', 6, 1);
   if (direction !== 'back' && pose === 'talk') px(7, y0(4), '#C45B78', 2, 1);
   if (direction !== 'back' && pose === 'hurt') px(6, y0(3), '#FF69B4', 4, 1);
-  if (pose === 'win') px(6, y0(0), '#39FF14', 4, 1);
+  if (pose === 'win') px(6, y0(0), '#00FF68', 4, 1);
   const crouch = pose === 'crouch' || pose === 'crawl' || pose === 'slide' || pose === 'sit';
   px(3,y0(6),'#343B37',10,crouch?5:8);
   px(4, y0(6), look.coat, 8, crouch ? 5 : 8);
   px(5,y0(7),'rgba(255,255,255,0.16)',2,crouch?2:5);
   px(10,y0(7),'rgba(0,0,0,0.18)',1,crouch?3:6);
-  if(!moving){px(2,y0(7),look.coat,2,5);px(12,y0(7),look.coat,2,5);px(2,y0(12),skin,2,1);px(12,y0(12),skin,2,1);}
+  if(!moving){
+    px(2,y0(7),look.coat,2,5);px(2,y0(12),skin,2,1);
+    if(id==='npc:gigi'&&(pose==='talk'||pose==='win')){
+      px(12,y0(7),look.coat,4,2);px(14,y0(5),look.coat,2,3);
+      px(14+swing,y0(3),skin,2,2);px(14,y0(5),look.trim,2);
+    }else{px(12,y0(7),look.coat,2,5);px(12,y0(12),skin,2,1)}
+  }
   if(direction!=='back' && !crouch){px(6,y0(13),'#343B37',4,1);px(7,y0(13),look.trim,2,1);}
   px(4, y0(6), look.trim, 8, 1);
   px(4,y0(8),'#454B47',1,crouch?3:5);

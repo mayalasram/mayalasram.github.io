@@ -1,4 +1,4 @@
-import {atlasButton} from '../../shared/walk/atlas.js?v=duet1';
+import {atlasButton} from '../../shared/walk/atlas.js?v=duet2';
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
 import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=duet1';
 import { districts, playable } from './data.js';

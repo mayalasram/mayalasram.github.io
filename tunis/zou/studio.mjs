@@ -123,7 +123,7 @@ function editor(dialog,take){
   closed=true;stop();ctx?.close();document.removeEventListener('gf:exit-open',stop);document.removeEventListener('visibilitychange',quiet);window.removeEventListener('pagehide',stop);
  },{once:true});
 }
-import {encounter} from '../guests/room.mjs';
+import {encounter} from '../guests/room.mjs?v=duet2';
 export function studioEntry(place,session){
  if(place==='manar')return encounter('padre',session);
  if(place==='lif')return barberEntry(session);

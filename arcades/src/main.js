@@ -1,10 +1,10 @@
 import {brief} from '../../shared/shell/brief.mjs';
-import {gfLabel} from '../../shared/locale/lang.mjs?v=duet1';
-import {tr} from '../../shared/locale/lang.mjs?v=duet1';
+import {gfLabel} from '../../shared/locale/lang.mjs?v=duet2';
+import {tr} from '../../shared/locale/lang.mjs?v=duet2';
 import {cities as walkCities} from '../../shared/walk/routes.js';
 import {placeCard} from '../../shared/places/card.js';
 import {vignette} from '../../shared/render/vignettes.js';
-import {atlasButton} from '../../shared/walk/atlas.js?v=duet1';
+import {atlasButton} from '../../shared/walk/atlas.js?v=duet2';
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
 import { keycap } from '../../shared/shell/keycap.js';
 import { updateSoundToggles } from '../../shared/shell/sound-toggle.js';

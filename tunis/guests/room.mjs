@@ -1,6 +1,6 @@
-import {scene} from './art.mjs';
+import {scene} from './art.mjs?v=duet2';
 import {award,rewards,furniture,rotate,fit,onOne} from './logic.mjs';
-import {decks} from './decks.mjs';
+import {decks} from './decks.mjs?v=duet2';
 import {chatter,hush} from '../../shared/audio/chatter.mjs';
 
 const tr=(en,fr)=>document.documentElement.lang==='fr'?fr:en;
@@ -55,7 +55,7 @@ function open(id,session,label){
   add(work,'h3',shop?tr('✓ Room to move · Bamboo swatch','✓ Passage libre · Échantillon de bambou'):tr('✓ Clean transition · El Manar vinyl','✓ Transition réussie · Vinyle d’El Manar'));
   const clue=shop?tr('Gigi: Hear that hollow knock? Look beneath the woven seat.','Gigi : Tu entends ce son creux ? Regarde sous le siège tressé.'):tr('El Padre: Listen between tracks. That missing voice starts in the silence.','El Padre : Écoute entre les morceaux. Cette voix disparue commence dans le silence.');
   add(work,'p',clue);
-  if(playing)chatter(id,clue,.55);
+  if(playing&&shop)chatter(id,clue,.55);
   if(!session.save)add(work,'small',tr('Practice · no permanent save','Entraînement · sans sauvegarde permanente'));
   button(work,tr('Play again','Rejouer'),()=>{d.close();setTimeout(()=>open(id,session,label),0)});
  }
@@ -92,7 +92,12 @@ function arrange(root,win){
    const indexes=fit(shape,i,moves.flat());
    if(!indexes){message.textContent=tr('No room here. Rotate or try another corner.','Pas assez de place. Tourne ou essaie un autre coin.');return}
    moves.push(indexes);
-   if(moves.length===4)win();else show();
+   if(moves.length===4){
+    show();win();
+    const result=add(root,'details');
+    add(result,'summary',tr('See the finished floor plan','Voir le plan terminé'));
+    cells.forEach(b=>b.disabled=true);result.append(grid);
+   }else show();
   });
   b.disabled=aisle;b.style.cssText='min-width:0;width:auto;padding:2px;margin:2px;color:#fff;min-height:44px';
   if(aisle)b.style.background='repeating-linear-gradient(45deg,#303547 0 6px,#5f5642 6px 12px)';
@@ -114,7 +119,7 @@ function arrange(root,win){
    if(b.disabled)return;
    b.textContent=n<0?'·':String(n+1);b.style.background=colors[n]||'#303547';b.style.color=n<0?'white':'#171821';
   });
-  draw();
+  if(shape)draw();
  }
  button(root,tr('↻ Rotate','↻ Tourner'),()=>{shape=rotate(shape);draw()});
  const undo=button(root,tr('Undo','Annuler'),()=>{moves.pop();show()});
@@ -164,7 +169,7 @@ function mix(root,music,win){
   music.mix(+blend.value,phase===4);
   if(phase===2&&+blend.value===50){phase=3;guide()}
   if(phase===3&&+blend.value<50){phase=2;queued=false;guide()}
-  if(phase===4&&+blend.value===100){music.stop();win()}
+  if(phase===4&&+blend.value===100){music.finish();win()}
  };
  guide();
  return ()=>{

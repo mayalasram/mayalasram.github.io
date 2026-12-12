@@ -47,6 +47,13 @@ export function decks(){
   if(!ctx)return;
   Object.values(levels(fader,swap)).forEach((v,i)=>buses[i].gain.setTargetAtTime(v,ctx.currentTime,.018));
  }
+ // Leave the new groove audible for a bar before fading it out.
+ function finish(){
+  if(!ctx)return;
+  for(const bus of buses)bus.gain.setTargetAtTime(0,ctx.currentTime+2,.18);
+  const active=ctx;
+  setTimeout(()=>{if(ctx===active)stop()},3100);
+ }
  function stop(){
   offset=beat();origin=performance.now();
   clearInterval(timer);ctx?.close();ctx=null;step=0;cueTime=0;
@@ -60,5 +67,5 @@ export function decks(){
    mix(fader,swap);schedule();timer=setInterval(schedule,40);ctx.resume().catch(stop);
   }catch{stop()}
  }
- return {beat,mix,play,stop,setTempo,launch};
+ return {beat,mix,play,stop,setTempo,launch,finish};
 }

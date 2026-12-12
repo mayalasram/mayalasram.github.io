@@ -1,4 +1,4 @@
-import {drawPose} from '../../shared/characters/sprites.js?v=duet1';
+import {drawPose} from '../../shared/characters/sprites.js?v=duet2';
 import {bambooShop} from '../../shared/places/art.js?v=locker1';
 
 export function scene(canvas,id){
