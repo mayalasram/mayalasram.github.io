@@ -18,3 +18,29 @@ test('Psypo is a Tunis-only visit with the supplied site',()=>{
  assert.equal(describe('tunis',{id:'lif'}).site,'https://barberianera.github.io/');
  assert.equal(describe('belgrade',{id:'lif'}).site,undefined);
 });
+import {mountOverview} from './overview.js';
+test('Held arrow moves smoothly and release coasts to a stop',()=>{
+ let frame;
+ const noop=()=>{};
+ const pen=new Proxy({measureText:()=>({width:40})},{get:(o,k)=>o[k]||noop});
+ const canvas={getContext:()=>pen,style:{},dataset:{}};
+ globalThis.window={addEventListener:noop,removeEventListener:noop};
+ globalThis.document={createElement:()=>canvas,body:{dataset:{}},querySelector:()=>null};
+ globalThis.matchMedia=()=>({matches:false});
+ globalThis.requestAnimationFrame=f=>{frame=f};
+ globalThis.cancelAnimationFrame=noop;
+ try{
+  const map=mountOverview(canvas,{theme:'tunis',places:[],actorId:'Zoufri',startId:'hafsia',onNear:noop});
+  const start=+canvas.dataset.x;
+  map.selectDirection([1,0],'right');
+  for(let n=1;n<=15;n++)frame(n*16);
+  const end=+canvas.dataset.x;
+  assert.ok(end>start+25&&end<start+50);
+  map.release('right');
+  for(let n=16;n<=52;n++)frame(n*16);
+  assert.ok(+canvas.dataset.x>end&&+canvas.dataset.x<end+15);
+  map.stop();
+ }finally{
+  for(const k of ['window','document','matchMedia','requestAnimationFrame','cancelAnimationFrame'])delete globalThis[k];
+ }
+});

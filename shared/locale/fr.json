@@ -1862,5 +1862,14 @@
  "Walk right": "Marcher à droite",
  "Walk up": "Monter",
  "Walk down": "Descendre",
- "Collect blue tickets and outrun the patrol. Right to sprint, Left to brake, Space to jump.": "Ramasse les tickets bleus et sème la patrouille. Droite pour accélérer, Gauche pour freiner, Espace pour sauter."
+ "Collect blue tickets and outrun the patrol. Right to sprint, Left to brake, Space to jump.": "Ramasse les tickets bleus et sème la patrouille. Droite pour accélérer, Gauche pour freiner, Espace pour sauter.",
+ "Top-down map": "Carte vue du dessus",
+ "Side view": "Vue de côté",
+ "Enter nearby place": "Entrer dans le lieu proche",
+ "City map movement": "Déplacement sur la carte",
+ "Map view": "Vue de la carte",
+ "Tap a stop or use the arrows. Press Enter nearby to visit.": "Touche un lieu ou utilise les flèches. Appuie sur Entrée à proximité pour le visiter.",
+ "SOUND ON": "AVEC SON",
+ "SOUND OFF": "SANS SON",
+ "Choose your sound": "Choisis le son"
 }

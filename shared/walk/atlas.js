@@ -1,4 +1,4 @@
-import {mountOverview} from '../map/overview.js?v=flow1';
+import {mountOverview} from '../map/overview.js?v=flow2';
 import {direction} from '../../assets/controls.js';
 import {tip} from '../locale/invite.mjs';
 import {openCommunity} from '../shell/community.js?v=fr1';
@@ -84,9 +84,10 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
  const aerialBox=el('div','walk-aerial');
  const switchView=button('Top-down map',()=>{
   if(aerial){streetView();stage.focus();return}
+  stop();
   const c=canvas(960,560,'Top-down map'),status=el('p','');
   status.setAttribute('aria-live','polite');c.tabIndex=0;
-  aerialBox.replaceChildren(c,status);
+  aerialBox.replaceChildren(c,status,el('p','','Tap a stop or use the arrows. Press Enter nearby to visit.'));
   aerial=mountOverview(c,{theme:city,places:[],startId:place.id,actorId:actor||(tn?'Zoufreya':'nika'),
     onNear:(p,text)=>{status.textContent=text}});
   const visitStop=p=>{if(p){streetView();jump(p.street)}};
@@ -97,6 +98,7 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
    else if(['Enter',' '].includes(e.key)){e.preventDefault();visitStop(aerial.nearest())}
   };
   c.onkeyup=e=>aerial?.release(e.code||e.key);
+  c.onblur=()=>aerial?.reset();
   aerialBox.append(aerial.controls(()=>visitStop(aerial.nearest())));
   switchView.textContent='Side view';hero.hidden=true;map.hidden=true;aerialBox.hidden=false;
   c.focus({preventScroll:true});
@@ -224,6 +226,7 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
  }
  function tick(now){
   const dt=Math.min(.05,(now-previous)/1000);previous=now;
+  if(aerial){frame=requestAnimationFrame(tick);return}
   let a=dx,b=dy;
   if(target){
    a=Math.abs(target[0]-x)>4?Math.sign(target[0]-x):0;

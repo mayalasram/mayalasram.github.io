@@ -1,4 +1,4 @@
-import {translate} from './lang.mjs?v=flow1';
+import {translate} from './lang.mjs?v=flow2';
 const root=document.documentElement,cache=new WeakMap();
 let lang=root.lang==='fr'?'fr':'en';
 try{if(localStorage.getItem('maja-lang')==='fr')lang='fr'}catch{}

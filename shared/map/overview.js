@@ -68,7 +68,9 @@ export function mountOverview(canvas,{theme,places,startId,actorId,onNear}){
   g.fillStyle='#00ff68';g.fillRect(x-11,y,22,3);
   actor.set(!reduced.matches&&Math.hypot(vx,vy)>12?'walk':'idle');
   actor.face(vx,vy);actor.step(dt);
-  actor.draw(g,Math.round(x)-16,Math.max(0,Math.round(y)-44),2);
+  g.save();g.translate(Math.round(x),Math.max(0,Math.round(y)-44));
+  if(vx<0)g.scale(-1,1);
+  actor.draw(g,-16,0,2);g.restore();
   canvas.dataset.x=Math.round(x);canvas.dataset.y=Math.round(y);
  }
  function reset(){keys.clear();vx=vy=0;target=null}
@@ -108,6 +110,6 @@ export function mountOverview(canvas,{theme,places,startId,actorId,onNear}){
   return null;
  }
  draw(0);raf=requestAnimationFrame(frame);window.addEventListener('blur',reset);
- return {selectDirection,release:key=>keys.delete(key),nearest:()=>near,controls,placeAt,
+ return {selectDirection,reset,release:key=>keys.delete(key),nearest:()=>near,controls,placeAt,
   stop(){cancelAnimationFrame(raf);window.removeEventListener('blur',reset)}};
 }

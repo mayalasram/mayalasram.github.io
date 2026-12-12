@@ -1,6 +1,6 @@
-import {atlasButton} from '../../shared/walk/atlas.js?v=flow1';
+import {atlasButton} from '../../shared/walk/atlas.js?v=flow2';
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
-import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=flow1';
+import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=flow2';
 import { districts, playable } from './data.js';
 import { shownName } from '../../shared/characters/names.js';
 import { direction } from '../../assets/controls.js';
