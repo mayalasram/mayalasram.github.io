@@ -510,17 +510,31 @@ try {
   await chooseCharacter(crossing, 0, 'Nika', 'mouse');
   await crossing.getByRole('button', { name: 'Side view', exact: true }).tap();
   const left = crossing.getByRole('button', { name: 'Walk left', exact: true });
-  await left.evaluate((button) => button.scrollIntoView({ block: 'center' }));
-  const buttonBounds = await left.boundingBox();
-  const crossingInput = await crossing.context().newCDPSession(crossing);
-  const touchPoint = { x: buttonBounds.x + buttonBounds.width / 2, y: buttonBounds.y + buttonBounds.height / 2 };
-  await crossingInput.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [touchPoint] });
+  const side = crossing.locator('#panel canvas[data-map-view="side"]');
+  await side.waitFor();
+  // On a coarse pointer the walk buttons are hidden. Dragging the map walks.
+  let release = async () => {};
+  if (await left.count()) {
+    await left.evaluate((button) => button.scrollIntoView({ block: 'center' }));
+    const buttonBounds = await left.boundingBox();
+    const crossingInput = await crossing.context().newCDPSession(crossing);
+    const touchPoint = { x: buttonBounds.x + buttonBounds.width / 2, y: buttonBounds.y + buttonBounds.height / 2 };
+    await crossingInput.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [touchPoint] });
+    release = () => crossingInput.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  } else {
+    const box = await side.boundingBox();
+    const start = { x: box.x + box.width * 0.72, y: box.y + box.height * 0.6 };
+    await crossing.mouse.move(start.x, start.y);
+    await crossing.mouse.down();
+    await crossing.mouse.move(start.x - 100, start.y, { steps: 8 });
+    release = () => crossing.mouse.up();
+  }
   try {
     await crossing.getByText(/Sava · cross to the east bank\. Walk to a marked entrance/).waitFor();
     record('Belgrade can walk across the Sava by holding touch', await crossing.getByRole('button', { name: 'Enter nearby place' }).isDisabled());
     await crossing.waitForFunction(() => Number(document.querySelector('#panel canvas').dataset.x) < 382);
   } finally {
-    await crossingInput.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await release();
   }
   await crossing.getByRole('button', { name: 'Enter nearby place' }).tap();
   await crossing.getByRole('status').filter({ hasText: 'Arrived: Zemun' }).waitFor();
