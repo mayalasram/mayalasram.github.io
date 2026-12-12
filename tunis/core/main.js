@@ -8,7 +8,7 @@ import { guard } from './guard.js';
 import { createAudio } from './audio.js?v=flow1';
 import {SAVE_KEY} from './data.js?v=crate1';
 import { tunisSnapshot, loadState, writeState, clearState } from './save.js?v=crate1';
-import { mountMap } from './worldmap.js?v=film1';
+import { mountMap } from './worldmap.js?v=film2';
 import { mountOverworld } from './overworld.js?v=walk1';
 import { mountDistrict } from './explore.js?v=say2';
 import { eq } from '../games/eq.js?v=crate1';

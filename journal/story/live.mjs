@@ -3,11 +3,11 @@ import {words as w} from './takes.mjs';
 import {btn,el,ping} from './round.mjs';
 
 const tips={
- lens:['Aligne les deux moitiés. Maintiens la prise dans la zone verte, puis relâche.','Align the two halves. Hold capture in the green zone, then release.'],
- fold:['Superpose les reflets. Maintiens dans le vert, puis relâche entre les plis.','Match reflections. Hold in green and release between folds.'],
- tune:['Suis le signal mobile. Maintiens dans le vert puis relâche à chaque fréquence.','Track the moving signal. Hold in green and release at each frequency.'],
- mix:['Accorde les trois bandes. Maintiens dans le vert puis relâche à chaque piste.','Tune three bands. Hold in green, release after each track.'],
- splice:['Aligne les ondes. Maintiens dans le vert puis relâche pour chaque coupe.','Align the waves. Hold in green and release for each cut.'],
+ lens:['Aligne les deux moitiés. Appuie sur Action dans le vert. Garde le cadre stable.','Align the two halves. Press Action in green. Keep the frame steady.'],
+ fold:['Superpose les reflets. Appuie sur Action dans le vert entre les plis.','Match reflections. Tap Action in green between folds.'],
+ tune:['Suis le signal mobile. Appuie sur Action dans le vert à chaque fréquence.','Track the moving signal. Tap Action in green at each frequency.'],
+ mix:['Accorde les trois bandes. Appuie sur Action dans le vert à chaque piste.','Tune three bands. Tap Action in green after each track.'],
+ splice:['Aligne les ondes. Appuie sur Action dans le vert pour chaque coupe.','Align the waves. Tap Action in green for each cut.'],
  till:['Rattrape les tickets avec la barre verte en maintenant Action. Fais 10 exactement.','Hold Action to catch tickets with the green bar. Make exactly 10.'],
  jump:['Prends les cinq bobines dans l’ordre et rejoins le drapeau. Saute sur le parasite rose.','Collect five reels in order and reach the flag. Jump on the pink glitch.'],
  walk:['Suis les pièces dorées. Garde ta protection près du signal rose.','Follow the gold coins. Hold guard near the pink signal.'],
@@ -16,7 +16,7 @@ const tips={
  duel:['Approche et frappe. Au signal rose, maintiens Garde, puis relâche et riposte.','Close in and strike. Hold Guard on pink, then release and counter.'],
  beat:['Appuie quand chaque disque atteint la ligne. Laisse passer les silences.','Tap as each disc crosses the line. Leave the rests empty.'],
  memory:['Mémorise les trois paires. Touche les images ou utilise les flèches et Action.','Memorize three pairs. Tap the frames or use arrows and Action.'],
- dawn:['Maintiens la touche pour poser le magnétophone. Écoute la pièce.','Hold to put down the recorder. Listen to the room.']
+ dawn:['Appuie sur Poser pour poser le magnétophone. Écoute la pièce.','Tap to put down the recorder. Listen to the room.']
 };
 export function live(parent,canvas,reel,c,win){
  const s=make(c.n,c.call),mode=s.mode;
@@ -25,7 +25,7 @@ export function live(parent,canvas,reel,c,win){
  const pad=el(parent,'div');pad.className='film-pad';
  const held=new Map(),abort=new AbortController(),signal=abort.signal;
  const status=el(parent,'small');status.setAttribute('role','status');
- let press=false,paused=false,done=false,raf,last=0;
+ let capture=0,press=false,paused=false,done=false,raf,last=0;
  const keys={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyQ:'left',KeyA:'left',KeyD:'right',KeyW:'up',KeyZ:'up',KeyS:'down',Space:'action',KeyX:'guard'};
  const labels={left:'←',right:'→',up:'↑',down:'↓',guard:mode==='carry'?w('Équilibre','Balance'):w('Garde','Guard'),
  action:mode==='jump'?w('Saut','Jump'):mode==='duel'?w('Frappe','Strike'):mode==='beat'?w('Tempo','Beat'):mode==='dawn'?w('Poser','Set down'):'Action'};
@@ -33,10 +33,13 @@ export function live(parent,canvas,reel,c,win){
  const controls=four?['left','up','down','right']:['beat','dawn'].includes(mode)?[]:arrows;
  if(['duel','carry','walk'].includes(mode))controls.push('guard');
  if(!['walk','carry','route'].includes(mode))controls.push('action');
- function clear(){held.clear();press=false}
+ function clear(){capture=0;held.clear();press=false}
  function down(id,key){
   if(paused||done||held.has(id))return;
-  held.set(id,key);if(key==='action')press=true;
+  held.set(id,key);if(key==='action'){
+   press=true;
+   if(s.targets||mode==='dawn')capture=mode==='dawn'?1.75:.62;
+  }
  }
  function pointer(node,key){
   node.onpointerdown=e=>{
@@ -87,12 +90,14 @@ export function live(parent,canvas,reel,c,win){
   if(!paused&&(document.querySelector('.gf-exit[open],.gf-guide[open]')||document.body.dataset.paused==='yes'||parent.closest('dialog:not([open])')))toggle(true);
   if(!paused){
    const input=Object.fromEntries([...held.values()].map(k=>[k,true]));
+   if(capture>0)input.action=true;
    for(const k of controls)buttons[k].classList.toggle('held',!!input[k]);
    const score=s.score,life=s.life;
    let dt=last?Math.min(.067,(now-last)/1000):1/60;
    while(dt>0){
-    const slice=Math.min(dt,1/90);step(s,{...input,press},slice);press=false;dt-=slice;
+    const slice=Math.min(dt,1/90);step(s,{...input,press},slice);capture=Math.max(0,capture-slice);press=false;dt-=slice;
    }
+   if(score!==s.score)capture=0;
    if(score!==s.score||life!==s.life){
     ping(s.score>score?4+s.score:0);
     status.textContent=life>s.life?w('Vies · ','Lives · ')+s.life:mode==='beat'&&!s.score?w('Reprends au début du motif.','Start the pattern again.'):s.score?'✓ '+s.score:'';
