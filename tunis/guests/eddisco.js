@@ -1,4 +1,4 @@
-import {speech,localExit} from '../../shared/characters/speech.js';
+import {speech,localExit} from '../../shared/characters/speech.js?v=say2';
 import {cuts,press,prize,shop} from './pressing.js';
 import {drawPose} from '../../shared/characters/sprites.js?v=crate1';
 import {output} from '../../shared/audio/output.mjs';
@@ -38,7 +38,7 @@ function open(session,label){
  speech(canvas,line);
  function draw(t){shop(g,true);hosts(g,still?0:t,bike,speaker);if(!still)frame=requestAnimationFrame(draw)}
  function stop(){hush();ctx?.close();ctx=null}
- function speak(i,text){stop();speaker=i;line.textContent=text;if(on)chatter('edd'+i,text,.48);if(still)draw(0)}
+ function speak(i,text){stop();speaker=i;line.parentElement.style.setProperty('--speaker',bike?'48%':i?'60%':'41%');line.textContent=text;if(on)chatter('edd'+i,text,.48);if(still)draw(0)}
  function toggle(){on=!on;d.dataset.playing=String(on);if(!on)stop();else chatter('edd',line.textContent,.48)}
  d.dataset.playing=String(on);d.addEventListener('duet-toggle',toggle);
  function preview(c){
@@ -90,8 +90,8 @@ function open(session,label){
  }
  function link(name,url){const a=add(work,'a',name);a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.onclick=stop}
  speak(0,'Ryder · '+tr('Ahla! We need a banger for the next Secret Vibes.','Ahla ! Il nous faut une pépite pour la prochaine Secret Vibes.'));
- add(work,'p',tr('Lil’ Jack · Welcome to Eddisco! Find the cyclist, then match his tempo and bell pattern.','Lil’ Jack · Bienvenue chez Eddisco ! Retrouve le cycliste, puis cherche son tempo et son motif de sonnette.'));
- button(work,'OK',hunt);
+ const welcome=tr('Lil’ Jack · Welcome to Eddisco! Find the cyclist, then match his tempo and bell pattern.','Lil’ Jack · Bienvenue chez Eddisco ! Retrouve le cycliste, puis cherche son tempo et son motif de sonnette.');
+ const advance=button(work,tr('Next →','Suivant →'),()=>{speak(1,welcome);advance.textContent='OK';advance.onclick=hunt});
  add(work,'br');link('Google Maps ↗ ','https://maps.app.goo.gl/LXy4uDfCyLvCAgyx8');
  link('Discogs ↗ ','https://www.discogs.com/fr/seller/Eddisco-Tunis/profile');
  link('SoundCloud ↗','https://soundcloud.com/hamdiryder');

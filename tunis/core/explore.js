@@ -1,6 +1,6 @@
-import {streetSpeech} from '../../shared/characters/speech.js';
+import {streetSpeech} from '../../shared/characters/speech.js?v=say2';
 import {gfLabel} from '../../shared/locale/lang.mjs';
-import {wanderer} from '../../shared/characters/cxstello.js?v=say1';
+import {wanderer} from '../../shared/characters/cxstello.js?v=say2';
 import {cities as walkCities} from '../../shared/walk/routes.js?v=crate1';
 import {placeCard} from '../../shared/places/card.js?v=locker1';
 import { keycap } from '../../shared/shell/keycap.js';
@@ -15,7 +15,7 @@ import { paintDistrict, paintDistrictFront } from './scenery.js?v=crate1';
 import { sampleClimate } from '../../shared/render/climate.js';
 import { syncWeatherBed } from '../../shared/render/weather-bed.js';
 import { shownName } from '../../shared/characters/names.js';
-import { createStreet } from './street-life.js?v=say1';
+import { createStreet } from './street-life.js?v=say2';
 
 function overlaps(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;

@@ -1,4 +1,4 @@
-import {localExit} from './speech.js';
+import {localExit} from './speech.js?v=say2';
 import {hush} from '../audio/chatter.mjs';
 import {jewellery} from './locker-ui.mjs';
 import {pieces} from './locker.mjs';

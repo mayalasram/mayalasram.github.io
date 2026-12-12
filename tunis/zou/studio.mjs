@@ -1,7 +1,7 @@
-import {speech,localExit} from '../../shared/characters/speech.js';
+import {speech,localExit} from '../../shared/characters/speech.js?v=say2';
 import {output as gfOutput} from '../../shared/audio/output.mjs';
 import {chatter,hush} from '../../shared/audio/chatter.mjs';
-import {barberEntry} from './barber.mjs?v=say1';
+import {barberEntry} from './barber.mjs?v=say2';
 import {brief} from '../../shared/shell/brief.mjs';
 import {drawPose} from '../../shared/characters/sprites.js?v=zou1';
 import {takes,item,award,verdict} from './logic.mjs';
@@ -124,7 +124,7 @@ function editor(dialog,take){
   closed=true;stop();ctx?.close();document.removeEventListener('gf:exit-open',stop);document.removeEventListener('visibilitychange',quiet);window.removeEventListener('pagehide',stop);
  },{once:true});
 }
-import {encounter} from '../guests/room.mjs?v=say1';
+import {encounter} from '../guests/room.mjs?v=say2';
 export function studioEntry(place,session){
  if(place==='manar')return encounter('padre',session);
  if(place==='lif')return barberEntry(session);
@@ -159,7 +159,7 @@ export function studioEntry(place,session){
    consolePanel.dispatchEvent(new Event('close'));
    work.replaceChildren();
    add(work,'h3','✓ Clean take · Microphone windscreen');
-   add(work,'p','Zou · Take this to La Marsa. Listen between the gusts, just before 00:17.');
+   greeting.translate=true;greeting.textContent='Zou · Take this to La Marsa. Listen between the gusts, just before 00:17.';
    add(work,'small',save?'In your Tunis inventory.':'Free walk · Kept until you leave this map.');
    exit.focus();
   },{once:true});

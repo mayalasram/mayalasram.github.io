@@ -1,7 +1,7 @@
-import {hosts,crate} from '../../tunis/guests/eddisco.js?v=say1';
+import {hosts,crate} from '../../tunis/guests/eddisco.js?v=say2';
 import {evening,courts} from './menzel.js';
 import {stamped} from './island.js';
-import {encounter} from '../../tunis/guests/room.mjs?v=say1';
+import {encounter} from '../../tunis/guests/room.mjs?v=say2';
 import {drawPose} from '../characters/sprites.js?v=duet2';
 import {mountOverview} from '../map/overview.js?v=crate1';
 import {direction} from '../../assets/controls.js';
@@ -11,7 +11,7 @@ import {soundControl} from './sound.js?v=crate1';
 import {moveFeet,floorAt} from './footpath.js';
 import {cities} from './routes.js?v=crate1';
 import {layouts,colors,network} from './network.js?v=crate1';
-import {wanderer,displayCase} from '../characters/cxstello.js?v=say1';
+import {wanderer,displayCase} from '../characters/cxstello.js?v=say2';
 import {placeCard} from '../places/card.js?v=crate1';
 import {paint,width,height} from './scenery.js?v=crate1';
 import {createActor} from '../characters/sprites.js?v=field1';
@@ -26,7 +26,7 @@ function canvas(w,h,label){
  const c=el('canvas','');c.width=w;c.height=h;c.setAttribute('aria-label',label);return c;
 }
 const home=city=>city==='tunis'?'bhar':'trg';
-import {studioEntry} from '../../tunis/zou/studio.mjs?v=say1';
+import {studioEntry} from '../../tunis/zou/studio.mjs?v=say2';
 export function atlasButton(city,actor,visit,start,studio){
  const launch=button('Neighbourhood',()=>{
   const initial=typeof start==='function'?start():start;

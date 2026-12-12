@@ -1,4 +1,4 @@
-import {speech,localExit} from '../../shared/characters/speech.js';
+import {speech,localExit} from '../../shared/characters/speech.js?v=say2';
 import {artistCard} from './artist.mjs';
 import {scene} from './art.mjs?v=duet2';
 import {award,rewards,furniture,rotate,fit,onOne} from './logic.mjs';
@@ -39,7 +39,7 @@ function open(id,session,label){
  add(work,'p',goal);
  button(work,'OK',()=>{
   artist?.stop();if(artist)artist.card.hidden=true;
-  hush();work.replaceChildren();line.remove();started=true;
+  hush();work.replaceChildren();line.textContent='';started=true;
   const help=add(d,'details');add(help,'summary',tr('How to play','Comment jouer'));add(help,'p',goal);
   if(shop){pose='push';arrange(work,win)}
   else{pose='dance';update=mix(work,music,win);if(playing)music.play(0,false)}
@@ -60,7 +60,7 @@ function open(id,session,label){
   label();
   add(work,'h3',shop?tr('✓ Room to move · Bamboo swatch','✓ Passage libre · Échantillon de bambou'):tr('✓ Clean transition · El Manar vinyl','✓ Transition réussie · Vinyle d’El Manar'));
   const clue=shop?tr('Gigi: Hear that hollow knock? Look beneath the woven seat.','Gigi : Tu entends ce son creux ? Regarde sous le siège tressé.'):tr('El Padre: Listen between tracks. That missing voice starts in the silence.','El Padre : Écoute entre les morceaux. Cette voix disparue commence dans le silence.');
-  add(work,'p',clue);
+  line.textContent=clue;
   if(playing&&shop)chatter(id,clue,.55);
   if(!session.save)add(work,'small',tr('Practice · no permanent save','Entraînement · sans sauvegarde permanente'));
   button(work,tr('Play again','Rejouer'),()=>{d.close();setTimeout(()=>open(id,session,label),0)});

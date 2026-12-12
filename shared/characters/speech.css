@@ -14,7 +14,7 @@
 }
 .speech-scene>.speech-line:empty{display:none}
 .speech-scene:has(>.speech-line:not(:empty))::after{
- content:'';position:absolute;left:39%;width:15px;height:15px;grid-area:1/1;bottom:22px;
+ content:'';position:relative;left:var(--speaker,39%);width:15px;height:15px;grid-area:2/1;align-self:start;margin-top:-36px;pointer-events:none;
  background:#fff2d8;transform:rotate(45deg);border-top:2px solid #131822;border-left:2px solid #131822;
 }
 .stage #talk.lcd-dialogue,.speech-stage .lcd-dialogue{

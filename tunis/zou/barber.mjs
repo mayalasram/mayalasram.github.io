@@ -1,4 +1,4 @@
-import {speech,localExit} from '../../shared/characters/speech.js';
+import {speech,localExit} from '../../shared/characters/speech.js?v=say2';
 import {drawPose} from '../../shared/characters/sprites.js?v=flow1';
 import {chatter,hush} from '../../shared/audio/chatter.mjs?v=flow1';
 export function barberEntry(session){

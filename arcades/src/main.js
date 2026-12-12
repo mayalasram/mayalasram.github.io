@@ -1,11 +1,11 @@
-import '../../shared/characters/speech.js';
+import '../../shared/characters/speech.js?v=say2';
 import {brief} from '../../shared/shell/brief.mjs';
 import {gfLabel} from '../../shared/locale/lang.mjs?v=crate1';
 import {tr} from '../../shared/locale/lang.mjs?v=crate1';
 import {cities as walkCities} from '../../shared/walk/routes.js?v=crate1';
 import {placeCard} from '../../shared/places/card.js';
 import {vignette} from '../../shared/render/vignettes.js';
-import {atlasButton} from '../../shared/walk/atlas.js?v=say1';
+import {atlasButton} from '../../shared/walk/atlas.js?v=say2';
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
 import { keycap } from '../../shared/shell/keycap.js';
 import { updateSoundToggles } from '../../shared/shell/sound-toggle.js';

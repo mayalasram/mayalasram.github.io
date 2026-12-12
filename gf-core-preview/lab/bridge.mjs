@@ -103,7 +103,7 @@ export function connect(identity,quiet){
      getItem:k=>k.includes('.core.')?null:record?.snapshot??null,
      setItem:(_,v)=>write(v),removeItem:()=>{warning.textContent='Original checkpoint retained until the next autosave.'}};
    attach(adapter,p);
-   frame.src='../../'+(world==='tunis'?'tunis':'arcades')+'/index.html?v=say1#gf';
+   frame.src='../../'+(world==='tunis'?'tunis':'arcades')+'/index.html?v=say2#gf';
    dialog.append(frame);dialog.showModal();frame.focus();
  }
  byId('shopVisit').onclick=()=>{

@@ -1,4 +1,4 @@
-import {streetSpeech} from '../../shared/characters/speech.js';
+import {streetSpeech} from '../../shared/characters/speech.js?v=say2';
 import {gfLabel} from '../../shared/locale/lang.mjs';
 import { tunisCast } from '../../shared/audio/voices.js';
 import { namePlate } from '../../shared/characters/visibility.js?v=walk1';

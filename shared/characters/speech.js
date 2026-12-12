@@ -1,7 +1,7 @@
 // Native dialogs isolate gameplay input. Keep the local exit separate from Journal.
 if(typeof document!=='undefined'&&!document.querySelector('link[data-speech]')){
  const css=document.createElement('link');
- css.rel='stylesheet';css.dataset.speech='';css.href=new URL('./speech.css',import.meta.url).href;
+ css.rel='stylesheet';css.dataset.speech='';css.href=new URL('./speech.css?v=say2',import.meta.url).href;
  document.head.append(css);
 }
 export function localExit(dialog,back){

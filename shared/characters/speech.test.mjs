@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {localExit} from './speech.js';
+import {localExit} from './speech.js?v=say2';
 function setup(){
  const d=new EventTarget();d.dataset={};d.classList={contains:()=>false};
  d.closed=0;d.close=()=>d.closed++;
