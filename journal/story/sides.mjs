@@ -20,7 +20,7 @@ export const sides=[
 ['Tunis',9,'One More Favor','After two conversations carry the card back to the kiosk. A second cup is already paid for.'],
 ['Tunis',10,'Save the Drums!','Stay with RAMBO and BORHEN to the courtyard. Their two rhythms make one count. Skipping the chase leaves a rehearsal to hear.'],
 ['Tunis',10,'Coastal Patrol · Petite Sicile','Complete the waterfront route. The stamp leaves one empty beat between the drums.'],
-['Tunis',7,'Cxstello-SpineCorteks','Follow the pink talk marker. Her chain makes three short sounds and one long one. The long sound matches the freewheel. Opening a site is optional.'],
+['Tunis',7,'Cxstello-SpineCorteks','Follow the pink talk marker. Her chain makes three short sounds and one long one. The long sound matches the freewheel. Collect Black Heart and Three Thorns for your locker if you like. No purchase, website visit or item is needed to hear the clue.'],
 ['Tunis',12,'Arrival tags · airport','Collect the luggage tags. Two bags share one destination. Keep a sketch of the doubled number.'],
 ['Tunis',12,'Orchard baskets · Mellita','Bring the olives home. The empty basket leaves an oval impression in the sand like the glass ring.'],
 ['Tunis',12,'Market courier · Houmt Souk','Finish the orders. A blank delivery line leads back to the unnamed table.'],

@@ -26,3 +26,11 @@ V0.7: central welcome and eight navigable routes. World buttons select demo save
 V0.7a: route-based character guide panel, existing creator renderer, provisional Nika/Vuk avatar presets with radio/camera. No new persistence or audio. Canonical detailed artwork and city-specific cast pending.
 
 V0.8 staging: scoped roster registry, global creator only; no verified canonical entries or playable maps integrated. Test fixtures are not narrative content.
+
+## QA12 · digital locker
+
+After validating an identity, choose Worlds → Visit EKCCI. Select display 2 or 3 and press Add to locker. Both items are also offered by Cxstello in Tunis. Return to Worlds → My locker or Music & Safe. The two jewellery items have no commercial, combat or ending effect.
+
+A local locker is a separate versioned list for the profile and character. Guests keep the list in the hub’s memory. Public scouting pages use a temporary preview independent of local identity. The optional locker array travels in new GF Passports. Earlier v1 files import with an empty list. Recovery still requires consent and a clean destination. No campaign snapshots are rewritten.
+
+The Story Room now supports chapter links, incoming clues and build notes. Link parameters carry only a chapter number and canonical perspective. Draft answers stay out of storage and URLs.

@@ -1,3 +1,5 @@
+import {locker,bindLocker} from '../../shared/characters/locker.mjs';
+import {showPieces} from '../../shared/characters/locker-ui.mjs';
 import {checkpoints} from './checkpoints.mjs';
 
 
@@ -9,19 +11,36 @@ import {saveEngine} from './saves.mjs';
 export function connect(identity,quiet){
  const byId=id=>document.getElementById(id);
  const sessions=new Map();
+ const bag=locker({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)});
+ function refresh(){
+  const p=identity.current,tray=byId('lockerTray');
+  byId('lockerMode').textContent='';
+  tray.textContent='Validate a character to open your locker.';
+  if(!p?.locked)return;
+  try{
+   showPieces(tray,bag.list(p));
+   byId('lockerMode').textContent=p.mode==='local'?'Local locker · included in your Passport':'Temporary guest locker · clears on reload';
+  }catch{tray.textContent='Locker unavailable. Existing data was left untouched.'}
+ }
+ function attach(adapter,p){
+  adapter.locker=bindLocker(bag,p,()=>window.gfSession===adapter&&identity.current===p);
+  window.gfSession=adapter;
+ }
  const dialog=byId('stage'), status=byId('worldRoster');
  function leave(){
    dialog.querySelector('iframe')?.remove();
    delete window.gfSession;
    dialog.close();
+   refresh();
  }
  dialog.oncancel=e=>{e.preventDefault();leave()};
  byId('return').onclick=leave;
  window.addEventListener('pagehide',leave);
  const rows=byId('safeRows');
  // Never show a previous profile's collection after switching identities.
- document.addEventListener('click',e=>{if(e.target.closest('[data-go]'))rows.replaceChildren()});
+ document.addEventListener('click',e=>{if(e.target.closest('[data-go]')){rows.replaceChildren();refresh()}});
  byId('safeCheck').onclick=()=>{
+   refresh();
    const p=identity.current;
    rows.textContent='Validate an identity to inspect your collections.';
    if(!p?.locked)return;
@@ -71,10 +90,23 @@ export function connect(identity,quiet){
      drawPlayer:(ctx,...args)=>drawPlayer(ctx,appearance,palette[p.color].analog,...args),
      getItem:k=>k.includes('.core.')?null:record?.snapshot??null,
      setItem:(_,v)=>write(v),removeItem:()=>{warning.textContent='Original checkpoint retained until the next autosave.'}};
-   window.gfSession=adapter;
-   frame.src='../../'+(world==='tunis'?'tunis':'arcades')+'/index.html?v=places1#gf';
+   attach(adapter,p);
+   frame.src='../../'+(world==='tunis'?'tunis':'arcades')+'/index.html?v=locker1#gf';
    dialog.append(frame);dialog.showModal();frame.focus();
  }
+ byId('shopVisit').onclick=()=>{
+   const p=identity.current;
+   if(!p?.locked){status.textContent='Validate your character first.';return}
+   quiet();
+   const frame=document.createElement('iframe');
+   frame.title='EKCCI · SpineCorteks locker';
+   byId('label').textContent=p.mode==='local'?'La Marsa · Local locker':'La Marsa · Guest locker';
+   byId('warning').textContent='';
+   drawAvatar(byId('profile').getContext('2d'),p.appearance,palette[p.color].analog);
+   attach({world:'tunis',leave},p);
+   frame.src='../../shared/walk/?city=tunis&stop=ekcci&v=locker1&shop=1#gf';
+   dialog.append(frame);dialog.showModal();frame.focus();
+ };
  for(const [id,world] of [['chooseBelgrade','belgrade'],['chooseTunis','tunis']]){
    const button=byId(id);
    button.textContent=world==='tunis'?'Love Tunis':'Love Belgrade';

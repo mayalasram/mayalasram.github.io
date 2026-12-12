@@ -1,10 +1,10 @@
 import {soundControl} from './sound.js';
 import {moveFeet,floorAt} from './footpath.js';
-import {cities} from './routes.js?v=night4';
-import {layouts,colors,network} from './network.js?v=night4';
-import {wanderer,displayCase} from '../characters/cxstello.js?v=night4';
-import {placeCard} from '../places/card.js?v=night4';
-import {paint,width,height} from './scenery.js?v=night4';
+import {cities} from './routes.js?v=locker1';
+import {layouts,colors,network} from './network.js?v=locker1';
+import {wanderer,displayCase} from '../characters/cxstello.js?v=locker1';
+import {placeCard} from '../places/card.js?v=locker1';
+import {paint,width,height} from './scenery.js?v=locker1';
 import {createActor} from '../characters/sprites.js?v=field1';
 
 const el=(tag,cls,text='')=>{
@@ -31,7 +31,7 @@ export function atlasButton(city,actor,visit,start){
 export function mountAtlas(root,{city,actor,visit,start,close}){
  const data=cities[city],tn=city==='tunis';
  let place=data.places.get(start)||data.places.get(home(city)),line=place.lines[0];
- let x=240,y=151,inside=false,previous=0,frame,dx=0,dy=0,target=null;
+ let x=240,y=151,inside=tn&&place.id==='ekcci'&&new URLSearchParams(location.search).get('shop')==='1',previous=0,frame,dx=0,dy=0,target=null;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const person=createActor(actor||(tn?'Zoufreya':'nika'),true);
  // Decorative pedestrians use the existing anonymous street cast only.
@@ -46,8 +46,8 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
  const heading=el('div','walk-top');
  heading.append(el('strong','',tn?'01 / TUNIS':'02 / BELGRADE'),el('span','',data.places.size+' STOPS'));
  if(close)heading.append(button('Back to game ×',close));
- else{
-  const swap=el('a','',tn?'Belgrade ↗':'Tunis ↗');swap.href='?v=night4&city='+(tn?'belgrade':'tunis');heading.append(swap);
+ else if(location.hash!=='#gf'){
+  const swap=el('a','',tn?'Belgrade ↗':'Tunis ↗');swap.href='?v=locker1&city='+(tn?'belgrade':'tunis');heading.append(swap);
  }
  const sound=close?null:soundControl(heading,city);
  let gap;

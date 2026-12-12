@@ -49,3 +49,12 @@ test('EKCCI walk, direct pin, four displays and artist stay together',()=>{
  paint(g,'tunis',place,true);
  for(const n of ['1','2','3','4'])assert.ok(counts.has(n));
 });
+import {status} from './story/status.mjs';
+test('both routes distinguish current mechanics from the proposed ending',()=>{
+ for(const city of Object.keys(cast)){
+  for(let n=1;n<=20;n++)assert.ok(status(city,n).length>10);
+  assert.match(status(city,3),/^In the build/);
+  assert.match(status(city,19),/^Proposed scene/);
+  assert.match(status(city,20),/^Story Room only/);
+ }
+});

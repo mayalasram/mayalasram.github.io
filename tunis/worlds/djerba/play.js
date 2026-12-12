@@ -1,6 +1,6 @@
-import {islandGuest} from '../../../shared/characters/cxstello.js?v=night4';
-import {placeCard} from '../../../shared/places/card.js?v=night4';
-import {flowerShop,bambooShop} from '../../../shared/places/art.js?v=night4';
+import {islandGuest} from '../../../shared/characters/cxstello.js?v=locker1';
+import {placeCard} from '../../../shared/places/card.js?v=locker1';
+import {flowerShop,bambooShop} from '../../../shared/places/art.js?v=locker1';
 function islandCard(id,open=false){
   return placeCard('djerba',locations.places.find(p=>p.id===id),open);
 }
@@ -8,7 +8,7 @@ import {vignette} from '../../../shared/render/vignettes.js';
 import { openWeddingBouquet } from './wedding.js';
 import { openPottery } from './pottery.js';
 import { openMapRun } from '../../../shared/encounters/map-run.js';
-import locations from './locations.json?v=night4' with { type: 'json' };
+import locations from './locations.json?v=locker1' with { type: 'json' };
 import references from '../../data/references.json' with { type: 'json' };
 import { speechBubble } from '../../../assets/speech.js';
 import { ORDERS, TERRACE_BEATS, ensureDjerba, judgeTap, orderMatches, project, remember, terraceBeat } from './logic.js';

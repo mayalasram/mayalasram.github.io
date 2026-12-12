@@ -1,3 +1,5 @@
+import {jewellery} from './locker-ui.mjs';
+import {pieces} from './locker.mjs';
 import {drawPose} from './sprites.js?v=night3';
 export const artist={
  name:'Cxstello-SpineCorteks',
@@ -32,9 +34,10 @@ export function talk(){
  add('strong',artist.name);
  add('p','“Listen to this.” She lifts her wrist. Three little clicks, then the soft drag of a chain. “Even when I stand still, something I made keeps moving.”');
  add('p','Independent jewellery · silver-toned chainmail, spikes and mesh. This conversation is fictional.').style.clear='both';
- for(const [label,url] of [['Visit SpineCorteks',artist.site],['Instagram · @spinecorteks',artist.instagram],['Walk to EKCCI · La Marsa',new URL('../walk/?city=tunis&stop=ekcci&v=night4',import.meta.url).href],['EKCCI · 1 Rue Ali Kallel · Google Maps',artist.pin]]){
+ for(const [label,url] of [['Visit SpineCorteks',artist.site],['Instagram · @spinecorteks',artist.instagram],['Walk to EKCCI · La Marsa',new URL('../walk/?city=tunis&stop=ekcci&v=locker1',import.meta.url).href],['EKCCI · 1 Rue Ali Kallel · Google Maps',artist.pin]]){
   const a=add('a',label+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.style.cssText='display:block;color:#00FF68;min-height:44px;padding:10px 0;text-decoration:underline';
  }
+ jewellery(d);
  const close=add('button','Back to the street');close.style.cssText='color:#211c2b;background:#ff9dcc;padding:12px;font:bold 14px monospace';close.onclick=()=>d.close();
  d.onclose=()=>d.remove();document.body.append(d);d.showModal();close.focus();
 }
@@ -81,12 +84,17 @@ export function displayCase(){
  const box=document.createElement('div'),caption=document.createElement('p');
  caption.setAttribute('role','status');
  box.style.cssText='padding:10px;background:#292532;color:#ffeaca';
- const label=document.createElement('p');label.textContent='SpineCorteks · Select a display. Collection preview only. Check availability with EKCCI.';box.append(label);
+ const label=document.createElement('p');label.textContent='SpineCorteks · Select a display. Two free digital keepsakes. Ask EKCCI about real stock.';box.append(label);
+ const rack=document.createElement('div');
  const buttons=collection.map(([name,desc],i)=>{
   const b=document.createElement('button');b.type='button';b.textContent=(i+1)+' · '+name;
-  b.onclick=()=>{buttons.forEach(node=>node.setAttribute('aria-pressed',String(node===b)));caption.textContent=desc};
+  b.onclick=()=>{buttons.forEach(node=>node.setAttribute('aria-pressed',String(node===b)));caption.textContent=desc;
+   rack.replaceChildren();
+   const piece=pieces.find(p=>p.display===i);
+   if(piece)jewellery(rack,[piece]);
+   else rack.textContent='Select 2 · Black Heart or 3 · Three Thorns to collect.';};
   box.append(b);return b;
  });
- box.append(caption);buttons[0].click();
+ box.append(caption,rack);buttons[1].click();
  return {box,pick:x=>buttons[Math.max(0,Math.min(3,Math.floor(x/120)))].click()};
 }

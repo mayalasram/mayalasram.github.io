@@ -1,12 +1,21 @@
+import {status} from './status.mjs';
 import {acts,chapters,choices,endings,ending} from './book.mjs';
-import {sides} from './sides.mjs';
+import {sides} from './sides.mjs?v=locker1';
 const get=id=>document.getElementById(id);
 const add=(root,tag,text)=>{const el=document.createElement(tag);el.textContent=text;root.append(el);return el};
 let page=0;
+const path=new URLSearchParams(location.search);
+const selected=Array.from(get('who').options).findIndex(option=>option.text===path.get('as'));
+if(selected>=0)get('who').selectedIndex=selected;
+const start=Number(path.get('chapter'));
+
 function role(){return get('who').selectedIndex}
 function world(){return role()<2?'Belgrade':'Tunis'}
 function show(index,focus=true){
  page=index;
+ // Only the public chapter and canonical perspective go in a shareable link.
+ const query=new URLSearchParams({chapter:index+1,as:get('who').value});
+ history.replaceState(null,'','?'+query+(focus?'':location.hash));
  const target=get('scene'),[title,b,t,echo,clue]=chapters[index];
  const [game,action]=world()==='Belgrade'?b:t;
  target.replaceChildren();
@@ -14,6 +23,8 @@ function show(index,focus=true){
  add(target,'h2',title);
  add(target,'strong',get('who').value+' · '+game);
  add(target,'p',action);
+ add(target,'small',status(world(),index+1));
+ if(index>0)add(target,'p','From the previous chapter · '+chapters[index-1][4]);
  add(target,'b','Echo '+(page+1));add(target,'p',echo);
  add(target,'em','Follow the clue');add(target,'p',clue);
  for(const [city,n,name,result] of sides)if(n===index+1&&(city===world()||city==='Journal')){
@@ -32,7 +43,7 @@ chapters.forEach(([title,b,t,echo,clue],i)=>{
  add(d,'summary',(i+1)+' · '+title);
  const row=add(d,'div','');row.className='branches';
  for(const [city,[game,text]] of [['Belgrade',b],['Tunis',t]]){
-  const col=add(row,'div','');add(col,'b',city+' · '+game);add(col,'p',text);
+  const col=add(row,'div','');add(col,'b',city+' · '+game);add(col,'p',text);add(col,'small',status(city,i+1));
  }
  add(d,'p','Echo · '+echo);add(d,'em',clue);
 });
@@ -64,4 +75,4 @@ endings.forEach((name,i)=>{
   out.focus();
  };
 });
-show(0,false);
+show(Number.isInteger(start)&&start>=1&&start<=chapters.length?start-1:0,false);
