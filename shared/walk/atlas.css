@@ -34,3 +34,4 @@ body[data-world] .walk-launch:not(:disabled){background:#32c96a;color:#141b21}
 .walk-modal .walk button[hidden]{display:none!important}
 .walk-modal .walk .walk-tools select{width:0}
 @media(max-width:950px){.walk-modal .walk .walk-tools select{width:100%}}
+.walk-page #gf-volume{min-height:44px;max-width:100%;margin:0}

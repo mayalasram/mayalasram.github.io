@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Location book · Girvinia’s Arcades</title>
+<link rel="stylesheet" href="atlas.css?v=book1">
+<style>
+body{max-width:1640px;margin:auto!important}
+header{padding:20px 0 12px;border-top:3px solid #32c96a}
+h1{font:bold clamp(26px,5vw,64px)/1 monospace;letter-spacing:-.06em;margin:10px 0}
+small{color:#f4a3b5;letter-spacing:.15em}
+nav,form{display:flex;flex-wrap:wrap;gap:8px}
+form{position:sticky;top:0;z-index:1;background:#151824f7;padding:9px 0;border-bottom:1px solid #585868}
+select,input,button{background:#272939;color:#fff0d1;min-height:44px;border:1px solid #6e697e;font:inherit;padding:8px;max-width:100%;min-width:0}
+button{cursor:pointer}input{flex:1 1 180px}
+output{display:block;margin:16px 0;color:#00ff68}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+main a{background:#242634;color:#fff0d1!important;text-decoration:none;border:1px solid #46495d}
+main a:hover,main a:focus-visible{border-color:#00ff68;outline:2px solid #00ff68}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;aspect-ratio:8/3}
+strong,span{display:block;padding:8px 12px}span{color:#a5ebcc;font-size:12px;padding-bottom:0}
+.tunis span{color:#ffacbe}
+</style></head>
+<body class="walk-page">
+<nav><a href="../../journal.html">← Journal</a> / <a href="./?city=tunis">Walk Tunis</a> / <a href="./?city=belgrade">Walk Belgrade</a></nav>
+<header><small>GIRVINIA_FLOOW &nbsp; / &nbsp; CITY WALKS</small><h1>Location book</h1>
+Pick a scene to start walking. Each preview uses the game's own scenery.</header>
+<form>
+<select aria-label="City"><option value="">Both cities</option><option value="tunis">Tunis</option><option value="belgrade">Belgrade</option></select>
+<select aria-label="Scene type"><option value="">All scenes</option><option value="centre">City centres</option><option value="cafe">Cafés</option><option value="game">Game entrances</option><option value="region">Regional roads</option><option value="coast">Coast &amp; Sava</option></select>
+<input type="search" aria-label="Find a place" placeholder="Hafseya, Dorćol, Radès…"><button type="reset">Clear</button>
+</form>
+<output aria-live="polite"></output><main></main>
+<script type="module">
+import {cities} from './routes.js';
+import {paint,width,height} from './scenery.js';
+const form=document.querySelector('form'),[city,group,search]=form.elements;
+const grid=document.querySelector('main'),count=document.querySelector('output');
+const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const cards=[];
+const observer=new IntersectionObserver(entries=>{
+ for(const {isIntersecting,target} of entries)if(isIntersecting){
+  const [key,id]=target.dataset.address.split('/');
+  paint(target.getContext('2d'),key,cities[key].places.get(id));observer.unobserve(target);
+ }
+},{rootMargin:'400px'});
+for(let i=0;i<8;i++)for(const [key,data] of Object.entries(cities)){
+ for(const p of data.places.values()){
+  if(p.lines[0].index!==i)continue;
+  const link=document.createElement('a'),c=document.createElement('canvas');
+  const label=document.createElement('strong'),tag=document.createElement('span');
+  c.width=width;c.height=height;c.dataset.address=key+'/'+p.id;c.setAttribute('aria-hidden','true');
+  link.href='./?city='+key+'&stop='+p.id;link.className=key;
+  tag.textContent=key.toUpperCase()+' / 0'+(i+1)+' · '+p.kind.toUpperCase()+(p.game?' / GAME':'');
+  label.textContent=p.name+' ↗';link.append(c,tag,label);grid.append(link);
+  cards.push({link,key,p,i});observer.observe(c);
+ }
+}
+function filter(){
+ let n=0;
+ for(const {link,key,p,i} of cards){
+  const types={centre:i<5,cafe:p.kind==='cafe',game:!!p.game,region:i>5,coast:i===5};
+  link.hidden=!!((city.value&&key!==city.value)||(group.value&&!types[group.value])||!normalize(p.name).includes(normalize(search.value.trim())));
+  if(!link.hidden)n++;
+ }
+ count.textContent=n+' / '+cards.length+' locations';
+}
+form.oninput=filter;form.onreset=()=>requestAnimationFrame(filter);form.onsubmit=e=>e.preventDefault();filter();
+</script></body></html>
