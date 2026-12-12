@@ -10,7 +10,7 @@ import { paintDistrict, paintDistrictFront } from './scenery.js?v=field1';
 import { sampleClimate } from '../../shared/render/climate.js';
 import { syncWeatherBed } from '../../shared/render/weather-bed.js';
 import { shownName } from '../../shared/characters/names.js';
-import { createStreet } from './street-life.js';
+import { createStreet } from './street-life.js?v=labels1';
 
 function overlaps(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -110,7 +110,6 @@ export function mountDistrict(scene, district, state, hooks) {
     gfx.fillStyle = 'rgba(16,36,22,0.18)';
     gfx.beginPath(); gfx.ellipse(district.npc.x+6,district.npc.y+15,7,2,0,0,Math.PI*2); gfx.fill();
     npcActor.draw(gfx, district.npc.x - 6, district.npc.y - 12, 1.5);
-    namePlate(gfx, district.ally, district.npc.x + 6, district.npc.y - 26);
     gfx.fillStyle = district.game ? pink : '#8d978c';
     gfx.fillRect(district.door.x, district.door.y, 18, 24);
     gfx.fillStyle='#263D2B';gfx.fillRect(district.door.x+3,district.door.y+4,12,18);
@@ -133,7 +132,7 @@ export function mountDistrict(scene, district, state, hooks) {
       gfx.fillStyle = color('--electric');
       gfx.font = '14px monospace';
       gfx.fillText('♪', music.x, music.y);
-      gfx.strokeStyle = color('--electric') || '#39FF14';
+      gfx.strokeStyle = color('--electric') || '#00FF68';
       gfx.strokeRect(music.x - 4, music.y - 12, 16, 16);
       if (near(music, 42)) {
         gfx.fillStyle = dark;
@@ -148,6 +147,7 @@ export function mountDistrict(scene, district, state, hooks) {
     gfx.fillText('MAP', 0, 128);
     gfx.fillText('ARCADE', district.door.x - 16, district.door.y - 4);
     if(secret){gfx.fillStyle='#454B47';gfx.fillRect(secret.x,secret.y,18,8);gfx.fillStyle='#A4AAA2';for(let x=2;x<18;x+=4)gfx.fillRect(secret.x+x,secret.y,1,8);}
+    namePlate(gfx, district.ally, district.npc.x + 6, district.npc.y - 26);
     canvas.dataset.x = String(player.x);
     canvas.dataset.y = String(player.y);
   }

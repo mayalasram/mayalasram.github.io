@@ -14,7 +14,7 @@ import { loadContent } from './content.js';
 import { createInput } from './input.js';
 import { openEscape, openFrequency, openShopping } from './minigames.js';
 import { clearStory, emptyState, give, loadStory, note, qty, take, writeStory } from './save.js';
-import { mountWorld } from './world.js?v=field1';
+import { mountWorld } from './world.js?v=labels1';
 import { mountBoot } from '../../assets/gsb-boot.js?v=field1';
 import { mountStage } from '../../shared/gameplay/stage.js';
 import { belgradeLevels } from '../../shared/gameplay/levels.js';

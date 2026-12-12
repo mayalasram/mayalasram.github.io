@@ -354,7 +354,7 @@ export function createStreet({ district, state, hooks, scene }) {
       drawInstrument(gfx, 'snare', borhen.x + 9, borhen.y + 3);
       namePlate(gfx, 'RAMBO', rambo.x + 6, rambo.y - 29);
       namePlate(gfx, 'BORHEN', borhen.x + 6, borhen.y - 29);
-      gfx.fillStyle='#42A5FF'; gfx.font='bold 12px monospace'; gfx.fillText('!', borhen.x+14, borhen.y-18);
+      gfx.fillStyle='#42A5FF'; gfx.font='bold 12px monospace'; gfx.fillText('!', borhen.x+31, borhen.y-18);
     }
     if (hamma) {
       gfx.fillStyle = 'rgba(16,36,22,0.18)';
@@ -363,7 +363,7 @@ export function createStreet({ district, state, hooks, scene }) {
       namePlate(gfx, 'Hamma', hamma.x + 6, hamma.y - 29);
       gfx.fillStyle = '#42A5FF';
       gfx.font = 'bold 12px monospace';
-      gfx.fillText('!', hamma.x + 16, hamma.y - 16);
+      gfx.fillText('!', hamma.x + 27, hamma.y - 18);
     }
     if (officer) {
       officer.actor.draw(gfx, officer.x - 6, officer.y - 14, 1.5);

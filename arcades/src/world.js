@@ -216,7 +216,9 @@ export function mountWorld(opts) {
       person.draw(g, nx - 14, npc.y - 37, 1.75);
       namePlate(g, npc.name, nx, npc.y - 53);
       if (Math.hypot(px - nx, py - npc.y) < 64) speechBubble(g, nx - 8, npc.y - 70, '…');
-      marker(nx, npc.y, npc.marker);
+      // Reserve the centre of the plate for the name, even during dialogue.
+      const offset = npc.name.length*3+16;
+      marker(nx+(nx+offset>470?-offset:offset), npc.y, npc.marker);
       if (depart && depart.id === npc.id) {
         g.fillStyle = '#454B47';
         g.fillText('o-o', nx - 8, npc.y + 22);

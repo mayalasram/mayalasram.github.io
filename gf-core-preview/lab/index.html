@@ -156,7 +156,7 @@ const hub=mountWelcome({root:document.body,panels:[...document.querySelectorAll(
    if(hub.current===route)document.querySelector('section[data-route="'+route+'"]').scrollIntoView({block:'start'});
  });
  journal.enabled=false;sync();if(audio){audio.close();audio=null}}});
-import {connect} from './bridge.mjs?v=field1';
+import {connect} from './bridge.mjs?v=labels1';
 connect(identity,()=>{journal.enabled=false;journal.stop();if(audio){audio.close();audio=null}});
 const city=new URLSearchParams(location.search).get('city');
 const requestedCity=city==='tunis'?'Tunis':city==='belgrade'?'Belgrade':null;

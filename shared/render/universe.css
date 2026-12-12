@@ -37,3 +37,4 @@ body[data-world=tunis]{--city:#ffa3b9}
 [data-world] #scene>canvas[width="320"]{max-width:800px;margin:8px auto}
 [data-world] .ga-crt::after{opacity:.055}
 @media(max-height:520px){[data-world] .gsb-card .city-view{width:32vh}}
+[data-world] .stage.ga-crt::before{opacity:.28}
