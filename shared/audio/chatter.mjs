@@ -1,3 +1,4 @@
+import {output as gfOutput} from './output.mjs';
 // Short voiced syllables, with tiny rests for punctuation. No speech service.
 export function phrase(actor,line){
  let seed=3;
@@ -25,7 +26,7 @@ export function chatter(actor,line,volume){
  try{
   ctx??=new AudioContext();
   ctx.resume().catch(()=>{});
-  group=ctx.createGain();group.gain.value=.068*Math.min(1,volume);group.connect(ctx.destination);
+  group=ctx.createGain();group.gain.value=.068*Math.min(1,volume);group.connect(gfOutput(ctx));
   for(const note of phrase(actor,line)){
    const start=ctx.currentTime+.012+note.t;
    const osc=ctx.createOscillator(),env=ctx.createGain();

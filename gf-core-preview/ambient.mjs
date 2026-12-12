@@ -1,4 +1,4 @@
-import {JournalAudio} from './lab/journal.mjs';
+import {JournalAudio} from './lab/journal.mjs?v=flow1';
 const track=new JournalAudio();
 const button=document.getElementById('gf-ambient');
 const volume=document.getElementById('gf-volume');

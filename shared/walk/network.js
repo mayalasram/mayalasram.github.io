@@ -31,6 +31,16 @@ export function network(g,city,data,line,place){
  g.fillStyle='#191e2b';g.fillRect(0,0,960,560);
  g.fillStyle='#303646';
  for(let x=0;x<960;x+=12)for(let y=0;y<560;y+=12)g.fillRect(x,y,2,2);
+ // Concrete blocks and the two cities’ distinct horizons behind the routes.
+ g.fillStyle='#242d3b';
+ for(let i=0;i<78;i++){
+  const x=i*13,h=8+(i*31)%43;
+  g.fillRect(x,560-h,11,h);
+  if(city==='tunis'&&i%4===0)g.fillRect(x+3,555-h,5,5);
+  for(let j=0;j<h-5;j+=8){g.fillStyle=j%3?'#404559':'#665262';g.fillRect(x+2,563-h+j,3,3);g.fillStyle='#242d3b'}
+ }
+ g.font='bold 15px monospace';g.fillStyle='#32C96A';
+ g.fillText(city==='tunis'?'TN / 01':'BG / 02',16,24);
  function path(ids,color,size){
   g.beginPath();ids.forEach((id,i)=>g[i?'lineTo':'moveTo'](...points[id]));
   g.strokeStyle=color;g.lineWidth=size;g.stroke();

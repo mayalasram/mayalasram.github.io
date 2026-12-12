@@ -25,12 +25,12 @@ function mount(){
 }
 mount();
 new MutationObserver(mount).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
-const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./travel.css',import.meta.url);document.head.append(style);
+const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./travel.css?v=flow1',import.meta.url);document.head.append(style);
 function size(){
  const mode=root.dataset.gfSize;
  const full=!!page.fullscreenElement||mode==='full';
  const medium=mode==='medium';
- for(const b of bar.children)b.textContent=document.documentElement.lang==='fr'?b.dataset.fr:b.dataset.en;
+ for(const b of bar.children)if(!b.classList.contains('gf-mix'))b.textContent=document.documentElement.lang==='fr'?b.dataset.fr:b.dataset.en;
  expand.textContent=full?label('Window','Fenêtre'):label('Full screen','Plein écran');
  compact.setAttribute('aria-pressed',String(medium));
  expand.setAttribute('aria-pressed',String(full));
@@ -93,6 +93,8 @@ function ask(){
  d.setAttribute('aria-labelledby',h.id);
  const note=document.createElement('p');note.setAttribute('role','status');
  d.append(h,note);
+ const mix=button(d,'Sound','Son',()=>{sound.click();mix.textContent=sound.textContent});
+ mix.textContent=sound.textContent;mix.className='gf-exit-audio';
  const guest=game?.session?.guest||host.gfSession?.guest||window.gfGuestActive?.();
  const active=!!game?.snapshot();
  const exit=()=>{
@@ -126,3 +128,50 @@ document.addEventListener('click',e=>{
  }
 },true);
 document.addEventListener('gf:exit-request',ask);
+
+// Keep one reachable control even when the active game opens a modal.
+import {audioGate} from '../audio/output.mjs';
+let allowed=true;
+const sound=button(bar,'Sound','Son',()=>{
+ const native=source();
+ if(native?.closest('.zou-room')){
+  if(native.paused){gate(true);native.closest('section').querySelector('button').click()}
+  else native.pause();
+  renderAudio();return;
+ }
+ if(native&&!native.disabled){
+  if(native.matches('[data-game-sound-toggle]'))native.dispatchEvent(new Event('game-sound-toggle'));
+  else native.click();
+  allowed=native.getAttribute('aria-pressed')==='true';
+ }else allowed=!allowed;
+ gate(allowed);
+});
+sound.className='gf-mix';
+function source(){
+ return document.querySelector('.zou-room[open] audio')||document.querySelector('.walk-top [aria-pressed]')||document.querySelector('[data-game-sound-toggle]:not([hidden]),#maze-sound,.walk-top [aria-pressed],#journalToggle,#gf-ambient');
+}
+function gate(on){
+ allowed=on;audioGate(on);
+ for(const node of document.querySelectorAll('audio,video'))node.muted=!on;
+ if(!on)document.dispatchEvent(new Event('gf:journal-play'));
+ renderAudio();
+}
+function renderAudio(){
+ const target=source();
+ const on=allowed&&(target?.tagName==='AUDIO'?!target.paused:target?target.getAttribute('aria-pressed')==='true':true);
+ const text=on?label('Sound on','Son activé'):label('Sound off','Son coupé');
+ const mix=document.querySelector('.gf-exit-audio');if(mix&&mix.textContent!==text)mix.textContent=text;
+ if(sound.textContent!==text)sound.textContent=text;
+ if(sound.getAttribute('aria-pressed')!==String(on))sound.setAttribute('aria-pressed',String(on));
+}
+document.addEventListener('gf-language',renderAudio);
+document.addEventListener('play',()=>gate(true),true);
+document.addEventListener('pause',renderAudio,true);
+document.addEventListener('gf:audio-enable',()=>gate(true));
+window.addEventListener('girvinia-sound',e=>gate(e.detail.on));
+new MutationObserver(changes=>{
+ const native=source();
+ if(changes.some(c=>c.target===native)&&native?.getAttribute('aria-pressed')==='true'&&!allowed)gate(true);
+ renderAudio();
+}).observe(document.body,{attributes:true,subtree:true,attributeFilter:['aria-pressed','hidden','open']});
+renderAudio();

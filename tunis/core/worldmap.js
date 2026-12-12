@@ -1,19 +1,20 @@
-import {atlasButton} from '../../shared/walk/atlas.js?v=exit1';
+import {atlasButton} from '../../shared/walk/atlas.js?v=flow1';
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
-import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=field1';
+import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=flow1';
 import { districts, playable } from './data.js';
 import { shownName } from '../../shared/characters/names.js';
 import { direction } from '../../assets/controls.js';
-import { mountSideStreet } from '../../shared/map/side-street.js?v=field1';
+import { mountSideStreet } from '../../shared/map/side-street.js?v=flow1';
 
 export function mountMap(scene, state, hooks, view = 'overview', startId = state.focus) {
   const side = view === 'side';
   const title = document.createElement('h2');
   title.textContent = 'WORLD MAP';
   const views=mapViewControls(view, next => hooks.changeView(next, street.nearest()?.id));
-  views.prepend(atlasButton('tunis',state.character,id=>enterPlace({id}),'bhar',{
+  const launchStreet=start=>atlasButton('tunis',state.character,id=>enterPlace({id}),start,{
     state,save:hooks.save,volume:hooks.voiceVolume,quiet(){hooks.audio.stopMusic();hooks.audio.stopAmbience()}
-  }));
+  });
+  views.prepend(launchStreet('bhar'));
   scene.append(title,views);
   const canvas = document.createElement('canvas');
   canvas.width = 320;
@@ -28,7 +29,7 @@ export function mountMap(scene, state, hooks, view = 'overview', startId = state
   const index = Math.max(0, districts.findIndex((district) => district.id === startId));
   const sideOpen = state.urban && state.urban.quests && state.urban.quests.run !== 'done';
   const street = (side ? mountSideStreet : mountOverview)(canvas, {
-    theme: 'tunis',
+    theme: 'tunis',openStreet:id=>launchStreet(id).click(),
     actorId: state.character || 'Zoufri',
     startId: districts[index].id,
     onNear(_place, description) { location.textContent = description; },
@@ -44,6 +45,7 @@ export function mountMap(scene, state, hooks, view = 'overview', startId = state
 
   function enterPlace(place) {
     if (!place) return;
+    if(place.walk){launchStreet(place.street).click();return}
     state.focus = place.id;
     hooks.enter(districts.find((district) => district.id === place.id));
   }
@@ -51,19 +53,19 @@ export function mountMap(scene, state, hooks, view = 'overview', startId = state
   function enter() { enterPlace(street.nearest()); }
 
   scene.append(location);
-  if (side) scene.append(street.controls(enter));
+  scene.append(street.controls(enter));
   canvas.addEventListener('click', (event) => enterPlace(street.placeAt(event)));
 
   function onKey(event) {
     if (document.body.dataset.paused === 'yes' || document.querySelector('dialog[open]')) return;
     const tag = event.target && event.target.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON' || tag === 'A') return;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') return;
     const step = direction(event.key);
     if (step) {
       event.preventDefault();
       const offset = Math.sign(step[0]) || Math.sign(step[1]);
       if (side) street.setAxis(offset);
-      else if (!event.repeat) street.selectDirection(step);
+      else street.selectDirection(step,event.code||event.key);
       return;
     }
     if (event.repeat) return;
@@ -73,6 +75,7 @@ export function mountMap(scene, state, hooks, view = 'overview', startId = state
     }
   }
   function onKeyUp(event) {
+    if (!side) street?.release(event.code||event.key);
     if (side && direction(event.key)) street.setAxis(0);
   }
 

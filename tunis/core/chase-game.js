@@ -1,3 +1,4 @@
+import {brief} from '../../shared/shell/brief.mjs';
 import {gfLabel} from '../../shared/locale/lang.mjs';
 import { keycap } from '../../shared/shell/keycap.js';
 import { direction } from '../../assets/controls.js';
@@ -244,6 +245,6 @@ export function openChase({ route, character, onStart, onResult, onClose }) {
   controls(false);
   status('Ready? The patrol starts just behind you.');
   paint();
-  start.focus();
+  brief('Collect blue tickets and outrun the patrol. Right to sprint, Left to brake, Space to jump.',()=>start.focus());
   return { dispose };
 }

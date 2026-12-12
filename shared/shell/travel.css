@@ -17,3 +17,14 @@ body[data-world]>.gf-travel{position:sticky!important;top:0;isolation:isolate}
 body[data-world]>.back[href*="journal"]:not(.back-worlds){display:none}
 body[data-world]>.back.back-worlds{display:inline-block}
 dialog.zou-room nav.gf-travel button{min-height:34px;margin:0}
+dialog.gf-brief[open]{display:block;width:min(92vw,410px);max-width:94vw;height:auto;max-height:92dvh;padding:18px;margin:auto;box-sizing:border-box;border:2px solid #32c96a;background:#1a1f29;color:#fff1dc;font:16px/1.45 monospace}
+dialog.gf-brief::backdrop{background:#0c1017df}
+dialog.gf-brief h2{color:#ff97c4;font:bold 18px monospace}
+dialog.gf-brief>button{background:#00ff68;color:#10151c;width:100%;min-height:44px;font:bold 16px monospace}
+@media(max-width:480px){nav.gf-travel button{font-size:11px;padding:5px;min-height:40px}}
+.walk-aerial .map-walk-controls,body[data-world] .map-walk-controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:8px auto}
+body[data-world] .map-walk-controls :is(select,button),.walk-aerial .map-walk-controls button{border:1px solid #6f7781;background:#212533;color:#fff1d2;min-width:44px;min-height:44px;font:700 14px monospace}
+body[data-world] .map-walk-controls [aria-pressed=true]{border-color:#00ff68;color:#00ff68}
+.zou-room section strong{display:block;color:#00ff68;padding:5px}
+.zou-room output{font-weight:bold}
+.gf-exit-audio{order:5}

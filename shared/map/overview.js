@@ -1,4 +1,6 @@
-import { paintBelgradeMap, paintTunisMap } from './illustrated.js?v=field1';
+import {network,layouts} from "../walk/network.js";
+import {cities} from "../walk/routes.js";
+import {createActor} from "../characters/sprites.js";
 
 export function mapViewControls(view, changeView) {
   const group = document.createElement('div');
@@ -18,72 +20,94 @@ export function mapViewControls(view, changeView) {
   return group;
 }
 
-export function mountOverview(canvas, { theme, places, landmarks = [], startId, actorId, onNear }) {
-  const tunis = theme === 'tunis';
-  const paint = tunis ? paintTunisMap : paintBelgradeMap;
-  const center = tunis ? 7 : 5;
-  const g = canvas.getContext('2d');
-  g.imageSmoothingEnabled = false;
-  canvas.dataset.mapView = 'overview';
-  canvas.style.touchAction = 'pan-y';
-  let selected = Math.max(0, places.findIndex((place) => place.id === startId));
-
-  function nearest() { return places[selected]; }
-
-  function selectDirection([dx, dy]) {
-    const origin = nearest();
-    let best = selected;
-    let score = Infinity;
-    places.forEach((place, index) => {
-      const x = place.x - origin.x;
-      const y = place.y - origin.y;
-      const forward = x * dx + y * dy;
-      if (forward <= 0) return;
-      const sideways = Math.abs(x * dy - y * dx);
-      const cost = Math.hypot(x, y) + sideways * 0.8;
-      if (cost < score) { best = index; score = cost; }
-    });
-    if (best === selected) return;
-    selected = best;
-    draw();
+// Full walking network with free two-axis movement. A stop may open a
+// campaign scene or its street. Neither is entered until the player asks.
+export function stopsFor(theme,places){
+ return Array.from(cities[theme].places.values(),p=>{
+  const mission=places.find(q=>q.id===p.game);
+  const [x,y]=layouts[theme][p.id];
+  return {...mission,id:mission?.id||p.id,street:p.id,label:p.name,x,y,walk:!mission};
+ });
+}
+export function mountOverview(canvas,{theme,places,startId,actorId,onNear}){
+ const stops=stopsFor(theme,places),data=cities[theme];
+ const initial=stops.find(p=>p.id===startId||p.street===startId)||stops.find(p=>!p.walk)||stops[0];
+ const actor=createActor(actorId,true),keys=new Map(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let {x,y}=initial,vx=0,vy=0,target,near,raf,last,enterButton;
+ canvas.width=960;canvas.height=560;canvas.dataset.mapView='overview';
+ canvas.style.cssText='width:100%;max-width:100%;height:auto;image-rendering:pixelated;cursor:crosshair;touch-action:pan-y';
+ const g=canvas.getContext('2d'),layer=document.createElement('canvas');
+ layer.width=960;layer.height=560;
+ const bg=layer.getContext('2d');
+ g.imageSmoothingEnabled=false;
+ function closest(a,b){
+  let best,range=29;
+  for(const p of stops){
+   const d=Math.hypot(a-p.x,b-p.y);
+   if(d<range){best=p;range=d}
   }
-
-  function draw() {
-    const current = nearest();
-    const markers = places.map((place, index) => ({
-      ...place,
-      name: place.label,
-      playable: true,
-      here: selected === index,
-      selected: selected === index,
-      color: place.mark === 'done' ? '#39FF14' : place.mark === 'side' ? '#42A5FF' : '#FF69B4',
-      badge: place.mark === 'side' ? '!' : '',
-      badgeColor: '#42A5FF'
-    }));
-    paint(g, [...landmarks, ...markers], actorId);
-    onNear(current, current.label + (current.mark === 'done' ? ' · Completed' : current.mark === 'side' ? ' · Optional encounter' : '') + ' · Space or Enter to visit.');
+  return best;
+ }
+ function base(p){
+  const stop=data.places.get(p.street);
+  network(bg,theme,data,stop.lines[0],stop);
+  for(const s of stops){
+   if(s.mark){bg.fillStyle=s.mark==='done'?'#32c96a':'#42a5ff';bg.fillRect(s.x+5,s.y-11,7,7)}
+   if(['lif','hafsia','ekcci'].includes(s.street)){bg.fillStyle='#ff85bc';bg.fillRect(s.x-3,s.y-3,6,6)}
   }
-
-  function placeAt(event) {
-    const rect = canvas.getBoundingClientRect();
-    const x = (event.clientX - rect.left) * canvas.width / rect.width;
-    const y = (event.clientY - rect.top) * canvas.height / rect.height;
-    let best = null;
-    let range = 20;
-    for (const place of places) {
-      const distance = Math.hypot(place.x + center - x, place.y + center - y);
-      if (distance < range) {
-        range = distance;
-        best = place;
-      }
-    }
-    return best;
+ }
+ function draw(dt){
+  const p=closest(x,y);
+  if(p!==near||!last){
+   near=p;if(p)base(p);
+   if(enterButton)enterButton.disabled=!near;
+   onNear(p,p?p.label+' · '+(p.walk?'Explore street':'Enter game'):'Move closer to a stop.');
   }
-
-  draw();
-  return {
-    nearest,
-    placeAt,
-    selectDirection
-  };
+  g.drawImage(layer,0,0);
+  g.fillStyle='#10131c';g.fillRect(x-14,y-3,28,7);
+  g.fillStyle='#00ff68';g.fillRect(x-11,y,22,3);
+  actor.set(!reduced.matches&&Math.hypot(vx,vy)>12?'walk':'idle');
+  actor.face(vx,vy);actor.step(dt);
+  actor.draw(g,Math.round(x)-16,Math.max(0,Math.round(y)-44),2);
+  canvas.dataset.x=Math.round(x);canvas.dataset.y=Math.round(y);
+ }
+ function reset(){keys.clear();vx=vy=0;target=null}
+ function frame(t){
+  const dt=Math.min(.045,(t-(last||t))/1000);last=t;
+  if(document.hidden||document.body.dataset.paused==='yes'||document.querySelector('dialog[open]:not(.walk-modal)'))reset();
+  let dx=0,dy=0;
+  for(const [a,b] of keys.values()){dx+=a;dy+=b}
+  if(target){dx=target.x-x;dy=target.y-y;if(Math.hypot(dx,dy)<5){x=target.x;y=target.y;reset();dx=dy=0;draw(dt)}}
+  const dist=Math.hypot(dx,dy)||1,speed=target?Math.min(300,dist*10):195;
+  const k=reduced.matches?1:1-Math.exp(-dt*20);
+  vx+=(speed*dx/dist-vx)*k;vy+=(speed*dy/dist-vy)*k;
+  if(Math.hypot(vx,vy)>.4||dx||dy){
+   x=Math.min(947,Math.max(13,x+vx*dt));y=Math.min(551,Math.max(10,y+vy*dt));draw(dt);
+  }
+  raf=requestAnimationFrame(frame);
+ }
+ function selectDirection(step,key='key'){target=null;keys.set(key,step)}
+ function controls(enter){
+  const row=document.createElement('div');row.className='map-walk-controls';
+  for(const [text,a,b] of [['←',-1,0],['↑',0,-1],['↓',0,1],['→',1,0]]){
+   const btn=document.createElement('button');btn.type='button';btn.textContent=text;btn.style.touchAction='none';
+   btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);selectDirection([a,b],text)};
+   btn.onlostpointercapture=btn.onpointercancel=btn.onpointerup=()=>keys.delete(text);
+   btn.onclick=e=>{if(!e.detail)target={x:Math.max(13,Math.min(947,x+a*24)),y:Math.max(10,Math.min(551,y+b*24))}};
+   row.append(btn);
+  }
+  enterButton=document.createElement('button');enterButton.type='button';enterButton.textContent='Enter nearby place';
+  enterButton.onclick=enter;row.append(enterButton);
+  return row;
+ }
+ function placeAt(e){
+  const r=canvas.getBoundingClientRect(),a=(e.clientX-r.left)*960/r.width,b=(e.clientY-r.top)*560/r.height;
+  const p=closest(a,b);
+  if(p&&p===near)return p;
+  canvas.focus({preventScroll:true});target=p||{x:Math.max(13,Math.min(947,a)),y:Math.max(10,Math.min(551,b))};
+  return null;
+ }
+ draw(0);raf=requestAnimationFrame(frame);window.addEventListener('blur',reset);
+ return {selectDirection,release:key=>keys.delete(key),nearest:()=>near,controls,placeAt,
+  stop(){cancelAnimationFrame(raf);window.removeEventListener('blur',reset)}};
 }

@@ -1,3 +1,4 @@
+import {output as gfOutput} from '../output.mjs';
 import { resumeInGesture } from '../resume.js';
 // Startup playback only. This module does not import either game.
 import { GSB } from './config.js';
@@ -77,7 +78,7 @@ export function createStartup(file = GSB.file) {
       halt();
       gain = ctx.createGain();
       gain.gain.value = 0.9;
-      gain.connect(ctx.destination);
+      gain.connect(gfOutput(ctx));
       source = ctx.createBufferSource();
       source.buffer = decoded;
       source.loop = true;

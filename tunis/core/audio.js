@@ -1,3 +1,4 @@
+import {output as gfOutput} from '../../shared/audio/output.mjs';
 import { resumeInGesture } from '../../shared/audio/resume.js';
 
 const BUSES = ['music', 'ambience', 'sfx'];
@@ -20,7 +21,7 @@ export function createAudio(getMix) {
     if (buses || !ctx) return;
     const master = ctx.createGain();
     master.gain.value = 1;
-    master.connect(ctx.destination);
+    master.connect(gfOutput(ctx));
     buses = {};
     for (const name of BUSES) {
       const gain = ctx.createGain();

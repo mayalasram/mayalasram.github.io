@@ -1,7 +1,7 @@
 import {gfLabel} from '../../shared/locale/lang.mjs';
 import { tunisCast } from '../../shared/audio/voices.js';
 import { namePlate } from '../../shared/characters/visibility.js?v=walk1';
-import { openChase } from './chase-game.js';
+import { openChase } from './chase-game.js?v=flow1';
 import { chaseRoute } from './chase-routes.js';
 import { drawInstrument, playGouletteDuo } from './percussion-duo.js';
 import { rideBicycle } from './bicycle.js';

@@ -1,22 +1,23 @@
+import {brief} from '../../shared/shell/brief.mjs';
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
 import { updateSoundToggles } from '../../shared/shell/sound-toggle.js';
-import { createVoicePlayer, tunisTakes } from '../../shared/audio/voices.js?v=exit1';
+import { createVoicePlayer, tunisTakes } from '../../shared/audio/voices.js?v=flow1';
 import { finishQuest } from '../../shared/encounters/model.js';
-import { openMapRun } from '../../shared/encounters/map-run.js?v=field1';
+import { openMapRun } from '../../shared/encounters/map-run.js?v=flow1';
 import { guard } from './guard.js';
-import { createAudio } from './audio.js';
+import { createAudio } from './audio.js?v=flow1';
 import {SAVE_KEY} from './data.js';
 import { tunisSnapshot, loadState, writeState, clearState } from './save.js?v=exit1';
-import { mountMap } from './worldmap.js?v=exit1';
+import { mountMap } from './worldmap.js?v=flow1';
 import { mountOverworld } from './overworld.js?v=walk1';
-import { mountDistrict } from './explore.js?v=fr1';
-import { eq } from '../games/eq.js?v=fr1';
+import { mountDistrict } from './explore.js?v=flow1';
+import { eq } from '../games/eq.js?v=flow1';
 import { drive } from '../games/drive.js?v=walk1';
 import { playable, districts, clips } from './data.js';
-import { mountDjerba } from '../worlds/djerba/play.js?v=fr1';
+import { mountDjerba } from '../worlds/djerba/play.js?v=flow1';
 import { ensureDjerba } from '../worlds/djerba/logic.js';
 import { mountRadio } from './radio.js';
-import { mountBoot } from '../../assets/gsb-boot.js?v=field1';
+import { mountBoot } from '../../assets/gsb-boot.js?v=flow1';
 import { mountStage } from '../../shared/gameplay/stage.js';
 import { tunisLevels } from '../../shared/gameplay/levels.js';
 import { openCommunity } from '../../shared/shell/community.js?v=fr1';
@@ -132,7 +133,7 @@ function showMap(view = 'overview', startId = state.focus) {
   activeDistrict = { id: 'T08' };
   if (allowSound && !holdQuiet) audio.startMusic('T08');
   guideControls(view === 'side' ? 'Walk with the arrows or pad. Space enters a nearby door.'
-    : 'Tap a district or select it with the arrows, then press Enter.');
+    : 'Walk with arrows or tap a point. Enter when close.');
   cleanup = mountMap(scene, state, {
     voiceVolume:()=>allowSound&&!holdQuiet&&!state.audio.mute.sfx?state.audio.volume.sfx:0,
     save,
@@ -205,6 +206,9 @@ function showDistrict(district) {
 }
 
 function enterPassage() {
+  brief('Explore below the street. Jump gaps, crouch under obstacles and find the exit.',()=>beginPassage());
+}
+function beginPassage() {
   audio.stopAmbience(0.2);
   clearScene();
   guideControls('Move: arrows or pad · Jump: Space · Esc: pause.');
@@ -249,6 +253,9 @@ function showFinale() {
 }
 
 function launchPlatform(district) {
+  brief('Recover five pieces of fishing gear. Jump with Space, duck with Down and hold Space to swim.',()=>beginPlatform(district));
+}
+function beginPlatform(district) {
   audio.stopAmbience();
   clearScene();
   challengeMusic('HOPPER');
@@ -308,6 +315,9 @@ function launchPlatform(district) {
 }
 
 function launch(district) {
+  brief(district.game==='drive'?'Reach Carrefour. Steer around obstacles and collect blue tickets to repair the car.':'Help Emine balance the music. Match the three sliders to the pink targets and check each mix.',()=>beginArcade(district));
+}
+function beginArcade(district) {
   const engine = engines[district.game];
   if (!engine) return;
   audio.stopAmbience();
@@ -607,7 +617,7 @@ window.__girviniaAudio = () => ({
 });
 showWelcome();
 
-import {bindCampaign} from '../../shared/shell/travel.mjs';
+import {bindCampaign} from '../../shared/shell/travel.mjs?v=flow1';
 bindCampaign({
  session:activePlayer(),key:SAVE_KEY,
  snapshot:()=>state.introSeen?JSON.stringify(tunisSnapshot(state)):null,

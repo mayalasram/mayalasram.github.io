@@ -1,11 +1,13 @@
+import {mountOverview} from '../map/overview.js?v=flow1';
+import {direction} from '../../assets/controls.js';
 import {tip} from '../locale/invite.mjs';
 import {openCommunity} from '../shell/community.js?v=fr1';
-import {soundControl} from './sound.js?v=exit1';
+import {soundControl} from './sound.js?v=flow1';
 import {moveFeet,floorAt} from './footpath.js';
 import {cities} from './routes.js?v=locker1';
 import {layouts,colors,network} from './network.js?v=locker1';
 import {wanderer,displayCase} from '../characters/cxstello.js?v=exit2';
-import {placeCard} from '../places/card.js?v=locker1';
+import {placeCard} from '../places/card.js?v=flow1';
 import {paint,width,height} from './scenery.js?v=locker1';
 import {createActor} from '../characters/sprites.js?v=field1';
 
@@ -19,7 +21,7 @@ function canvas(w,h,label){
  const c=el('canvas','');c.width=w;c.height=h;c.setAttribute('aria-label',label);return c;
 }
 const home=city=>city==='tunis'?'bhar':'trg';
-import {studioEntry} from '../../tunis/zou/studio.mjs?v=exit1';
+import {studioEntry} from '../../tunis/zou/studio.mjs?v=flow1';
 export function atlasButton(city,actor,visit,start,studio){
  const launch=button('Explore the full map ↗',()=>{
   const modal=el('dialog','walk-modal');modal.setAttribute('aria-label','City walks');
@@ -78,9 +80,36 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
  const invite=button('＋ Add a business or organisation',()=>openCommunity({kind:'Business',world:tn?'Tunis':'Belgrade'}));
  invite.className='gf-share';
  map.append(tools,invite,board,hint,strip);
+ let aerial;
+ const aerialBox=el('div','walk-aerial');
+ const switchView=button('Top-down map',()=>{
+  if(aerial){streetView();stage.focus();return}
+  const c=canvas(960,560,'Top-down map'),status=el('p','');
+  status.setAttribute('aria-live','polite');c.tabIndex=0;
+  aerialBox.replaceChildren(c,status);
+  aerial=mountOverview(c,{theme:city,places:[],startId:place.id,actorId:actor||(tn?'Zoufreya':'nika'),
+    onNear:(p,text)=>{status.textContent=text}});
+  const visitStop=p=>{if(p){streetView();jump(p.street)}};
+  c.onclick=e=>visitStop(aerial.placeAt(e));
+  c.onkeydown=e=>{
+   const dir=direction(e.key);
+   if(dir){e.preventDefault();aerial.selectDirection(dir,e.code||e.key)}
+   else if(['Enter',' '].includes(e.key)){e.preventDefault();visitStop(aerial.nearest())}
+  };
+  c.onkeyup=e=>aerial?.release(e.code||e.key);
+  aerialBox.append(aerial.controls(()=>visitStop(aerial.nearest())));
+  switchView.textContent='Side view';hero.hidden=true;map.hidden=true;aerialBox.hidden=false;
+  c.focus({preventScroll:true});
+ });
+ function streetView(){
+  aerial?.stop();aerial=null;aerialBox.hidden=true;hero.hidden=false;map.hidden=false;
+  switchView.textContent='Top-down map';
+ }
+ aerialBox.style.gridColumn='1 / -1';aerialBox.hidden=true;
+ heading.append(switchView);
  const reminder=tip(map,tn?'Tunis':'Belgrade');
  let visits=0;
- shell.append(heading,hero,map);root.append(shell);
+ shell.append(heading,hero,map,aerialBox);root.append(shell);
  function arrive(id,next,pos=240){
   if(!inside&&visits++%4===0)reminder();
   line=next;place=data.places.get(id);x=pos;y=151;target=null;
@@ -220,5 +249,5 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
  }
  window.addEventListener('blur',stop);
  arrive(place.id,line);if(!close)stage.focus({preventScroll:true});frame=requestAnimationFrame(tick);
- return ()=>{sound?.dispose();cancelAnimationFrame(frame);window.removeEventListener('blur',stop);shell.remove()};
+ return ()=>{aerial?.stop();sound?.dispose();cancelAnimationFrame(frame);window.removeEventListener('blur',stop);shell.remove()};
 }

@@ -1,4 +1,5 @@
-import { eq } from '../../games/eq.js';
+import {brief} from '../../../shared/shell/brief.mjs';
+import { eq } from '../../games/eq.js?v=flow1';
 
 const root = document.querySelector('#scene');
 let cleanup = () => {};
@@ -19,4 +20,4 @@ function start() {
 
 document.querySelector('#reset').addEventListener('click', start);
 window.addEventListener('pagehide', stop);
-start();
+brief('Help Emine balance the music. Match the three sliders to the pink targets and check each mix.',start);

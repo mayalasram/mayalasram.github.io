@@ -73,7 +73,9 @@ function drawBouquet(canvas, selection) {
   canvas.setAttribute('aria-label', 'Bouquet preview: ' + (Object.values(selection).join(', ') || 'empty workbench'));
 }
 
-export function openWeddingBouquet({ orderIndex, voice, onFinish, onClose }) {
+import {brief} from '../../../shared/shell/brief.mjs';
+export function openWeddingBouquet(options){brief('Read the order, then build the bouquet in 30 seconds. Present it to the bride.',()=>begin(options))}
+function begin({ orderIndex, voice, onFinish, onClose }) {
   const order = ORDERS[orderIndex % ORDERS.length];
   const greeting = 'I’m already late. I hope you know what you’re doing.';
   const view = openQuestDialog({

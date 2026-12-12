@@ -1,6 +1,6 @@
-import {tr} from '../../shared/locale/lang.mjs';
+import {tr} from '../../shared/locale/lang.mjs?v=flow1';
 import {locker,bindLocker} from '../../shared/characters/locker.mjs';
-import {showPieces} from '../../shared/characters/locker-ui.mjs';
+import {showPieces} from '../../shared/characters/locker-ui.mjs?v=flow1';
 import {checkpoints} from './checkpoints.mjs';
 
 
@@ -95,7 +95,7 @@ export function connect(identity,quiet){
      getItem:k=>k.includes('.core.')?null:record?.snapshot??null,
      setItem:(_,v)=>write(v),removeItem:()=>{warning.textContent='Original checkpoint retained until the next autosave.'}};
    attach(adapter,p);
-   frame.src='../../'+(world==='tunis'?'tunis':'arcades')+'/index.html?v=exit1#gf';
+   frame.src='../../'+(world==='tunis'?'tunis':'arcades')+'/index.html?v=flow1#gf';
    dialog.append(frame);dialog.showModal();frame.focus();
  }
  byId('shopVisit').onclick=()=>{

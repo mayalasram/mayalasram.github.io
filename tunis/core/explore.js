@@ -14,7 +14,7 @@ import { paintDistrict, paintDistrictFront } from './scenery.js?v=field1';
 import { sampleClimate } from '../../shared/render/climate.js';
 import { syncWeatherBed } from '../../shared/render/weather-bed.js';
 import { shownName } from '../../shared/characters/names.js';
-import { createStreet } from './street-life.js?v=walk1';
+import { createStreet } from './street-life.js?v=flow1';
 
 function overlaps(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;

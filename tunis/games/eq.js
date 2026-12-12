@@ -1,3 +1,4 @@
+import {output as gfOutput} from '../../shared/audio/output.mjs';
 import {gfLabel} from '../../shared/locale/lang.mjs';
 import {vignette} from '../../shared/render/vignettes.js';
 /**
@@ -190,7 +191,7 @@ export function eq(root, finish, options = {}) {
       analyser.fftSize = 256;
       analyser.smoothingTimeConstant = 0.75;
       last.connect(analyser);
-      analyser.connect(shared && shared.destination ? shared.destination : ctx.destination);
+      analyser.connect(shared && shared.destination ? shared.destination : gfOutput(ctx));
       for (const hz of [100, 1000, 6000]) {
         const node = ctx.createOscillator();
         node.frequency.value = hz;

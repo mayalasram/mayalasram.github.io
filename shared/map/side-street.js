@@ -1,3 +1,4 @@
+import {stopsFor} from './overview.js?v=flow1';
 import {gfLabel} from '../locale/lang.mjs';
 import {panorama} from '../render/district-art.js';
 import { playerMarker } from '../characters/visibility.js';
@@ -22,7 +23,21 @@ export function mountSideStreet(canvas, options) {
   const ground = canvas.height - 32;
   const pointer = new Map();
   let x = (places.find((place) => place.id === options.startId) || places[0]).x;
-  let axis = 0;
+  let axis = 0,velocity=0;
+  // Fill the gaps between the seven original mission entrances with
+  // walkable streets. Keep the original story coordinates and scenery.
+  const extras=stopsFor(options.theme,options.places).filter(p=>p.walk);
+  const lineStops=[...places,...extras];
+  const ordered=[...places].sort((a,b)=>a.x-b.x);
+  const anchors=stopsFor(options.theme,options.places).filter(p=>!p.walk);
+  for(const p of extras){
+   const anchor=ordered.reduce((best,q)=>{
+    const a=anchors.find(s=>s.id===q.id);
+    const d=a?Math.hypot(a.x-p.x,a.y-p.y):Infinity;
+    return d<best.d?{d,q}:best;
+   },{d:Infinity,q:ordered[0]}).q;
+   p.anchor=anchor.id;
+  }
   let raf = 0;
   let last = 0;
   let clock = 0;
@@ -81,6 +96,19 @@ export function mountSideStreet(canvas, options) {
     enterButton.textContent = 'Enter nearby place';
     enterButton.addEventListener('click', enter);
     row.append(enterButton);
+    const select=document.createElement('select');
+    select.setAttribute('aria-label','All streets');
+    select.style.maxWidth='100%';
+    select.add(new Option('All streets',''));
+    for(const p of lineStops)select.add(new Option(p.label,p.id));
+    select.onchange=()=>{
+     const p=lineStops.find(q=>q.id===select.value);
+     if(!p)return;
+     x=route.places[p.anchor||p.id];velocity=0;
+     if(p.walk)options.openStreet?.(p.street);
+     select.value='';canvas.focus({preventScroll:true});
+    };
+    row.append(select);
     return row;
   }
 
@@ -106,7 +134,7 @@ export function mountSideStreet(canvas, options) {
     for (const place of places) {
       const left = Math.round(place.x - cam);
       if (left < -85 || left > canvas.width + 85) continue;
-      g.fillStyle = here?.id === place.id ? '#39FF14' : theme.door;
+      g.fillStyle = here?.id === place.id ? '#00FF68' : theme.door;
       g.fillRect(left - 8, ground - 34, 16, 34);
       g.fillStyle = '#102416';
       g.fillRect(left - 4, ground - 29, 8, 29);
@@ -117,7 +145,7 @@ export function mountSideStreet(canvas, options) {
       g.fillStyle = '#102416';
       gfLabel(g, place.label, left - labelWidth / 2, ground - 39);
       if (place.mark) {
-        g.fillStyle = place.mark === 'done' ? '#39FF14' : '#42A5FF';
+        g.fillStyle = place.mark === 'done' ? '#00FF68' : '#42A5FF';
         g.fillRect(left + 10, ground - 35, 5, 6);
       }
     }
@@ -139,7 +167,7 @@ export function mountSideStreet(canvas, options) {
       g.fillStyle = theme.door;
       g.fillRect(12 + (place.x / world) * stripWidth, canvas.height - 7, 2, 2);
     }
-    g.fillStyle = '#39FF14';
+    g.fillStyle = '#00FF68';
     g.fillRect(12 + (x / world) * stripWidth - 1, canvas.height - 8, 3, 4);
     const stretch = route.sections.findLast((section) => section.x <= x);
     g.fillStyle = '#102416';
@@ -162,7 +190,9 @@ export function mountSideStreet(canvas, options) {
     last = now;
     if (document.hidden || document.body.dataset.paused === 'yes' || document.querySelector('dialog[open]')) resetInput();
     const walking = Math.sign(axis + [...pointer.values()].reduce((sum, value) => sum + value, 0));
-    if (walking) move(walking * 117 * dt);
+    velocity+=(walking*134-velocity)*(reduced.matches?1:1-Math.exp(-18*dt));
+    if(document.hidden||document.body.dataset.paused==='yes'||document.querySelector('dialog[open]'))velocity=0;
+    if(Math.abs(velocity)>.1)move(velocity*dt);
     if (!reduced.matches) clock += dt;
     draw(dt, walking);
     raf = requestAnimationFrame(frame);

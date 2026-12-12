@@ -1,4 +1,5 @@
-import {gfLabel} from '../../../shared/locale/lang.mjs';
+import {brief} from '../../../shared/shell/brief.mjs';
+import {gfLabel} from '../../../shared/locale/lang.mjs?v=flow1';
 import {islandGuest} from '../../../shared/characters/cxstello.js?v=locker1';
 import {placeCard} from '../../../shared/places/card.js?v=locker1';
 import {flowerShop,bambooShop} from '../../../shared/places/art.js?v=locker1';
@@ -6,9 +7,9 @@ function islandCard(id,open=false){
   return placeCard('djerba',locations.places.find(p=>p.id===id),open);
 }
 import {vignette} from '../../../shared/render/vignettes.js';
-import { openWeddingBouquet } from './wedding.js';
-import { openPottery } from './pottery.js';
-import { openMapRun } from '../../../shared/encounters/map-run.js';
+import { openWeddingBouquet } from './wedding.js?v=flow1';
+import { openPottery } from './pottery.js?v=flow1';
+import { openMapRun } from '../../../shared/encounters/map-run.js?v=flow1';
 import locations from './locations.json?v=locker1' with { type: 'json' };
 import references from '../../data/references.json' with { type: 'json' };
 import { speechBubble } from '../../../assets/speech.js';
@@ -347,6 +348,9 @@ export function mountDjerba(scene, state, hooks) {
   }
 
   function petals() {
+  brief('Read the order in your journal. Choose the flower, leaves, wrapping and ribbon, then check the bouquet.',()=>beginPetals());
+}
+function beginPetals() {
     if (orderIndex >= ORDERS.length) return;
     const order = ORDERS[orderIndex];
     const pick = { flower: '', foliage: '', wrap: '', ribbon: '' };
@@ -402,6 +406,9 @@ export function mountDjerba(scene, state, hooks) {
   }
 
   function delivery() {
+  brief('Ride to the right edge. Change lanes to protect the bouquet and unlock the terrace.',()=>beginDelivery());
+}
+function beginDelivery() {
     scene.replaceChildren();
     const title = document.createElement('h2');
     title.textContent = 'DJ02 — Bloom Delivery';
@@ -551,6 +558,9 @@ export function mountDjerba(scene, state, hooks) {
   }
 
   function sunset() {
+  brief('Start the set. Tap on mint beats and leave grey beats silent.',()=>beginSunset());
+}
+function beginSunset() {
     scene.replaceChildren();
     const title = document.createElement('h2');
     title.textContent = 'DJ03 — Sunset Sessions';
@@ -668,6 +678,9 @@ export function mountDjerba(scene, state, hooks) {
   }
 
   function murals() {
+  brief('Listen to or photograph three walls to complete the journal.',()=>beginMurals());
+}
+function beginMurals() {
     scene.replaceChildren();
     const title = document.createElement('h2');
     title.textContent = 'Erriadh';

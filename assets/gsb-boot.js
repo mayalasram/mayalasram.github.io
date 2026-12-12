@@ -2,7 +2,7 @@ import {landscape} from '../shared/render/landscape.js';
 import { resumeInGesture } from '../shared/audio/resume.js';
 import { direction } from './controls.js';
 import { GSB } from '../shared/audio/gsb01/config.js';
-import { createStartup } from '../shared/audio/gsb01/startup-audio.js';
+import { createStartup } from '../shared/audio/gsb01/startup-audio.js?v=flow1';
 
 function button(label, className) {
   const el = document.createElement('button');

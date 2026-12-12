@@ -1,3 +1,8 @@
+.walk [hidden]{display:none!important}
+.walk-aerial{max-width:100%;min-width:0}
+.walk-aerial canvas{display:block;margin:auto;max-height:none}
+.walk-aerial .map-walk-controls{display:flex;flex-wrap:wrap;gap:6px}
+.walk-aerial .map-walk-controls button{min-width:44px;min-height:44px}
 .walk-page,.walk-modal{color:#fff0d1;background:#151824;font:15px/1.4 monospace}
 .walk-page{margin:0;padding:clamp(6px,2vw,28px);background:radial-gradient(#ffffff0a 1px,transparent 1px) 0 0/4px 4px,#151824}
 .walk-page nav,.walk-page footer{max-width:1440px;margin:12px auto}

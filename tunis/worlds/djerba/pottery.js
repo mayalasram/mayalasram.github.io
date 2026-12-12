@@ -6,7 +6,9 @@ const profiles = [
   { part: 'rim', width: 60 }
 ];
 
-export function openPottery({ onWin, onClose }) {
+import {brief} from '../../../shared/shell/brief.mjs';
+export function openPottery(options){brief('Match the clay to the outline with the slider. Confirm each section before the clay dries.',()=>begin(options))}
+function begin({ onWin, onClose }) {
   const view = openQuestDialog({
     title: 'Guellala pottery workshop',
     instructions: 'Shape the foot, belly and rim. Use the slider or Left and Right. Match the pale outline before pressing Set shape.',

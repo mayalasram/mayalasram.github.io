@@ -14,6 +14,9 @@ export const records={
   'sidi-mahrez':{note:'The sunset terrace and its concert are fictional. The map shows the coast.'}
  },
  tunis:{
+  lif:{name:'Barberianera · Hammam Lif',site:'https://barberianera.github.io/',source:'https://barberianera.github.io/',
+   email:'barberianera@gmail.com',hours:'Mon–Sat 09:00–19:00 · Sunday closed',query:'Barberia Nera Hammam Lif Tunisia',
+   intro:'Welcome to Barberianera. Meet Psypo in the mirror.',note:'The website uses Barberia Nera. The game interior and dialogue are imagined.'},
   ekcci:{name:'EKCCI · La Marsa',address:'1 Rue Ali Kallel, La Marsa, Tunisia',placeId:'ChIJKZ0EXPq14hIRtIiMxgxBNWg',
    query:'EKCCI 1 Rue Ali Kallel La Marsa Tunisia',pin:'https://maps.app.goo.gl/3qB3y49qPnxZUdzM8',
    source:'https://www.goafricaonline.com/tn/764290-ekcci',listed:true,

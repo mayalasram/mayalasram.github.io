@@ -1,27 +1,28 @@
-import {gfLabel} from '../../shared/locale/lang.mjs';
-import {tr} from '../../shared/locale/lang.mjs';
+import {brief} from '../../shared/shell/brief.mjs';
+import {gfLabel} from '../../shared/locale/lang.mjs?v=flow1';
+import {tr} from '../../shared/locale/lang.mjs?v=flow1';
 import {cities as walkCities} from '../../shared/walk/routes.js';
 import {placeCard} from '../../shared/places/card.js';
 import {vignette} from '../../shared/render/vignettes.js';
-import {atlasButton} from '../../shared/walk/atlas.js?v=fr1';
+import {atlasButton} from '../../shared/walk/atlas.js?v=flow1';
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
 import { keycap } from '../../shared/shell/keycap.js';
 import { updateSoundToggles } from '../../shared/shell/sound-toggle.js';
-import { belgradeCast, belgradeTakes, createVoicePlayer } from '../../shared/audio/voices.js?v=exit1';
-import { openMapRun } from '../../shared/encounters/map-run.js?v=field1';
-import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=field1';
+import { belgradeCast, belgradeTakes, createVoicePlayer } from '../../shared/audio/voices.js?v=flow1';
+import { openMapRun } from '../../shared/encounters/map-run.js?v=flow1';
+import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=flow1';
 import { direction } from '../../assets/controls.js';
 import { finishQuest, remember } from '../../shared/encounters/model.js';
 import { deliverRecord } from './lost-record.js';
 import { drawItem } from './sprites.js?v=field1';
 import { createActor } from '../../shared/characters/sprites.js?v=field1';
-import { createAudio } from './audio.js';
+import { createAudio } from './audio.js?v=flow1';
 import { loadContent } from './content.js';
 import { createInput } from './input.js?v=places1';
 import { openEscape, openFrequency, openShopping } from './minigames.js?v=places1';
 import { STORY_KEY, storySnapshot, clearStory, emptyState, give, loadStory, note, qty, take, writeStory } from './save.js?v=exit1';
 import { mountWorld } from './world.js?v=walk1';
-import { mountBoot } from '../../assets/gsb-boot.js?v=field1';
+import { mountBoot } from '../../assets/gsb-boot.js?v=flow1';
 import { mountStage } from '../../shared/gameplay/stage.js';
 import { belgradeLevels } from '../../shared/gameplay/levels.js';
 import { openCommunity } from '../../shared/shell/community.js?v=fr1';
@@ -31,7 +32,7 @@ import { mountCharacterSelect } from '../../shared/characters/select.js';
 import { installModalGuard } from '../../shared/shell/modal-guard.js?v=exit1';
 import { cleanName, shownName } from '../../shared/characters/names.js';
 import { start, objectives, completeTask, advance, dialogue, choose, rename } from './studio-reunion.js';
-import { mountSideStreet } from '../../shared/map/side-street.js?v=field1';
+import { mountSideStreet } from '../../shared/map/side-street.js?v=flow1';
 import { CONTROL_LINE, mountPlatform } from '../../shared/gameplay/platform.js?v=field1';
 import { towerLevel } from '../../shared/gameplay/lots-01c.js';
 
@@ -528,6 +529,9 @@ function startShopping() {
     return;
   }
   if (input) input.setMode('ui');
+  brief('Remember the list and pick the correct item in each of three rounds.',beginShopping);
+}
+function beginShopping(){
   setMode('shop');
   cancelMode = openShopping({
     state,
@@ -551,6 +555,9 @@ function startShopping() {
 }
 
 function startFrequency() {
+  brief('Soften the mix for Marko. Adjust the three EQ bands, then check your mix.',()=>beginFrequency());
+}
+function beginFrequency() {
   setMode('freq');
   if (input) input.setMode('ui');
   cancelMode = openFrequency({
@@ -572,6 +579,9 @@ function startFrequency() {
 }
 
 function startUnderpass() {
+  brief('Explore below the street. Jump gaps, crouch under obstacles and find the exit.',()=>beginUnderpass());
+}
+function beginUnderpass() {
   clearMapKeys();
   showPlace('world');
   setMode('stage');
@@ -593,6 +603,9 @@ function startUnderpass() {
 }
 
 function startEscape() {
+  brief('Run and jump over the gap and two blocks. Reach the green exit.',()=>beginEscape());
+}
+function beginEscape() {
   clearMapKeys();
   showPlace('world');
   setMode('escape');
@@ -879,6 +892,9 @@ function openStudioCall() {
 }
 
 function startTower() {
+  brief('Collect five photo fragments and climb past the swinging bell. Use your tool to locate the next fragment.',()=>beginTower());
+}
+function beginTower() {
   clearMapKeys();
   showPlace('world');
   setMode('tower');
@@ -989,7 +1005,7 @@ function openMap(view = 'overview', preferredId, resumeSaved = false) {
   const selection = document.createElement('p');
   selection.setAttribute('aria-live', 'polite');
   mapStreet = (side ? mountSideStreet : mountOverview)(board, {
-    theme: 'belgrade',
+    theme: 'belgrade',openStreet:id=>atlasButton('belgrade',state.character,visit,id).click(),
     actorId: state.character || 'nika',
     startId,
     landmarks: later.map(position),
@@ -1003,14 +1019,16 @@ function openMap(view = 'overview', preferredId, resumeSaved = false) {
 
   function enterNearby() {
     const place = mapStreet?.nearest();
-    if (place) visit(place.id);
+    if(place?.walk)atlasButton('belgrade',state.character,visit,place.street).click();
+    else if (place) visit(place.id);
   }
   const views = mapViewControls(view, next => openMap(next, mapStreet.nearest()?.id, resumeSaved));
   views.prepend(atlasButton('belgrade',state.character,visit,'trg'));
-  const mapControls = side ? [mapStreet.controls(enterNearby)] : [];
+  const mapControls = [mapStreet.controls(enterNearby)];
   board.addEventListener('click', (event) => {
     const hit = mapStreet.placeAt(event);
-    if (hit) visit(hit.id);
+    if(hit?.walk)atlasButton('belgrade',state.character,visit,hit.street).click();
+    else if (hit) visit(hit.id);
   });
   mapKey = (event) => {
     if (mode !== 'map' || document.body.dataset.paused === 'yes' || document.querySelector('dialog[open]')) return;
@@ -1020,7 +1038,7 @@ function openMap(view = 'overview', preferredId, resumeSaved = false) {
       event.preventDefault();
       const offset = Math.sign(step[0]) || Math.sign(step[1]);
       if (side) mapStreet.setAxis(offset);
-      else if (!event.repeat) mapStreet.selectDirection(step);
+      else mapStreet.selectDirection(step,event.code||event.key);
     } else if (!event.repeat && (event.key === ' ' || event.key === 'Enter')) {
       event.preventDefault();
       event.stopPropagation();
@@ -1029,6 +1047,7 @@ function openMap(view = 'overview', preferredId, resumeSaved = false) {
   };
   window.addEventListener('keydown', mapKey, true);
   const mapKeyUp = (event) => {
+    if (!side) mapStreet?.release(event.code||event.key);
     if (side && direction(event.key)) mapStreet?.setAxis(0);
   };
   window.addEventListener('keyup', mapKeyUp);
@@ -1473,7 +1492,7 @@ boot().catch((error) => {
   say(error.message || 'The game data did not load.');
 });
 
-import {bindCampaign} from '../../shared/shell/travel.mjs';
+import {bindCampaign} from '../../shared/shell/travel.mjs?v=flow1';
 bindCampaign({
  demo,session:activePlayer(),key:STORY_KEY,
  snapshot:()=>!demo&&state?.character?storySnapshot(state):null,

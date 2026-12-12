@@ -1,4 +1,7 @@
+import {output as gfOutput} from '../../shared/audio/output.mjs';
 import {chatter,hush} from '../../shared/audio/chatter.mjs';
+import {barberEntry} from './barber.mjs';
+import {brief} from '../../shared/shell/brief.mjs';
 import {drawPose} from '../../shared/characters/sprites.js?v=zou1';
 import {takes,item,award,verdict} from './logic.mjs';
 
@@ -31,7 +34,20 @@ function room(root){
  }
  box(28,50,156,24,'#555864');
  for(let i=0;i<28;i++){box(39+i*5,54,2,15,'#16171c');box(38+i*5,55+i*7%12,4,3,i%3?'#dad7cc':'#00ff68')}
- drawPose(g,'npc:zou','talk',0,1,10,3);
+ let raf;
+ function animate(t){
+  box(0,0,45,74,'#252831');
+  drawPose(g,'npc:zou','talk',Math.floor(t/210)%4,1,10,3);
+  for(let i=0;i<2;i++){
+   box(173+i*5,10,3,36,'#121820');
+   const height=Math.round(15+12*Math.sin(t/170+i)*Math.cos(t/345));
+   box(173+i*5,46-height,3,height,'#00ff68');
+  }
+  const step=Math.floor(t/42)%73;
+  box(72,11,73,2,'#25363d');box(72+step,11,3,2,'#ff82af');
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)raf=requestAnimationFrame(animate);
+ }
+ animate(0);root.addEventListener('close',()=>cancelAnimationFrame(raf),{once:true});
 }
 function editor(dialog,take){
  const audio=add(dialog,'audio');audio.src=asset('take.mp3');audio.loop=true;audio.preload='none';
@@ -46,12 +62,14 @@ function editor(dialog,take){
     ring.type=bell.type='peaking';ring.Q.value=bell.Q.value=8;
     ring.frequency.value=take.hz;ring.gain.value=take.db;
     const level=ctx.createGain();level.gain.value=.18;
-    ctx.createMediaElementSource(audio).connect(ring).connect(bell).connect(level).connect(ctx.destination);
+    ctx.createMediaElementSource(audio).connect(ring).connect(bell).connect(level).connect(gfOutput(ctx));
    }
+   document.dispatchEvent(new Event('gf:audio-enable'));
    update();await ctx.resume();if(closed)return;
    await audio.play();listen.textContent='■ Stop';
   }catch{if(!closed)message.textContent='Use the graph without sound.'}
  });
+ audio.onpause=()=>{listen.textContent='▶ Listen'};
  const compare=button(transport,'A / Original',()=>{
   bypass=!bypass;compare.textContent=bypass?'B / Edited':'A / Original';update();
  });
@@ -65,9 +83,18 @@ function editor(dialog,take){
   s.oninput=()=>{message.textContent='';bypass=false;compare.textContent='A / Original';update()};
   return {output,s};
  }
- const freq=slider('Frequency',3000,25),gain=slider('Cut',12,1);
+ const guide=add(dialog,'strong');guide.setAttribute('role','status');
+ const freq=slider('1 · Frequency',3000,25),gain=slider('2 · Cut',12,1);
+ const choices=add(dialog,'div');
+ for(const hz of [500,1250,2500])button(choices,hz+' Hz',()=>{freq.s.value=hz;freq.s.oninput()});
+ choices.before(freq.s.parentElement);choices.after(gain.s.parentElement);
+ for(const db of [6,9,12])button(dialog,'−'+db+' dB',()=>{gain.s.value=db;gain.s.oninput()});
  function update(){
   const f=+freq.s.value,d=bypass?0:+gain.s.value;
+  const next=bypass?'Compare the original, then switch back to B.':f!==take.hz?
+    (f<take.hz?'1 · Move right to the pink peak.':'1 · Move left to the pink peak.'):
+    d<take.db?'2 · Increase the cut.':d>take.db?'2 · Reduce the cut.':'3 · Matched! Check the mix.';
+  if(guide.textContent!==next)guide.textContent=next;
   freq.output.textContent=f+' Hz';gain.output.textContent='−'+d+' dB';
   if(bell){bell.frequency.setTargetAtTime(f,ctx.currentTime,.012);bell.gain.setTargetAtTime(-d,ctx.currentTime,.012)}
   g.fillStyle='#11121a';g.fillRect(0,0,340,80);
@@ -97,6 +124,7 @@ function editor(dialog,take){
  },{once:true});
 }
 export function studioEntry(place,session){
+ if(place==='lif')return barberEntry(session);
  const {state,save,quiet}=session;
  if(place==='marsa'&&state.items.includes(item)){
   const box=document.createElement('div');
@@ -116,7 +144,7 @@ export function studioEntry(place,session){
   room(dialog);add(dialog,'h2','Zou · Film dialogue editor');
   add(dialog,'p',take.hello).translate=false;
   const work=add(dialog,'section');
-  add(work,'p','Find the ringing frequency. Line up the white cursor with the pink peak, then cut by the same height. Keep the voice natural.');
+
   add(work,'blockquote','“Leave the door open. I can still hear the sea.”');
   add(work,'small','DX 01 · Synthetic dialogue · Q 8');
   const consolePanel=add(work,'div');
@@ -133,6 +161,8 @@ export function studioEntry(place,session){
   },{once:true});
   const exit=button(dialog,'Leave studio',()=>dialog.close());
   dialog.showModal();
+  brief('Clean up the film dialogue. Match the white line to the pink peak, then mirror its height in green. Use the preset buttons or sliders. Sound is optional.',()=>consolePanel.querySelector('button').focus());
+
  });
  return box;
 }

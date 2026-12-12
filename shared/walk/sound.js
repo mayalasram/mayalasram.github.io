@@ -1,3 +1,4 @@
+import {output as gfOutput} from '../audio/output.mjs';
 // Standalone walks only. One stereo loop at a time, generated locally.
 export function texture(kind,inside){
  if(inside)return 'cups';
@@ -55,7 +56,7 @@ export function soundControl(host,city){
   const token=revision;
   try{
    if(!ctx){
-    ctx=new AudioContext();gain=ctx.createGain();gain.connect(ctx.destination);
+    ctx=new AudioContext();gain=ctx.createGain();gain.connect(gfOutput(ctx));
    }
    await ctx.resume();
    if(token!==revision||!enabled||document.hidden)return;

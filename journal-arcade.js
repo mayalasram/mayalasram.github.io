@@ -1,4 +1,6 @@
-import {bindCampaign} from './shared/shell/travel.mjs';
+import {brief} from './shared/shell/brief.mjs';
+import {output as gfOutput} from './shared/audio/output.mjs';
+import {bindCampaign} from './shared/shell/travel.mjs?v=flow1';
 import {recovery} from './shared/shell/recovery.mjs';
 import {drawPose} from './shared/characters/sprites.js?v=night3';
 import {levels,active,stun,contact,collect,progress} from './journal/maze-rules.mjs';
@@ -78,7 +80,7 @@ import {levels,active,stun,contact,collect,progress} from './journal/maze-rules.
       filter.type = "lowpass";
       filter.frequency.value = 1500;
       bus.connect(filter);
-      filter.connect(audioCtx.destination);
+      filter.connect(gfOutput(audioCtx));
     }
     if (audioCtx.state === "suspended") audioCtx.resume();
     return true;
@@ -537,7 +539,7 @@ import {levels,active,stun,contact,collect,progress} from './journal/maze-rules.
   });
 
   playBtn.addEventListener("click", function () {
-    if (state === "idle") {begin();stage.scrollIntoView({block:"center"});}
+    if(state==='idle')brief('Clear every dot. Arrows or touch move you. Throw tomatoes with Space to freeze cops for 15 seconds. Pink hearts give a life.',()=>{begin();stage.scrollIntoView({block:'center'})});
   });
 
   restartBtn.addEventListener("click", restart);

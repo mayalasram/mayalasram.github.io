@@ -1,3 +1,4 @@
+import {brief} from '../../../shared/shell/brief.mjs';
 import { drive } from '../../games/drive.js';
 
 const root = document.querySelector('#scene');
@@ -19,4 +20,4 @@ function start() {
 
 document.querySelector('#reset').addEventListener('click', start);
 window.addEventListener('pagehide', stop);
-start();
+brief('Reach Carrefour. Steer around obstacles and collect blue tickets to repair the car.',start);

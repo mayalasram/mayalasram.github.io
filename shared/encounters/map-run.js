@@ -1,3 +1,4 @@
+import {brief} from '../shell/brief.mjs';
 import { arcadeSurface, stipple } from '../render/arcade-texture.js';
 import { keycap } from '../shell/keycap.js';
 import { direction } from '../../assets/controls.js';
@@ -307,6 +308,6 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
   view.dialog.addEventListener('focusout', (event) => {
     if (!view.dialog.contains(event.relatedTarget)) { held = null; keys.clear(); }
   });
-  start();
+  brief('Collect five items and reach the exit before time runs out. Move with the arrows or touch controls.',start);
   return view.dialog;
 }
