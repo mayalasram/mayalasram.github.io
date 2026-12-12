@@ -31,13 +31,20 @@
     .ga-card p { margin:.25rem 1rem 1rem; flex:1; }
     .ga-actions { display:grid; grid-template-columns:1fr 1fr; gap:.65rem; margin:0 1rem; }
     .ga-actions a { min-height:44px; display:flex; justify-content:center; align-items:center; padding:.5rem; border:2px solid #626862; border-top-color:#F4F1EA; border-left-color:#F4F1EA; box-shadow:2px 2px 0 #454B47; color:#303934; text-decoration:none; background:#C7CAC2; font-family:'IBM Plex Mono',monospace; font-weight:600; text-transform:uppercase; }
-    .ga-actions a:hover,.ga-actions a:focus-visible { outline:2px solid #39FF14; outline-offset:2px; }
+    .ga-actions a:hover,.ga-actions a:focus-visible { outline:2px solid #00FF68; outline-offset:2px; }
     .ga-actions a:active { box-shadow:none; transform:translate(2px,2px); }
     .mint-heart { color: var(--electric); }
     .pink-heart { color: #F49BC2; }
     @media (max-width: 700px) { .ga-worlds { grid-template-columns: 1fr; } }
     @media (prefers-reduced-motion: reduce) { .ga-actions a { transition: none; } }
-  </style>
+  .ga-hub{display:flex;align-items:center;flex-wrap:wrap;gap:1rem;background:#202222;color:#eceae1;border:2px solid #32C96A;padding:1rem;margin:1rem 0}
+.ga-hub img{width:72px;image-rendering:pixelated}
+.ga-hub div{flex:1 1 180px}
+.ga-hub strong{color:#00FF68;font:700 1.1rem monospace}
+.ga-hub a,.ga-actions a:first-child{background:#32C96A;color:#102416;font-weight:bold;text-decoration:none;padding:.8rem}
+.ga-hub a:focus-visible{outline:3px solid white}
+.ga-card .ga-old{margin:1rem auto 0;color:#303934;text-decoration:underline;padding:.4rem}
+</style>
 </head>
 <body data-doc-title="doc-journal-title" data-doc-desc="doc-journal-desc">
   <div class="atmosphere" aria-hidden="true"></div>
@@ -69,7 +76,11 @@
     <section class="arcades-slot" aria-labelledby="arcades-heading">
       <div class="container">
         <h2 id="arcades-heading">Girvinia's Arcades</h2>
-        <p><a href="gf-core-preview/index.html">GF Core integration preview</a> · Development only</p>
+        <div class="ga-hub">
+          <img src="gf-core-preview/lab/sprite.png" alt="Girvinia_Floow">
+          <div><strong>ONE PROFILE / TWO CITIES</strong><br>Design your signature, preview your companion and keep separate saves in each city. You can also play as a guest.</div>
+          <a href="gf-core-preview/lab/?v=qa3">Enter the arcade →</a>
+        </div>
         <button type="button" id="gf-ambient" aria-pressed="false">Journal ambient · off</button><label> Volume <input type="range" min="0" max="100" value="20" id="gf-volume"></label><script type="module" src="gf-core-preview/ambient.mjs"></script>
         <div class="ga-worlds">
           <article class="ga-card tunis">
@@ -77,18 +88,20 @@
             <h3><span class="pink-heart" aria-hidden="true">♥</span> Love Tunis</h3>
             <p>Blue doors, a radio, and a road that does not explain itself.</p>
             <div class="ga-actions">
-              <a href="tunis/index.html">Play</a>
+              <a href="gf-core-preview/lab/?v=qa3&amp;city=tunis">Play Tunis</a>
               <a href="tunis/demo/">Demo</a>
             </div>
+            <a class="ga-old" href="tunis/index.html">Standalone game &amp; earlier saves</a>
           </article>
           <article class="ga-card belgrade">
-            <div class="ga-cover" aria-hidden="true"><svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg"><path fill="#A8B4AA" d="M0 0h320v180H0z"/><path fill="#777D77" d="M0 130h320v50H0z"/><path fill="#B9BDB4" d="M0 48h84v82H0zM95 18h125v112H95zM231 39h89v91h-89z"/><path fill="#626862" d="M76 48h8v82h-8zM210 18h10v112h-10zM310 39h10v91h-10z"/><path fill="#454B47" d="M10 60h14v9H10zM32 60h14v9H32zM54 60h14v9H54zM10 82h14v9H10zM32 82h14v9H32zM54 82h14v9H54zM108 33h22v12h-22zM142 33h22v12h-22zM176 33h22v12h-22zM108 57h22v12h-22zM142 57h22v12h-22zM176 57h22v12h-22zM108 81h22v12h-22zM142 81h22v12h-22zM176 81h22v12h-22zM240 52h24v12h-24zM277 52h24v12h-24zM240 77h24v12h-24zM277 77h24v12h-24zM145 108h25v22h-25z"/><path fill="#D0D2CC" d="M0 142h320v5H0zM0 168h320v3H0z"/><path fill="#39FF14" d="M145 4h8v8h-8zM161 4h8v8h-8zM145 12h24v8h-24zM153 20h8v8h-8z"/><path fill="#102416" d="M30 116h4v14h-4zM23 105h18v12H23zM283 116h4v14h-4zM276 105h18v12h-18z"/></svg></div>
+            <div class="ga-cover" aria-hidden="true"><svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg"><path fill="#A8B4AA" d="M0 0h320v180H0z"/><path fill="#777D77" d="M0 130h320v50H0z"/><path fill="#B9BDB4" d="M0 48h84v82H0zM95 18h125v112H95zM231 39h89v91h-89z"/><path fill="#626862" d="M76 48h8v82h-8zM210 18h10v112h-10zM310 39h10v91h-10z"/><path fill="#454B47" d="M10 60h14v9H10zM32 60h14v9H32zM54 60h14v9H54zM10 82h14v9H10zM32 82h14v9H32zM54 82h14v9H54zM108 33h22v12h-22zM142 33h22v12h-22zM176 33h22v12h-22zM108 57h22v12h-22zM142 57h22v12h-22zM176 57h22v12h-22zM108 81h22v12h-22zM142 81h22v12h-22zM176 81h22v12h-22zM240 52h24v12h-24zM277 52h24v12h-24zM240 77h24v12h-24zM277 77h24v12h-24zM145 108h25v22h-25z"/><path fill="#D0D2CC" d="M0 142h320v5H0zM0 168h320v3H0z"/><path fill="#00FF68" d="M145 4h8v8h-8zM161 4h8v8h-8zM145 12h24v8h-24zM153 20h8v8h-8z"/><path fill="#102416" d="M30 116h4v14h-4zM23 105h18v12H23zM283 116h4v14h-4zM276 105h18v12h-18z"/></svg></div>
             <h3><span class="mint-heart" aria-hidden="true">♥</span> Love Belgrade</h3>
             <p>Concrete, a mint heart, and two ways of noticing the same street.</p>
             <div class="ga-actions">
-              <a href="arcades/index.html">Play</a>
+              <a href="gf-core-preview/lab/?v=qa3&amp;city=belgrade">Play Belgrade</a>
               <a href="arcades/demo/">Demo</a>
             </div>
+            <a class="ga-old" href="arcades/index.html">Standalone game &amp; earlier saves</a>
           </article>
         </div>
       </div>
