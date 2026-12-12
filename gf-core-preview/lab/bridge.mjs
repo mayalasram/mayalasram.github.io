@@ -3,7 +3,7 @@ import {registry} from './worlds.mjs';
 import {BELGRADE_CAST,TUNIS_CAST} from '../../shared/characters/cast.js';
 import {createActor} from '../../shared/characters/sprites.js';
 import {drawAvatar} from './avatar.mjs';
-import {palette} from './identity.mjs';
+import {palette} from './identity.mjs?v=qa2';
 import {saveEngine} from './saves.mjs';
 
 export function connect(identity,quiet){

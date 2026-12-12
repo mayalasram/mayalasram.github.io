@@ -1,7 +1,7 @@
 import {avatar} from './avatar.mjs';
-import {createIdentity,changeColor,lockIdentity} from './gf-player.js';
+import {createIdentity,changeColor,lockIdentity} from './gf-player.js?v=qa2';
 import {palette} from './gf-palette.js';
-import {localAdapter} from './gf-storage.js';
+import {localAdapter} from './gf-storage.js?v=qa2';
 import {families} from './dna.mjs';
 export {palette};
 

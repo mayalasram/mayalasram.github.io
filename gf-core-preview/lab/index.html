@@ -15,7 +15,7 @@ const storage={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.se
 const journal=new JournalAudio(), jt=document.getElementById('journalToggle');journal.volume=prefs.volume;document.getElementById("journalVolume").value=prefs.volume*100;function refresh(){jt.textContent=journal.enabled?'Sound ON':'Sound OFF';jt.setAttribute('aria-pressed',String(journal.enabled));document.getElementById('journalStatus').textContent=journal.source?'Playing':journal.active?'Silent':'Game active — Journal silent';}async function sync(){try{await journal.sync()}catch(e){document.getElementById('journalStatus').textContent='Audio unavailable';}refresh();}jt.onclick=async()=>{journal.enabled=!journal.enabled;writePreferences(storage,journal);if(journal.enabled&&audio){await audio.close();audio=null}sync()};document.getElementById('journalVolume').oninput=e=>{journal.setVolume(Number(e.target.value)/100);writePreferences(storage,journal)};document.getElementById('gameEnter').onclick=()=>{journal.active=false;sync()};document.getElementById('gameExit').onclick=()=>{journal.active=true;sync()};document.addEventListener('visibilitychange',sync);window.addEventListener('pagehide',()=>{journal.active=false;journal.sync()});window.addEventListener('pageshow',e=>{if(e.persisted){journal.active=true;sync()}});if(prefs.enabled)document.getElementById('journalStatus').textContent='Previously enabled — press Sound ON to resume';
 import {sounds,score,playScore} from "./sound.mjs";
 import {colors} from "./palette.mjs";
-import {identityController,palette as identityPalette} from './identity.mjs';
+import {identityController,palette as identityPalette} from './identity.mjs?v=qa2';
 const identity=identityController(storage);
 import {saveEngine} from './saves.mjs';
 const saves=saveEngine(storage);let loaded=null;
@@ -61,7 +61,7 @@ function frame(ms){const dt=last?(ms-last)/1000:0;last=ms;const reduced=$('motio
 import {mountCulture} from './culture-ui.mjs';
 mountCulture(el('culture'),{storage,player:()=>identity.current,listen:async()=>{if(audio){await audio.close();audio=null}journal.active=true;journal.enabled=true;await sync()},stop:()=>{journal.enabled=false;sync()}});
 import {mountTrace} from './trace-ui.mjs';mountTrace(el('trace'),()=>identity.current);
-import {mountPassport} from './passport-ui.mjs';mountPassport(el('passport'),{player:()=>identity.current,restore:()=>{identity.restore();showIdentity();loaded=null}});
+import {mountPassport} from './passport-ui.mjs?v=qa2';mountPassport(el('passport'),{player:()=>identity.current,restore:()=>{identity.restore();showIdentity();loaded=null}});
 import {avatar,options,drawAvatar} from './avatar.mjs';
 const fields={};for(const [key,values] of Object.entries(options)){const label=document.createElement('label');label.textContent=key+' ';const select=document.createElement('select');for(const v of values)select.add(new Option(v,v));label.append(select);el('avatarFields').append(label);fields[key]=select;select.onchange=previewAvatar;}
 function previewAvatar(){drawAvatar(el('avatarPreview').getContext('2d'),Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value])),identity.current?identityPalette[identity.current.color].analog:'#32C96A')}
@@ -71,6 +71,6 @@ import {mountGuide} from './guides.mjs';
 const updateGuide=mountGuide(document.getElementById('characterGuide'));
 import {mountWelcome} from './welcome.mjs';
 const hub=mountWelcome({root:document.body,panels:[...document.querySelectorAll('section[data-route]')],onRoute:route=>{updateGuide(route);journal.enabled=false;sync();if(audio){audio.close();audio=null}}});
-import {connect} from './bridge.mjs';
+import {connect} from './bridge.mjs?v=qa2';
 connect(identity,()=>{journal.enabled=false;journal.stop();if(audio){audio.close();audio=null}});
 </script></html>
