@@ -1,3 +1,4 @@
+import {gfLabel} from '../../shared/locale/lang.mjs';
 import { tunisCast } from '../../shared/audio/voices.js';
 import { namePlate } from '../../shared/characters/visibility.js?v=walk1';
 import { openChase } from './chase-game.js';
@@ -324,7 +325,7 @@ export function createStreet({ district, state, hooks, scene }) {
       if (body.kind === 'music') {
         gfx.fillStyle = '#39FF14';
         gfx.font = '12px monospace';
-        gfx.fillText('♪', body.x + 14, body.y - 4 + Math.sin(time / 200) * 2);
+        gfLabel(gfx, '♪', body.x + 14, body.y - 4 + Math.sin(time / 200) * 2);
       }
       if (body.kind === 'walk' && body.vx === 0) {
         gfx.fillStyle = '#C45B3A';
@@ -335,7 +336,7 @@ export function createStreet({ district, state, hooks, scene }) {
         gfx.fillRect(body.x + 8, body.y - 16, 14, 8);
         gfx.fillStyle = '#454B47';
         gfx.font = '8px monospace';
-        gfx.fillText('…', body.x + 12, body.y - 10);
+        gfLabel(gfx, '…', body.x + 12, body.y - 10);
       }
     }
     if (bike.shown) {
@@ -344,7 +345,7 @@ export function createStreet({ district, state, hooks, scene }) {
       cycle.draw(gfx, bike.x, bike.y - 10, 1);
       gfx.fillStyle = '#42A5FF';
       gfx.font = 'bold 11px monospace';
-      gfx.fillText('!', bike.x + 12, bike.y - 16);
+      gfLabel(gfx, '!', bike.x + 12, bike.y - 16);
     }
     if (petiteSicile) {
       rambo.actor.set('idle'); borhen.actor.set('idle');
@@ -354,7 +355,7 @@ export function createStreet({ district, state, hooks, scene }) {
       drawInstrument(gfx, 'snare', borhen.x + 9, borhen.y + 3);
       namePlate(gfx, 'RAMBO', rambo.x + 6, rambo.y - 29);
       namePlate(gfx, 'BORHEN', borhen.x + 6, borhen.y - 29);
-      gfx.fillStyle='#42A5FF'; gfx.font='bold 12px monospace'; gfx.fillText('!', borhen.x+36, borhen.y-18);
+      gfx.fillStyle='#42A5FF'; gfx.font='bold 12px monospace'; gfLabel(gfx, '!', borhen.x+36, borhen.y-18);
     }
     if (hamma) {
       gfx.fillStyle = 'rgba(16,36,22,0.18)';
@@ -363,7 +364,7 @@ export function createStreet({ district, state, hooks, scene }) {
       namePlate(gfx, 'Hamma', hamma.x + 6, hamma.y - 29);
       gfx.fillStyle = '#42A5FF';
       gfx.font = 'bold 12px monospace';
-      gfx.fillText('!', hamma.x + 32, hamma.y - 18);
+      gfLabel(gfx, '!', hamma.x + 32, hamma.y - 18);
     }
     if (officer) {
       officer.actor.draw(gfx, officer.x - 6, officer.y - 14, 1.5);

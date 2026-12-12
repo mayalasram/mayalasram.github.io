@@ -1,3 +1,4 @@
+import {gfLabel} from '../../shared/locale/lang.mjs';
 import { keycap } from '../../shared/shell/keycap.js';
 import { direction } from '../../assets/controls.js';
 import { createActor } from '../../shared/characters/sprites.js?v=field1';
@@ -138,7 +139,7 @@ export function openChase({ route, character, onStart, onResult, onClose }) {
     const finish = route.finish - camera;
     if (finish < WIDTH + 85) {
       g.fillStyle = '#2F6B3A'; g.fillRect(finish - 28, 96, 67, 49);
-      g.fillStyle = '#B6FF00'; g.fillText(route.destination, finish - 26, 91);
+      g.fillStyle = '#B6FF00'; gfLabel(g, route.destination, finish - 26, 91);
     }
     for (const obstacle of route.obstacles.slice(run.nextObstacle)) {
       const x = obstacle.x - camera;
@@ -163,7 +164,7 @@ export function openChase({ route, character, onStart, onResult, onClose }) {
       g.fillStyle = '#1D3049'; g.fillRect(position - 7, GROUND - 33, 15, 4);
       g.fillStyle = '#F6CD65'; g.fillRect(position + 2, GROUND - 17, 3, 3);
     }
-    g.fillStyle = '#102416'; g.fillText('POLICE', x - run.gap - 22, 96);
+    g.fillStyle = '#102416'; gfLabel(g, 'POLICE', x - run.gap - 22, 96);
     drawRunner(runner, x, GROUND - run.lift, run.stumble ? 'hurt' : run.lift ? 'jump' : started ? 'run' : 'idle');
     for (const [index, partner] of partners.entries()) {
       const position = x + 30 + index * 24;
@@ -171,12 +172,12 @@ export function openChase({ route, character, onStart, onResult, onClose }) {
       drawRunner(partner, position, feet, started ? 'run' : 'idle');
       if (route.kind === 'duo') drawInstrument(g, index ? 'snare' : 'darbuka', position + 2, feet - 19);
     }
-    g.fillStyle = '#102416'; g.fillText(route.partner, x + 18, 90 - run.lift);
+    g.fillStyle = '#102416'; gfLabel(g, route.partner, x + 18, 90 - run.lift);
     g.fillStyle = '#102416'; g.fillRect(0, 0, WIDTH, 31);
     g.fillStyle = '#D0D2CC';
-    g.fillText('TICKETS ' + run.tokens + '   BUMPS ' + run.hits + '/3', 10, 13);
+    gfLabel(g, 'TICKETS ' + run.tokens + '   BUMPS ' + run.hits + '/3', 10, 13);
     const time = Math.max(0, Math.ceil(route.timeLimit - run.time));
-    g.fillText(time + 's', WIDTH - 36, 13);
+    gfLabel(g, time + 's', WIDTH - 36, 13);
     g.fillStyle = '#777D77'; g.fillRect(10, 20, WIDTH - 20, 4);
     g.fillStyle = '#39FF14'; g.fillRect(10, 20, Math.min(1, (run.x - 140) / (route.finish - 140)) * (WIDTH - 20), 4);
     canvas.dataset.x = String(run.x);

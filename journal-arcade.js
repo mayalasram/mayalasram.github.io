@@ -20,8 +20,8 @@ import {levels,active,stun,contact,collect,progress} from './journal/maze-rules.
   const KEY_DIR = {
     ArrowRight: 0, d: 0, D: 0,
     ArrowDown: 1, s: 1, S: 1,
-    ArrowLeft: 2, a: 2, A: 2,
-    ArrowUp: 3, w: 3, W: 3
+    ArrowLeft: 2, q: 2, Q: 2, a: 2, A: 2,
+    ArrowUp: 3, z: 3, Z: 3, w: 3, W: 3
   };
 
   const get=id=>document.getElementById('maze-'+id);

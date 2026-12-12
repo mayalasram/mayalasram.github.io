@@ -1,3 +1,4 @@
+import {gfLabel} from '../../shared/locale/lang.mjs';
 import {wanderer} from '../../shared/characters/cxstello.js?v=locker1';
 import {cities as walkCities} from '../../shared/walk/routes.js?v=locker1';
 import {placeCard} from '../../shared/places/card.js?v=locker1';
@@ -103,8 +104,8 @@ export function mountDistrict(scene, district, state, hooks) {
       gfx.fillStyle='#777D77';gfx.fillRect(8,8,304,164);
       gfx.fillStyle='#454B47';gfx.fillRect(16,40,288,124);
       gfx.fillStyle='#A4AAA2';for(let y=48;y<164;y+=16)gfx.fillRect(16,y,288,1);
-      gfx.fillStyle='#D0D2CC';gfx.font='10px monospace';gfx.fillText('LA MARSA / HIDDEN CELLAR',20,24);
-      gfx.fillStyle='#315F83';gfx.fillRect(20,136,22,24);gfx.fillStyle='#D0D2CC';gfx.fillText('EXIT',18,132);
+      gfx.fillStyle='#D0D2CC';gfx.font='10px monospace';gfLabel(gfx, 'LA MARSA / HIDDEN CELLAR',20,24);
+      gfx.fillStyle='#315F83';gfx.fillRect(20,136,22,24);gfx.fillStyle='#D0D2CC';gfLabel(gfx, 'EXIT',18,132);
       // Barrel vaults, tiled niches and old copper pipework above the playable floor.
       for(let x=24;x<300;x+=46){
         gfx.fillStyle='#312d42';gfx.fillRect(x,23,32,17);
@@ -152,21 +153,21 @@ export function mountDistrict(scene, district, state, hooks) {
     if (music) {
       gfx.fillStyle = color('--electric');
       gfx.font = '14px monospace';
-      gfx.fillText('♪', music.x, music.y);
+      gfLabel(gfx, '♪', music.x, music.y);
       gfx.strokeStyle = color('--electric') || '#00FF68';
       gfx.strokeRect(music.x - 4, music.y - 12, 16, 16);
       if (near(music, 42)) {
         gfx.fillStyle = dark;
         gfx.font = '10px monospace';
-        gfx.fillText('Interact', music.x - 8, music.y - 16);
+        gfLabel(gfx, 'Interact', music.x - 8, music.y - 16);
       }
     }
     street.draw(gfx, performance.now());
     gfx.fillStyle = '#FF69B4';
     gfx.fillRect(0, 132, 12, 32);
     gfx.fillStyle = dark;
-    gfx.fillText('MAP', 0, 128);
-    gfx.fillText('ARCADE', district.door.x - 16, district.door.y - 4);
+    gfLabel(gfx, 'MAP', 0, 128);
+    gfLabel(gfx, 'ARCADE', district.door.x - 16, district.door.y - 4);
     if(secret){gfx.fillStyle='#454B47';gfx.fillRect(secret.x,secret.y,18,8);gfx.fillStyle='#A4AAA2';for(let x=2;x<18;x+=4)gfx.fillRect(secret.x+x,secret.y,1,8);}
     namePlate(gfx, district.ally, district.npc.x + 6, district.npc.y - 26);
     canvas.dataset.x = String(player.x);

@@ -1,3 +1,4 @@
+import {gfLabel} from '../../shared/locale/lang.mjs';
 import { direction } from '../../assets/controls.js';
 import { color, heart } from '../core/visual.js';
 
@@ -111,8 +112,8 @@ export function drive(root, finish) {
     g.fillRect(0, 0, 320, 35);
     for (let index = 0; index < hearts; index += 1) heart(g, 8 + index * 17, 7, 2);
     g.fillStyle = '#F0EEE5'; g.font = '11px monospace';
-    g.fillText(stage.name, 76, 15);
-    g.fillText(Math.floor(distance) + ' / ' + FINISH + ' m · Tickets ' + tickets, 76, 29);
+    gfLabel(g, stage.name, 76, 15);
+    gfLabel(g, Math.floor(distance) + ' / ' + FINISH + ' m · Tickets ' + tickets, 76, 29);
     canvas.dataset.distance = String(distance);
   }
 

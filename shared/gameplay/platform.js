@@ -1,3 +1,4 @@
+import {gfLabel} from '../locale/lang.mjs';
 import {panorama} from '../render/district-art.js';
 import { keycap } from '../shell/keycap.js';
 import { overlaps } from './collision.js';
@@ -903,11 +904,11 @@ export function drawSession(g, session, width, height) {
   }
   const air = session.inWater ? ` air ${Math.ceil(body.oxygen)}` : '';
   const line = session.hint || `${session.level.title}  hearts ${body.hp}${air}  ${CONTROL_LINE}`;
-  g.fillText(line.slice(0, 92), 8, height - 16);
+  gfLabel(g, line.slice(0, 92), 8, height - 16);
   const active=[body.sneakers?'SHOES':'',body.umbrella?'GLIDE':'',body.lamp?'LIGHT':''].filter(Boolean);
-  if(active.length){g.font='8px monospace';g.fillStyle='#102416';g.fillRect(4,22,active.join(' | ').length*5+10,12);g.fillStyle='#00FF68';g.fillText(active.join(' | '),8,31);}
+  if(active.length){g.font='8px monospace';g.fillStyle='#102416';g.fillRect(4,22,active.join(' | ').length*5+10,12);g.fillStyle='#00FF68';gfLabel(g, active.join(' | '),8,31);}
   if(session.powerNotice&&session.time<session.powerNotice.until){
-    const msg=session.powerNotice.text;g.font='9px monospace';const w=Math.min(width-12,g.measureText(msg).width+12);g.fillStyle='#102416';g.fillRect((width-w)/2,42,w,15);g.fillStyle='#00FF68';g.fillText(msg,(width-w)/2+6,53,w-12);
+    const msg=session.powerNotice.text;g.font='9px monospace';const w=Math.min(width-12,g.measureText(msg).width+12);g.fillStyle='#102416';g.fillRect((width-w)/2,42,w,15);g.fillStyle='#00FF68';gfLabel(g, msg,(width-w)/2+6,53,w-12);
   }
 }
 

@@ -1,3 +1,4 @@
+import {gfLabel} from '../../shared/locale/lang.mjs';
 import { namePlate, playerMarker } from '../../shared/characters/visibility.js?v=walk1';
 import { collectPickup } from './save.js';
 import { createActor } from '../../shared/characters/sprites.js?v=field1';
@@ -158,11 +159,11 @@ export function mountWorld(opts) {
     g.font = 'bold 16px monospace';
     if (kind === 'main') {
       g.fillStyle = '#FF69B4';
-      g.fillText('!', x - 4, y - 46);
+      gfLabel(g, '!', x - 4, y - 46);
     } else if (kind === 'side') {
       g.font = 'bold 11px monospace';
       g.fillStyle = '#42A5FF';
-      g.fillText('!', x - 3, y - 46);
+      gfLabel(g, '!', x - 3, y - 46);
       g.fillRect(x - 5, y - 42, 10, 2);
     } else if (kind === 'talk') {
       g.fillStyle = '#F2F2EE';
@@ -189,7 +190,7 @@ export function mountWorld(opts) {
       }
       g.fillStyle = '#454B47';
       g.font = '10px monospace';
-      if (door.action !== 'crouch') g.fillText(door.label, door.x, door.y - 2);
+      if (door.action !== 'crouch') gfLabel(g, door.label, door.x, door.y - 2);
     }
     [[40, 90], [430, 100]].forEach(([x, y]) => drawProp(g, 'lamp', x, y));
     for (const pickup of scene().pickups) {
@@ -221,7 +222,7 @@ export function mountWorld(opts) {
       marker(nx+(nx+offset>470?-offset:offset), npc.y, npc.marker);
       if (depart && depart.id === npc.id) {
         g.fillStyle = '#454B47';
-        g.fillText('o-o', nx - 8, npc.y + 22);
+        gfLabel(g, 'o-o', nx - 8, npc.y + 22);
       }
     }
     g.save();
@@ -246,7 +247,7 @@ export function mountWorld(opts) {
       g.fillRect(8, 6, cue.length * 7 + 10, 16);
       g.fillStyle = '#39FF14';
       g.font = '11px monospace';
-      g.fillText(cue, 12, 18);
+      gfLabel(g, cue, 12, 18);
     }
     if (!opts.state.settings.reduced) {
       g.fillStyle = 'rgba(69,75,71,0.18)';
@@ -255,7 +256,7 @@ export function mountWorld(opts) {
     if (performance.now() < flash) {
       g.fillStyle = '#C6BA9E';
       g.font = 'bold 16px monospace';
-      g.fillText('Živeli!', 188, 120);
+      gfLabel(g, 'Živeli!', 188, 120);
     }
   }
 

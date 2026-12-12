@@ -1,3 +1,4 @@
+import {gfLabel} from '../../shared/locale/lang.mjs';
 import { createActor } from '../../shared/characters/sprites.js';
 import { openQuestDialog } from '../../shared/encounters/quest-dialog.js';
 
@@ -187,9 +188,9 @@ export function playGouletteDuo({ audio, audible, enableSound, onClose }) {
     g.moveTo(239, 84); g.lineTo(226, snareHit ? 92 : 78);
     g.stroke();
     g.fillStyle = '#102416'; g.font = '12px monospace';
-    g.fillText('RAMBO', 86, 133); g.fillText('BORHEN', 191, 133);
+    gfLabel(g, 'RAMBO', 86, 133); gfLabel(g, 'BORHEN', 191, 133);
     if (accent && NOTES[beat % NOTES.length]) {
-      g.fillStyle = '#782B4E'; g.fillText('♫', 154, 46);
+      g.fillStyle = '#782B4E'; gfLabel(g, '♫', 154, 46);
     }
     frame = requestAnimationFrame(draw);
   }

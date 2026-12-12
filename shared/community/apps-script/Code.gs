@@ -13,7 +13,7 @@ function doPost(e) {
     var body = JSON.parse(e.postData.contents);
     if (!token || body.token !== token) return json({ ok: false, error: 'Unauthorized.' });
     if (body.company) return json({ ok: false, error: 'Spam check failed.' });
-    var kinds = { Character: 1, Place: 1, Artist: 1, Quest: 1, Sound: 1 };
+    var kinds = { Business: 1, Organisation: 1, Character: 1, Place: 1, Artist: 1, Quest: 1, Sound: 1 };
     var worlds = { Tunis: 1, Belgrade: 1, Both: 1 };
     if (!kinds[body.kind] || !worlds[body.world]) return json({ ok: false, error: 'Invalid fields.' });
     var name = String(body.name || '').trim();

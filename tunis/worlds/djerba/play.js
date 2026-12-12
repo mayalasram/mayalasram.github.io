@@ -1,3 +1,4 @@
+import {gfLabel} from '../../../shared/locale/lang.mjs';
 import {islandGuest} from '../../../shared/characters/cxstello.js?v=locker1';
 import {placeCard} from '../../../shared/places/card.js?v=locker1';
 import {flowerShop,bambooShop} from '../../../shared/places/art.js?v=locker1';
@@ -117,7 +118,7 @@ function drawIsland(canvas, state) {
     if (note) {
       g.fillStyle = '#39FF14';
       g.font = '12px monospace';
-      g.fillText('♪', spot.x + 8, spot.y);
+      gfLabel(g, '♪', spot.x + 8, spot.y);
     }
     g.fillStyle = '#303934';
     g.font = '10px monospace';
@@ -125,10 +126,10 @@ function drawIsland(canvas, state) {
       g.fillStyle='#263b31';
       g.fillRect(307,124,146,17);
       g.fillStyle='#fff0cf';
-      g.fillText(place.name+' · '+place.shops[0].name,312,136);
+      gfLabel(g, place.name+' · '+place.shops[0].name,312,136);
       g.fillStyle='#32C96A';
       g.fillRect(spot.x-4,spot.y-4,8,8);
-    }else g.fillText(place.name, spot.x + 8, spot.y - 6);
+    }else gfLabel(g, place.name, spot.x + 8, spot.y - 6);
   }
 }
 
@@ -323,7 +324,7 @@ export function mountDjerba(scene, state, hooks) {
           remember(state, 'Wedding bouquet · ' + ({ discount: 'repeat customer won', double: 'charged double', free: 'gifted the bouquet' })[choice] + '.');
           hooks.save();
         },
-        onClose: () => [...row.querySelectorAll('button')].find((button) => button.textContent === 'Wedding bouquet challenge')?.focus()
+        onClose: () => [...row.querySelectorAll('button')].find((button) => ['Wedding bouquet challenge','Défi du bouquet de mariage'].includes(button.textContent))?.focus()
       })),
       button('Island map', home)
     );
@@ -474,7 +475,7 @@ export function mountDjerba(scene, state, hooks) {
       g.fillRect(x + 6, py - 8, 8, 8);
       g.fillStyle = '#303934';
       g.font = '12px monospace';
-      g.fillText('Bouquet ' + condition + '/3', 8, 16);
+      gfLabel(g, 'Bouquet ' + condition + '/3', 8, 16);
       if (x >= 450) {
         cancelAnimationFrame(raf);
         bag.flags.terrace = true;

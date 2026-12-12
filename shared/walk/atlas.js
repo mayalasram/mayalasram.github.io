@@ -1,3 +1,5 @@
+import {tip} from '../locale/invite.mjs';
+import {openCommunity} from '../shell/community.js?v=fr1';
 import {soundControl} from './sound.js';
 import {moveFeet,floorAt} from './footpath.js';
 import {cities} from './routes.js?v=locker1';
@@ -70,9 +72,14 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
  tools.append(route,select);
  const hint=el('p','','Tap a dot to travel  /  Large dots are junctions  /  Green dots open game districts in campaign mode.');
  const strip=el('div','walk-strip');
- map.append(tools,board,hint,strip);
+ const invite=button('＋ Add a business or organisation',()=>openCommunity({kind:'Business',world:tn?'Tunis':'Belgrade'}));
+ invite.className='gf-share';
+ map.append(tools,invite,board,hint,strip);
+ const reminder=tip(map,tn?'Tunis':'Belgrade');
+ let visits=0;
  shell.append(heading,hero,map);root.append(shell);
  function arrive(id,next,pos=240){
+  if(!inside&&visits++%4===0)reminder();
   line=next;place=data.places.get(id);x=pos;y=151;target=null;
   const i=line.stops.indexOf(id);
   const near=n=>data.places.get(line.stops[i+n]);

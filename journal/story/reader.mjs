@@ -56,7 +56,8 @@ for(const [city,n,title,text] of sides){
 }
 function reset(){get('ending').replaceChildren()}
 get('expand').onclick=()=>{
- const open=get('expand').textContent.startsWith('Open');
+ const open=get('expand').getAttribute('aria-expanded')!=='true';
+ get('expand').setAttribute('aria-expanded',String(open));
  for(const d of get('both').querySelectorAll('details'))d.open=open;
  get('expand').textContent=open?'Close all chapters':'Open all chapters';
 };

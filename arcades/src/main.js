@@ -1,7 +1,9 @@
+import {gfLabel} from '../../shared/locale/lang.mjs';
+import {tr} from '../../shared/locale/lang.mjs';
 import {cities as walkCities} from '../../shared/walk/routes.js';
 import {placeCard} from '../../shared/places/card.js';
 import {vignette} from '../../shared/render/vignettes.js';
-import {atlasButton} from '../../shared/walk/atlas.js?v=places1';
+import {atlasButton} from '../../shared/walk/atlas.js?v=fr1';
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
 import { keycap } from '../../shared/shell/keycap.js';
 import { updateSoundToggles } from '../../shared/shell/sound-toggle.js';
@@ -22,7 +24,7 @@ import { mountWorld } from './world.js?v=walk1';
 import { mountBoot } from '../../assets/gsb-boot.js?v=field1';
 import { mountStage } from '../../shared/gameplay/stage.js';
 import { belgradeLevels } from '../../shared/gameplay/levels.js';
-import { openCommunity } from '../../shared/shell/community.js';
+import { openCommunity } from '../../shared/shell/community.js?v=fr1';
 import { bindPauseKey, configurePause, openPause as openShellPause } from '../../shared/shell/pause.js';
 import { BELGRADE_CAST } from '../../shared/characters/cast.js';
 import { mountCharacterSelect } from '../../shared/characters/select.js';
@@ -415,7 +417,7 @@ function openDialogue(speaker, lines, actions, actor = belgradeCast[speaker]) {
   let timer = 0;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches || state.settings.reduced;
   function reveal() {
-    const full = lines[index];
+    const full = tr(lines[index]);
     voice.play(actor, full);
     if (reduced) {
       body.textContent = full;
@@ -431,9 +433,9 @@ function openDialogue(speaker, lines, actions, actor = belgradeCast[speaker]) {
   }
   reveal();
   const next = control('Next', () => {
-    if (body.textContent !== lines[index]) {
+    if (body.textContent !== tr(lines[index])) {
       clearInterval(timer);
-      body.textContent = lines[index];
+      body.textContent = tr(lines[index]);
       return;
     }
     if (index < lines.length - 1) {
@@ -1296,7 +1298,7 @@ function showMenu(message) {
       if (!demo) openMap('overview', state.room, true);
     },
     onPlay({ id, displayName }) {
-      if (location.hash === "#gf" && state.character && !confirm("Start over in this Belgrade slot? Choose Cancel and Continue to keep your journey.")) return;
+      if (location.hash === "#gf" && state.character && !confirm(tr("Start over in this Belgrade slot? Choose Cancel and Continue to keep your journey."))) return;
       selectStop();
       clearPanel();
       begin(id, displayName);
@@ -1312,9 +1314,9 @@ function paintTitle() {
   g.fillRect(0, 0, 480, 256);
   g.fillStyle = '#454B47';
   g.font = 'bold 28px ui-monospace, monospace';
-  g.fillText('LOVE BELGRADE', 78, 112);
+  gfLabel(g, 'LOVE BELGRADE', 78, 112);
   g.font = '14px ui-monospace, monospace';
-  g.fillText('The city remembers.', 148, 142);
+  gfLabel(g, 'The city remembers.', 148, 142);
 }
 
 function begin(character, displayName) {

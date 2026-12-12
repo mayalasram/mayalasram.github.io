@@ -1,21 +1,22 @@
 import { modalSoundToggle } from './sound-toggle.js';
-import { validateProposal } from '../community/validate.js';
+import { validateProposal } from '../community/validate.js?v=fr1';
 import receiver from '../community/receiver.json' with { type: 'json' };
 
 const endpoint = typeof receiver.endpoint === 'string' ? receiver.endpoint : '';
 const RATE_KEY = 'girvinia.trace.until';
 
-export function openCommunity() {
+export function openCommunity(options={}) {
   const dialog = document.createElement('dialog');
   dialog.style.cssText = 'width:min(92vw,560px);max-height:85vh;overflow:auto;background:#102416;color:#D0D2CC;border:3px solid #777D77;font:14px monospace';
+  dialog.className='gf-proposal';
   const form = document.createElement('form');
   form.noValidate = true;
   form.style.cssText = 'display:grid;gap:10px';
   const title = document.createElement('h2');
-  title.textContent = 'LEAVE YOUR TRACE';
+  title.textContent = 'Join the map';
   form.append(title);
   const intro = document.createElement('p');
-  intro.textContent = 'Suggest a character, place, artist, quest or sound. Girvinia_Floow reviews every contribution before publication. Nothing here is published automatically. Do not include private information.';
+  intro.textContent = 'Use public details only. Export your idea and email the file for review. Nothing is sent automatically.';
   form.append(intro);
 
   function field(name, label, type, required = false, choices = []) {
@@ -40,12 +41,13 @@ export function openCommunity() {
     return input;
   }
 
-  field('kind', 'Contribution type', '', true, ['Character', 'Place', 'Artist', 'Quest', 'Sound']);
+  const kind=field('kind', 'Contribution type', '', true, ['Business','Organisation','Place','Character','Artist','Quest','Sound']);
+  kind.value=options.kind||'Place';
   const world = field('world', 'World', '', true, ['Tunis', 'Belgrade', 'Both']);
-  world.value = location.pathname.includes('/tunis/') ? 'Tunis' : 'Belgrade';
-  field('name', 'Name', 'text', true);
+  world.value = options.world||(location.pathname.includes('/tunis/') ? 'Tunis' : 'Belgrade');
+  field('name', 'Public name *', 'text', true);
   field('location', 'Neighborhood / location', 'text');
-  field('description', 'Story / description', 'textarea', true);
+  field('description', 'Short description *', 'textarea', true);
   field('appearance', 'Appearance / atmosphere', 'textarea');
   field('attributes', 'Personality / activities / abilities', 'textarea');
   field('dialogue', 'Suggested dialogue', 'textarea');
@@ -53,6 +55,17 @@ export function openCommunity() {
     field(key, label, 'url');
   }
   field('credit', 'Optional credit nickname', 'text');
+  const more=document.createElement('details');
+  const summary=document.createElement('summary');summary.textContent='Optional details';more.append(summary);
+  const vary=()=>{
+    for(const key of ['attributes','appearance','dialogue','social','credit','map','music']){
+      const field=form.elements.namedItem(key).parentElement;
+      if((key==='map'&&['Business','Organisation','Place'].includes(kind.value))||
+         (key==='music'&&['Artist','Sound'].includes(kind.value)))form.insertBefore(field,more);
+      else more.append(field);
+    }
+  };
+  form.append(more);vary();kind.onchange=vary;
   const honeypot = field('company', 'Company', 'text');
   honeypot.tabIndex = -1;
   honeypot.autocomplete = 'off';
@@ -67,6 +80,12 @@ export function openCommunity() {
   send.type = 'submit';
   send.textContent = endpoint ? 'Submit for review' : 'Export proposal';
   form.append(send);
+  if(!endpoint){
+    const mail=document.createElement('a');
+    mail.href='mailto:lasram.maja@gmail.com?subject=Girvinia%20Arcades%20%2F%20GF%20Trace';
+    mail.textContent='Email for review · attach the exported file';
+    form.append(mail);
+  }
   const close = document.createElement('button');
   close.type = 'button';
   close.textContent = 'Back';
@@ -125,4 +144,5 @@ export function openCommunity() {
   dialog.addEventListener('keydown', (event) => event.stopPropagation());
   dialog.addEventListener('close', () => dialog.remove(), { once: true });
   dialog.showModal();
+  return dialog;
 }

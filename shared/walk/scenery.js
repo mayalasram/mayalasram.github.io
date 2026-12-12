@@ -1,3 +1,4 @@
+import {gfLabel} from '../locale/lang.mjs';
 import {venueInterior} from '../places/art.js';
 import {accents} from './accents.js';
 import {landscape} from '../render/landscape.js';
@@ -28,7 +29,7 @@ export function paint(g,city,place,inside=false){
  function sign(x,y,label,color=cream){
   const w=label.length*6+10;
   b(x-w/2,y,w,15,ink);b(x-w/2,y,w,1,color);
-  g.fillStyle=color;g.font='bold 10px monospace';g.textAlign='center';g.fillText(label,x,y+11);g.textAlign='start';
+  g.fillStyle=color;g.font='bold 10px monospace';g.textAlign='center';gfLabel(g, label,x,y+11);g.textAlign='start';
  }
  function awning(x,y,w,color){
   for(let i=0;i<w;i+=6){

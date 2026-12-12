@@ -1,3 +1,4 @@
+import {gfLabel} from '../../shared/locale/lang.mjs';
 import {vignette} from '../../shared/render/vignettes.js';
 /**
  * T01 Frequency Control.
@@ -144,7 +145,7 @@ export function eq(root, finish, options = {}) {
       }
       gfx.fillStyle = '#303934';
       gfx.font = '10px monospace';
-      gfx.fillText(bands[i].toUpperCase(), barX + 2, 92);
+      gfLabel(gfx, bands[i].toUpperCase(), barX + 2, 92);
     }
     meter = requestAnimationFrame(draw);
   }

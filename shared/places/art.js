@@ -1,3 +1,4 @@
+import {gfLabel} from '../locale/lang.mjs';
 import {landscape} from '../render/landscape.js';
 // Original interpretive scenes. No portraits of employees or downloaded artwork.
 export function flowerShop(g,frame=0){
@@ -6,8 +7,8 @@ export function flowerShop(g,frame=0){
  b(0,0,480,200,'#aab9a2');
  for(let i=0;i<380;i++)b(r(480),r(200),r(7)+1,1,'#21343c1c');
  b(0,0,480,31,'#294236');b(0,30,480,2,'#32C96A');
- g.fillStyle=cream;g.font='bold 16px monospace';g.fillText('HANDS & PLANTS',24,20);
- g.fillStyle='#00FF68';g.font='bold 10px monospace';g.fillText('BOURGO MALL  /  DJERBA',310,19);
+ g.fillStyle=cream;g.font='bold 16px monospace';gfLabel(g, 'HANDS & PLANTS',24,20);
+ g.fillStyle='#00FF68';g.font='bold 10px monospace';gfLabel(g, 'BOURGO MALL  /  DJERBA',310,19);
  b(0,133,480,67,'#be927b');
  for(let y=135;y<200;y+=16)b(0,y,480,1,'#905c57');
  for(let x=-10;x<530;x+=36)l(x,134,x+(x-240)*.24,200,'#8e605e');
@@ -97,7 +98,7 @@ export function bambooShop(g){
   }
  }
  b(0,0,480,26,dark);b(0,25,480,2,'#32C96A');
- g.font='bold 16px monospace';g.fillStyle=cream;g.fillText('COTÉ BAMBOO',184,18);
+ g.font='bold 16px monospace';g.fillStyle=cream;gfLabel(g, 'COTÉ BAMBOO',184,18);
  for(const x of [146,334]){
   b(x,27,2,30,dark);d(x,73,6,cream);
   for(let i=0;i<20;i++)b(x-7-i,54+i,14+i*2,1,i%3?gold:wood);

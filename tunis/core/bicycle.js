@@ -1,3 +1,4 @@
+import {gfLabel} from '../../shared/locale/lang.mjs';
 import { arcadeSurface, stipple } from '../../shared/render/arcade-texture.js';
 import { direction } from '../../assets/controls.js';
 import { createActor } from '../../shared/characters/sprites.js?v=field1';
@@ -95,7 +96,7 @@ export function rideBicycle({ character, onStart, onBeat, onWin, onClose }) {
     g.drawImage(scenery[section], 0, 0);
     g.fillStyle = '#F8EDD2';
     g.font = 'bold 10px monospace';
-    g.fillText(VIGNETTES[section].name, 24, 14);
+    gfLabel(g, VIGNETTES[section].name, 24, 14);
     for (const x of [103, 197]) {
       g.fillStyle = VIGNETTES[section].dash;
       for (let y = -20 + shift; y < 112; y += 20) g.fillRect(x, y, 2, 10);

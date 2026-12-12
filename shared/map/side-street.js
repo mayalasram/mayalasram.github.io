@@ -1,3 +1,4 @@
+import {gfLabel} from '../locale/lang.mjs';
 import {panorama} from '../render/district-art.js';
 import { playerMarker } from '../characters/visibility.js';
 import { createActor } from '../characters/sprites.js?v=field1';
@@ -114,7 +115,7 @@ export function mountSideStreet(canvas, options) {
       g.fillStyle = '#F4F1EA';
       g.fillRect(left - labelWidth / 2 - 4, ground - 49, labelWidth + 8, 13);
       g.fillStyle = '#102416';
-      g.fillText(place.label, left - labelWidth / 2, ground - 39);
+      gfLabel(g, place.label, left - labelWidth / 2, ground - 39);
       if (place.mark) {
         g.fillStyle = place.mark === 'done' ? '#39FF14' : '#42A5FF';
         g.fillRect(left + 10, ground - 35, 5, 6);
@@ -145,7 +146,7 @@ export function mountSideStreet(canvas, options) {
     g.fillRect(0, 0, canvas.width, 19);
     g.fillStyle = '#D9F3D5';
     g.font = 'bold 10px monospace';
-    g.fillText(stretch.name, 8, 13, canvas.width - 16);
+    gfLabel(g, stretch.name, 8, 13, canvas.width - 16);
     canvas.dataset.x = String(Math.round(x));
     if (enterButton) enterButton.disabled = !here;
     const current = stretch.name + (here ? '. Enter ' + here.label + '.' : '. Walk to a marked entrance.');

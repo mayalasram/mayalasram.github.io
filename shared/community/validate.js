@@ -1,4 +1,4 @@
-const KINDS = new Set(['Character', 'Place', 'Artist', 'Quest', 'Sound']);
+const KINDS = new Set(['Business','Organisation','Character', 'Place', 'Artist', 'Quest', 'Sound']);
 const WORLDS = new Set(['Tunis', 'Belgrade', 'Both']);
 const LIMITS = { name: 80, location: 120, description: 1500, appearance: 800, attributes: 800, dialogue: 800, credit: 80 };
 

@@ -1,3 +1,4 @@
+import {tr} from '../../shared/locale/lang.mjs';
 import {locker,bindLocker} from '../../shared/characters/locker.mjs';
 import {showPieces} from '../../shared/characters/locker-ui.mjs';
 import {checkpoints} from './checkpoints.mjs';
@@ -65,7 +66,7 @@ export function connect(identity,quiet){
    const key=JSON.stringify([p.id,p.characterId,world,slot]);
    const local=p.mode==='local';
    let record=local?engine.load(...scope):sessions.get(key);
-   if(record&&!confirm('Resume '+world+' slot '+slot+' with autosave?'))return;
+   if(record&&!confirm(tr('Resume '+world+' slot '+slot+' with autosave?')))return;
    const saved=record?.snapshot?JSON.parse(record.snapshot).character:null;
    const role=resolveRole(world,p.appearance.tool,saved);
    const tool=['vuk','Zoufri'].includes(role)?'Camera':'Radio';
@@ -91,7 +92,7 @@ export function connect(identity,quiet){
      getItem:k=>k.includes('.core.')?null:record?.snapshot??null,
      setItem:(_,v)=>write(v),removeItem:()=>{warning.textContent='Original checkpoint retained until the next autosave.'}};
    attach(adapter,p);
-   frame.src='../../'+(world==='tunis'?'tunis':'arcades')+'/index.html?v=locker1#gf';
+   frame.src='../../'+(world==='tunis'?'tunis':'arcades')+'/index.html?v=fr1#gf';
    dialog.append(frame);dialog.showModal();frame.focus();
  }
  byId('shopVisit').onclick=()=>{
@@ -104,7 +105,7 @@ export function connect(identity,quiet){
    byId('warning').textContent='';
    drawAvatar(byId('profile').getContext('2d'),p.appearance,palette[p.color].analog);
    attach({world:'tunis',leave},p);
-   frame.src='../../shared/walk/?city=tunis&stop=ekcci&v=locker1&shop=1#gf';
+   frame.src='../../shared/walk/?city=tunis&stop=ekcci&v=fr1&shop=1#gf';
    dialog.append(frame);dialog.showModal();frame.focus();
  };
  for(const [id,world] of [['chooseBelgrade','belgrade'],['chooseTunis','tunis']]){

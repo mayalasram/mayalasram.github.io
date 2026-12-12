@@ -1,3 +1,4 @@
+import {gfLabel} from '../locale/lang.mjs';
 // Deliberately schematic. Centre enlarged, intercity sections shortened.
 export const layouts={
  tunis:{
@@ -50,6 +51,6 @@ export function network(g,city,data,line,place){
  for(const id of labels[city]){
   const [x,y]=points[id],name=data.places.get(id).name.split(' · ')[0].replace('Avenue Habib ','').replace('Smederevo Fortress','Smederevo');
   const w=g.measureText(name).width+8,a=Math.max(0,Math.min(960-w,x-w/2)),v=y<33?y+11:y-30;
-  g.fillStyle='#12141ded';g.fillRect(a,v,w,18);g.fillStyle=id===place.id?'#00FF68':'#faf1da';g.fillText(name,a+4,v+14);
+  g.fillStyle='#12141ded';g.fillRect(a,v,w,18);g.fillStyle=id===place.id?'#00FF68':'#faf1da';gfLabel(g, name,a+4,v+14);
  }
 }

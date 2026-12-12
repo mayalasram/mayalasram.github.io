@@ -1,3 +1,4 @@
+import {gfLabel} from '../../shared/locale/lang.mjs';
 import { createActor } from '../../shared/characters/sprites.js';
 import { finishQuest, openQuest, remember } from '../../shared/encounters/model.js';
 import { sampleClimate } from '../../shared/render/climate.js';
@@ -87,7 +88,7 @@ export function createBelgradeStreet(state) {
       if (body === bodies.music) {
         g.fillStyle = '#39FF14';
         g.font = '12px monospace';
-        g.fillText('♪', body.x + 10, body.y - 36 + Math.sin(time / 200) * 2);
+        gfLabel(g, '♪', body.x + 10, body.y - 36 + Math.sin(time / 200) * 2);
       }
       if (body.talk > 0) {
         g.fillStyle = '#F4F1EA';
@@ -98,16 +99,16 @@ export function createBelgradeStreet(state) {
       miki.actor.draw(g, miki.x - 8, miki.y - 28, 1.4);
       g.fillStyle = '#102416';
       g.font = '10px monospace';
-      g.fillText('Miki', miki.x - 8, miki.y - 36);
+      gfLabel(g, 'Miki', miki.x - 8, miki.y - 36);
       g.fillStyle = '#42A5FF';
       g.font = 'bold 12px monospace';
-      g.fillText('!', miki.x + 16, miki.y - 40);
+      gfLabel(g, '!', miki.x + 16, miki.y - 40);
     }
     if (staff) {
       staff.actor.draw(g, staff.x - 8, staff.y - 28, 1.3);
       g.fillStyle = '#D0D2CC';
       g.font = '9px monospace';
-      g.fillText(staff.role, staff.x - 16, staff.y - 34);
+      gfLabel(g, staff.role, staff.x - 16, staff.y - 34);
     }
   }
 

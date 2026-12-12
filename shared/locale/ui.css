@@ -1,0 +1,33 @@
+.gf-language{display:inline-flex;gap:2px;background:#181b22;border:1px solid #70737b;vertical-align:middle;font:700 13px/1 monospace;margin:4px}
+.gf-language button{font:inherit;background:transparent;color:#fff1dc;min-height:40px;min-width:40px;margin:0;padding:8px;border:0;cursor:pointer}
+.gf-language button[aria-pressed=true]{color:#17221d;background:#32C96A}
+.gf-language button:focus-visible,.gf-share:focus-visible{outline:3px solid #ff8db4}
+body>.gf-language{margin:10px 5%}
+button.gf-share,#leave-your-trace,.walk button.gf-share{font:bold 13px/1.4 monospace;cursor:pointer;display:inline-block;max-width:100%;border:1px solid #32c96a;color:#b0f3ca;background:#1b2826;padding:10px 12px;min-height:44px;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.gf-share:hover,#leave-your-trace:hover{color:#00ff68}
+.gf-tip{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0;color:#c8d3ce;font:13px/1.4 monospace}
+.gf-tip button{font:inherit;color:#ffa7cf;text-decoration:underline;min-height:42px;background:transparent;border:0;cursor:pointer;padding:6px}
+.gf-tip button:last-child{margin-left:auto;color:#bcc3c8}
+.gf-tip[hidden]{display:none}
+.gf-proposal,.gf-proposal *{box-sizing:border-box}
+.gf-proposal label{gap:5px}
+.gf-proposal input,.gf-proposal textarea,.gf-proposal select{background:#202732;color:#fff0dc;border:1px solid #828996;min-height:42px;font:16px monospace}
+.gf-proposal textarea{min-height:80px}
+.gf-proposal summary,.gf-proposal button,.gf-proposal a{min-height:44px;cursor:pointer;font:bold 14px/1.5 monospace;padding:10px;color:#00ff68}
+.gf-proposal button{background:#242931;border:1px solid #73797d}
+.gf-proposal button[type=submit]{background:#32c96a;color:#15231b}
+.gf-proposal h2,.gf-proposal p{margin:0}
+.gf-proposal::backdrop{background:#10101edf}
+.gf-proposal details[open] label{margin:10px 0}
+.gf-proposal a{display:block;text-decoration:underline}
+.mast .row,.mast .controls,.section-title,.walk-top,body[data-world] header{flex-wrap:wrap}
+.mast .lang{display:none}
+.basement-grid .credits p{margin:12px 0}
+.city .info details{padding:6px 0;font-size:13px;color:#cbd2ce}
+.city .info details a{display:block;padding:10px 0;margin:0}
+#hubNav details{max-width:100%}
+#hubNav summary,#welcomeActions summary{padding:12px;cursor:pointer;color:#ffb7d8}
+#hubNav details[open],#welcomeActions details[open]{background:#222832;padding:8px}
+#hubNav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+@media(max-width:600px){.mast .controls{gap:3px}.mast .controls input{max-width:50px}.mast .controls button{font-size:12px}.mast .controls .gf-language button{min-width:34px}.walk-page nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px}}
+html:lang(fr) .arcade-stage[data-state=paused]:after{content:"PAUSE"}

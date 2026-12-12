@@ -1,3 +1,4 @@
+import {gfLabel} from '../locale/lang.mjs';
 import { keycap } from '../shell/keycap.js';
 import { FEEL } from './params.js';
 import { createBody, stepActor } from './movement.js';
@@ -219,16 +220,16 @@ export function mountStage(canvas, pack, options) {
       g.strokeRect(8, 8, Math.min(460, text.length * 7 + 12), 28);
       g.fillStyle = '#39FF14';
       g.font = '12px ui-monospace, monospace';
-      g.fillText(text.slice(0, 62), 14, 26);
+      gfLabel(g, text.slice(0, 62), 14, 26);
     }
     g.fillStyle = '#D0D2CC';
     g.font = '11px ui-monospace, monospace';
-    g.fillText(`${scene.name}  L${scene.level}  hearts ${body.hp}`, 12, 250);
+    gfLabel(g, `${scene.name}  L${scene.level}  hearts ${body.hp}`, 12, 250);
     if (paused) {
       g.fillStyle = 'rgba(8,14,9,0.72)';
       g.fillRect(0, 0, 480, 256);
       g.fillStyle = '#39FF14';
-      g.fillText('Paused. Esc resumes. Restart returns to the flag.', 16, 120);
+      gfLabel(g, 'Paused. Esc resumes. Restart returns to the flag.', 16, 120);
     }
     canvas.dataset.scene = scene.id;
     canvas.dataset.x = String(Math.round(body.x));

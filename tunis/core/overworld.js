@@ -1,3 +1,4 @@
+import {gfLabel} from '../../shared/locale/lang.mjs';
 import { direction, isConfirm } from '../../assets/controls.js';
 import { districts } from './data.js';
 import { createActor } from '../../shared/characters/sprites.js?v=field1';
@@ -87,9 +88,9 @@ export function mountOverworld(scene, state, hooks) {
     blocks.forEach((b,i)=>{g.fillStyle='#918F83';g.fillRect(b.x+3,b.y+4,b.w,b.h);g.fillStyle=i%2?'#B9B5A7':'#E5DFCF';g.fillRect(b.x,b.y,b.w,b.h);g.strokeStyle='#454B47';g.lineWidth=2;g.strokeRect(b.x+1,b.y+1,b.w-2,b.h-2);g.fillStyle='#477E9B';for(let xx=b.x+8;xx<b.x+b.w-5;xx+=16)for(let yy=b.y+8;yy<b.y+b.h-5;yy+=15)g.fillRect(xx,yy,7,7);});
     g.fillStyle='#2F6B3A';for(const [x,y] of [[104,76],[242,78],[322,204],[64,158],[430,74]]){g.fillRect(x,y,4,10);g.fillRect(x-5,y-5,14,7);}
     near=null;
-    for(const p of places){const d=Math.hypot(player.x-p.x,player.y-p.y);if(d<26&&(!near||d<near.distance))near={...p,distance:d};g.fillStyle='#42A5FF';g.beginPath();g.arc(p.x,p.y,5,0,Math.PI*2);g.fill();g.fillStyle='#102416';g.font='9px monospace';g.fillText(p.label,p.x+8,p.y+3);}
+    for(const p of places){const d=Math.hypot(player.x-p.x,player.y-p.y);if(d<26&&(!near||d<near.distance))near={...p,distance:d};g.fillStyle='#42A5FF';g.beginPath();g.arc(p.x,p.y,5,0,Math.PI*2);g.fill();g.fillStyle='#102416';g.font='9px monospace';gfLabel(g, p.label,p.x+8,p.y+3);}
     avatar.set(held.size ? 'run' : 'idle');avatar.draw(g,player.x-7,player.y-12,1);
-    g.fillStyle='#102416';g.font='10px monospace';g.fillText('YOU',player.x-10,player.y-15);
+    g.fillStyle='#102416';g.font='10px monospace';gfLabel(g, 'YOU',player.x-10,player.y-15);
     const message = 'Move: arrows, WASD, ZQSD or touch pad. ' +
       (near ? 'Enter ' + near.label + ': Space, Enter or tap Enter district.' : 'Approach a blue district marker.');
     if (status.textContent !== message) status.textContent = message;

@@ -1,3 +1,4 @@
+import {gfLabel} from '../locale/lang.mjs';
 import {landscape} from '../render/landscape.js';
 import { drawMapPlayer } from '../characters/sprites.js?v=field1';
 
@@ -67,7 +68,7 @@ function compass(g, x, y) {
   g.fillRect(x, y, 23, 33);
   g.fillStyle = '#F9EAC5';
   g.font = 'bold 9px monospace';
-  g.fillText('N', x + 8, y + 10);
+  gfLabel(g, 'N', x + 8, y + 10);
   g.beginPath();
   g.moveTo(x + 11, y + 13);
   g.lineTo(x + 16, y + 26);
@@ -122,10 +123,10 @@ export function paintTunisMap(g, nodes, character) {
   g.fillRect(208, 100, 6, 4);
   g.fillStyle = '#102416';
   g.font = '10px monospace';
-  g.fillText('GULF OF TUNIS', 193, 14);
+  gfLabel(g, 'GULF OF TUNIS', 193, 14);
   compass(g, 7, 7);
   g.fillStyle = '#F4F1EA';
-  g.fillText('SEA', 262, 70);
+  gfLabel(g, 'SEA', 262, 70);
   g.strokeStyle = '#E7D3A4';
   g.lineWidth = 4;
   g.beginPath();
@@ -138,7 +139,7 @@ export function paintTunisMap(g, nodes, character) {
   g.fillStyle = '#2F6B3A';
   g.fillRect(8, 150, 28, 8);
   g.fillStyle = '#102416';
-  g.fillText('COAST ROAD', 8, 168);
+  gfLabel(g, 'COAST ROAD', 8, 168);
   g.strokeStyle = '#F4F1EA';
   g.lineWidth = 3;
   g.beginPath();
@@ -167,10 +168,10 @@ export function paintTunisMap(g, nodes, character) {
     g.fillRect(node.x - 2, node.y + 16, Math.min(86, node.name.length * 6 + 6), 12);
     g.fillStyle = '#102416';
     g.font = '10px monospace';
-    g.fillText(node.name, node.x, node.y + 26);
+    gfLabel(g, node.name, node.x, node.y + 26);
     if (node.badge) {
       g.fillStyle = node.badgeColor || '#FF69B4';
-      g.fillText(node.badge, node.x + 16, node.y + 10);
+      gfLabel(g, node.badge, node.x + 16, node.y + 10);
     }
   });
 }
@@ -235,11 +236,11 @@ export function paintBelgradeMap(g, places, character) {
   g.fillRect(250, 118, 36, 18);
   g.fillStyle = '#354F5D';
   g.font = '10px monospace';
-  g.fillText('DANUBE', 310, 37);
-  g.fillText('SAVA', 75, 110);
-  g.fillText('PARK', 252, 130);
-  g.fillText('NOVI BEOGRAD', 8, 166);
-  g.fillText('BELGRADE', 240, 185);
+  gfLabel(g, 'DANUBE', 310, 37);
+  gfLabel(g, 'SAVA', 75, 110);
+  gfLabel(g, 'PARK', 252, 130);
+  gfLabel(g, 'NOVI BEOGRAD', 8, 166);
+  gfLabel(g, 'BELGRADE', 240, 185);
   compass(g, w - 30, h - 42);
   places.forEach((place) => {
     if (!place.playable) {
@@ -257,6 +258,6 @@ export function paintBelgradeMap(g, places, character) {
     const label = place.name + (place.badge ? ' ' + place.badge : '');
     g.fillRect(place.x + 12, place.y - 2, Math.min(120, label.length * 6 + 4), 12);
     g.fillStyle = '#102416';
-    g.fillText(label, place.x + 14, place.y + 8);
+    gfLabel(g, label, place.x + 14, place.y + 8);
   });
 }

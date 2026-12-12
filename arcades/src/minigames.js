@@ -1,3 +1,4 @@
+import {gfLabel} from '../../shared/locale/lang.mjs';
 import {vignette} from '../../shared/render/vignettes.js';
 import {landscape} from '../../shared/render/landscape.js';
 import { arcadeSurface, stipple } from '../../shared/render/arcade-texture.js';
@@ -114,7 +115,7 @@ export function openFrequency(opts) {
       g.fillRect(x - 8, 70 - ((target[index] + 12) / 24) * 60, 52, 3);
       g.fillStyle = '#F2F2EE';
       g.font = '12px monospace';
-      g.fillText(names[index], x, 84);
+      gfLabel(g, names[index], x, 84);
     });
     raf = requestAnimationFrame(paint);
   };
@@ -278,12 +279,12 @@ export function openEscape(opts) {
     g.fillRect(450, 147, 30, 23);
     g.fillStyle = '#F8E2A1';
     g.font = '10px monospace';
-    g.fillText('EXIT', 453, 162);
+    gfLabel(g, 'EXIT', 453, 162);
     g.fillStyle = opts.state.character === 'vuk' ? '#778D9E' : '#7EBB89';
     g.fillRect(x - 7, y - 22, 14, 24);
     g.fillStyle = '#F2F2EE';
     g.font = '12px monospace';
-    g.fillText(`Challenge hearts ${hp}/${opts.state.maxHearts} · ${elapsed.toFixed(1)}s · Bolts ${collected.size}/3`, 12, 18);
+    gfLabel(g, `Challenge hearts ${hp}/${opts.state.maxHearts} · ${elapsed.toFixed(1)}s · Bolts ${collected.size}/3`, 12, 18);
     if (!over && x >= 455 && hp > 0) finish(true);
     if (!over) raf = requestAnimationFrame(frame);
   };
