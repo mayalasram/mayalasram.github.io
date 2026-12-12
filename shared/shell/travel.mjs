@@ -205,6 +205,6 @@ button(bar,'? Help','? Aide',()=>{
  note(label('🔓 Access and wins','🔓 Accès et victoires'),label('An open lock means you can visit now. A green tick marks a completed mission. Free walks do not load campaign wins.','Un cadenas ouvert indique un lieu accessible. Une coche verte signale une mission réussie. La balade libre ne charge pas les victoires de campagne.'));
  note(label('Keep progress','Garder ta progression'),label('Play with a local profile to keep progress. Guest runs and free walks are temporary. Use Journal to leave.','Joue avec un profil local pour garder ta progression. Les parties invité et les balades libres sont temporaires. Utilise Journal pour quitter.'));
  button(d,'Back','Retour',()=>d.close()).style.cssText='background:#00FF68;color:#131722;padding:10px 20px;font:bold 15px monospace';
- d.onclose=()=>{home.append(bar);d.remove();mount()};
+ d.onclose=()=>{d.remove();mount()};
  document.body.append(d);d.showModal();mount();
 });

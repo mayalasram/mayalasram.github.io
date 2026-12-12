@@ -1,6 +1,6 @@
 import {brief} from './shared/shell/brief.mjs';
 import {output as gfOutput} from './shared/audio/output.mjs';
-import {bindCampaign} from './shared/shell/travel.mjs?v=hood1';
+import {bindCampaign} from './shared/shell/travel.mjs?v=hood2';
 import {recovery} from './shared/shell/recovery.mjs';
 import {drawPose} from './shared/characters/sprites.js?v=night3';
 import {levels,active,stun,contact,collect,progress} from './journal/maze-rules.mjs';

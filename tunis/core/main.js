@@ -617,7 +617,7 @@ window.__girviniaAudio = () => ({
 });
 showWelcome();
 
-import {bindCampaign} from '../../shared/shell/travel.mjs?v=hood1';
+import {bindCampaign} from '../../shared/shell/travel.mjs?v=hood2';
 bindCampaign({
  session:activePlayer(),key:SAVE_KEY,
  snapshot:()=>state.introSeen?JSON.stringify(tunisSnapshot(state)):null,

@@ -1493,7 +1493,7 @@ boot().catch((error) => {
   say(error.message || 'The game data did not load.');
 });
 
-import {bindCampaign} from '../../shared/shell/travel.mjs?v=hood1';
+import {bindCampaign} from '../../shared/shell/travel.mjs?v=hood2';
 bindCampaign({
  demo,session:activePlayer(),key:STORY_KEY,
  snapshot:()=>!demo&&state?.character?storySnapshot(state):null,
