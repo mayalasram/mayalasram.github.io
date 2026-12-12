@@ -1,3 +1,8 @@
+import {placeCard} from '../../../shared/places/card.js';
+import {flowerShop} from '../../../shared/places/art.js';
+function islandCard(id,open=false){
+  return placeCard('djerba',locations.places.find(p=>p.id===id),open);
+}
 import {vignette} from '../../../shared/render/vignettes.js';
 import { openWeddingBouquet } from './wedding.js';
 import { openPottery } from './pottery.js';
@@ -7,7 +12,6 @@ import references from '../../data/references.json' with { type: 'json' };
 import { speechBubble } from '../../../assets/speech.js';
 import { ORDERS, TERRACE_BEATS, ensureDjerba, judgeTap, orderMatches, project, remember, terraceBeat } from './logic.js';
 
-const MAPS = 'https://www.google.com/maps/search/?api=1&query=Hands%20and%20Plants%20Djerba&query_place_id=ChIJ-4hTdciXqhMRLswgWSGWrNo';
 
 function button(label, action) {
   const el = document.createElement('button');
@@ -123,49 +127,7 @@ function drawIsland(canvas, state) {
 function drawShop(canvas, frame) {
   const g = canvas.getContext('2d');
   g.imageSmoothingEnabled = false;
-  g.fillStyle = '#d7c4a3';
-  g.fillRect(0, 0, 480, 200);
-  g.fillStyle = '#F4F1EA';
-  g.fillRect(0, 0, 480, 28);
-  g.fillStyle = '#7f9c98';
-  g.fillRect(0, 28, 480, 78);
-  g.fillStyle = '#626862';
-  g.fillRect(18, 40, 250, 8);
-  g.fillRect(18, 78, 250, 8);
-  const blooms = ['#F49BC2', '#C45B78', '#E7D2A8', '#A9DDB0', '#F49BC2', '#7EBB89'];
-  blooms.forEach((color, i) => {
-    const x = 28 + (i % 6) * 38;
-    const y = i < 6 ? 48 : 86;
-    const bob = (frame + i) % 2;
-    g.fillStyle = '#8a5a3a';
-    g.fillRect(x, y + 10 + bob, 16, 10);
-    g.fillStyle = '#527D5D';
-    g.fillRect(x + 6, y + 4 + bob, 4, 8);
-    g.fillStyle = color;
-    g.fillRect(x + 2, y + bob, 12, 8);
-    g.fillRect(x, y + 3 + bob, 4, 4);
-    g.fillRect(x + 12, y + 3 + bob, 4, 4);
-  });
-  ['#7EBB89', '#527D5D', '#A9DDB0', '#7EBB89'].forEach((color, i) => {
-    const x = 36 + i * 48;
-    const sway = (frame + i) % 2;
-    g.fillStyle = '#8a5a3a';
-    g.fillRect(x, 100, 18, 12);
-    g.fillStyle = color;
-    g.fillRect(x + 2, 86 + sway, 14, 16);
-  });
-  g.fillStyle = '#C6BA9E';
-  g.fillRect(24, 128, 150, 22);
-  g.fillStyle = '#F4F1EA';
-  g.fillRect(36, 118, 28, 16);
-  g.fillStyle = '#F49BC2';
-  g.fillRect(70, 122, 34, 5);
-  g.fillStyle = '#7EBB89';
-  g.fillRect(70, 130, 40, 4);
-  g.fillStyle = '#A9DDB0';
-  g.fillRect(292, 96, 22, 36);
-  g.fillStyle = '#527D5D';
-  g.fillRect(286, 78 + (frame % 2), 34, 22);
+  flowerShop(g,frame);
   g.fillStyle = '#454B47';
   g.fillRect(360, 78, 28, 54);
   g.fillStyle = '#C6BA9E';
@@ -271,6 +233,7 @@ export function mountDjerba(scene, state, hooks) {
       onClose: () => play.focus()
     }));
     scene.append(title, paragraph(place.note), cleared, play, button('Island map', home));
+    scene.append(islandCard(place.id));
     if (place.kind === 'gate') scene.append(button('Mainland map', hooks.showMap));
     play.focus();
   }
@@ -290,6 +253,7 @@ export function mountDjerba(scene, state, hooks) {
       onClose: () => play.focus()
     }));
     scene.append(title, stamp, play, button('Island map', home));
+    scene.append(islandCard('guellala'));
     play.focus();
   }
 
@@ -311,11 +275,6 @@ export function mountDjerba(scene, state, hooks) {
     };
     raf = requestAnimationFrame(loop);
     cleanups.push(() => cancelAnimationFrame(raf));
-    const maps = document.createElement('a');
-    maps.href = MAPS;
-    maps.target = '_blank';
-    maps.rel = 'noopener noreferrer';
-    maps.textContent = 'Visit in real life';
     const row = document.createElement('div');
     row.className = 'controls';
     row.append(
@@ -339,10 +298,10 @@ export function mountDjerba(scene, state, hooks) {
         },
         onClose: () => [...row.querySelectorAll('button')].find((button) => button.textContent === 'Wedding bouquet challenge')?.focus()
       })),
-      maps,
       button('Island map', home)
     );
     scene.append(title, real, canvas, row);
+    scene.append(islandCard('bourgo',true));
   }
 
   function talkNour() {
@@ -673,6 +632,7 @@ export function mountDjerba(scene, state, hooks) {
       })
     );
     scene.append(title, say, canvas, row);
+    scene.append(islandCard('sidi-mahrez'));
     drawBar(-1);
     cleanups.push(() => cancelAnimationFrame(raf));
   }
@@ -682,6 +642,7 @@ export function mountDjerba(scene, state, hooks) {
     const title = document.createElement('h2');
     title.textContent = 'Erriadh';
     scene.append(title, paragraph('Djerbahood is a real place. These three walls are invented for the game. They are not copies of the street paintings.'));
+    scene.append(islandCard('erriadh'));
     const row = document.createElement('div');
     row.className = 'controls';
     ['blue door', 'olive branch', 'pink heart'].forEach((fragment) => {

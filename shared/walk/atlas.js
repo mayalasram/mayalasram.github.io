@@ -2,7 +2,8 @@ import {soundControl} from './sound.js';
 import {moveFeet,floorAt} from './footpath.js';
 import {cities} from './routes.js';
 import {layouts,colors,network} from './network.js';
-import {paint,width,height} from './scenery.js?v=rooftop1';
+import {placeCard} from '../places/card.js';
+import {paint,width,height} from './scenery.js?v=places1';
 import {createActor} from '../characters/sprites.js?v=field1';
 
 const el=(tag,cls,text='')=>{
@@ -45,7 +46,7 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
  heading.append(el('strong','',tn?'01 / TUNIS':'02 / BELGRADE'),el('span','',data.places.size+' STOPS'));
  if(close)heading.append(button('Back to game ×',close));
  else{
-  const swap=el('a','',tn?'Belgrade ↗':'Tunis ↗');swap.href='?v=rooftop1&city='+(tn?'belgrade':'tunis');heading.append(swap);
+  const swap=el('a','',tn?'Belgrade ↗':'Tunis ↗');swap.href='?v=places1&city='+(tn?'belgrade':'tunis');heading.append(swap);
  }
  const sound=close?null:soundControl(heading,city);
  let gap;
@@ -57,7 +58,8 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
  placeName.setAttribute('aria-live','polite');
  live.append(placeName,cafe,play);
  const note=el('p','','Walk with arrows or tap the ground. Cross either edge to continue. Choose a turn below.');
- hero.append(live,stage,links,pad,turns,note);
+ const info=el('div','walk-info');
+ hero.append(live,stage,links,pad,turns,note,info);
  route.setAttribute('aria-label','Walking route');select.setAttribute('aria-label','Jump to a place');
  for(const a of data.lines)route.add(new Option(a.title,a.index));
  for(const p of [...data.places.values()].sort((a,b)=>a.name.localeCompare(b.name)))
@@ -75,6 +77,7 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
   forward.textContent=near(1)?near(1).name+' →':'End of walk';forward.disabled=!near(1)||inside;
   cafe.hidden=place.kind!=='cafe';cafe.textContent=inside?'Outside':'Enter café';
   play.hidden=!visit||!place.game;
+  info.replaceChildren(placeCard(city,place,inside||!!info.firstChild?.open));
   placeName.textContent=place.name+(inside?' · Inside':'');
   route.value=line.index;select.value=id;
   turns.replaceChildren();

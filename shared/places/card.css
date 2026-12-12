@@ -1,0 +1,9 @@
+.place-card{box-sizing:border-box;background:#1b1e2b;border:1px solid #626477;color:#f8f0d7;font:14px/1.5 ui-monospace,monospace;margin:10px 0;text-align:left;overflow-wrap:anywhere;min-width:0;max-width:100%}
+.place-card>summary{cursor:pointer;color:#00ff68;font-weight:bold;padding:12px;min-height:44px;box-sizing:border-box}
+.place-card[open]>summary{border-bottom:1px solid #565766}
+.place-card>div{padding:12px}
+.place-card p,.place-card small{display:block;color:#ddd9cc;margin:6px 0}
+.place-card .place-links{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.place-card .place-links a{background:#313444;color:#fff2d5;border:1px solid #74778c;padding:8px 10px;display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;max-width:100%;text-underline-offset:3px}
+.place-card .place-links a:hover{color:#00ff68}
+.place-card :is(summary,a):focus-visible{outline:3px solid #ffa7bb;outline-offset:1px}

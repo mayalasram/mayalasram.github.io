@@ -15,7 +15,7 @@ export function createInput() {
   }
 
   function down(event) {
-    if (typingTarget(event) || document.body.dataset.paused === 'yes' || document.querySelector('dialog:modal')) return;
+    if (event.target?.closest?.('.place-card') || typingTarget(event) || document.body.dataset.paused === 'yes' || document.querySelector('dialog:modal')) return;
     if (isConfirm(event.key) && event.target?.closest?.('button, a, summary, select')) return;
     if (event.repeat && (isConfirm(event.key) || isTool(event.key))) return;
     if (mode === 'ui') return;

@@ -1,3 +1,4 @@
+import {venueInterior} from '../places/art.js';
 import {accents} from './accents.js';
 import {landscape} from '../render/landscape.js';
 
@@ -151,7 +152,7 @@ export function paint(g,city,place,inside=false){
      const shop=k!=='blocks'&&(k==='market'||(x===0&&k!=='lane')||r(3)===1);
      let name=shops.splice(r(shops.length),1)[0];
      if(x===0&&night)name=place.name.toUpperCase().slice(0,10);
-     if(x===0&&k==='cafe')name=tn?'CAFÉ':'KAFE';
+     if(x===0&&k==='cafe')name=place.id==='mrabet'?'EL MRABET':place.id==='moskva'?'MOSKVA':tn?'CAFÉ':'KAFE';
      if(x===0&&k==='market')name=tn?'SOUK':'PIJACA';
      facade(x,k==='blocks'?4+r(14):13+r(41),w,shop,name);
      x+=w;
@@ -229,6 +230,7 @@ export function paint(g,city,place,inside=false){
   b(8,64,88,55,ink);
   for(let i=0;i<3;i++){b(10,77+i*13,84,2,'#a77354');for(let x=14;x<89;x+=9)b(x,70+i*13,6,7,pick([cream,accent,gold]))}
   b(0,107,122,31,'#8a5144');b(0,106,122,5,cream);sign(52,49,tn?'THÉ  •  CAFÉ':'KAFA  •  ČAJ');
+  venueInterior(g,city,place.id);
  }else{
   for(const x of [9,465]){b(x,53,3,72,ink);b(x-4,51,11,4,ink);b(x-2,55,7,8,cream)}
   if(['cafe','avenue','square','water'].includes(k))for(const x of [65,120,357,414])table(x,131);

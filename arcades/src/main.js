@@ -1,5 +1,7 @@
+import {cities as walkCities} from '../../shared/walk/routes.js';
+import {placeCard} from '../../shared/places/card.js';
 import {vignette} from '../../shared/render/vignettes.js';
-import {atlasButton} from '../../shared/walk/atlas.js?v=rooftop1';
+import {atlasButton} from '../../shared/walk/atlas.js?v=places1';
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
 import { keycap } from '../../shared/shell/keycap.js';
 import { updateSoundToggles } from '../../shared/shell/sound-toggle.js';
@@ -13,8 +15,8 @@ import { drawItem } from './sprites.js?v=field1';
 import { createActor } from '../../shared/characters/sprites.js?v=field1';
 import { createAudio } from './audio.js';
 import { loadContent } from './content.js';
-import { createInput } from './input.js';
-import { openEscape, openFrequency, openShopping } from './minigames.js?v=rooftop1';
+import { createInput } from './input.js?v=places1';
+import { openEscape, openFrequency, openShopping } from './minigames.js?v=places1';
 import { clearStory, emptyState, give, loadStory, note, qty, take, writeStory } from './save.js';
 import { mountWorld } from './world.js?v=walk1';
 import { mountBoot } from '../../assets/gsb-boot.js?v=field1';
@@ -87,6 +89,12 @@ function persist() {
 function hud() {
   const person = hero(state.character);
   const place = content.scenes[state.room]?.name || 'City';
+  const contact=byId('realPlace');
+  if(contact && contact.dataset.room!==state.room){
+    contact.dataset.room=state.room;
+    const stop=[...walkCities.belgrade.places.values()].find(p=>p.game && p.game===state.room);
+    contact.replaceChildren(...(stop?[placeCard('belgrade',stop)]:[]));
+  }
   const hudHost = byId('hud');
   hudHost.replaceChildren();
   const name = document.createElement('span');
@@ -147,6 +155,7 @@ let mapKey = null;
 
 function showPlace(view) {
   document.body.dataset.view = view;
+  byId('realPlace').hidden=view==='map';
   const stage = document.querySelector('.stage');
   if (stage) stage.hidden = view === 'map';
 }

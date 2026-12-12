@@ -1,3 +1,5 @@
+import {cities as walkCities} from '../../shared/walk/routes.js';
+import {placeCard} from '../../shared/places/card.js';
 import { keycap } from '../../shared/shell/keycap.js';
 import { tunisCast } from '../../shared/audio/voices.js';
 import { namePlate, playerMarker } from '../../shared/characters/visibility.js?v=walk1';
@@ -24,6 +26,8 @@ export function mountDistrict(scene, district, state, hooks) {
   const title = document.createElement('h2');
   title.textContent = district.name;
   scene.append(title);
+  const stop=[...walkCities.tunis.places.values()].find(p=>p.game===district.id);
+  if(stop)scene.append(placeCard('tunis',stop));
 
   const canvas = document.createElement('canvas');
   canvas.width = 320;
@@ -305,7 +309,7 @@ export function mountDistrict(scene, district, state, hooks) {
   const tool = state.character === 'Zoufreya' ? 'Radio' : 'Camera';
   control(tool, useTool);
   function onKey(event) {
-    if (document.body.dataset.paused==='yes' || document.querySelector('dialog[open]') || typingTarget(event)) return;
+    if (document.body.dataset.paused==='yes' || document.querySelector('dialog[open]') || event.target?.closest?.('.place-card') || typingTarget(event)) return;
     const line = scene.querySelector('.lcd-dialogue button');
     if (line && isConfirm(event.key)) {
       if (event.repeat) return;
