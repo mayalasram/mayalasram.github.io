@@ -1,4 +1,4 @@
-import { namePlate, playerMarker } from '../../shared/characters/visibility.js';
+import { namePlate, playerMarker } from '../../shared/characters/visibility.js?v=walk1';
 import { collectPickup } from './save.js';
 import { createActor } from '../../shared/characters/sprites.js?v=field1';
 import { drawCast, drawItem, drawProp } from './sprites.js?v=field1';
@@ -6,7 +6,7 @@ import { contour, speechBubble } from '../../assets/speech.js';
 import { createBelgradeStreet } from './street-life.js';
 import { publishClimate, sampleClimate } from '../../shared/render/climate.js';
 import { blitPlate, paintFront, paintWeather } from '../../shared/render/plates.js';
-import { paintBelgradePlate } from '../../shared/render/belgrade-art.js?v=field1';
+import { paintBelgradePlate } from '../../shared/render/belgrade-art.js?v=walk1';
 import { syncWeatherBed } from '../../shared/render/weather-bed.js';
 
 const GRAIN = Array.from({ length: 70 }, (_, i) => [(i * 97) % 480, (i * 53) % 256, (i * 17) % 5]);
@@ -217,7 +217,7 @@ export function mountWorld(opts) {
       namePlate(g, npc.name, nx, npc.y - 53);
       if (Math.hypot(px - nx, py - npc.y) < 64) speechBubble(g, nx - 8, npc.y - 70, '…');
       // Reserve the centre of the plate for the name, even during dialogue.
-      const offset = npc.name.length*3+16;
+      const offset = npc.name.length*4+16;
       marker(nx+(nx+offset>470?-offset:offset), npc.y, npc.marker);
       if (depart && depart.id === npc.id) {
         g.fillStyle = '#454B47';

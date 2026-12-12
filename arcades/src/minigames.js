@@ -1,3 +1,4 @@
+import {landscape} from '../../shared/render/landscape.js';
 import { arcadeSurface, stipple } from '../../shared/render/arcade-texture.js';
 import { qty, take } from './save.js';
 
@@ -144,11 +145,18 @@ export function openEscape(opts) {
   const sets = ['#9BA19A', '#7C9296', '#8A7C91'].map((sky, index) => arcadeSurface(480, 256, (surface) => {
     surface.fillStyle = sky;
     surface.fillRect(0, 0, 480, 256);
+    const art=landscape(surface,index+34);
+    art.sky(480,150,['#272840',sky,'#ffba8f']);
+    art.disc(325-index*73,52,24,'#ffdaa2');
+    art.skyline(480,132,47,'#5b5066','#493e57','#ffbd8e');
+    art.cable(0,20,240,44,23);art.cable(240,44,480,7,19);
     for (let bx = -16; bx < 480; bx += 48) {
       const roof = 57 + (bx % 5 + 5) * 7;
       surface.fillStyle = index === 2 ? '#5D5267' : '#576B70';
       surface.fillRect(bx + 5, roof, 39, 214 - roof);
-      surface.fillStyle = '#ADC1AA';
+      surface.fillStyle='#dfad91';surface.fillRect(bx+5,roof,39,2);
+      surface.fillStyle='#383449';surface.fillRect(bx+5,roof+2,4,212-roof);
+      surface.fillStyle = '#ffcb90';
       for (let by = roof + 12; by < 190; by += 17) {
         surface.fillRect(bx + 14, by, 8, 3);
         surface.fillRect(bx + 29, by, 6, 3);

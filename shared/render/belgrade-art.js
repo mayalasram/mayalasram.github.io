@@ -12,7 +12,7 @@ const SKY = {
 const ROOM = {
   trg: { wall: '#C4B8A8', floor: '#C5C8C0', accent: '#8C6239' },
   dimm: { wall: '#3A4440', floor: '#2C3330', accent: '#FF69B4' },
-  drugstore: { wall: '#3A4448', floor: '#2A3130', accent: '#39FF14' },
+  drugstore: { wall: '#3A4448', floor: '#2A3130', accent: '#00FF68' },
   zemun: { wall: '#C9B59A', floor: '#C6B89A', accent: '#6E5344' },
   cukarica: { wall: '#B7B9B3', floor: '#C5C8C0', accent: '#777D77' }
 };
@@ -120,6 +120,19 @@ export function paintBelgradePlate(g, room, rows, time) {
     }
   }
   if (room === 'trg') square(g,time);
+  if(club){
+    // Cable trays, LED ladders and acoustic panels stay on existing solid walls.
+    for(let i=0;i<rows.length;i++)for(let j=0;j<rows[i].length;j++){
+      if(rows[i][j]!=='#')continue;
+      const x=j*16,y=i*16;
+      g.fillStyle='#262339';g.fillRect(x,y,16,16);
+      for(let a=2;a<15;a+=4){
+        g.fillStyle='#45435c';g.fillRect(x+a,y+2,2,11);
+        g.fillStyle=palette.accent;g.fillRect(x+a,y+12-((j+a+i)%9),2,2);
+      }
+      g.fillStyle='#736879';g.fillRect(x,y+14,16,1);
+    }
+  }
   if (club) {
     g.fillStyle = palette.accent;
     g.fillRect(16, 8, 36, 6);

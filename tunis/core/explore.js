@@ -1,6 +1,6 @@
 import { keycap } from '../../shared/shell/keycap.js';
 import { tunisCast } from '../../shared/audio/voices.js';
-import { namePlate, playerMarker } from '../../shared/characters/visibility.js';
+import { namePlate, playerMarker } from '../../shared/characters/visibility.js?v=walk1';
 import { color, heart, neon } from './visual.js';
 import { contour, speechBubble } from '../../assets/speech.js';
 import { direction, isConfirm, isMap, isTool, typingTarget } from '../../assets/controls.js';
@@ -10,7 +10,7 @@ import { paintDistrict, paintDistrictFront } from './scenery.js?v=field1';
 import { sampleClimate } from '../../shared/render/climate.js';
 import { syncWeatherBed } from '../../shared/render/weather-bed.js';
 import { shownName } from '../../shared/characters/names.js';
-import { createStreet } from './street-life.js?v=labels1';
+import { createStreet } from './street-life.js?v=walk1';
 
 function overlaps(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -92,6 +92,14 @@ export function mountDistrict(scene, district, state, hooks) {
       gfx.fillStyle='#A4AAA2';for(let y=48;y<164;y+=16)gfx.fillRect(16,y,288,1);
       gfx.fillStyle='#D0D2CC';gfx.font='10px monospace';gfx.fillText('LA MARSA / HIDDEN CELLAR',20,24);
       gfx.fillStyle='#315F83';gfx.fillRect(20,136,22,24);gfx.fillStyle='#D0D2CC';gfx.fillText('EXIT',18,132);
+      // Barrel vaults, tiled niches and old copper pipework above the playable floor.
+      for(let x=24;x<300;x+=46){
+        gfx.fillStyle='#312d42';gfx.fillRect(x,23,32,17);
+        gfx.fillStyle='#ac795e';gfx.fillRect(x+3,21,26,2);
+        gfx.fillStyle='#f6c482';gfx.fillRect(x+14,26,4,8);
+        gfx.fillStyle='#42758c';gfx.fillRect(x,39,32,4);
+      }
+      gfx.fillStyle='#b37d62';gfx.fillRect(16,16,288,3);
       if(!state.items.includes('sea-glass')){gfx.fillStyle='#75C7BC';gfx.fillRect(248,74,8,10);gfx.fillStyle='#E5DFCF';gfx.fillRect(250,74,2,3);}
       actor.set(posed);
       playerMarker(gfx, player.x + 6, player.y + 15, 9);

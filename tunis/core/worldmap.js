@@ -1,3 +1,4 @@
+import {atlasButton} from '../../shared/walk/atlas.js';
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
 import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=field1';
 import { districts, playable } from './data.js';
@@ -9,7 +10,9 @@ export function mountMap(scene, state, hooks, view = 'overview', startId = state
   const side = view === 'side';
   const title = document.createElement('h2');
   title.textContent = 'WORLD MAP';
-  scene.append(title, mapViewControls(view, next => hooks.changeView(next, street.nearest()?.id)));
+  const views=mapViewControls(view, next => hooks.changeView(next, street.nearest()?.id));
+  views.prepend(atlasButton('tunis',state.character,id=>enterPlace({id}),'bhar'));
+  scene.append(title,views);
   const canvas = document.createElement('canvas');
   canvas.width = 320;
   canvas.height = 180;

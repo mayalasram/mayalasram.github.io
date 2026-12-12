@@ -60,8 +60,20 @@ export function drive(root, finish) {
     g.fillRect(0, 0, 320, 320);
     g.fillStyle = stage.roadside;
     for (let y = -45 + (distance * 2.6) % 45; y < 320; y += 45) {
-      g.fillRect(12, y, 20, 18);
-      g.fillRect(287, y + 19, 20, 18);
+      for(const [x,t] of [[12,y],[287,y+19]]){
+        g.fillStyle='#56445266';g.fillRect(x+3,t+4,20,19);
+        g.fillStyle=stage.roadside;g.fillRect(x,t,20,18);
+        if(stage.start===0){
+          g.fillStyle='#315950';g.fillRect(x-3,t+4,26,9);
+          g.fillStyle='#739369';g.fillRect(x+4,t-4,9,25);
+          g.fillStyle='#cfd395';g.fillRect(x+7,t+6,4,4);
+        }else if(stage.start===220){
+          g.fillStyle='#ffc183';for(let j=0;j<4;j++)g.fillRect(x+2,t+j*5,16,2);
+        }else{
+          g.fillStyle='#f7dcbb';g.fillRect(x,t,20,12);
+          g.fillStyle='#316090';g.fillRect(x+3,t+4,6,5);g.fillRect(x+12,t+4,5,5);
+        }
+      }
     }
     g.fillStyle = '#535B59';
     g.fillRect(45, 0, 230, 320);

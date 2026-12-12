@@ -1,3 +1,4 @@
+import {atlasButton} from '../../shared/walk/atlas.js';
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
 import { keycap } from '../../shared/shell/keycap.js';
 import { updateSoundToggles } from '../../shared/shell/sound-toggle.js';
@@ -12,9 +13,9 @@ import { createActor } from '../../shared/characters/sprites.js?v=field1';
 import { createAudio } from './audio.js';
 import { loadContent } from './content.js';
 import { createInput } from './input.js';
-import { openEscape, openFrequency, openShopping } from './minigames.js';
+import { openEscape, openFrequency, openShopping } from './minigames.js?v=walk1';
 import { clearStory, emptyState, give, loadStory, note, qty, take, writeStory } from './save.js';
-import { mountWorld } from './world.js?v=labels1';
+import { mountWorld } from './world.js?v=walk1';
 import { mountBoot } from '../../assets/gsb-boot.js?v=field1';
 import { mountStage } from '../../shared/gameplay/stage.js';
 import { belgradeLevels } from '../../shared/gameplay/levels.js';
@@ -993,6 +994,7 @@ function openMap(view = 'overview', preferredId, resumeSaved = false) {
     if (place) visit(place.id);
   }
   const views = mapViewControls(view, next => openMap(next, mapStreet.nearest()?.id, resumeSaved));
+  views.prepend(atlasButton('belgrade',state.character,visit,'trg'));
   const mapControls = side ? [mapStreet.controls(enterNearby)] : [];
   board.addEventListener('click', (event) => {
     const hit = mapStreet.placeAt(event);
@@ -1021,11 +1023,11 @@ function openMap(view = 'overview', preferredId, resumeSaved = false) {
   mapKey.up = mapKeyUp;
   const details = document.createElement('details');
   const summary = document.createElement('summary');
-  summary.textContent = 'Later districts';
+  summary.textContent = 'Walk more districts · story missions in development';
   details.append(summary);
   later.forEach((loc) => {
-    const el = control(`${loc.name} — under development`, () => {});
-    el.disabled = true;
+    const el = atlasButton('belgrade',state.character,visit,loc.id);
+    el.textContent='Walk · '+loc.name;
     details.append(el);
   });
   say(side ? 'You are on the city map. Walk to an entrance or choose a destination below.'

@@ -1,0 +1,166 @@
+import {cities} from './routes.js';
+import {layouts,colors,network} from './network.js';
+import {paint,width,height} from './scenery.js';
+import {createActor} from '../characters/sprites.js?v=field1';
+
+const el=(tag,cls,text='')=>{
+ const node=document.createElement(tag);node.className=cls;node.textContent=text;return node;
+};
+function button(text,action){
+ const b=el('button','',text);b.type='button';b.onclick=action;return b;
+}
+function canvas(w,h,label){
+ const c=el('canvas','');c.width=w;c.height=h;c.setAttribute('aria-label',label);return c;
+}
+const home=city=>city==='tunis'?'bhar':'trg';
+export function atlasButton(city,actor,visit,start){
+ const launch=button('Explore the full map ↗',()=>{
+  const modal=el('dialog','walk-modal');modal.setAttribute('aria-label','City walks');
+  document.body.append(modal);
+  const dispose=mountAtlas(modal,{city,actor,visit,start,close:()=>modal.close()});
+  modal.addEventListener('close',()=>{dispose();modal.remove();if(launch.isConnected)launch.focus()},{once:true});
+  modal.showModal();
+ });
+ launch.className='walk-launch';return launch;
+}
+
+export function mountAtlas(root,{city,actor,visit,start,close}){
+ const data=cities[city],tn=city==='tunis';
+ let place=data.places.get(start)||data.places.get(home(city)),line=place.lines[0];
+ let x=240,y=151,inside=false,previous=0,frame,dx=0,dy=0,target=null;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const person=createActor(actor||(tn?'Zoufreya':'nika'),true);
+ const shell=el('div','walk'),hero=el('div','walk-hero'),map=el('div','walk-map');
+ const placeName=el('h2',''),route=el('select',''),select=el('select',''),turns=el('div','walk-turns');
+ const live=el('div','walk-now'),tools=el('div','walk-tools'),pad=el('div','walk-pad');
+ const stage=canvas(width,height,'Walk with arrow keys or tap a spot on the pavement');
+ const image=canvas(width,height,''),board=canvas(960,560,'Route diagram. Use the menus for keyboard navigation.');
+ stage.tabIndex=0;
+ const g=stage.getContext('2d'),bg=image.getContext('2d'),chart=board.getContext('2d');
+ const heading=el('div','walk-top');
+ heading.append(el('strong','',tn?'01 / TUNIS':'02 / BELGRADE'),el('span','',data.places.size+' STOPS'));
+ if(close)heading.append(button('Back to game ×',close));
+ else{
+  const swap=el('a','',tn?'Belgrade ↗':'Tunis ↗');swap.href='?city='+(tn?'belgrade':'tunis');heading.append(swap);
+ }
+ const back=button('',()=>step(-1)),forward=button('',()=>step(1));
+ const cafe=button('Enter café',()=>{inside=!inside;arrive(place.id,line,240)});
+ const play=button('Enter game',()=>{if(place.game&&visit){close();visit(place.game)}});
+ const links=el('div','walk-links');
+ links.append(back,forward);
+ placeName.setAttribute('aria-live','polite');
+ live.append(placeName,cafe,play);
+ const note=el('p','','Walk with arrows or tap the ground. Cross either edge to continue. Choose a turn below.');
+ hero.append(live,stage,links,pad,turns,note);
+ route.setAttribute('aria-label','Walking route');select.setAttribute('aria-label','Jump to a place');
+ for(const a of data.lines)route.add(new Option(a.title,a.index));
+ for(const p of [...data.places.values()].sort((a,b)=>a.name.localeCompare(b.name)))
+  select.add(new Option(p.name+(p.game?' • game':''),p.id));
+ tools.append(route,select);
+ const hint=el('p','','Tap a dot to travel  /  Large dots are junctions  /  Green dots open game districts in campaign mode.');
+ const strip=el('div','walk-strip');
+ map.append(tools,board,hint,strip);
+ shell.append(heading,hero,map);root.append(shell);
+ function arrive(id,next,pos=240){
+  line=next;place=data.places.get(id);x=pos;y=151;target=null;
+  const i=line.stops.indexOf(id);
+  const near=n=>data.places.get(line.stops[i+n]);
+  back.textContent=near(-1)?'← '+near(-1).name:'Start of walk';back.disabled=!near(-1)||inside;
+  forward.textContent=near(1)?near(1).name+' →':'End of walk';forward.disabled=!near(1)||inside;
+  cafe.hidden=place.kind!=='cafe';cafe.textContent=inside?'Outside':'Enter café';
+  play.hidden=!visit||!place.game;
+  placeName.textContent=place.name+(inside?' · Inside':'');
+  route.value=line.index;select.value=id;
+  turns.replaceChildren();
+  if(!inside)for(const other of place.lines.filter(a=>a!==line)){
+   turns.append(button('↳ '+other.title,()=>go(id,other)));
+  }
+  shell.style.setProperty('--route',colors[line.index]);
+  strip.replaceChildren(...line.stops.map(key=>{
+   const b=button(data.places.get(key).name,()=>go(key,line));
+   if(key===id)b.setAttribute('aria-current','location');return b;
+  }));
+  paint(bg,city,place,inside);
+  network(chart,city,data,line,place);
+  render(0,0,0);
+ }
+ function go(id,next){
+  inside=false;stop();arrive(id,next);stage.focus({preventScroll:true});
+ }
+ function step(n){
+  const id=line.stops[line.stops.indexOf(place.id)+n];
+  if(id&&!inside)go(id,line);
+ }
+ route.onchange=()=>{
+  const a=data.lines[Number(route.value)];
+  go(a.stops.includes(place.id)?place.id:a.stops[0],a);
+ };
+ function jump(id){go(id,line.stops.includes(id)?line:data.places.get(id).lines[0])}
+ select.onchange=()=>jump(select.value);
+ function coords(c,e){
+  const a=c.getBoundingClientRect();return [(e.clientX-a.left)*c.width/a.width,(e.clientY-a.top)*c.height/a.height];
+ }
+ board.onclick=e=>{
+  const [a,b]=coords(board,e);let best=25,key;
+  for(const [id,[u,v]] of Object.entries(layouts[city])){
+   const dist=Math.hypot(a-u,b-v);if(dist<best){best=dist;key=id}
+  }
+  if(key)jump(key);
+ };
+ stage.onclick=e=>{
+  const [a,b]=coords(stage,e);target=[a,Math.max(139,Math.min(173,b))];stage.focus({preventScroll:true});
+ };
+ function stop(){dx=dy=0;target=null}
+ function key(e){
+  if(e.target!==stage)return;
+  const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(!dir)return;
+  e.preventDefault();e.stopPropagation();target=null;
+  if(dir[0])dx=e.type==='keyup'?0:dir[0];else dy=e.type==='keyup'?0:dir[1];
+ }
+ stage.onkeydown=stage.onkeyup=key;stage.onblur=stop;
+ for(const [label,a,b,title] of [['←',-1,0,'left'],['↑',0,-1,'up'],['↓',0,1,'down'],['→',1,0,'right']]){
+  const key=button(label,e=>{if(!e.detail)target=[x+a*38,y+b*15]});
+  key.setAttribute('aria-label','Walk '+title);
+  key.onpointerdown=e=>{key.focus({preventScroll:true});key.setPointerCapture(e.pointerId);target=null;dx=a;dy=b};
+  key.onlostpointercapture=key.onpointercancel=key.onpointerup=stop;
+  pad.append(key);
+ }
+ function render(time,a,b){
+  g.drawImage(image,0,0);
+  if(!reduced.matches){
+   if(inside){
+    g.fillStyle='#ffefdf88';
+    for(const u of [180,300,420])for(let i=0;i<8;i++)g.fillRect(u+Math.round(2*Math.sin(time/350+i)),118-i,1,1);
+   }else{
+    for(let i=0;i<3;i++){
+     const u=Math.round((time*.017+i*17)%510)-15,v=12+i*5;
+     g.fillStyle='#27263a';g.fillRect(u,v,3,1);g.fillRect(u+3,v+1,2,1);g.fillRect(u+5,v,3,1);
+    }
+   }
+  }
+  g.save();g.translate(Math.round(x),Math.round(y));if(a<0)g.scale(-1,1);
+  g.fillStyle='#1f183d75';g.fillRect(-13,-2,26,4);g.fillStyle='#00FF68';g.fillRect(-7,1,14,1);
+  person.draw(g,-16,-43,2);g.restore();
+ }
+ function tick(now){
+  const dt=Math.min(.05,(now-previous)/1000);previous=now;
+  let a=dx,b=dy;
+  if(target){
+   a=Math.abs(target[0]-x)>4?Math.sign(target[0]-x):0;
+   b=Math.abs(target[1]-y)>4?Math.sign(target[1]-y):0;
+   if(!a&&!b)target=null;
+  }
+  x+=a*105*dt;y=Math.max(139,Math.min(173,y+b*63*dt));
+  if(x<10||x>470){
+   const n=x<10?-1:1,id=line.stops[line.stops.indexOf(place.id)+n];
+   if(id&&!inside)arrive(id,line,n<0?461:19);
+   else{x=n<0?10:470;target=null}
+  }
+  person.set(a||b?'walk':'idle');person.face(a,b);if(!reduced.matches||a||b)person.step(dt);
+  render(now,a,b);frame=requestAnimationFrame(tick);
+ }
+ window.addEventListener('blur',stop);
+ arrive(place.id,line);frame=requestAnimationFrame(tick);
+ return ()=>{cancelAnimationFrame(frame);window.removeEventListener('blur',stop);shell.remove()};
+}

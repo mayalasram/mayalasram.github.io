@@ -1,0 +1,36 @@
+.walk-page,.walk-modal{color:#fff0d1;background:#151824;font:15px/1.4 monospace}
+.walk-page{margin:0;padding:clamp(6px,2vw,28px);background:radial-gradient(#ffffff0a 1px,transparent 1px) 0 0/4px 4px,#151824}
+.walk-page nav,.walk-page footer{max-width:1440px;margin:12px auto}
+.walk-page a,.walk a{color:#00ff68;text-underline-offset:4px}
+.walk-modal{width:min(97vw,1440px);max-width:97vw;max-height:96dvh;box-sizing:border-box;padding:8px;border:1px solid #757786;overscroll-behavior:contain}
+.walk-modal::backdrop{background:#10101df5}
+.walk-launch,.walk-top{letter-spacing:.06em}
+body[data-world] .walk-launch:not(:disabled){background:#32c96a;color:#141b21}
+.walk,.walk *{box-sizing:border-box}
+.walk{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;max-width:1440px;margin:auto;align-items:start}
+.walk-top,.walk-now,.walk-links,.walk-tools,.walk-pad,.walk-turns,.walk-strip{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.walk-top{grid-column:1/-1;border-bottom:2px solid var(--route);padding:6px 0 10px;justify-content:space-between}
+.walk-top strong{font-size:20px;color:var(--route)}
+.walk-map,.walk-hero{min-width:0;border:1px solid #56596a;background:#202432;padding:10px}
+.walk h2{font:bold clamp(16px,2vw,25px)/1.2 monospace;color:#fff0d1;margin:5px 0;flex:1;overflow-wrap:anywhere}
+.walk p{font:13px/1.45 monospace;color:#d2cabe;margin:10px 0}
+.walk .walk-hero canvas,.walk .walk-map canvas{display:block;width:100%;max-width:none;height:auto;margin:9px 0;image-rendering:pixelated;touch-action:pan-y;cursor:pointer;background:#171927}
+.walk .walk-map canvas{image-rendering:auto}
+.walk :is(select,button){min-height:44px;min-width:0;margin:0;padding:7px;background:#303444;color:#fff1d1;border:1px solid #68697b;border-radius:0;font:bold 13px monospace;cursor:pointer;white-space:normal}
+.walk [hidden]{display:none!important}
+.walk button:disabled{opacity:.58;cursor:default}
+.walk :is(select,button,canvas):focus-visible{outline:3px solid #00ff68;outline-offset:1px}
+.walk button:is(:hover,[aria-current]):not(:disabled){background:var(--route);color:#151824}
+.walk-links button,.walk-tools select,.walk-pad button{flex:1}
+.walk-links,.walk-pad,.walk-tools{flex-wrap:nowrap}
+.walk-pad{margin:6px 0}
+.walk-pad button{font-size:22px;touch-action:none;user-select:none}
+.walk-turns button{color:var(--route);flex:auto}
+.walk-strip button{flex:auto;border-left:3px solid var(--route)}
+@media(max-width:950px){.walk{grid-template-columns:100%;gap:6px}.walk-map,.walk-hero{padding:6px}.walk-top strong{font-size:16px}.walk-top span{font-size:12px}.walk-tools{flex-direction:column}.walk-tools select{width:100%}.walk-modal{padding:3px}.walk-page{padding:5px}}
+.walk-page nav button{color:#fff0d1;background:#292d3a;border:1px solid #66697c;padding:10px;margin:4px;min-height:44px;font:inherit}
+.walk-page nav button[aria-pressed=true]{color:#00ff68}
+.walk-page input{accent-color:#32c96a;vertical-align:middle}
+.walk-modal .walk button[hidden]{display:none!important}
+.walk-modal .walk .walk-tools select{width:0}
+@media(max-width:950px){.walk-modal .walk .walk-tools select{width:100%}}
