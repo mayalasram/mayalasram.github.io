@@ -1,6 +1,6 @@
 import { arcadeSurface, stipple } from '../../shared/render/arcade-texture.js';
 import { direction } from '../../assets/controls.js';
-import { createActor } from '../../shared/characters/sprites.js?v=player1';
+import { createActor } from '../../shared/characters/sprites.js?v=field1';
 import { openQuestDialog } from '../../shared/encounters/quest-dialog.js';
 import { keycap } from '../../shared/shell/keycap.js';
 

@@ -1,6 +1,7 @@
+import {panorama} from '../render/district-art.js';
 import { keycap } from '../shell/keycap.js';
 import { overlaps } from './collision.js';
-import { createActor } from '../characters/sprites.js?v=player1';
+import { createActor } from '../characters/sprites.js?v=field1';
 import { resumeInGesture } from '../audio/resume.js';
 
 export const FEEL = Object.freeze({
@@ -694,7 +695,7 @@ export function snapshot(session) {
 const PALETTES = {
   marsa: { sky: '#8FB8C9', sea: '#3D7A8C', wall: '#F4F1EA', door: '#2E6BFF', leaf: '#2F6B45', accent: '#FF69B4' },
   pine: { sky: '#9BB7A4', sea: '#1E3A32', wall: '#6E5344', door: '#C6BA9E', leaf: '#1B4D32', accent: '#FF69B4' },
-  concrete: { sky: '#9AA0A4', sea: '#5E6668', wall: '#B7B9B3', door: '#454B47', leaf: '#39FF14', accent: '#FF69B4' },
+  concrete: { sky: '#9AA0A4', sea: '#5E6668', wall: '#B7B9B3', door: '#454B47', leaf: '#00FF68', accent: '#FF69B4' },
   dorcol: { sky: '#8E97A3', sea: '#3E4650', wall: '#C4B8A8', door: '#6E4B3A', leaf: '#D0D2CC', accent: '#FF69B4' }
 };
 
@@ -745,6 +746,10 @@ export function drawSession(g, session, width, height) {
     }
   }
   g.restore();
+  if(!room.dark && ['B34','T15'].includes(session.level.id)){
+    panorama(g,session.level.id==='B34'?'belgrade':'tunis');
+    g.fillStyle='#14182e42';g.fillRect(0,0,width,height);
+  }
   const drawRect = (node, color) => {
     g.fillStyle = color;
     g.fillRect(node.x - camX, node.y - camY, node.w, node.h);
@@ -800,7 +805,7 @@ export function drawSession(g, session, width, height) {
     const x=flag.x-camX,y=flag.y-camY;
     g.fillStyle='#777D77';g.fillRect(x,y,2,flag.h);
     const active=body.checkpoint?.room===session.roomId&&body.checkpoint?.x===flag.spawn.x&&body.checkpoint?.y===flag.spawn.y;
-    g.fillStyle=active?'#39FF14':'#D0D2CC';g.fillRect(x+2,y,Math.min(12,flag.w),7);
+    g.fillStyle=active?'#00FF68':'#D0D2CC';g.fillRect(x+2,y,Math.min(12,flag.w),7);
   }
   for (const rope of room.ropes) drawRect(rope, '#C6BA9E');
   for (const ladder of room.ladders) {
@@ -809,7 +814,7 @@ export function drawSession(g, session, width, height) {
     for(let y=5;y<ladder.h;y+=8)g.fillRect(ladder.x-camX,ladder.y-camY+y,ladder.w,2);
   }
   for (const zone of room.winds) {
-    g.fillStyle = '#39FF14';
+    g.fillStyle = '#00FF68';
     g.fillRect(zone.x - camX, zone.y - camY + 8, 10, 3);
     g.fillRect(zone.x - camX + 8, zone.y - camY + 8, 10, 3);
   }
@@ -870,7 +875,7 @@ export function drawSession(g, session, width, height) {
     g.fillStyle=palette.accent;g.fillRect(bx+2,by+Math.floor(bh/2),bw-4,Math.max(2,Math.floor(bh/3)));
     g.fillStyle='#454B47';g.fillRect(bx+1,by+bh-3,Math.max(2,bw/2-1),3-stride);g.fillRect(bx+Math.floor(bw/2),by+bh-3,Math.max(2,bw/2-1),2+stride);
   }
-  g.strokeStyle = '#39FF14';
+  g.strokeStyle = '#00FF68';
   g.strokeRect(body.x - camX - 1, body.y - camY - 1, body.w + 2, body.h + 2);
   if (!session.body.lamp && room.dark) {
     g.fillStyle = 'rgba(8,14,9,0.45)';
@@ -889,7 +894,7 @@ export function drawSession(g, session, width, height) {
   if (session.mark) {
     const next = (room.pickups || []).find((item) => !item.side && !session.collected.has(item.id));
     if (next) {
-      g.strokeStyle = '#39FF14';
+      g.strokeStyle = '#00FF68';
       g.beginPath();
       g.moveTo(body.x + body.w / 2 - camX, body.y - camY);
       g.lineTo(next.x + 8 - camX, next.y + 8 - camY);
@@ -900,9 +905,9 @@ export function drawSession(g, session, width, height) {
   const line = session.hint || `${session.level.title}  hearts ${body.hp}${air}  ${CONTROL_LINE}`;
   g.fillText(line.slice(0, 92), 8, height - 16);
   const active=[body.sneakers?'SHOES':'',body.umbrella?'GLIDE':'',body.lamp?'LIGHT':''].filter(Boolean);
-  if(active.length){g.font='8px monospace';g.fillStyle='#102416';g.fillRect(4,22,active.join(' | ').length*5+10,12);g.fillStyle='#39FF14';g.fillText(active.join(' | '),8,31);}
+  if(active.length){g.font='8px monospace';g.fillStyle='#102416';g.fillRect(4,22,active.join(' | ').length*5+10,12);g.fillStyle='#00FF68';g.fillText(active.join(' | '),8,31);}
   if(session.powerNotice&&session.time<session.powerNotice.until){
-    const msg=session.powerNotice.text;g.font='9px monospace';const w=Math.min(width-12,g.measureText(msg).width+12);g.fillStyle='#102416';g.fillRect((width-w)/2,42,w,15);g.fillStyle='#39FF14';g.fillText(msg,(width-w)/2+6,53,w-12);
+    const msg=session.powerNotice.text;g.font='9px monospace';const w=Math.min(width-12,g.measureText(msg).width+12);g.fillStyle='#102416';g.fillRect((width-w)/2,42,w,15);g.fillStyle='#00FF68';g.fillText(msg,(width-w)/2+6,53,w-12);
   }
 }
 
@@ -1081,7 +1086,7 @@ export function mountPlatform(canvas, level, options = {}) {
       if(!reduced)for(const event of session.events){
         const collect=event.startsWith('collect:');
         if(!collect&&!['land','hurt','stomp','break','jump'].includes(event))continue;
-        const color=collect?'#39FF14':event==='hurt'?'#FF69B4':'#D0D2CC';
+        const color=collect?'#00FF68':event==='hurt'?'#FF69B4':'#D0D2CC';
         for(let i=0;i<6&&session.fx.length<48;i++)session.fx.push({x:session.body.x+session.body.w/2,y:session.body.y+session.body.h,vx:(i-2.5)*22,vy:-20-(i%3)*18,life:.28+i*.025,color});
       }
       if(bed && !document.hidden && options.muted && !options.muted() && options.audible && options.audible()){

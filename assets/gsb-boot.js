@@ -1,3 +1,4 @@
+import {landscape} from '../shared/render/landscape.js';
 import { resumeInGesture } from '../shared/audio/resume.js';
 import { direction } from './controls.js';
 import { GSB } from '../shared/audio/gsb01/config.js';
@@ -68,6 +69,15 @@ export function mountBoot(root, options) {
   play.disabled = true;
   const filmSkip = button('Skip', 'gsb-skip');
   film.append(fault, play, filmSkip);
+  const city=document.body.dataset.world;
+  if(city){
+    const view=document.createElement('canvas');
+    view.width=256;view.height=115;view.className='city-view';
+    view.setAttribute('aria-hidden','true');
+    const art=landscape(view.getContext('2d'));
+    if(city==='tunis')art.coast();else art.concrete();
+    card.append(view);
+  }
   card.append(heart, wordmark, title, choice, film, credit);
   root.append(card);
 

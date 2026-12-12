@@ -2,8 +2,8 @@ import {checkpoints} from './checkpoints.mjs';
 
 
 
-import {drawAvatar,drawPlayer} from './avatar.mjs?v=player1';
-import {palette} from './identity.mjs?v=player1';
+import {drawAvatar,drawPlayer} from './avatar.mjs?v=field1';
+import {palette} from './identity.mjs?v=field1';
 import {saveEngine} from './saves.mjs';
 
 export function connect(identity,quiet){
@@ -72,7 +72,7 @@ export function connect(identity,quiet){
      getItem:k=>k.includes('.core.')?null:record?.snapshot??null,
      setItem:(_,v)=>write(v),removeItem:()=>{warning.textContent='Original checkpoint retained until the next autosave.'}};
    window.gfSession=adapter;
-   frame.src='../../'+(world==='tunis'?'tunis':'arcades')+'/index.html?v=player1#gf';
+   frame.src='../../'+(world==='tunis'?'tunis':'arcades')+'/index.html?v=field1#gf';
    dialog.append(frame);dialog.showModal();frame.focus();
  }
  for(const [id,world] of [['chooseBelgrade','belgrade'],['chooseTunis','tunis']]){

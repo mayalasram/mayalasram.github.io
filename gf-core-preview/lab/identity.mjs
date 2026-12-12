@@ -1,4 +1,4 @@
-import {avatar} from './avatar.mjs?v=player1';
+import {avatar} from './avatar.mjs?v=field1';
 import {createIdentity,changeColor,lockIdentity} from './gf-player.js?v=qa2';
 import {palette} from './gf-palette.js';
 import {localAdapter} from './gf-storage.js?v=qa2';

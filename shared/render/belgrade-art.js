@@ -1,3 +1,4 @@
+import {square} from './district-art.js';
 /** Original Belgrade plates. Concrete, rivers, clubs. Not a recolored coast. */
 
 const SKY = {
@@ -50,6 +51,19 @@ function floor(g, x, y, palette, room, col, row) {
     g.fillStyle = 'rgba(16,36,22,0.18)';
     g.fillRect(x + 8, y + 9, 3, 1);
   }
+  const shade=(row*107+col*67)%13;
+  if(room==='trg'){
+    g.fillStyle=['#857884','#91808a','#8f8188','#867985'][shade%4];
+    g.fillRect(x,y,16,16);
+    g.fillStyle='#413b5344';g.fillRect(x,y,16,1);g.fillRect(x,y,1,16);
+    g.fillStyle='#ffd8aa55';g.fillRect(x+1,y+1,14,1);
+    if(row===4){g.fillStyle='#1f203467';g.fillRect(x,y,16,6)}
+    if(Math.abs(col-18)<2+row/4){
+      g.fillStyle='#ffc88b48';g.fillRect(x,y+shade,13,2);
+    }
+  }
+  g.fillStyle='#29223542';g.fillRect(x+shade,y+3,3,1);
+  g.fillStyle='#ffdfbe48';g.fillRect(x+2,y+shade,5,1);
   if (room === 'trg' && row === 8) {
     g.fillStyle = '#777D77';
     g.fillRect(x, y + 6, 16, 2);
@@ -105,6 +119,7 @@ export function paintBelgradePlate(g, room, rows, time) {
       } else floor(g, x, y, palette, room, col, row);
     }
   }
+  if (room === 'trg') square(g,time);
   if (club) {
     g.fillStyle = palette.accent;
     g.fillRect(16, 8, 36, 6);

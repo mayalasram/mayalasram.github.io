@@ -1,4 +1,5 @@
-import { drawMapPlayer } from '../characters/sprites.js?v=player1';
+import {landscape} from '../render/landscape.js';
+import { drawMapPlayer } from '../characters/sprites.js?v=field1';
 
 function band(g, color, y, h, w) {
   g.fillStyle = color;
@@ -96,6 +97,14 @@ export function paintTunisMap(g, nodes, character) {
   g.lineTo(265, 0);
   g.closePath();
   g.fill();
+  const {box,rand,disc}=landscape(g);
+  for(let i=0;i<135;i++)box(266+rand(54),rand(h),2+rand(10),1,'#96ece59a');
+  for(let i=0;i<82;i++){
+    const x=rand(172),y=30+rand(119);
+    box(x+2,y+3,10,6,'#93657470');box(x,y,10,7,'#b99487');
+    box(x,y,10,4,'#fff3d7');box(x+3,y+4,2,3,'#2b5684');
+    if(i%3===0){disc(x-4,y,3,'#396161');disc(x-5,y-1,2,'#719168')}
+  }
   mapGrid(g, '#6A9CAB75');
   g.fillStyle = '#E7D7B0';
   g.fillRect(150, 128, 70, 10);
@@ -173,11 +182,22 @@ export function paintTunisMap(g, nodes, character) {
 export function paintBelgradeMap(g, places, character) {
   const w = g.canvas.width;
   const h = g.canvas.height;
-  band(g, '#CDD0C7', 0, h, w);
+  const {box,rand,disc}=landscape(g);
+  band(g, '#c1afac', 0, h, w);
+  for(let i=0;i<220;i++){
+    const x=rand(w),y=rand(h);
+    box(x+3,y+3,13,7,'#59476059');box(x,y,13,7,'#736a7e');
+    box(x,y,13,3,'#eed1b7');box(x+3,y+4,6,1,'#ffbf89');
+    if(i%2===1){disc(x-4,y,4,'#36515a');disc(x-5,y-1,3,'#638177')}
+  }
   mapGrid(g, '#66807A75');
   g.fillStyle = '#A8B99A';
   for (const [x, y, width, height] of [[8, 42, 78, 40], [118, 50, 32, 22], [195, 145, 62, 40], [365, 32, 85, 30]]) {
     g.fillRect(x, y, width, height);
+    for(let i=0;i<width/3;i++){
+      const a=x+rand(width),b=y+rand(height);
+      disc(a,b,4,'#39545b');disc(a-1,b-1,3,'#6a886f');box(a-2,b-3,3,1,'#a6b97d');
+    }
   }
 
   g.save();
@@ -191,8 +211,8 @@ export function paintBelgradeMap(g, places, character) {
     g.stroke();
   }
 
-  line('#7796A7', 19, [[0, 29], [90, 46], [155, 29], [240, 42], [w, 24]]);
-  line('#7796A7', 19, [[155, 29], [115, 91], [145, 133], [100, h]]);
+  line('#42768b', 19, [[0, 29], [90, 46], [155, 29], [240, 42], [w, 24]]);
+  line('#42768b', 19, [[155, 29], [115, 91], [145, 133], [100, h]]);
   for (const road of [
     [[22, 105], [440, 105]], [[160, 45], [310, 190]], [[230, 65], [455, 165]],
     [[45, 145], [120, 145]], [[135, 92], [210, 92]]
@@ -202,11 +222,11 @@ export function paintBelgradeMap(g, places, character) {
   for (let y = 55; y < 185; y += 17) {
     for (let x = 170; x < 460; x += 21) {
       if ((x + y) % 5 === 0 || Math.abs(y - 105) < 9) continue;
-      g.fillStyle = '#A4AAA2';
+      g.fillStyle = '#645c71';
       g.fillRect(x, y, 12, 9);
-      g.fillStyle = '#E1E2D9';
+      g.fillStyle = '#edd3bc';
       g.fillRect(x, y, 12, 2);
-      g.fillStyle = '#777D77';
+      g.fillStyle = '#ffcc91';
       g.fillRect(x + 3, y + 4, 2, 3);
       g.fillRect(x + 8, y + 4, 2, 3);
     }

@@ -1,6 +1,6 @@
 import { direction, isConfirm } from '../../assets/controls.js';
 import { districts } from './data.js';
-import { createActor } from '../../shared/characters/sprites.js?v=player1';
+import { createActor } from '../../shared/characters/sprites.js?v=field1';
 
 /** Lightweight walkable Tunis coastal overview. Canvas 2D, no external assets. */
 export function mountOverworld(scene, state, hooks) {

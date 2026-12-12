@@ -1,6 +1,6 @@
 import { keycap } from '../../shared/shell/keycap.js';
 import { direction } from '../../assets/controls.js';
-import { createActor } from '../../shared/characters/sprites.js?v=player1';
+import { createActor } from '../../shared/characters/sprites.js?v=field1';
 import { freshChase, stepChase } from '../../shared/encounters/chase.js';
 import { openQuestDialog } from '../../shared/encounters/quest-dialog.js';
 import { drawInstrument } from './percussion-duo.js';

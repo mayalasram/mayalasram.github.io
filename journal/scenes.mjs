@@ -1,3 +1,4 @@
+import {landscape} from '../shared/render/landscape.js';
 import {drawPersona} from '../gf-core-preview/lab/persona.mjs';
 import {drawPose} from '../shared/characters/sprites.js';
 import {TUNIS_CAST,BELGRADE_CAST} from '../shared/characters/cast.js';
@@ -26,66 +27,10 @@ const streets={
 let g,seed;
 const rand=n=>Math.floor(((seed=(1664525*seed+1013904223)>>>0)/4294967296)*n);
 function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
-function line(x,y,X,Y,c){
- const n=Math.max(Math.abs(x-X),Math.abs(y-Y),1);
- for(let i=0;i<=n;i++)box(x+(X-x)*i/n,y+(Y-y)*i/n,1,1,c);
-}
-function disc(x,y,r,c){
- for(let j=-r;j<=r;j++){const d=Math.floor(Math.sqrt(r*r-j*j));box(x-d,y+j,2*d+1,1,c)}
-}
-function sky(w,h,colors){
- const grad=g.createLinearGradient(0,0,0,h);
- colors.forEach((c,i)=>grad.addColorStop(i/(colors.length-1),c));
- box(0,0,w,h,grad);
- for(let i=0;i<130;i++)box(rand(w),rand(h),rand(15)+1,1,'#ffdfdc12');
-}
-function cable(x,y,X,Y,sag,c=ink){
- for(let i=x;i<=X;i++){
-  const t=(i-x)/(X-x);
-  box(i,y+(Y-y)*t+4*t*(1-t)*sag,1,1,c);
- }
-}
-function skyline(w,base,height,tone,side,light){
- for(let x=-3;x<w;){
-  const size=10+rand(22),y=base-8-rand(height);
-  box(x,y,size,base-y,tone);box(x,y,4,base-y,side);
-  box(x+3,y-3,7,3,tone);if(rand(3)===0)box(x+5,y-10,1,10,tone);
-  for(let a=x+6;a<x+size-2;a+=5)for(let b=y+4;b<base-3;b+=5)
-   box(a,b,3,2,rand(7)===0?light:side);
-  x+=size+rand(3);
- }
-}
-function pavement(w,y,tone){
- box(0,y,w,120,tone);box(0,y,w,2,'#ffe8d383');
- for(let i=0;i<180;i++)box(rand(w),y+2+rand(47),1+rand(7),1,'#171c3028');
- for(let x=-50;x<w+80;x+=36)line(x,y,x+(x-w/2)*.25,y+50,'#25253c56');
-}
-function rail(w,y){
- for(let x=1;x<w;x+=17)box(x,y,2,15,ink);
- box(0,y,w,2,ink);box(0,y+6,w,1,ink);box(0,y-1,w,1,'#cabaac');
-}
-function speaker(x,y){
- box(x,y,32,53,'#10151d');box(x+2,y+2,28,48,'#414551');box(x+4,y+3,24,45,'#222431');
- for(const [offset,r] of [[12,7],[34,12]]){
-  disc(x+16,y+offset,r,'#777580');disc(x+16,y+offset,r-1,ink);
-  disc(x+16,y+offset,r-3,'#484b5c');disc(x+16,y+offset,3,'#141824');
- }
- box(x+4,y+49,4,1,green);
-}
-function decks(x,y){
- box(x,y,101,30,ink);box(x+1,y+1,99,18,'#797a84');box(x+2,y+2,97,15,'#4b5060');
- for(const d of [21,79]){
-  for(let k=-7;k<=7;k++){
-   const w=Math.round(Math.sqrt(49-k*k)*2.3);
-   box(x+d-w,y+9+k,w*2,1,k%3?'#1d1d29':'#2f3042');
-  }
-  box(x+d-5,y+7,10,4,d===21?green:rose);
-  line(x+d+14,y+3,x+d+9,y+10,cream);
- }
- for(let k=0;k<5;k++){box(x+40+5*k,y+3,2,13,ink);box(x+39+5*k,y+4+rand(10),4,2,cream)}
- box(x+2,y+22,97,4,'#303545');box(x+4,y+23,12,1,mint);
-}
+function line(...args){landscape(g).line(...args)}
+function disc(...args){landscape(g).disc(...args)}
 function rooftop(){
+ const {sky,skyline,cable,rail,pavement}=landscape(g);
  sky(480,122,['#22243e','#675478','#ce7982','#ffc293']);
  for(let i=0;i<170;i++)box(rand(480),rand(65),1,1,'#fff6ca99');
  disc(345,61,37,'#ffcb99');disc(345,61,35,'#ffdfae');
@@ -103,74 +48,50 @@ function rooftop(){
  box(429,6,2,32,ink);box(421,32,18,2,ink);box(424,22,12,1,ink);
  cable(204,-2,430,34,33);cable(214,-3,430,34,26);cable(430,35,480,14,7);
  rail(480,118);pavement(480,132,'#494459');
+ // Chips along the concrete ledge catch the last light.
+ for(let i=0;i<460;i++)box(rand(480),133+rand(25),rand(3)+1,1,i%4?'#14152a3a':'#f9cfa63a');
  box(0,158,480,18,'#212433');box(0,160,480,2,'#666276');
- speaker(258,89);speaker(414,89);
- box(297,134,111,23,'#212231');box(300,142,105,11,'#111522');
-}
-function palm(x,y,h){
- for(let j=0;j<h;j++)box(x+Math.sin(j/h*2)*3,y-j,4,1,j%5?'#584352':'#a66f5d');
- for(let i=-3;i<=3;i++){
-  for(let k=0;k<23;k++){
-   const xx=x+3+i*k*.44,yy=y-h-k*(1.6-Math.abs(i)*.23)+k*k*.061;
-   box(xx,yy,3,k%3?4:7,i%2?'#225657':'#36706a');
-  }
- }
-}
-function house(x,y,w){
- box(x,y,w,81-y,'#f6e2c4');box(x,y,5,81-y,'#c7acac');
- box(x-2,y,w+4,3,'#fff2d9');box(x,y+4,w,2,'#b1a4ab');
- const blue='#275587';
- for(let a=x+8;a<x+w-6;a+=13){
-  box(a,y+10,8,14,blue);box(a+3,y+10,1,14,'#6a9db6');
-  box(a-1,y+24,10,2,'#a99da8');
- }
- disc(x+15,66,8,blue);box(x+7,66,17,16,blue);box(x+15,59,1,23,'#202f5d');
- for(let i=0;i<4;i++){box(x+10,65+i*4,1,1,cream);box(x+20,65+i*4,1,1,cream)}
-}
-function coast(){
- sky(256,64,['#649bb1','#afd3d1','#ffceaf']);disc(160,33,13,'#fff0c5');
- for(let i=0;i<25;i++)box(rand(256),13+rand(26),rand(24)+3,2,'#fff5e798');
- for(let i=0;i<95;i++)box(i*3,57-4*Math.sin(i/5)-rand(4),3,15,'#668999');
- box(0,58,256,31,'#337e93');
- for(let i=0;i<130;i++)box(rand(256),58+rand(26),3+rand(11),1,'#83ccc6');
- for(let i=0;i<18;i++)box(147+rand(24),58+rand(24),8,1,cream);
- house(-13,29,53);house(33,44,37);house(210,25,57);
- for(let i=0;i<55;i++)disc(204+rand(48),30+rand(12),rand(3)+1,['#934c70','#d75b83','#fc9cb1','#436059'][rand(4)]);
- palm(80,86,44);palm(239,85,55);
- rail(256,76);pavement(256,88,'#c79987');
- box(0,110,256,5,'#836575');box(0,111,256,1,'#f3c298');
-}
-function concrete(){
- sky(256,83,['#464966','#b38383','#f7b079']);disc(153,34,17,'#ffd599');
- skyline(256,85,36,'#6b6170','#594f62','#f4ae7d');
- // The twin towers and their skybridge.
- for(const [x,w] of [[82,24],[112,15]]){
-  box(x,20,w,63,'#393849');box(x+3,20,w-3,63,'#837573');
-  for(let y=24;y<80;y+=4)for(let j=x+5;j<x+w-1;j+=4)box(j,y,3,2,rand(8)?'#434251':'#ffc88c');
- }
- box(84,16,43,6,'#514d59');box(86,17,39,1,'#c59b81');
- box(110,11,19,6,'#4b4555');box(114,9,11,2,'#a77f73');box(119,3,1,6,ink);
- for(const [x,y,w] of [[-6,24,61],[191,15,70]]){
-  box(x,y,w,75,'#4b4959');
-  for(let b=y+3;b<85;b+=10){
-   box(x,b,w,2,'#a08c84');
-   for(let a=x+3;a<x+w-6;a+=10)box(a,b+3,7,5,rand(6)?'#303046':'#f4ae71');
-  }
-  for(let a=x;a<x+w;a+=20)box(a,y,3,70,'#797078');
- }
- for(let i=0;i<57;i++)disc(rand(256),72+rand(12),3+rand(6),'#303947');
- box(0,84,256,10,ink);pavement(256,92,'#716875');
- for(const x of [57,182]){
-  box(x,39,2,55,ink);box(x-5,37,12,2,ink);box(x-4,39,4,2,cream);
- }
- cable(0,30,58,42,3);cable(58,42,183,42,10);cable(58,37,183,37,8);cable(183,42,256,24,6);
- box(0,111,256,4,'#343746');box(0,111,256,1,'#b29b89');
-}
-function basement(){
- box(0,0,162,72,'#151a20');speaker(5,14);speaker(125,14);
- for(let i=0;i<13;i++)box(41+i*6,24-rand(18),3,18,'#275347');
-}
 
+}
+function coast(){landscape(g).coast()}
+function concrete(){landscape(g).concrete()}
+function basement(){
+ box(0,0,162,72,'#151a20');
+ const {sky,skyline}=landscape(g);
+ sky(162,60,['#242338','#ae6876']);
+ skyline(162,58,30,'#383444','#292939','#ffd392');
+ box(0,58,162,14,'#252733');
+}
+function recording(x,y,frame){
+ // Keep the creator's bandana, headphones and shoulders. Draw a seated lower body.
+ const p=(a,b,w,h,c)=>box(x+a,y+b,w,h,c);
+ const slat='#a06b50',edge='#dea375',dark='#4b3841',steel='#7d8491';
+ for(const a of [-15,58]){p(a,30,4,38,ink);p(a,30,1,34,steel);p(a-2,66,9,2,ink)}
+ for(const b of [31,38,45,52]){
+  p(-23,b,92,6,dark);p(-23,b,92,4,slat);p(-23,b,92,1,edge);
+  for(const a of [-15,59])p(a,b+2,2,1,ink);
+ }
+ // Reuse the approved portrait, clipped just below the waist.
+ g.drawImage(portrait,0,0,48,43,x,y,48,43);
+ p(13,42,25,10,ink);p(14,43,23,7,'#484c4b');
+ for(const a of [11,29]){
+  p(a,47,14,17,ink);p(a+1,47,11,15,'#53565d');p(a+2,49,9,2,steel);
+  p(a+2,53,6,5,'#40424c');p(a+2,53,6,1,steel);
+  p(a-2,63,15,4,ink);p(a-2,66,15,1,cream);
+ }
+ p(13,40,9,4,'#c59b80');p(31,38,10,5,'#c59b80');
+ // Headphone cable and handheld stereo recorder with twin microphone capsules.
+ line(x+39,y+19,x+44,y+24,ink);line(x+44,y+24,x+44,y+38,ink);
+ p(39,38,6,1,ink);p(34,29,9,14,ink);p(35,30,7,12,'#626778');
+ p(34,25,3,5,cream);p(40,25,3,5,cream);
+ p(35,32,7,4,'#0c2820');p(36,33,2+frame,1,mint);p(36,35,4,1,green);
+ p(37,38,2,2,'#ff6369');p(32,39,5,3,'#e0b69a');
+ // Field bag and notebook on the bench.
+ p(-11,44,16,8,ink);p(-9,45,12,5,'#606476');p(-5,46,4,2,green);
+ p(-8,41,12,2,cream);p(-8,43,12,1,rose);
+}
+const portrait=document.createElement('canvas');portrait.width=48;portrait.height=64;
+drawPersona(portrait.getContext('2d'));
 // Small bitmap alphabet drawn only for the title. The text remains in the h1.
 function title(){
  const font={G:[15,16,16,23,17,17,15],I:[31,4,4,4,4,4,31],R:[30,17,17,30,20,18,17],V:[17,17,17,17,17,10,4],N:[17,25,25,21,19,19,17],A:[14,17,17,31,17,17,17],"'":[4,4,8,0,0,0,0],S:[15,16,16,14,1,1,30],C:[15,16,16,16,16,16,15],D:[30,17,17,17,17,17,30],E:[31,16,16,30,16,16,31]};
@@ -204,12 +125,7 @@ function render(id,time){
     line(a,b,a+3,b+2,ink);line(a+3,b+2,a+6,b,ink);
    }
   }
-  drawPersona(g,x,y,1,frame);seed=143;
-  decks(x-25,y+42);
-  for(let i=0;i<17;i++){
-   const h=1+Math.round(3+3*Math.sin(i*3+time/240));
-   box(x-5+4*i,y+70-h,2,h,i%4?green:rose);
-  }
+  recording(x,y,frame);
   return;
  }
  const cast=streets[id];

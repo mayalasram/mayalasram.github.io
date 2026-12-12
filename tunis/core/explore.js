@@ -5,8 +5,8 @@ import { color, heart, neon } from './visual.js';
 import { contour, speechBubble } from '../../assets/speech.js';
 import { direction, isConfirm, isMap, isTool, typingTarget } from '../../assets/controls.js';
 import { clips } from './data.js';
-import { createActor } from '../../shared/characters/sprites.js?v=player1';
-import { paintDistrict, paintDistrictFront } from './scenery.js';
+import { createActor } from '../../shared/characters/sprites.js?v=field1';
+import { paintDistrict, paintDistrictFront } from './scenery.js?v=field1';
 import { sampleClimate } from '../../shared/render/climate.js';
 import { syncWeatherBed } from '../../shared/render/weather-bed.js';
 import { shownName } from '../../shared/characters/names.js';
@@ -100,42 +100,7 @@ export function mountDistrict(scene, district, state, hooks) {
     }
     const dark = color('--dark');
     const pink = color('--pink');
-    const coastal = district.id !== 'T08';
     paintDistrict(gfx, district, performance.now());
-    for (const block of district.blocks) {
-      gfx.fillStyle = 'rgba(16,36,22,0.17)';
-      gfx.fillRect(block.x+3,block.y+4,block.w,block.h);
-      gfx.fillStyle = coastal ? '#E5DFCF' : '#B9B5A7';
-      gfx.fillRect(block.x, block.y, block.w, block.h);
-      gfx.strokeStyle = dark;
-      gfx.strokeRect(block.x + 1, block.y + 1, block.w - 2, block.h - 2);
-      gfx.fillStyle = '#F4F1EA';
-      gfx.fillRect(block.x + 8, block.y + 10, 8, 8);
-      gfx.fillStyle = coastal ? '#477E9B' : '#65766B';
-      for(let x=block.x+8;x+8<block.x+block.w-4;x+=18) {
-        gfx.fillRect(x,block.y+10,8,8);
-        gfx.fillStyle = '#D0D2CC';
-        gfx.fillRect(x+3,block.y+10,1,8);
-        gfx.fillStyle = coastal ? '#477E9B' : '#65766B';
-      }
-      gfx.fillStyle = '#777D77';
-      gfx.fillRect(block.x,block.y,block.w,2);
-      gfx.fillStyle=coastal?'#F7F1E2':'#D3CFC2';gfx.fillRect(block.x+2,block.y+2,block.w-4,3);
-      gfx.fillStyle=coastal?'#C6C1B2':'#918F83';gfx.fillRect(block.x+block.w-4,block.y+5,3,block.h-7);
-      if(block.h>=36 && block.w>=26){
-        const dx=block.x+Math.floor(block.w/2)-5,dy=block.y+block.h-15;
-        gfx.fillStyle=coastal?'#315F83':'#555F57';gfx.fillRect(dx,dy,10,14);gfx.fillRect(dx+2,dy-2,6,2);
-        gfx.fillStyle='#B8B19E';gfx.fillRect(dx+7,dy+7,1,2);
-      }
-      for(let i=0;i<block.w-6;i+=13){gfx.fillStyle='rgba(100,94,82,0.13)';gfx.fillRect(block.x+4+i,block.y+block.h-4,5,1);}
-      if (block.sign) {
-        gfx.fillStyle = color('--neon-pink');
-        gfx.fillRect(block.x + 8, block.y + block.h - 16, Math.min(52, block.w - 16), 10);
-        gfx.fillStyle = dark;
-        gfx.font = '8px monospace';
-        gfx.fillText(block.sign, block.x + 10, block.y + block.h - 8);
-      }
-    }
     if (district.kiosk) {
       gfx.fillStyle = '#8d978c';
       gfx.fillRect(district.kiosk.x, district.kiosk.y, district.kiosk.w, district.kiosk.h);

@@ -1,12 +1,12 @@
 import { namePlate, playerMarker } from '../../shared/characters/visibility.js';
 import { collectPickup } from './save.js';
-import { createActor } from '../../shared/characters/sprites.js?v=player1';
-import { drawCast, drawItem, drawProp } from './sprites.js?v=player1';
+import { createActor } from '../../shared/characters/sprites.js?v=field1';
+import { drawCast, drawItem, drawProp } from './sprites.js?v=field1';
 import { contour, speechBubble } from '../../assets/speech.js';
 import { createBelgradeStreet } from './street-life.js';
 import { publishClimate, sampleClimate } from '../../shared/render/climate.js';
 import { blitPlate, paintFront, paintWeather } from '../../shared/render/plates.js';
-import { paintBelgradePlate } from '../../shared/render/belgrade-art.js';
+import { paintBelgradePlate } from '../../shared/render/belgrade-art.js?v=field1';
 import { syncWeatherBed } from '../../shared/render/weather-bed.js';
 
 const GRAIN = Array.from({ length: 70 }, (_, i) => [(i * 97) % 480, (i * 53) % 256, (i * 17) % 5]);

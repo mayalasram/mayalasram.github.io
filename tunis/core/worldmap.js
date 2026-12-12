@@ -1,9 +1,9 @@
-import {activePlayer} from '../../gf-core-preview/storage.mjs?v=player1';
-import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=player1';
+import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
+import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=field1';
 import { districts, playable } from './data.js';
 import { shownName } from '../../shared/characters/names.js';
 import { direction } from '../../assets/controls.js';
-import { mountSideStreet } from '../../shared/map/side-street.js?v=player1';
+import { mountSideStreet } from '../../shared/map/side-street.js?v=field1';
 
 export function mountMap(scene, state, hooks, view = 'overview', startId = state.focus) {
   const side = view === 'side';

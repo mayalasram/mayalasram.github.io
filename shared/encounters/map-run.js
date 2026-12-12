@@ -1,7 +1,7 @@
 import { arcadeSurface, stipple } from '../render/arcade-texture.js';
 import { keycap } from '../shell/keycap.js';
 import { direction } from '../../assets/controls.js';
-import { createActor } from '../characters/sprites.js?v=player1';
+import { createActor } from '../characters/sprites.js?v=field1';
 import { openQuestDialog } from './quest-dialog.js';
 
 const MAP = [

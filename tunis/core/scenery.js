@@ -1,13 +1,17 @@
+import {tunisDetails} from '../../shared/render/district-art.js';
 import { publishClimate, sampleClimate } from '../../shared/render/climate.js';
 import { blitPlate, paintFront, paintWeather } from '../../shared/render/plates.js';
 import { paintTunisPlate } from '../../shared/render/tunis-art.js';
 
 publishClimate();
 
-/** Cached district plate, then cheap sky, weather, and wind. Gameplay blocks are drawn by explore.js. */
+/** Cached district plate, then cheap sky, weather, and wind. Facades follow the exact collision rectangles. */
 export function paintDistrict(g, district, time) {
   const climate = sampleClimate(time, district.id, 'tunis');
-  blitPlate(g, `tunis:${district.id}:${climate.time}`, (pg) => paintTunisPlate(pg, district.id, climate.time));
+  blitPlate(g, `tunis:${district.id}:${climate.time}`, (pg) => {
+    paintTunisPlate(pg, district.id, climate.time);
+    tunisDetails(pg,district,climate.time);
+  });
   const sway = climate.reduced ? 0 : Math.round(Math.sin(time / 500) * (climate.weather === 'wind' ? 3 : 1));
   if (district.id === 'LMS' || district.id === 'SBS') {
     g.strokeStyle = '#777D77';

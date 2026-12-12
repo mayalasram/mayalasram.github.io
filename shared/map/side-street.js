@@ -1,5 +1,6 @@
+import {panorama} from '../render/district-art.js';
 import { playerMarker } from '../characters/visibility.js';
-import { createActor } from '../characters/sprites.js?v=player1';
+import { createActor } from '../characters/sprites.js?v=field1';
 import { cityRoutes } from './city-routes.js';
 import { drawDistrict } from './side-street-scenery.js';
 
@@ -89,6 +90,7 @@ export function mountSideStreet(canvas, options) {
     const cam = camera();
     g.fillStyle = theme.sky;
     g.fillRect(0, 0, canvas.width, ground);
+    panorama(g,options.theme);
     for (const [index, section] of route.sections.entries()) {
       const right = route.sections[index + 1]?.x ?? world;
       if (right < cam || section.x > cam + canvas.width) continue;

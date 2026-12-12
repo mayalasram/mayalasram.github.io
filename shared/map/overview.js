@@ -1,4 +1,4 @@
-import { paintBelgradeMap, paintTunisMap } from './illustrated.js?v=player1';
+import { paintBelgradeMap, paintTunisMap } from './illustrated.js?v=field1';
 
 export function mapViewControls(view, changeView) {
   const group = document.createElement('div');
