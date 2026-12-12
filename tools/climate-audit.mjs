@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dismissStory } from './dismiss-story.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const outDir = join(root, 'docs/coordination/screenshots');
@@ -59,6 +60,7 @@ try {
   await page.locator('.cast-card').first().click();
   await page.locator('#cast-display-name').fill('Zoufri');
   await page.locator('#cast-start').click();
+  await dismissStory(page);
   await page.getByRole('button', { name: 'La Marsa' }).click();
   await page.waitForFunction(() => window.__girviniaClimate && document.querySelector('#scene canvas'));
   for (const [time, weather, label] of shots) {
@@ -91,6 +93,7 @@ try {
   await belgrade.locator('.cast-card').first().click();
   await belgrade.locator('#cast-display-name').fill('Nika');
   await belgrade.locator('#cast-start').click();
+  await dismissStory(belgrade);
   await belgrade.keyboard.press('Enter');
   await belgrade.locator('#screen').waitFor();
   await belgrade.waitForFunction(() => window.__girviniaClimate);
@@ -105,6 +108,7 @@ try {
   await mobile.locator('.cast-card').first().click();
   await mobile.locator('#cast-display-name').fill('Zoufri');
   await mobile.locator('#cast-start').click();
+  await dismissStory(mobile);
   await mobile.getByRole('button', { name: 'Sidi B. Said' }).click();
   await mobile.waitForFunction(() => window.__girviniaClimate);
   await mobile.evaluate(() => window.__girviniaClimate.force({ time: 'sunset', weather: 'wind', blend: 0 }));

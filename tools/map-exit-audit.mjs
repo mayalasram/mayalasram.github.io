@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dismissStory } from './dismiss-story.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const outDir = join(root, 'docs/coordination/screenshots');
@@ -83,6 +84,7 @@ async function chooseCharacter(page, index, name, method = 'keyboard') {
   if (method === 'mouse') await page.locator('#cast-start').click();
   else await page.keyboard.press('Enter');
   await page.locator('.cast-select-overlay').waitFor({ state: 'detached' });
+  await dismissStory(page);
 }
 
 async function walkToward(page, read) {
@@ -276,6 +278,7 @@ try {
     await keys.locator('#cast-display-name').focus();
     await keys.keyboard.press('Enter');
     await keys.locator('.cast-select-overlay').waitFor({ state: 'detached' });
+    await dismissStory(keys);
     await keys.locator(game.destination).waitFor();
     const desktopWidth = (await keys.locator(game.destination).boundingBox()).width;
     record(game.path + ' uses a wide play surface on desktop', desktopWidth >= 1100, String(desktopWidth));
@@ -344,6 +347,7 @@ try {
     await field.fill('Tap test');
     await touch.locator('#cast-start').tap();
     await touch.locator('.cast-select-overlay').waitFor({ state: 'detached' });
+    await dismissStory(touch);
     await touch.locator(game.destination).waitFor();
     record(game.path + ' can start with taps on a mobile viewport', true);
     const mobileWidth = (await touch.locator(game.destination).boundingBox()).width;
@@ -540,6 +544,7 @@ try {
   await escape.getByRole('button', { name: 'SOUND OFF', exact: true }).tap();
   await escape.locator('.gsb-play').tap();
   await escape.getByRole('button', { name: /Continue as/ }).tap();
+  await dismissStory(escape);
   await escape.keyboard.press('Enter');
   const escapeGoal = escape.locator('dialog.gf-brief');
   await escapeGoal.waitFor({ state: 'visible', timeout: 2000 }).catch(() => {});
@@ -611,6 +616,7 @@ try {
   });
   await boot(frequency, base + '/arcades/index.html');
   await frequency.getByRole('button', { name: /Continue as/ }).click();
+  await dismissStory(frequency);
   await frequency.keyboard.press('Enter');
   const frequencyGoal = frequency.locator('dialog.gf-brief');
   await frequencyGoal.waitFor({ state: 'visible', timeout: 2000 }).catch(() => {});
@@ -660,6 +666,7 @@ try {
     await studio.getByRole('button', { name: 'SOUND OFF', exact: true }).tap();
     await studio.locator('.gsb-play').tap();
     await studio.getByRole('button', { name: /Continue as/ }).tap();
+    await dismissStory(studio);
     await studio.keyboard.press('Enter');
     await studio.getByRole('button', { name: 'Interact', exact: true }).tap();
     const next = studio.getByRole('button', { name: 'Next line', exact: true });
@@ -683,6 +690,7 @@ try {
   });
   await boot(finale, base + '/tunis/index.html');
   await finale.getByRole('button', { name: /Continue as/ }).click();
+  await dismissStory(finale);
   await finale.getByRole('button', { name: 'Watch the coast at dusk' }).click();
   await finale.getByRole('heading', { name: 'THE COAST AT DUSK' }).waitFor();
   await finale.getByRole('button', { name: 'Return to map' }).click();

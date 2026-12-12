@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dismissStory } from './dismiss-story.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const outDir = join(root, 'docs/coordination/screenshots');
@@ -60,6 +61,7 @@ async function enterTunis(page, soundLabel) {
   await page.locator('.cast-card').first().click();
   await page.locator('#cast-display-name').fill('Zoufri');
   await page.locator('#cast-start').click();
+  await dismissStory(page);
   await page.getByRole('button', { name: 'Gammarth' }).click();
   await page.locator('canvas').first().waitFor();
   return errors;
@@ -70,6 +72,7 @@ async function enterBelgrade(page, soundLabel) {
   await page.locator('.cast-card').first().click();
   await page.locator('#cast-display-name').fill('Nika');
   await page.locator('#cast-start').click();
+  await dismissStory(page);
   await page.keyboard.press('Enter');
   await page.locator('#screen').waitFor();
   return errors;
@@ -299,6 +302,7 @@ try {
       await mobile.locator('.gsb-choice').waitFor({ state: 'hidden' });
       await mobile.locator('.cast-card').first().tap();
       await mobile.locator('#cast-start').tap();
+      await dismissStory(mobile);
       const sound = mobile.locator(game.sound);
       await sound.waitFor();
       const order = await mobile.evaluate(({ board, menu }) => {

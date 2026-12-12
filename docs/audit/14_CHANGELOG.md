@@ -41,6 +41,8 @@ Playwright is not a project dependency. The script serves the repo on `127.0.0.1
 
 `urban-audit.mjs` (31), `audio-audit.mjs` (31), `climate-audit.mjs` (5), and the workflow’s Node checks (`model`, `validate`, `names`, `urban-save`, `save`, `studio-reunion`) each exited 0 on the earlier local Playwright. `map-exit-audit.mjs` was run again on Playwright 1.66, the headless shell the workflow installs, and exited 0. That script now focuses the map before Enter, and focuses the name field before confirming a character. On that Chrome build, focus can otherwise stay on the travel bar or the portrait, and the key never opens the street.
 
+The workflow checks the pull request after merging it with `main`. QA26 on `main` opens Room Tone when a character starts or continues. Map keys do nothing while that dialog is open, so the street canvas stays hidden. The four workflow scripts close Room Tone with Back to map before they use the city.
+
 ## Not done
 
 No merge. No force-push of `main`. No edits on `chatgpt/*` branches. No production publish.

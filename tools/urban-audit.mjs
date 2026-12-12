@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dismissStory } from './dismiss-story.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const outDir = join(root, 'docs/coordination/screenshots');
@@ -62,6 +63,7 @@ async function chooseCharacter(page, index, name, method = 'keyboard') {
   if (method === 'mouse') await page.locator('#cast-start').click();
   else await page.keyboard.press('Enter');
   await page.locator('.cast-select-overlay').waitFor({ state: 'detached' });
+  await dismissStory(page);
 }
 
 async function walkToward(page, read) {
@@ -302,6 +304,7 @@ try {
   });
   await boot(bikePhone, base + '/tunis/index.html', 'SOUND ON');
   await bikePhone.getByRole('button', { name: /Continue as/ }).tap();
+  await dismissStory(bikePhone);
   await bikePhone.getByRole('button', { name: /La Marsa/ }).tap();
   await walkToward(bikePhone, () => {
     const { x, y } = document.querySelector('#scene canvas[data-x]').dataset;
