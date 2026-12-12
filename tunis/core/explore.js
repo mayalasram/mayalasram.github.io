@@ -1,5 +1,6 @@
+import {streetSpeech} from '../../shared/characters/speech.js';
 import {gfLabel} from '../../shared/locale/lang.mjs';
-import {wanderer} from '../../shared/characters/cxstello.js?v=locker1';
+import {wanderer} from '../../shared/characters/cxstello.js?v=say1';
 import {cities as walkCities} from '../../shared/walk/routes.js?v=crate1';
 import {placeCard} from '../../shared/places/card.js?v=locker1';
 import { keycap } from '../../shared/shell/keycap.js';
@@ -14,7 +15,7 @@ import { paintDistrict, paintDistrictFront } from './scenery.js?v=crate1';
 import { sampleClimate } from '../../shared/render/climate.js';
 import { syncWeatherBed } from '../../shared/render/weather-bed.js';
 import { shownName } from '../../shared/characters/names.js';
-import { createStreet } from './street-life.js?v=flow1';
+import { createStreet } from './street-life.js?v=say1';
 
 function overlaps(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -37,7 +38,8 @@ export function mountDistrict(scene, district, state, hooks) {
   canvas.tabIndex = 0;
   canvas.draggable = false;
   canvas.setAttribute('aria-label', district.name + '. Arrows, WASD, or ZQSD to walk. Space or Enter to talk, take, or use a door. The buttons below do the same.');
-  scene.append(canvas);
+  const stage=document.createElement('div');stage.className='speech-stage';
+  stage.append(canvas);scene.append(stage);
   const guest=wanderer('tunis');
   if(guest){
     scene.append(guest.button);
@@ -254,7 +256,7 @@ export function mountDistrict(scene, district, state, hooks) {
       const body = document.createElement('p'); body.textContent = message;
       const next = document.createElement('button'); next.type = 'button'; next.textContent = 'Next';
       next.addEventListener('click',()=>{hooks.voice?.stop();panel.remove();held.clear();canvas.focus();});
-      panel.append(name,portrait,body,next); scene.append(panel); next.focus();
+      panel.append(name,portrait,body,next); streetSpeech(scene,panel,()=>next.click()); next.focus({preventScroll:true});
       hooks.voice?.play(district.id === 'GLT' ? 'rambo' : tunisCast[district.ally], owned ? district.revisit : district.line);
       draw();
       return;

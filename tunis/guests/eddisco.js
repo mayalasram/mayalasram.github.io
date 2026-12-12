@@ -1,3 +1,4 @@
+import {speech,localExit} from '../../shared/characters/speech.js';
 import {cuts,press,prize,shop} from './pressing.js';
 import {drawPose} from '../../shared/characters/sprites.js?v=crate1';
 import {output} from '../../shared/audio/output.mjs';
@@ -34,6 +35,7 @@ function open(session,label){
  add(d,'small','EDDISCO   /   SECRET VIBES');
  const canvas=add(d,'canvas');canvas.width=480;canvas.height=144;canvas.style.width='100%';
  const g=canvas.getContext('2d'),line=add(d,'p'),work=add(d,'div');line.setAttribute('aria-live','polite');
+ speech(canvas,line);
  function draw(t){shop(g,true);hosts(g,still?0:t,bike,speaker);if(!still)frame=requestAnimationFrame(draw)}
  function stop(){hush();ctx?.close();ctx=null}
  function speak(i,text){stop();speaker=i;line.textContent=text;if(on)chatter('edd'+i,text,.48);if(still)draw(0)}
@@ -93,7 +95,7 @@ function open(session,label){
  add(work,'br');link('Google Maps ↗ ','https://maps.app.goo.gl/LXy4uDfCyLvCAgyx8');
  link('Discogs ↗ ','https://www.discogs.com/fr/seller/Eddisco-Tunis/profile');
  link('SoundCloud ↗','https://soundcloud.com/hamdiryder');
- button(d,tr('Leave','Sortir'),()=>d.close());
+ localExit(d,button(d,tr('× Back to game','× Retour au jeu'),()=>d.close()));
  const hide=()=>{if(document.hidden)stop()};
  document.addEventListener('visibilitychange',hide);window.addEventListener('pagehide',stop);
  d.onclose=()=>{stop();cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',hide);window.removeEventListener('pagehide',stop);d.remove()};

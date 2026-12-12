@@ -34,7 +34,15 @@ export function connect(identity,quiet){
    dialog.close();
    refresh();
  }
- dialog.oncancel=e=>{e.preventDefault();leave()};
+ dialog.oncancel=e=>{
+   e.preventDefault();
+   const child=dialog.querySelector('iframe')?.contentDocument;
+   const top=child?.querySelector('dialog[open][data-conversation]');
+   if(top){top.close();return}
+   const dismiss=child?.querySelector('.lcd-dialogue:not([hidden]) .speech-dismiss');
+   if(dismiss){dismiss.click();return}
+   leave();
+ };
  byId('return').onclick=leave;
  window.addEventListener('pagehide',()=>{
    dialog.querySelector('iframe')?.contentWindow?.document.dispatchEvent(new Event('gf:protect'));
@@ -95,7 +103,7 @@ export function connect(identity,quiet){
      getItem:k=>k.includes('.core.')?null:record?.snapshot??null,
      setItem:(_,v)=>write(v),removeItem:()=>{warning.textContent='Original checkpoint retained until the next autosave.'}};
    attach(adapter,p);
-   frame.src='../../'+(world==='tunis'?'tunis':'arcades')+'/index.html?v=tape1#gf';
+   frame.src='../../'+(world==='tunis'?'tunis':'arcades')+'/index.html?v=say1#gf';
    dialog.append(frame);dialog.showModal();frame.focus();
  }
  byId('shopVisit').onclick=()=>{

@@ -1,3 +1,4 @@
+import {speech,localExit} from '../../shared/characters/speech.js';
 import {artistCard} from './artist.mjs';
 import {scene} from './art.mjs?v=duet2';
 import {award,rewards,furniture,rotate,fit,onOne} from './logic.mjs';
@@ -31,6 +32,7 @@ function open(id,session,label){
  const canvas=add(d,'canvas'),paint=scene(canvas,id);
  canvas.setAttribute('aria-label',names[id]);
  const line=add(d,'p',shop?tr('Ahla! I’m Gigi. Can we fit all four pieces and still wheel a chair through the shop?','Ahla ! Moi, c’est Gigi. On peut installer les quatre meubles et laisser passer un fauteuil ?'):tr('Ahla bik! Two records, one dance floor. Let’s change the track without losing the dancers.','Ahla bik ! Deux disques, une piste. On change de morceau sans perdre les danseurs.'));
+ speech(canvas,line);
  const artist=shop?null:artistCard(d,()=>{hush();music.stop();if(!playing)audioChange();hush()});
  const work=add(d,'div');
  const goal=shop?tr('Rotate the piece, then tap its top-left corner on the plan. Keep the striped aisle clear.','Tourne le meuble puis touche son coin supérieur gauche sur le plan. Garde le passage rayé libre.'):tr('Match B to A, start on beat one, blend halfway, swap the bass on the next phrase and fade to B.','Cale B sur A, lance sur le premier temps, mélange à mi-course, échange les basses à la phrase suivante puis passe sur B.');
@@ -42,7 +44,7 @@ function open(id,session,label){
   if(shop){pose='push';arrange(work,win)}
   else{pose='dance';update=mix(work,music,win);if(playing)music.play(0,false)}
  });
- button(d,tr('Leave','Sortir'),()=>d.close());
+ localExit(d,button(d,tr('× Back to game','× Retour au jeu'),()=>d.close()));
  function audioChange(){
   artist?.stop();
   playing=!playing;d.setAttribute('data-playing',String(playing));

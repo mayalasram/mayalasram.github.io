@@ -1,3 +1,4 @@
+import {streetSpeech} from '../../shared/characters/speech.js';
 import {gfLabel} from '../../shared/locale/lang.mjs';
 import { tunisCast } from '../../shared/audio/voices.js';
 import { namePlate } from '../../shared/characters/visibility.js?v=walk1';
@@ -120,8 +121,8 @@ export function createStreet({ district, state, hooks, scene }) {
       });
       panel.append(button);
     }
-    scene.append(panel);
-    panel.querySelector('button').focus();
+    streetSpeech(scene,panel,()=>{closePanel();scene.querySelector('canvas')?.focus()});
+    panel.querySelector('button').focus({preventScroll:true});
   }
 
   function returnFromActivity() {

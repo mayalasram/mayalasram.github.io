@@ -1,3 +1,5 @@
+import {localExit} from './speech.js';
+import {hush} from '../audio/chatter.mjs';
 import {jewellery} from './locker-ui.mjs';
 import {pieces} from './locker.mjs';
 import {drawPose} from './sprites.js?v=night3';
@@ -23,35 +25,68 @@ function portrait(g,x,y,s,frame){
  b(0,-10,1,3);b(-3,-6,7,1,'#d5d3de');b(3,-5,1,2);
  g.restore();
 }
-export function talk(volume){
+export function talk(volume,anchor){
  document.dispatchEvent(new CustomEvent('gf:talk',{detail:{actor:'cxstello',line:'My jewellery. My city.',volume:typeof volume==='number'?volume:(document.body.dataset.sound==='on' ? .45 : 0)}}));
  const d=document.createElement('dialog');
  d.setAttribute('aria-label',artist.name);
- d.style.cssText='background:#201e28;color:#fff3dd;border:3px solid #fc91cf;width:min(92vw,410px);padding:18px;font:15px/1.45 monospace;overflow-wrap:anywhere';
- const face=document.createElement('canvas');face.width=94;face.height=100;
- face.style.cssText='width:94px;height:100px;float:left;margin-right:12px;background:#383341';
- portrait(face.getContext('2d'),47,93,4,-1);d.append(face);
- function add(tag,text){const node=document.createElement(tag);node.textContent=text;d.append(node);return node}
+ if(document.querySelector('dialog.cx-chat[open]'))return;
+ const fr=document.documentElement.lang==='fr';
+ const previous=document.activeElement;
+ const tr=(en,translation)=>fr?translation:en;
+ d.className='cx-chat';
+ const close=document.createElement('button');
+ close.textContent=tr('× Back to game','× Retour au jeu');
+ localExit(d,close);
+ const body=document.createElement('div');body.className='speech-scroll';
+ d.append(close,body);
+ function add(tag,text,parent=body){const node=document.createElement(tag);node.textContent=text;parent.append(node);return node}
  add('strong',artist.name);
- add('p','“Listen to this.” She lifts her wrist. Three little clicks, then the soft drag of a chain. “Even when I stand still, something I made keeps moving.”');
- add('p','Independent jewellery · silver-toned chainmail, spikes and mesh. This conversation is fictional.').style.clear='both';
+ const pair=add('div','');pair.className='speech-pair';
+ const face=add('canvas','',pair);face.width=94;face.height=100;face.setAttribute('aria-hidden','true');
+ portrait(face.getContext('2d'),47,93,4,-1);
+ add('p',tr('Listen to this… Even when I stand still, something I made keeps moving.','Écoute… Même quand je reste immobile, ce que je crée continue de bouger.'),pair).className='speech-line';
+ add('small',tr('She lifts her wrist. Three little clicks, then the soft drag of a chain.','Elle lève le poignet. Trois petits clics, puis le frottement léger d’une chaîne.'));
+ const locker=add('details','');add('summary',tr('See the jewellery · Locker','Voir les bijoux · Casier'),locker);
+ const links=add('details','');add('summary',tr('Meet the artist ↗','Découvrir la créatrice ↗'),links);
+ add('p','Independent jewellery · silver-toned chainmail, spikes and mesh. This conversation is fictional.',links);
  for(const [label,url] of [['Visit SpineCorteks',artist.site],['Instagram · @spinecorteks',artist.instagram],['Walk to EKCCI · La Marsa',new URL('../walk/?city=tunis&stop=ekcci&v=locker1',import.meta.url).href],['EKCCI · 1 Rue Ali Kallel · Google Maps',artist.pin]]){
-  const a=add('a',label+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.style.cssText='display:block;color:#00FF68;min-height:44px;padding:10px 0;text-decoration:underline';
+  const a=add('a',label+' ↗',links);a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.style.cssText='display:block;color:#00FF68;min-height:44px;padding:10px 0;text-decoration:underline';
  }
- jewellery(d);
- const close=add('button','Back to the street');close.style.cssText='color:#211c2b;background:#ff9dcc;padding:12px;font:bold 14px monospace';close.onclick=()=>d.close();
- d.onclose=()=>d.remove();document.body.append(d);d.showModal();close.focus();
+ // Keep the local exit usable even if a storage read fails.
+ locker.addEventListener('toggle',()=>{
+  if(!locker.open||locker.children.length>1)return;
+  try{jewellery(locker)}catch{add('p',tr('Locker unavailable.','Casier indisponible.'),locker)}
+ });
+ const position=()=>{
+  d.style.marginTop='auto';
+  if(!anchor?.isConnected||body.querySelector('details[open]'))return;
+  const rect=anchor.getBoundingClientRect(),h=d.offsetHeight;
+  d.style.marginTop=Math.max(4,Math.min(innerHeight-h-4,rect.top+(rect.height-h)/2))+'px';
+ };
+ const dismiss=e=>{if(e.target===d&&e.clientX!==0){
+  const r=d.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();
+ }};
+ d.onclick=dismiss;
+ d.onclose=()=>{
+  observer.disconnect();window.removeEventListener('resize',position);hush();d.remove();
+  if(anchor?.isConnected&&anchor.tabIndex>=0)anchor.focus({preventScroll:true});
+  else if(previous?.isConnected)previous.focus({preventScroll:true});
+ };
+ const observer=new ResizeObserver(position);
+ document.body.append(d);d.showModal();close.focus({preventScroll:true});
+ observer.observe(d);window.addEventListener('resize',position);position();
 }
 export function wanderer(city,preview=false,volume){
  if(!appears(city,Math.random(),preview))return null;
  const button=document.createElement('button');
  button.type='button';button.textContent='!  Talk to '+artist.name;
  button.style.cssText='color:#ffd9ed;background:#302436;border:1px solid #ffa2d5;min-height:44px;font:bold 13px monospace;padding:9px;max-width:100%;overflow-wrap:anywhere';
- button.onclick=()=>talk(volume?.());
+ let surface;button.onclick=()=>talk(volume?.(),surface);
  const phase=Math.random()*6.28,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let x,y;
  return {button,draw(g,time,w,feet,scale=2){
-   const t=still?0:time;
+   surface=g.canvas;const t=still?0:time;
    x=Math.round(w*(.5+.36*Math.sin(phase+t/5100)));y=feet;
    portrait(g,x,y,scale,still?-1:Math.floor(t/170)%4);
    g.fillStyle='#ff98d4';g.fillRect(x-8,y-22*scale-19,16,17);
@@ -71,7 +106,7 @@ export function islandGuest(scene){
   g.clearRect(0,0,320,72);g.fillStyle='#676070';g.fillRect(0,66,320,3);guest.draw(g,time,320,66);
   if(!still)requestAnimationFrame(frame);
  }
- strip.onclick=talk;requestAnimationFrame(frame);
+ strip.onclick=()=>guest.button.click();requestAnimationFrame(frame);
 }
 
 // Names from the designer’s public collection. These are illustrations, not an inventory.

@@ -1,10 +1,11 @@
+import '../../shared/characters/speech.js';
 import {brief} from '../../shared/shell/brief.mjs';
 import {gfLabel} from '../../shared/locale/lang.mjs?v=crate1';
 import {tr} from '../../shared/locale/lang.mjs?v=crate1';
 import {cities as walkCities} from '../../shared/walk/routes.js?v=crate1';
 import {placeCard} from '../../shared/places/card.js';
 import {vignette} from '../../shared/render/vignettes.js';
-import {atlasButton} from '../../shared/walk/atlas.js?v=crate1';
+import {atlasButton} from '../../shared/walk/atlas.js?v=say1';
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
 import { keycap } from '../../shared/shell/keycap.js';
 import { updateSoundToggles } from '../../shared/shell/sound-toggle.js';
@@ -448,7 +449,10 @@ function openDialogue(speaker, lines, actions, actor = belgradeCast[speaker]) {
     box.hidden = true;
     resume();
   });
+  const leaveTalk=()=>{clearInterval(timer);resume();byId('screen').focus({preventScroll:true})};
   function onTalkKey(event) {
+    if(document.querySelector('dialog[open]'))return;
+    if(event.key==='Escape'){event.preventDefault();leaveTalk();return}
     if (event.key !== 'Enter' && event.key !== ' ') return;
     if (event.target && event.target.closest && event.target.closest('button')) return;
     event.preventDefault();
@@ -464,7 +468,10 @@ function openDialogue(speaker, lines, actions, actor = belgradeCast[speaker]) {
   const id = String(speaker).toLowerCase();
   const face = createActor(id === 'nika' || id === 'vuk' ? id : 'npc:'+speaker);
   face.set('talk'); face.draw(portrait.getContext('2d'), 8, 4, 3);
-  box.append(name, portrait, body, next, ...actions);
+  const dismiss=control('×',leaveTalk);dismiss.className='speech-dismiss';
+  dismiss.setAttribute('aria-label',document.documentElement.lang==='fr'?'Fermer le dialogue':'Close dialogue');
+  box.append(name, portrait, body, next, ...actions,dismiss);
+  box.scrollTop=0;next.focus({preventScroll:true});
 }
 
 function onExit(door) {

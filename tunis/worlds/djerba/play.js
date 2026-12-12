@@ -1,6 +1,6 @@
 import {brief} from '../../../shared/shell/brief.mjs';
 import {gfLabel} from '../../../shared/locale/lang.mjs?v=crate1';
-import {islandGuest} from '../../../shared/characters/cxstello.js?v=locker1';
+import {islandGuest} from '../../../shared/characters/cxstello.js?v=say1';
 import {placeCard} from '../../../shared/places/card.js?v=locker1';
 import {chatter} from '../../../shared/audio/chatter.mjs';
 import {flowerShop} from '../../../shared/places/art.js?v=locker1';
@@ -91,7 +91,7 @@ function dialogue(scene, speaker, lines, actions, voice) {
   return box;
 }
 
-import {atlasButton} from '../../../shared/walk/atlas.js?v=crate1';
+import {atlasButton} from '../../../shared/walk/atlas.js?v=say1';
 import {paint} from '../../../shared/walk/scenery.js?v=crate1';
 import {chart,points,labelAt} from '../../../shared/walk/island-chart.js';
 import {stamped} from '../../../shared/walk/island.js';
@@ -132,7 +132,7 @@ const ISLAND_RUNS = {
   kantara: { title: 'Causeway signals', token: 'signal lamps', color: '#AF785E', seconds: 36, reverse: true }
 };
 
-import {encounter} from '../../guests/room.mjs?v=tape1';
+import {encounter} from '../../guests/room.mjs?v=say1';
 import {scene as guestScene} from '../../guests/art.mjs?v=duet2';
 export function mountDjerba(scene, state, hooks) {
   const bag = ensureDjerba(state);

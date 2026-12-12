@@ -1,6 +1,7 @@
+import {speech,localExit} from '../../shared/characters/speech.js';
 import {output as gfOutput} from '../../shared/audio/output.mjs';
 import {chatter,hush} from '../../shared/audio/chatter.mjs';
-import {barberEntry} from './barber.mjs';
+import {barberEntry} from './barber.mjs?v=say1';
 import {brief} from '../../shared/shell/brief.mjs';
 import {drawPose} from '../../shared/characters/sprites.js?v=zou1';
 import {takes,item,award,verdict} from './logic.mjs';
@@ -123,7 +124,7 @@ function editor(dialog,take){
   closed=true;stop();ctx?.close();document.removeEventListener('gf:exit-open',stop);document.removeEventListener('visibilitychange',quiet);window.removeEventListener('pagehide',stop);
  },{once:true});
 }
-import {encounter} from '../guests/room.mjs?v=tape1';
+import {encounter} from '../guests/room.mjs?v=say1';
 export function studioEntry(place,session){
  if(place==='manar')return encounter('padre',session);
  if(place==='lif')return barberEntry(session);
@@ -144,7 +145,8 @@ export function studioEntry(place,session){
   const take=takes[Math.floor(Math.random()*takes.length)];
   chatter('zou',take.hello,volume);
   room(dialog);add(dialog,'h2','Zou · Film dialogue editor');
-  add(dialog,'p',take.hello).translate=false;
+  const greeting=add(dialog,'p',take.hello);greeting.translate=false;
+  speech(dialog.querySelector('header'),greeting);
   const work=add(dialog,'section');
 
   add(work,'blockquote','“Leave the door open. I can still hear the sea.”');
@@ -161,7 +163,7 @@ export function studioEntry(place,session){
    add(work,'small',save?'In your Tunis inventory.':'Free walk · Kept until you leave this map.');
    exit.focus();
   },{once:true});
-  const exit=button(dialog,'Leave studio',()=>dialog.close());
+  const exit=button(dialog,'Leave studio',()=>dialog.close());localExit(dialog,exit);
   dialog.showModal();
   brief('Clean up the film dialogue. Match the white line to the pink peak, then mirror its height in green. Use the preset buttons or sliders. Sound is optional.',()=>consolePanel.querySelector('button').focus());
 

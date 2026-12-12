@@ -1,3 +1,4 @@
+import {speech,localExit} from '../../shared/characters/speech.js';
 import {drawPose} from '../../shared/characters/sprites.js?v=flow1';
 import {chatter,hush} from '../../shared/audio/chatter.mjs?v=flow1';
 export function barberEntry(session){
@@ -33,9 +34,10 @@ export function barberEntry(session){
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)frame=requestAnimationFrame(paint);
   }
   const line=add('p','Psypo · Ahla bik! Take a seat. Can you hear the sea between the sounds of the street?');
+  speech(scene,line);
   const link=add('a','Barberia Nera ↗');link.href='https://barberianera.github.io/';link.target='_blank';link.rel='noopener noreferrer';
   link.style.cssText='display:block;color:#00ff68;padding:12px 0';
-  const close=add('button','Back to the street');close.onclick=()=>room.close();
+  const close=add('button','Back to the street');localExit(room,close);
   room.onclose=()=>{cancelAnimationFrame(frame);hush();room.remove();launch.focus()};
   document.body.append(room);room.showModal();paint(0);
   chatter('psypo',line.textContent,session.volume?.()||0);

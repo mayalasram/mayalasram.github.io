@@ -1,0 +1,48 @@
+/* Solid contrast and a stepped tail keep speech legible over moving scenery. */
+.speech-stage{position:relative;width:100%;max-width:100%;margin:auto}
+.speech-stage>canvas{display:block;width:100%;max-width:100%;height:auto;border:2px solid #777d77}
+.speech-scene{position:relative;background:#171c25;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr)}
+.speech-scene>canvas,.speech-scene>header{margin:0;grid-area:1/1}
+.speech-line,.stage #talk.lcd-dialogue,.speech-stage .lcd-dialogue{
+ box-sizing:border-box;background:#fff2d8;color:#181b26;border:2px solid #131822;
+ border-radius:15px;box-shadow:0 0 0 2px #32C96A,3px 5px 0 #121522aa;
+ font:600 clamp(14px,1.6vw,16px)/1.36 system-ui,sans-serif;overflow-wrap:anywhere;
+ text-align:left;padding:10px 13px;outline:none;letter-spacing:normal;
+}
+.speech-scene>.speech-line:not(:empty){
+ position:relative;grid-area:2/1;width:90%;margin:-29px auto 9px;max-height:29dvh;overflow:auto;
+}
+.speech-scene>.speech-line:empty{display:none}
+.speech-scene:has(>.speech-line:not(:empty))::after{
+ content:'';position:absolute;left:39%;width:15px;height:15px;grid-area:1/1;bottom:22px;
+ background:#fff2d8;transform:rotate(45deg);border-top:2px solid #131822;border-left:2px solid #131822;
+}
+.stage #talk.lcd-dialogue,.speech-stage .lcd-dialogue{
+ position:absolute;inset:auto 4% 6%;z-index:6;max-height:87%;overflow:auto;overscroll-behavior:contain;
+}
+.stage #talk .lcd-name,.speech-stage .lcd-name{color:#125938;border:0;min-height:32px;padding-right:44px}
+.stage #talk button.speech-dismiss,.speech-stage button.speech-dismiss{
+ position:absolute;right:4px;top:4px;min-width:40px;min-height:40px;font-size:22px;margin:0;background:transparent;border:0;color:#161922;
+}
+.stage:has(#talk:not([hidden]))::before,.speech-stage:has(.lcd-dialogue)::before{
+ content:'';position:absolute;bottom:2%;left:24%;width:20px;height:6%;background:#fff2d8;
+ clip-path:polygon(0 0,100% 0,0 100%);z-index:7;pointer-events:none
+}
+dialog.cx-chat[open]{
+ display:flex;flex-direction:column;box-sizing:border-box;position:fixed;inset:0;margin:auto;
+ width:min(94vw,490px);max-width:94vw;height:fit-content;max-height:92dvh;padding:0;overflow:hidden;
+ background:#201e28;color:#fff3dd;border:2px solid #fc91cf;font:15px/1.4 monospace;overflow-wrap:anywhere;
+}
+.cx-chat::backdrop{background:#12101c52}
+.cx-chat>.gf-travel,.cx-chat>.speech-return{flex:none}
+.cx-chat>.speech-return,dialog.zou-room .speech-return{
+ min-height:44px;background:#ffb1d8;color:#201623;font:bold 15px monospace;border:0;margin:4px;padding:9px;cursor:pointer;
+}
+.cx-chat .speech-scroll{overflow:auto;min-height:0;overscroll-behavior:contain;padding:10px 14px}
+.cx-chat .speech-pair{display:flex;align-items:center;gap:12px;margin:8px 0 14px}
+.cx-chat .speech-pair canvas{flex:none;width:clamp(48px,14vw,84px);height:auto;image-rendering:pixelated}
+.cx-chat .speech-line{margin:0;position:relative;box-shadow:0 0 0 2px #fc91cf}
+.cx-chat .speech-line:before{content:'';position:absolute;left:-11px;top:46%;width:14px;height:14px;background:#fff2d8;clip-path:polygon(100% 0,100% 100%,0 60%)}
+.cx-chat summary{padding:12px 2px;cursor:pointer;color:#00FF68;font-weight:bold}
+.cx-chat :focus-visible{outline:2px solid #00FF68;outline-offset:-3px}
+@media(max-height:420px){.cx-chat nav.gf-travel{flex-wrap:nowrap!important;overflow-x:auto}}
