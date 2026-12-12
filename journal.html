@@ -4,53 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="data:,">
-  <title>Journal — Maja Lasram</title>
+  <title>Girvinia’s Arcades · Journal</title>
   <meta name="description" content="Journal — the pixel game, plus Girvinia's Arcades prototypes for Belgrade and Tunis.">
   <link rel="canonical" href="https://mayalasram.github.io/journal.html">
-  <meta property="og:title" content="Journal — Maja Lasram">
+  <meta property="og:title" content="Girvinia’s Arcades · Journal">
   <meta property="og:description" content="Journal — the pixel game, plus Girvinia's Arcades prototypes for Belgrade and Tunis.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://mayalasram.github.io/journal.html">
   <meta property="og:image" content="https://mayalasram.github.io/assets/Sans%20titre.png">
   <meta property="og:locale" content="en_US">
-  <meta name="theme-color" content="#C8C4BC">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/girvinia-tokens.css">
-  <link rel="stylesheet" href="style.css?v=portfolio2">
-  <style>
-    .arcades-slot { padding: 1.25rem 0 0.25rem; }
-    .arcades-slot h2 { font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.2; margin: 0 0 0.75rem; }
-    .ga-worlds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-    .ga-card { border: 2px solid #626862; color: #303934; padding: 0 0 1rem; background: #D0D2CC; display:flex; flex-direction:column; box-shadow: 3px 3px 0 #777D77; min-width:0; }
-    .ga-cover { aspect-ratio: 16/9; overflow:hidden; position:relative; border-bottom:2px solid #626862; background:#777D77; }
-    .ga-cover svg { display:block; width:100%; height:100%; shape-rendering:crispEdges; }
-    .ga-cover::after { content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(16,36,22,.07) 3px 4px); }
-    .ga-card h3 { margin: .85rem 1rem .25rem; letter-spacing:.07em; font-size:clamp(1.05rem,2.3vw,1.45rem); }
-    .ga-card p { margin:.25rem 1rem 1rem; flex:1; }
-    .ga-actions { display:grid; grid-template-columns:1fr 1fr; gap:.65rem; margin:0 1rem; }
-    .ga-actions a { min-height:44px; display:flex; justify-content:center; align-items:center; padding:.5rem; border:2px solid #626862; border-top-color:#F4F1EA; border-left-color:#F4F1EA; box-shadow:2px 2px 0 #454B47; color:#303934; text-decoration:none; background:#C7CAC2; font-family:'IBM Plex Mono',monospace; font-weight:600; text-transform:uppercase; }
-    .ga-actions a:hover,.ga-actions a:focus-visible { outline:2px solid #00FF68; outline-offset:2px; }
-    .ga-actions a:active { box-shadow:none; transform:translate(2px,2px); }
-    .mint-heart { color: var(--electric); }
-    .pink-heart { color: #F49BC2; }
-    @media (max-width: 700px) { .ga-worlds { grid-template-columns: 1fr; } }
-    @media (prefers-reduced-motion: reduce) { .ga-actions a { transition: none; } }
-  .ga-hub{display:flex;align-items:center;flex-wrap:wrap;gap:1rem;background:#202222;color:#eceae1;border:2px solid #32C96A;padding:1rem;margin:1rem 0}
-.ga-hub img{width:72px;image-rendering:pixelated}
-.ga-hub div{flex:1 1 180px}
-.ga-hub strong{color:#00FF68;font:700 1.1rem monospace}
-.ga-hub a,.ga-actions a:first-child{background:#32C96A;color:#102416;font-weight:bold;text-decoration:none;padding:.8rem}
-.ga-hub a:focus-visible{outline:3px solid white}
-.ga-card .ga-old{margin:1rem auto 0;color:#303934;text-decoration:underline;padding:.4rem}
-</style>
+  <meta name="theme-color" content="#171b21">
+  <link rel="stylesheet" href="journal/universe.css?v=1">
 </head>
-<body data-doc-title="doc-journal-title" data-doc-desc="doc-journal-desc">
-  <div class="atmosphere" aria-hidden="true"></div>
-  <div class="grain" aria-hidden="true"></div>
-
-  <nav>
+<body>
+  <a class="skip" href="#cities">Skip to games</a>
+  <header class="mast">
+    <div class="wrap row">
+      <a class="brand" href="journal.html"><i class="heart"></i> GF<span> / </span>ARCADES</a>
+      <div class="controls">
+        <button id="gf-ambient" aria-pressed="false">Journal ambient · off</button>
+        <input type="range" min="0" max="100" value="20" id="gf-volume" aria-label="Journal volume">
+        <button id="motion" hidden>Pause motion</button>
+        <details><summary>Menu</summary><nav>
     <div class="container">
       <a href="index.html" class="logo">Maja Lasram</a>
       <div class="nav-tools">
@@ -70,55 +45,72 @@
         </div>
       </div>
     </div>
-  </nav>
-
+  </nav></details>
+      </div>
+    </div>
+  </header>
   <main>
-    <section class="arcades-slot" aria-labelledby="arcades-heading">
-      <div class="container">
-        <h2 id="arcades-heading">Girvinia's Arcades</h2>
-        <div class="ga-hub">
-          <img src="gf-core-preview/lab/sprite.png" alt="Girvinia_Floow">
-          <div><strong>ONE PROFILE / TWO CITIES</strong><br>Design your signature, preview your companion and keep separate saves in each city. You can also play as a guest.</div>
-          <a href="gf-core-preview/lab/?v=qa3">Enter the arcade →</a>
-        </div>
-        <button type="button" id="gf-ambient" aria-pressed="false">Journal ambient · off</button><label> Volume <input type="range" min="0" max="100" value="20" id="gf-volume"></label><script type="module" src="gf-core-preview/ambient.mjs"></script>
-        <div class="ga-worlds">
-          <article class="ga-card tunis">
-            <div class="ga-cover" aria-hidden="true"><svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg"><path fill="#91B8C0" d="M0 0h320v180H0z"/><path fill="#E5DFCF" d="M0 65h320v115H0z"/><path fill="#739BA8" d="M0 52h320v17H0z"/><path fill="#F4F1EA" d="M8 38h95v94H8zM120 18h100v114H120zM239 49h81v83h-81z"/><path fill="#D0D2CC" d="M98 38h9v94h-9zM215 18h9v114h-9z"/><path fill="#477E9B" d="M25 58h24v25H25zM64 58h24v25H64zM137 38h24v26h-24zM179 38h24v26h-24zM253 68h22v24h-22zM289 68h22v24h-22zM150 91h39v41h-39z"/><path fill="#102416" d="M169 91h3v41h-3z"/><path fill="#B9B5A7" d="M0 132h320v48H0z"/><path stroke="#D8C9AA" stroke-width="3" d="M0 148h320M0 165h320M40 132l-18 48m100-48-6 48m90-48 6 48m72-48 18 48"/><path fill="#527D5D" d="M110 83h6v49h-6zM97 78h32v9H97zM102 70h22v9h-22z"/><path fill="#FF69B4" d="M145 10h8v8h-8zM161 10h8v8h-8zM145 18h24v8h-24zM153 26h8v8h-8z"/></svg></div>
-            <h3><span class="pink-heart" aria-hidden="true">♥</span> Love Tunis</h3>
-            <p>Blue doors, a radio, and a road that does not explain itself.</p>
-            <div class="ga-actions">
-              <a href="gf-core-preview/lab/?v=qa3&amp;city=tunis">Play Tunis</a>
-              <a href="tunis/demo/">Demo</a>
-            </div>
-            <a class="ga-old" href="tunis/index.html">Standalone game &amp; earlier saves</a>
-          </article>
-          <article class="ga-card belgrade">
-            <div class="ga-cover" aria-hidden="true"><svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg"><path fill="#A8B4AA" d="M0 0h320v180H0z"/><path fill="#777D77" d="M0 130h320v50H0z"/><path fill="#B9BDB4" d="M0 48h84v82H0zM95 18h125v112H95zM231 39h89v91h-89z"/><path fill="#626862" d="M76 48h8v82h-8zM210 18h10v112h-10zM310 39h10v91h-10z"/><path fill="#454B47" d="M10 60h14v9H10zM32 60h14v9H32zM54 60h14v9H54zM10 82h14v9H10zM32 82h14v9H32zM54 82h14v9H54zM108 33h22v12h-22zM142 33h22v12h-22zM176 33h22v12h-22zM108 57h22v12h-22zM142 57h22v12h-22zM176 57h22v12h-22zM108 81h22v12h-22zM142 81h22v12h-22zM176 81h22v12h-22zM240 52h24v12h-24zM277 52h24v12h-24zM240 77h24v12h-24zM277 77h24v12h-24zM145 108h25v22h-25z"/><path fill="#D0D2CC" d="M0 142h320v5H0zM0 168h320v3H0z"/><path fill="#00FF68" d="M145 4h8v8h-8zM161 4h8v8h-8zM145 12h24v8h-24zM153 20h8v8h-8z"/><path fill="#102416" d="M30 116h4v14h-4zM23 105h18v12H23zM283 116h4v14h-4zM276 105h18v12h-18z"/></svg></div>
-            <h3><span class="mint-heart" aria-hidden="true">♥</span> Love Belgrade</h3>
-            <p>Concrete, a mint heart, and two ways of noticing the same street.</p>
-            <div class="ga-actions">
-              <a href="gf-core-preview/lab/?v=qa3&amp;city=belgrade">Play Belgrade</a>
-              <a href="arcades/demo/">Demo</a>
-            </div>
-            <a class="ga-old" href="arcades/index.html">Standalone game &amp; earlier saves</a>
-          </article>
-        </div>
+    <section class="sky" aria-labelledby="title">
+      <canvas id="roof" width="480" height="176" role="img" aria-label="Girvinia_Floow at a rooftop turntable beneath the transmission tower"></canvas>
+      <div class="wrap intro">
+        <div class="eyebrow"><b>●</b> GIRVINIA_FLOOW PRESENTS</div>
+        <h1 id="title"><span>Girvinia’s Arcades</span><canvas id="lettering" width="113" height="34" aria-hidden="true" hidden></canvas></h1>
+        <p>Two cities share a frequency.<br>Somewhere between them, a voice is waiting.</p>
+        <a class="start" href="gf-core-preview/lab/?v=qa3">▶ &nbsp;Enter the arcade</a>
+        <a class="down" href="#cities">Choose a city ↓</a>
       </div>
     </section>
-
-    <header class="hero">
-      <div class="container">
-        <h1 class="visually-hidden" data-i18n="journal-h1">Journal</h1>
-        <p class="kicker">Journal</p>
-        <div class="arcade-launch">
-          <button type="button" class="win-btn" id="arcade-play">Play</button>
-        </div>
-        <p class="arcade-hint" id="arcade-hint">Arrows or WASD</p>
+    <div class="dial" aria-hidden="true"></div>
+    <section class="wrap" id="cities" aria-labelledby="worldTitle">
+      <div class="section-title"><h2 id="worldTitle">Choose your world</h2><span>01 — 02 &nbsp; / &nbsp; SINGLE PLAYER</span></div>
+      <div class="streets">
+        <article class="city tunis">
+          <div class="view">
+            <canvas id="tunis" width="256" height="115" role="img" aria-label="Pixel street scene in Tunis"></canvas>
+            <span>01 / COASTAL LINE</span>
+          </div>
+          <div class="info">
+            <h3>Love Tunis <i class="heart"></i></h3>
+            <p>Blue doors, a radio, and a road that does not explain itself.</p>
+            <div class="meet" data-city="tunis" hidden>
+              <strong>Meet the cast</strong>
+              <div class="portraits"></div>
+              <p aria-live="polite"></p>
+            </div>
+            <div class="actions"><a class="start" href="gf-core-preview/lab/?v=qa3&amp;city=tunis">Play Tunis</a><a href="tunis/demo/">Demo ↗</a></div>
+            <a class="old" href="tunis/index.html">Standalone game &amp; earlier saves →</a>
+          </div>
+        </article>
+        <article class="city belgrade">
+          <div class="view">
+            <canvas id="belgrade" width="256" height="115" role="img" aria-label="Pixel street scene in Belgrade"></canvas>
+            <span>02 / CONCRETE LINE</span>
+          </div>
+          <div class="info">
+            <h3>Love Belgrade <i class="heart"></i></h3>
+            <p>Concrete, a mint heart, and two ways of noticing the same street.</p>
+            <div class="meet" data-city="belgrade" hidden>
+              <strong>Meet the cast</strong>
+              <div class="portraits"></div>
+              <p aria-live="polite"></p>
+            </div>
+            <div class="actions"><a class="start" href="gf-core-preview/lab/?v=qa3&amp;city=belgrade">Play Belgrade</a><a href="arcades/demo/">Demo ↗</a></div>
+            <a class="old" href="arcades/index.html">Standalone game &amp; earlier saves →</a>
+          </div>
+        </article>
       </div>
-    </header>
-
-    <div class="container arcade-page">
+    </section>
+    <section class="basement" aria-labelledby="cabinet">
+      <div class="wrap basement-grid">
+        <div class="credits">
+          <div class="eyebrow">B1 / THE BASEMENT</div>
+          <h2 id="cabinet">Midnight maze</h2>
+          <p>Collect the dots. Dodge the chasers. The walls don’t let you through.</p>
+          <button class="start win-btn" id="arcade-play">▶ Play maze</button>
+          <p id="arcade-hint">Arrows, WASD or touch controls</p>
+          <canvas id="booth" width="162" height="72" aria-hidden="true"></canvas>
+        </div>
+        <div class="container arcade-page">
       <div class="arcade-stage" id="arcade-stage" data-state="idle" data-audio="off">
         <canvas id="journal-arcade" width="640" height="480" role="application" aria-label="Pixel dinosaur arcade. Eat the dots and avoid the chasers. The edges of this board are the walls."></canvas>
         <div class="arcade-dialog" id="arcade-dialog" hidden>
@@ -134,9 +126,13 @@
         <button type="button" class="win-btn" data-dir="0" aria-label="Right">▶</button>
       </div>
     </div>
-  </main>
 
-  <footer>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="journal/scenes.mjs?v=1"></script>
+  <script type="module" src="gf-core-preview/ambient.mjs"></script>
+  <footer><div class="wrap row"><span>Created and developed by Girvinia_Floow</span><a href="#title">Back to the rooftop ↑</a></div>
     <div class="container">
       <p>© 2026 Maja Lasram · <a href="mailto:lasram.maja@gmail.com">lasram.maja@gmail.com</a></p>
       <p class="footer-aside"><a href="https://mayalasram.github.io/ai-automation-portfolio/" data-i18n="footer-ai">AI Automation &amp; Workflow Portfolio</a></p>
@@ -145,6 +141,6 @@
   <script src="js/protect.js?v=portfolio2"></script>
   <script src="js/translations.js?v=portfolio2"></script>
   <script src="js/language.js?v=portfolio2"></script>
-  <script src="journal-arcade.js?v=arcade2"></script>
+  <script src="journal-arcade.js?v=universe1"></script>
 </body>
 </html>

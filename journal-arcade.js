@@ -553,14 +553,14 @@
   }
 
   window.addEventListener("keydown", function (event) {
-    if (!(event.key in KEY_DIR)) return;
+    if (!(event.key in KEY_DIR) || event.target.matches?.("input, select, textarea")) return;
     if (state === "playing") event.preventDefault();
     if (event.repeat) return;
     setDir(KEY_DIR[event.key], true);
   });
 
   window.addEventListener("keyup", function (event) {
-    if (!(event.key in KEY_DIR)) return;
+    if (!(event.key in KEY_DIR) || event.target.matches?.("input, select, textarea")) return;
     if (state === "playing") event.preventDefault();
     setDir(KEY_DIR[event.key], false);
   });
