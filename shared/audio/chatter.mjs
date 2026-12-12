@@ -1,4 +1,4 @@
-import {output as gfOutput} from './output.mjs';
+import {existingContext, output as gfOutput} from './output.mjs';
 // Short voiced syllables, with tiny rests for punctuation. No speech service.
 export function phrase(actor,line){
  let seed=3;
@@ -16,15 +16,21 @@ export function phrase(actor,line){
  }
  return notes;
 }
-let ctx,group;
+let ctx,group,owned=false;
 export function hush(){
  group?.disconnect();group=null;
+}
+function ensureContext(){
+ const shared=existingContext();
+ if(shared){ctx=shared;owned=false;return ctx}
+ if(!ctx||ctx.state==='closed'){ctx=new AudioContext();owned=true}
+ return ctx;
 }
 export function chatter(actor,line,volume){
  hush();
  if(!volume||typeof AudioContext==='undefined'||document.hidden)return;
  try{
-  ctx??=new AudioContext();
+  ensureContext();
   ctx.resume().catch(()=>{});
   group=ctx.createGain();group.gain.value=.068*Math.min(1,volume);group.connect(gfOutput(ctx));
   for(const note of phrase(actor,line)){
@@ -41,7 +47,7 @@ export function chatter(actor,line,volume){
 if(typeof window!=='undefined'&&typeof document!=='undefined'){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
  document.addEventListener('gf:exit-open',hush);
- window.addEventListener('pagehide',()=>{hush();ctx?.close();ctx=null});
+ window.addEventListener('pagehide',()=>{hush();if(owned)ctx?.close();ctx=null;owned=false});
  window.addEventListener('girvinia-sound',e=>{if(!e.detail.on)hush()});
  document.addEventListener('gf:talk',e=>chatter(e.detail.actor,e.detail.line,e.detail.volume));
 }

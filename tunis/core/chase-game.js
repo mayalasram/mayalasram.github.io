@@ -61,6 +61,7 @@ function paintObstacle(g, x, obstacle) {
 export function openChase({ route, character, onStart, onResult, onClose }) {
   const view = openQuestDialog({
     wide: true,
+    defer: true,
     title: route.title,
     instructions: 'Hold Right to sprint or Left to brake. Jump with Space, Up, or the Jump button. Grab the blue tickets and reach the ' +
       route.destination.toLowerCase() + '.',
@@ -245,6 +246,9 @@ export function openChase({ route, character, onStart, onResult, onClose }) {
   controls(false);
   status('Ready? The patrol starts just behind you.');
   paint();
-  brief('Collect blue tickets and outrun the patrol. Right to sprint, Left to brake, Space to jump.',()=>start.focus());
+  brief('Collect blue tickets and outrun the patrol. Right to sprint, Left to brake, Space to jump.',() => {
+    if (!view.dialog.open) view.dialog.showModal();
+    start.focus();
+  });
   return { dispose };
 }

@@ -5,7 +5,7 @@ import { execSync } from 'node:child_process';
 
 const root = process.cwd();
 const COMMIT = execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim();
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.mp3': 'audio/mpeg' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.mp3': 'audio/mpeg' };
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');
   const file = normalize(join(root, decodeURIComponent(url.pathname)));
