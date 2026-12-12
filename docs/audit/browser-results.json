@@ -1,0 +1,220 @@
+{
+  "engine": "Playwright Chromium 131 headless",
+  "kind": "emulation",
+  "physicalDevices": 0,
+  "checks": [
+    {
+      "name": "journal loads",
+      "ok": true,
+      "detail": "GF\n/\nARCADES"
+    },
+    {
+      "name": "journal names 157 locations",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "journal sound toggles twice",
+      "ok": true,
+      "detail": "false -> true -> false / Sound off"
+    },
+    {
+      "name": "journal french switch",
+      "ok": true,
+      "detail": "▶ Entrer dans la salle d’arcade"
+    },
+    {
+      "name": "room tone opens on Nika",
+      "ok": true,
+      "detail": "1 · The Empty Balcony"
+    },
+    {
+      "name": "room tone has a hint and a first control",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "journal widths without horizontal overflow",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "name": "belgrade keyboard selects Vuk without a stray space",
+      "ok": true,
+      "detail": "pressed=true value=\"Vuk\" focus=Vuk. The Observer. Select this character."
+    },
+    {
+      "name": "belgrade select has no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "language switch visible over character select",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "belgrade confirm opens the city",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tunis keyboard selects Zoufri",
+      "ok": true,
+      "detail": "\"Zoufri\""
+    },
+    {
+      "name": "tunis select has no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "djerba walk shows Houmt Souk",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "belgrade walk shows Trg",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "studio shows guest and local",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guest profile opens a studio step",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "maze starts after the goal is acknowledged",
+      "ok": true,
+      "detail": "playing"
+    },
+    {
+      "name": "reduced motion class or media",
+      "ok": true,
+      "detail": "emulated prefers-reduced-motion"
+    }
+  ],
+  "matrix": [
+    {
+      "width": 320,
+      "height": 800,
+      "client": 320,
+      "scroll": 320,
+      "overflow": false,
+      "kind": "headless Chromium emulation"
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "client": 360,
+      "scroll": 360,
+      "overflow": false,
+      "kind": "headless Chromium emulation"
+    },
+    {
+      "width": 375,
+      "height": 800,
+      "client": 375,
+      "scroll": 375,
+      "overflow": false,
+      "kind": "headless Chromium emulation"
+    },
+    {
+      "width": 390,
+      "height": 800,
+      "client": 390,
+      "scroll": 390,
+      "overflow": false,
+      "kind": "headless Chromium emulation"
+    },
+    {
+      "width": 412,
+      "height": 800,
+      "client": 412,
+      "scroll": 412,
+      "overflow": false,
+      "kind": "headless Chromium emulation"
+    },
+    {
+      "width": 768,
+      "height": 900,
+      "client": 768,
+      "scroll": 768,
+      "overflow": false,
+      "kind": "headless Chromium emulation"
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "client": 1024,
+      "scroll": 1024,
+      "overflow": false,
+      "kind": "headless Chromium emulation"
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "client": 1280,
+      "scroll": 1280,
+      "overflow": false,
+      "kind": "headless Chromium emulation"
+    },
+    {
+      "width": 1366,
+      "height": 900,
+      "client": 1366,
+      "scroll": 1366,
+      "overflow": false,
+      "kind": "headless Chromium emulation"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "client": 1440,
+      "scroll": 1440,
+      "overflow": false,
+      "kind": "headless Chromium emulation"
+    },
+    {
+      "width": 1920,
+      "height": 900,
+      "client": 1920,
+      "scroll": 1920,
+      "overflow": false,
+      "kind": "headless Chromium emulation"
+    },
+    {
+      "width": 2560,
+      "height": 900,
+      "client": 2560,
+      "scroll": 2560,
+      "overflow": false,
+      "kind": "headless Chromium emulation"
+    }
+  ],
+  "shots": [
+    "/agent/repos/mayalasram.github.io/docs/audit/screenshots/journal-1440x900.png",
+    "/agent/repos/mayalasram.github.io/docs/audit/screenshots/journal-fr-1440x900.png",
+    "/agent/repos/mayalasram.github.io/docs/audit/screenshots/room-tone-ch1-390x844.png",
+    "/agent/repos/mayalasram.github.io/docs/audit/screenshots/journal-320x800.png",
+    "/agent/repos/mayalasram.github.io/docs/audit/screenshots/journal-768x900.png",
+    "/agent/repos/mayalasram.github.io/docs/audit/screenshots/journal-1920x900.png",
+    "/agent/repos/mayalasram.github.io/docs/audit/screenshots/belgrade-select-1280x720.png",
+    "/agent/repos/mayalasram.github.io/docs/audit/screenshots/belgrade-select-320x568.png",
+    "/agent/repos/mayalasram.github.io/docs/audit/screenshots/belgrade-after-confirm-320x568.png",
+    "/agent/repos/mayalasram.github.io/docs/audit/screenshots/tunis-select-390x844.png",
+    "/agent/repos/mayalasram.github.io/docs/audit/screenshots/djerba-walk-1280x800.png",
+    "/agent/repos/mayalasram.github.io/docs/audit/screenshots/belgrade-walk-1280x800.png",
+    "/agent/repos/mayalasram.github.io/docs/audit/screenshots/belgrade-walk-390x844.png",
+    "/agent/repos/mayalasram.github.io/docs/audit/screenshots/studio-1280x800.png",
+    "/agent/repos/mayalasram.github.io/docs/audit/screenshots/studio-profile-1280x800.png",
+    "/agent/repos/mayalasram.github.io/docs/audit/screenshots/studio-guest-1280x800.png",
+    "/agent/repos/mayalasram.github.io/docs/audit/screenshots/maze-1024x768.png",
+    "/agent/repos/mayalasram.github.io/docs/audit/screenshots/journal-reduced-motion-768x1024.png"
+  ]
+}

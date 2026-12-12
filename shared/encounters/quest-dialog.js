@@ -1,5 +1,5 @@
 import { modalSoundToggle } from '../shell/sound-toggle.js';
-export function openQuestDialog({ title, instructions, color, onClose, wide = false }) {
+export function openQuestDialog({ title, instructions, color, onClose, wide = false, defer = false }) {
   const dialog = document.createElement('dialog');
   dialog.setAttribute('aria-label', title);
   if (wide) dialog.classList.add('wide-quest');
@@ -27,7 +27,7 @@ export function openQuestDialog({ title, instructions, color, onClose, wide = fa
   dialog.append(heading, help, board, status, controls, leave);
   const sound = modalSoundToggle();
   document.body.append(dialog);
-  dialog.showModal();
+  if (!defer) dialog.showModal();
   if (sound) dialog.prepend(sound);
 
   function button(label, action) {

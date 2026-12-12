@@ -5,10 +5,11 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dismissStory } from './dismiss-story.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const outDir = join(root, 'docs/coordination/screenshots');
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 
 function serve() {
   return new Promise((resolve) => {
@@ -49,7 +50,7 @@ async function boot(page, path, soundLabel) {
     window.__audioContexts = contexts;
   });
   await page.goto(path, { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: soundLabel }).click();
+  await page.getByRole('button', { name: soundLabel, exact: true }).click();
   await page.locator('button.gsb-play').waitFor({ state: 'visible', timeout: 8000 });
   await page.locator('button.gsb-play').click();
   return errors;
@@ -60,6 +61,7 @@ async function enterTunis(page, soundLabel) {
   await page.locator('.cast-card').first().click();
   await page.locator('#cast-display-name').fill('Zoufri');
   await page.locator('#cast-start').click();
+  await dismissStory(page);
   await page.getByRole('button', { name: 'Gammarth' }).click();
   await page.locator('canvas').first().waitFor();
   return errors;
@@ -70,6 +72,7 @@ async function enterBelgrade(page, soundLabel) {
   await page.locator('.cast-card').first().click();
   await page.locator('#cast-display-name').fill('Nika');
   await page.locator('#cast-start').click();
+  await dismissStory(page);
   await page.keyboard.press('Enter');
   await page.locator('#screen').waitFor();
   return errors;
@@ -169,6 +172,7 @@ try {
   await page.getByRole('button', { name: 'Next' }).click();
   await walkTo('x', 209, 'ArrowRight');
   await page.keyboard.press('Space');
+  await page.locator('dialog.gf-brief').getByRole('button', { name: 'OK', exact: true }).click();
   await page.getByRole('heading', { name: 'HARBOUR HOPPER' }).waitFor();
   const hopper = await page.evaluate(() => ({
     snap: window.__girviniaAudio(),
@@ -298,6 +302,7 @@ try {
       await mobile.locator('.gsb-choice').waitFor({ state: 'hidden' });
       await mobile.locator('.cast-card').first().tap();
       await mobile.locator('#cast-start').tap();
+      await dismissStory(mobile);
       const sound = mobile.locator(game.sound);
       await sound.waitFor();
       const order = await mobile.evaluate(({ board, menu }) => {
@@ -307,6 +312,7 @@ try {
       }, game);
       record(game.path + ' sound-on mobile boot never waits for the startup recording and keeps the menu below the game', order, '');
       await mobile.getByRole('button', { name: game.patrol, exact: true }).tap();
+      await mobile.locator('dialog.gf-brief').getByRole('button', { name: 'OK', exact: true }).click();
       const dialogSound = mobile.locator('dialog .game-sound-modal');
       const musicTheme = game.path === 'tunis' ? 'CHASE' : 'escape';
       await mobile.waitForFunction((theme) => window.__girviniaAudio().musicTheme === theme, musicTheme);

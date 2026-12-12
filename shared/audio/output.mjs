@@ -10,6 +10,10 @@ export function output(ctx){
  }
  return gains.get(ctx);
 }
+export function existingContext(){
+ for(const ctx of gains.keys()) if(ctx.state!=='closed') return ctx;
+ return null;
+}
 export function audioGate(on){
  enabled=on;
  for(const [ctx,gain] of gains){

@@ -1,6 +1,7 @@
-nav.gf-travel:not([hidden]){display:flex!important;position:sticky;top:0;z-index:2147483600;margin:0 auto 4px;padding:4px;box-sizing:border-box;width:100%;max-width:100%;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;background:#171a20f7;border-bottom:1px solid #59645e}
+nav.gf-travel:not([hidden]){display:flex!important;position:sticky;top:0;z-index:2147483600;margin:0 auto 4px;padding:4px;box-sizing:border-box;width:100%;max-width:100%;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;background:#171a20f7;border-bottom:1px solid #59645e;pointer-events:none}
+body:has(> nav.gf-travel:not([hidden])) > .game-sound-fixed{top:56px}
 .gf-travel[hidden]{display:none!important}
-nav.gf-travel button,dialog.gf-exit button{margin:0;padding:7px 10px;width:auto;min-height:38px;border:1px solid #777e82;background:#20242b;color:#f6eddc;font:700 13px/1.2 monospace;cursor:pointer;white-space:normal}
+nav.gf-travel button,dialog.gf-exit button{margin:0;padding:7px 10px;width:auto;min-height:38px;border:1px solid #777e82;background:#20242b;color:#f6eddc;font:700 13px/1.2 monospace;cursor:pointer;white-space:normal;pointer-events:auto}
 nav.gf-travel button:first-child,nav.gf-travel button[aria-pressed=true],dialog.gf-exit button:first-of-type{color:#00ff68;border-color:#32c96a}
 .gf-travel button:focus-visible,.gf-exit button:focus-visible{outline:3px solid #ff8abd}
 dialog.gf-exit[open]{display:grid;gap:10px;box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:20px;width:min(94vw,400px);height:fit-content;max-height:94dvh;overflow:auto;background:#1c2128;color:#fff1df;border:2px solid #32c96a;font:15px/1.45 monospace}

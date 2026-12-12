@@ -45,6 +45,7 @@ function nextStep(start, target) {
 export function openMapRun({ title, character, color, token = 'tickets', patrol = true, seconds = 45, reverse = false, walls = '#36535C', onWin, onClose, sound, onPhase }) {
   const view = openQuestDialog({
     wide: true,
+    defer: true,
     title, color,
     instructions: `Collect five ${token} and reach the marked exit before time runs out. Arrows or touch to move.`
       + (patrol ? ' Space: throw a decoy. F: sweep a nearby patrol. Dodge flashing baton lanes.' : ''),
@@ -308,6 +309,9 @@ export function openMapRun({ title, character, color, token = 'tickets', patrol 
   view.dialog.addEventListener('focusout', (event) => {
     if (!view.dialog.contains(event.relatedTarget)) { held = null; keys.clear(); }
   });
-  brief('Collect five items and reach the exit before time runs out. Move with the arrows or touch controls.',start);
+  brief('Collect five items and reach the exit before time runs out. Move with the arrows or touch controls.',() => {
+    if (!view.dialog.open) view.dialog.showModal();
+    start();
+  });
   return view.dialog;
 }

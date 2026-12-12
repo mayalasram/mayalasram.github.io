@@ -5,10 +5,11 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dismissStory } from './dismiss-story.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const outDir = join(root, 'docs/coordination/screenshots');
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 
 function serve() {
   return new Promise((resolve) => {
@@ -27,23 +28,42 @@ function serve() {
   });
 }
 
+async function acknowledge(page) {
+  await page.locator('dialog.gf-brief').getByRole('button', { name: 'OK', exact: true }).click();
+}
+
 async function boot(page, path) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(String(error)));
   await page.goto(path, { waitUntil: 'domcontentloaded' });
   const soundChoice = 'SOUND OFF';
-  await page.getByRole('button', { name: soundChoice }).click();
+  await page.getByRole('button', { name: soundChoice, exact: true }).click();
   await page.locator('button.gsb-play').click();
   return errors;
 }
 
-async function tapMapMarker(page, x, y) {
-  const board = page.locator('[data-map-view="overview"]');
-  const position = await board.evaluate((canvas, point) => ({
-    x: point.x * canvas.clientWidth / canvas.width,
-    y: point.y * canvas.clientHeight / canvas.height
-  }), { x, y });
-  await board.tap({ position });
+async function confirmMap(page, key = 'Enter') {
+  // Chrome can leave focus on the travel bar after the character dialog closes.
+  // Enter then activates that button and the street never opens.
+  await page.locator('#panel canvas[data-map-view], #scene canvas[data-map-view]').last().focus();
+  await page.keyboard.press(key);
+}
+
+async function waitForStreet(page) {
+  const screen = page.locator('#screen');
+  try {
+    await screen.waitFor();
+  } catch (error) {
+    const state = await page.evaluate(() => ({
+      active: (document.activeElement?.tagName || '') + ' ' + (document.activeElement?.textContent || '').trim().slice(0, 48),
+      view: document.body.dataset.view || '',
+      paused: document.body.dataset.paused || '',
+      status: document.querySelector('#status')?.textContent || '',
+      dialogs: [...document.querySelectorAll('dialog[open]')].map((node) => node.className),
+      stageHidden: Boolean(document.querySelector('.stage')?.hidden)
+    }));
+    throw new Error('The street canvas stayed hidden. ' + JSON.stringify(state), { cause: error });
+  }
 }
 
 async function chooseCharacter(page, index, name, method = 'keyboard') {
@@ -60,9 +80,11 @@ async function chooseCharacter(page, index, name, method = 'keyboard') {
     throw new Error('Character was not selected before name entry.');
   }
   await page.locator('#cast-display-name').fill(name);
+  await page.locator('#cast-display-name').focus();
   if (method === 'mouse') await page.locator('#cast-start').click();
   else await page.keyboard.press('Enter');
   await page.locator('.cast-select-overlay').waitFor({ state: 'detached' });
+  await dismissStory(page);
 }
 
 async function walkToward(page, read) {
@@ -95,8 +117,8 @@ try {
   const errors = await boot(page, base + '/arcades/index.html');
   await chooseCharacter(page, 0, 'Nika');
   await page.locator('[data-map-view="overview"]').waitFor();
-  await page.keyboard.press('Enter');
-  await page.locator('#screen').waitFor();
+  await confirmMap(page);
+  await waitForStreet(page);
   await page.locator('#screen').click();
   const door = await walkToward(page, () => {
     const canvas = document.querySelector('#screen');
@@ -117,7 +139,7 @@ try {
   }));
   record('exit shows the map instead of the street', mapView.stageHidden && /city map/i.test(mapView.status) && /map/i.test(mapView.map), JSON.stringify(mapView));
   await page.screenshot({ path: join(outDir, 'belgrade-map-exit.png') });
-  await page.keyboard.press('Enter');
+  await confirmMap(page);
   await page.waitForFunction(() => document.body.dataset.view === 'world' && /Arrived/i.test(document.querySelector('#status').textContent));
   const back = await page.evaluate(() => ({
     view: document.body.dataset.view,
@@ -167,7 +189,7 @@ try {
   const tunisErrors = await boot(tunis, base + '/tunis/index.html');
   await chooseCharacter(tunis, 0, 'Zoufri', 'mouse');
   await tunis.getByRole('heading', { name: 'WORLD MAP' }).waitFor();
-  await tunis.keyboard.press('Space');
+  await confirmMap(tunis, 'Space');
   await tunis.getByRole('heading', { name: 'Gammarth' }).waitFor();
   const district = await tunis.evaluate(() => ({
     heading: document.querySelector('#scene h2')?.textContent || '',
@@ -222,8 +244,8 @@ try {
   const phoneErrors = await boot(phone, base + '/arcades/index.html');
   await chooseCharacter(phone, 0, 'Nika');
   await phone.locator('[data-map-view="overview"]').waitFor();
-  await phone.keyboard.press('Enter');
-  await phone.locator('#screen').waitFor();
+  await confirmMap(phone);
+  await waitForStreet(phone);
   await phone.keyboard.press('KeyM');
   await phone.waitForFunction(() => document.body.dataset.view === 'map');
   const phoneMap = await phone.evaluate(() => ({
@@ -232,7 +254,7 @@ try {
     stageBox: document.querySelector('.stage').getBoundingClientRect().height
   }));
   record('phone map replaces the street', phoneMap.stageHidden && phoneMap.stageBox === 0 && phoneMap.mapTop >= 0, JSON.stringify(phoneMap));
-  await phone.keyboard.press('Space');
+  await confirmMap(phone, 'Space');
   await phone.waitForFunction(() => document.body.dataset.view === 'world');
   record('phone space enters the place', (await phone.locator('#screen').isVisible()), '');
   record('phone console', phoneErrors.length === 0, phoneErrors.join(' | '));
@@ -253,14 +275,24 @@ try {
     await keys.keyboard.press('ArrowRight');
     await keys.keyboard.press('Space');
     await keys.locator('#cast-display-name').waitFor({ state: 'visible' });
+    await keys.locator('#cast-display-name').focus();
     await keys.keyboard.press('Enter');
     await keys.locator('.cast-select-overlay').waitFor({ state: 'detached' });
+    await dismissStory(keys);
     await keys.locator(game.destination).waitFor();
     const desktopWidth = (await keys.locator(game.destination).boundingBox()).width;
     record(game.path + ' uses a wide play surface on desktop', desktopWidth >= 1100, String(desktopWidth));
-    await keys.keyboard.press(game.path === 'tunis' ? 'ArrowDown' : 'ArrowRight');
-    await keys.getByText(new RegExp((game.path === 'tunis' ? 'La Marsa' : 'DIMM') + ' · (Optional encounter · )?Space or Enter to visit')).waitFor();
-    await keys.keyboard.press(game.path === 'tunis' ? 'ArrowUp' : 'ArrowLeft');
+    // One tap no longer crosses to the next stop. La Marsa sits east of Gammarth on the schematic.
+    const toward = 'ArrowRight';
+    const prompt = game.path === 'tunis' ? '🔓 La Marsa · Enter game' : '🔓 DIMM · Enter game';
+    await keys.locator('#panel canvas[data-map-view], #scene canvas[data-map-view]').last().focus();
+    await keys.keyboard.down(toward);
+    try {
+      await keys.waitForFunction((wanted) => [...document.querySelectorAll('[aria-live="polite"], [role="status"]')].some((node) => node.textContent === wanted), prompt);
+    } finally {
+      await keys.keyboard.up(toward);
+    }
+    await keys.keyboard.press('ArrowLeft');
     const side = keys.getByRole('button', { name: 'Side view', exact: true });
     await side.focus();
     await keys.keyboard.press('Enter');
@@ -271,6 +303,7 @@ try {
     await keys.locator(game.destination).waitFor();
     record(game.path + ' starts on the overview and switches maps by keyboard', true);
     await keys.getByRole('button', { name: game.path === 'tunis' ? 'Coastal Patrol' : 'Sava Patrol', exact: true }).click();
+    await keys.locator('dialog.gf-brief').getByRole('button', { name: 'OK', exact: true }).click();
     const patrol = keys.getByRole('dialog');
     const patrolMeter = patrol.getByText(/3 hearts · 2 decoys/);
     await patrolMeter.waitFor();
@@ -283,6 +316,7 @@ try {
     await keys.locator(game.destination).waitFor();
     record(game.path + ' patrol opens from the map, accepts a decoy and movement, and closes by keyboard', true);
     await keys.getByRole('button', { name: game.path === 'tunis' ? 'Coastal Patrol' : 'Sava Patrol', exact: true }).click();
+    await keys.locator('dialog.gf-brief').getByRole('button', { name: 'OK', exact: true }).click();
     await patrol.getByRole('button', { name: 'Sweep now [F]', exact: true }).waitFor();
     await keys.keyboard.press('f');
     await patrol.getByText('Patrol down. Keep running!', { exact: true }).waitFor();
@@ -301,7 +335,7 @@ try {
       });
     }
     await touch.goto(base + '/' + game.path + '/index.html');
-    await touch.getByRole('button', { name: 'SOUND OFF' }).tap();
+    await touch.getByRole('button', { name: 'SOUND OFF', exact: true }).tap();
     await touch.locator('.gsb-play').tap();
     const card = touch.locator('.cast-card').nth(1);
     await card.tap();
@@ -313,6 +347,7 @@ try {
     await field.fill('Tap test');
     await touch.locator('#cast-start').tap();
     await touch.locator('.cast-select-overlay').waitFor({ state: 'detached' });
+    await dismissStory(touch);
     await touch.locator(game.destination).waitFor();
     record(game.path + ' can start with taps on a mobile viewport', true);
     const mobileWidth = (await touch.locator(game.destination).boundingBox()).width;
@@ -335,7 +370,7 @@ try {
       record('Tunis free roam enters and exits Petite Sicile by touch', true);
 
       for (const name of ['Gammarth', 'La Marsa', 'Sidi Bou Said', 'Carthage', 'Le Kram', 'Relais']) {
-        if (name === 'Gammarth') await tapMapMarker(touch, 243, 23);
+        if (name === 'Gammarth') await touch.getByRole('button', { name: /Gammarth/ }).tap();
         else await touch.getByRole('button', { name: new RegExp(name === 'Sidi Bou Said' ? 'Sidi B' : name) }).tap();
         await touch.getByRole('heading', { name: new RegExp(name) }).waitFor();
         await touch.locator('#world-map-button').tap();
@@ -345,8 +380,9 @@ try {
     }
     if (game.path === 'tunis') {
       await touch.getByRole('button', { name: 'Djerba island' }).tap();
-      await touch.getByRole('button', { name: 'Houmt Souk', exact: true }).tap();
+      await touch.getByRole('button', { name: /Houmt Souk/ }).tap();
       await touch.getByRole('button', { name: 'Market courier', exact: true }).tap();
+      await acknowledge(touch);
       const market = touch.getByRole('dialog', { name: 'Market courier' });
       const marketBoard = market.locator('canvas');
       await marketBoard.waitFor();
@@ -368,8 +404,9 @@ try {
       await touch.getByText('Route stamped in your journal.').waitFor();
       record('Djerba market route can be entered by touch, won by keyboard and saved', true);
       await touch.getByRole('button', { name: 'Island map', exact: true }).tap();
-      await touch.getByRole('button', { name: 'Guellala', exact: true }).tap();
+      await touch.getByRole('button', { name: /Guellala/ }).tap();
       await touch.getByRole('button', { name: 'Shape a pot' }).tap();
+      await acknowledge(touch);
       const pottery = touch.getByRole('dialog', { name: 'Guellala pottery workshop' });
       const setShape = pottery.getByRole('button', { name: 'Set shape' });
       for (let index = 0; index < 3; index += 1) await setShape.tap();
@@ -388,10 +425,11 @@ try {
       await touch.getByText('Guellala stamp collected.').waitFor();
       record('Guellala pottery fails, resets, and saves a finished pot', true);
       await touch.getByRole('button', { name: 'Island map', exact: true }).tap();
-      await touch.getByRole('button', { name: 'Hands and Plants' }).tap();
+      await touch.getByRole('button', { name: /Hands & Plants/ }).tap();
       const wedding = touch.getByRole('dialog', { name: 'Thirty seconds to the wedding' });
       for (const [label, choice] of [['Offer a discount', 'discount'], ['Charge double', 'double'], ['Make it free', 'free']]) {
         await touch.getByRole('button', { name: 'Wedding bouquet challenge' }).tap();
+        await acknowledge(touch);
         await wedding.getByRole('button', { name: 'Start the 30-second timer' }).tap();
         for (const [part, value] of [['Flower', 'jasmine'], ['Foliage', 'olive'], ['Wrap', 'cloth'], ['Ribbon', 'gold']]) {
           await wedding.getByRole('combobox', { name: part }).selectOption(value);
@@ -405,6 +443,7 @@ try {
       }
 
       await touch.getByRole('button', { name: 'Make a bouquet' }).tap();
+      await acknowledge(touch);
       const check = touch.getByRole('button', { name: 'Check the bouquet' });
       await check.tap();
       await touch.getByText(/Not this one/).waitFor();
@@ -420,9 +459,13 @@ try {
       await touch.getByRole('button', { name: 'Mainland map' }).tap();
       await touch.getByRole('heading', { name: 'WORLD MAP' }).waitFor();
       record('Tunis touch round trip: Djerba', true);
-      await touch.getByRole('link', { name: 'Back to Journal', exact: true }).tap();
+      await touch.getByRole('button', { name: '← Journal', exact: true }).tap();
+      await touch.getByRole('button', { name: 'Quit without saving', exact: true }).tap();
       await touch.waitForURL('**/journal.html');
-      await touch.locator('.ga-card.tunis a[href="tunis/index.html"]').waitFor();
+      const journalCard = touch.locator('article.city.tunis');
+      await journalCard.getByRole('heading', { name: 'Love Tunis' }).waitFor();
+      await journalCard.locator('summary').click();
+      await journalCard.locator('a[href="tunis/index.html"]').waitFor();
       record('Love Tunis returns to the Journal by touch', true);
     }
     if (game.path === 'arcades') {
@@ -430,13 +473,13 @@ try {
       const panel = touch.locator('#panel');
       for (const name of ['Trg Republike', 'Zemun', 'DIMM', 'Drugstore', 'Studio', 'Čukarica', 'Gardoš']) {
         if (await map.isVisible()) await map.tap();
-        if (name === 'Trg Republike') await tapMapMarker(touch, 223, 98);
-        else await panel.getByRole('button', { name, exact: true }).tap();
+        await panel.getByRole('button', { name: '🔓 ' + name, exact: true }).tap();
+        if (name === 'Gardoš') await acknowledge(touch);
         const expected = name === 'Gardoš' ? 'Tower Climb' : 'Arrived:';
         await touch.getByRole('status').filter({ hasText: expected }).waitFor();
         if (name === 'Gardoš') {
           await map.tap();
-          await panel.getByRole('button', { name: 'Trg Republike', exact: true }).waitFor();
+          await panel.getByRole('button', { name: '🔓 Trg Republike', exact: true }).waitFor();
         }
         record('Belgrade touch map: ' + name, true);
       }
@@ -467,24 +510,38 @@ try {
   await chooseCharacter(crossing, 0, 'Nika', 'mouse');
   await crossing.getByRole('button', { name: 'Side view', exact: true }).tap();
   const left = crossing.getByRole('button', { name: 'Walk left', exact: true });
-  await left.evaluate((button) => button.scrollIntoView({ block: 'center' }));
-  const buttonBounds = await left.boundingBox();
-  const crossingInput = await crossing.context().newCDPSession(crossing);
-  const touchPoint = { x: buttonBounds.x + buttonBounds.width / 2, y: buttonBounds.y + buttonBounds.height / 2 };
-  await crossingInput.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [touchPoint] });
+  const side = crossing.locator('#panel canvas[data-map-view="side"]');
+  await side.waitFor();
+  // On a coarse pointer the walk buttons are hidden. Dragging the map walks.
+  let release = async () => {};
+  if (await left.count()) {
+    await left.evaluate((button) => button.scrollIntoView({ block: 'center' }));
+    const buttonBounds = await left.boundingBox();
+    const crossingInput = await crossing.context().newCDPSession(crossing);
+    const touchPoint = { x: buttonBounds.x + buttonBounds.width / 2, y: buttonBounds.y + buttonBounds.height / 2 };
+    await crossingInput.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [touchPoint] });
+    release = () => crossingInput.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  } else {
+    const box = await side.boundingBox();
+    const start = { x: box.x + box.width * 0.72, y: box.y + box.height * 0.6 };
+    await crossing.mouse.move(start.x, start.y);
+    await crossing.mouse.down();
+    await crossing.mouse.move(start.x - 100, start.y, { steps: 8 });
+    release = () => crossing.mouse.up();
+  }
   try {
     await crossing.getByText(/Sava · cross to the east bank\. Walk to a marked entrance/).waitFor();
     record('Belgrade can walk across the Sava by holding touch', await crossing.getByRole('button', { name: 'Enter nearby place' }).isDisabled());
     await crossing.waitForFunction(() => Number(document.querySelector('#panel canvas').dataset.x) < 382);
   } finally {
-    await crossingInput.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await release();
   }
   await crossing.getByRole('button', { name: 'Enter nearby place' }).tap();
   await crossing.getByRole('status').filter({ hasText: 'Arrived: Zemun' }).waitFor();
   await crossing.locator('#btn-map').tap();
   await crossing.locator('[data-map-view="overview"]').waitFor();
   await crossing.getByRole('button', { name: 'Side view', exact: true }).tap();
-  await crossing.getByText(/Danube quay\. Enter Zemun/).waitFor();
+  await crossing.getByText('Zemun · Danube quay. 🔓 Zemun.', { exact: true }).waitFor();
   record('Belgrade enters Zemun by touch and returns to its map entrance', true);
   await crossing.close();
 
@@ -498,11 +555,15 @@ try {
     }
   });
   await escape.goto(base + '/arcades/index.html');
-  await escape.getByRole('button', { name: 'SOUND OFF' }).tap();
+  await escape.getByRole('button', { name: 'SOUND OFF', exact: true }).tap();
   await escape.locator('.gsb-play').tap();
   await escape.getByRole('button', { name: /Continue as/ }).tap();
+  await dismissStory(escape);
   await escape.keyboard.press('Enter');
-  await escape.getByRole('button', { name: 'Interact' }).tap();
+  const escapeGoal = escape.locator('dialog.gf-brief');
+  await escapeGoal.waitFor({ state: 'visible', timeout: 2000 }).catch(() => {});
+  if (!(await escapeGoal.isVisible())) await escape.getByRole('button', { name: 'Interact' }).tap();
+  await acknowledge(escape);
   const leave = escape.getByRole('button', { name: 'Leave', exact: true });
   await leave.waitFor();
   await escape.getByRole('button', { name: 'Use potion' }).tap();
@@ -538,6 +599,9 @@ try {
   record('Belgrade opens and closes inventory with the keyboard', true);
 
   await escape.keyboard.press('Enter');
+  await escapeGoal.waitFor({ state: 'visible', timeout: 2000 }).catch(() => {});
+  if (!(await escapeGoal.isVisible())) await escape.getByRole('button', { name: 'Interact' }).tap();
+  await acknowledge(escape);
   await leave.waitFor();
   await escape.keyboard.down('ArrowRight');
   try {
@@ -566,8 +630,16 @@ try {
   });
   await boot(frequency, base + '/arcades/index.html');
   await frequency.getByRole('button', { name: /Continue as/ }).click();
+  await dismissStory(frequency);
   await frequency.keyboard.press('Enter');
-  await frequency.keyboard.press('Enter');
+  const frequencyGoal = frequency.locator('dialog.gf-brief');
+  await frequencyGoal.waitFor({ state: 'visible', timeout: 2000 }).catch(() => {});
+  if (!(await frequencyGoal.isVisible())) {
+    await frequency.keyboard.press('Enter');
+    await frequencyGoal.waitFor({ state: 'visible', timeout: 2000 }).catch(() => {});
+  }
+  if (!(await frequencyGoal.isVisible())) await frequency.getByRole('button', { name: 'Interact' }).click();
+  await acknowledge(frequency);
   const mix = frequency.locator('#panel');
   const checkMix = mix.getByRole('button', { name: 'Check the mix' });
   await checkMix.waitFor();
@@ -579,7 +651,9 @@ try {
     for (let press = 0; press < 6; press += 1) await frequency.keyboard.press('Arrow' + direction);
   }
   await frequency.waitForFunction(() => {
-    const ctx = document.querySelector('#panel canvas').getContext('2d');
+    const meter = [...document.querySelectorAll('#panel canvas')].find((canvas) => canvas.width === 480 && canvas.height === 90);
+    if (!meter) return false;
+    const ctx = meter.getContext('2d');
     const rgb = (x, y) => [...ctx.getImageData(x, y, 1, 1).data].slice(0, 3).join(',');
     return rgb(80, 50) === '69,75,71' && rgb(360, 34) === '57,255,20';
   });
@@ -606,6 +680,7 @@ try {
     await studio.getByRole('button', { name: 'SOUND OFF', exact: true }).tap();
     await studio.locator('.gsb-play').tap();
     await studio.getByRole('button', { name: /Continue as/ }).tap();
+    await dismissStory(studio);
     await studio.keyboard.press('Enter');
     await studio.getByRole('button', { name: 'Interact', exact: true }).tap();
     const next = studio.getByRole('button', { name: 'Next line', exact: true });
@@ -629,6 +704,7 @@ try {
   });
   await boot(finale, base + '/tunis/index.html');
   await finale.getByRole('button', { name: /Continue as/ }).click();
+  await dismissStory(finale);
   await finale.getByRole('button', { name: 'Watch the coast at dusk' }).click();
   await finale.getByRole('heading', { name: 'THE COAST AT DUSK' }).waitFor();
   await finale.getByRole('button', { name: 'Return to map' }).click();
@@ -639,6 +715,7 @@ try {
   const drive = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
   await drive.goto(base + '/tunis/demo/T08-relais-run/index.html');
   await drive.clock.install();
+  await acknowledge(drive);
   await drive.getByRole('button', { name: 'Start / retry' }).tap();
   await drive.clock.runFor(14000);
   await drive.getByRole('button', { name: 'Retry from checkpoint' }).waitFor();
@@ -661,6 +738,7 @@ try {
 
   const challenge = await browser.newPage();
   await challenge.goto(base + '/tunis/demo/T01-frequency-control/index.html');
+  await acknowledge(challenge);
   await challenge.getByRole('button', { name: 'Challenge mix', exact: true }).click();
   await challenge.getByRole('button', { name: 'Check', exact: true }).click();
   await challenge.getByText(/Still to adjust: Low/).waitFor();

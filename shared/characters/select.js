@@ -8,6 +8,10 @@ style.textContent = `
   box-sizing:border-box; overflow:auto; padding:clamp(12px,3vw,32px);
   background:rgba(8,14,9,.94); color:#D0D2CC;
   font-family:ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding-top:64px;
+}
+@media (max-width:720px) {
+  .cast-select-overlay { padding-top:136px; }
 }
 .cast-select-panel {
   box-sizing:border-box; width:min(100%,980px); max-height:94dvh; overflow:auto;
@@ -38,6 +42,7 @@ style.textContent = `
 .cast-select-overlay button { min-height:44px; padding:9px 14px; color:#102416; background:#D0D2CC; border:2px solid #454B47; border-top-color:#F4F1EA; border-left-color:#F4F1EA; font:inherit; cursor:pointer; }
 .cast-select-overlay button:disabled { opacity:.5; cursor:not-allowed; }
 .cast-select-hint { color:#B6FF00; font-size:.76rem; line-height:1.5; margin:10px 0 0; }
+.cast-select-panel > .gf-language { margin:0 0 12px; }
 @media(max-width:640px) {
   .cast-grid { grid-template-columns:1fr; }
   .cast-card { grid-template-columns:76px minmax(0,1fr); }
@@ -145,47 +150,72 @@ export function mountCharacterSelect(parent, options) {
   const hint=document.createElement('p'); hint.className='cast-select-hint';
   hint.textContent='CONTROLS: tap a portrait, then confirm. A second tap on the same portrait also starts. ← / → to move · SPACE / ENTER to select.';
   panel.append(hint);
+  const language=document.querySelector?.('.gf-language');
+  const languageHome=language?.parentElement;
+  if(language)panel.prepend(language);
   root.append(panel);
   parent.append(root);
 
+  let focusTicket=0,disposed=false;
+  function focusSoon(node) {
+    const ticket=++focusTicket;
+    setTimeout(()=>{
+      if(ticket!==focusTicket||disposed||!root.isConnected)return;
+      node.focus();
+    },0);
+  }
   function select(index, touch) {
     selectedIndex=(index+options.cast.length)%options.cast.length;
     cards.forEach((card,i)=>card.setAttribute('aria-pressed',String(i===selectedIndex)));
     const person=options.cast[selectedIndex];
     field.value=(options.names&&options.names[person.id])||person.name;
     form.hidden=false;
-    if (touch) play.focus();
-    else field.focus();
+    // Wait until the activating key has finished. Focusing the name field
+    // during keydown lets Space type into it and Enter submit the form.
+    focusSoon(touch?play:field);
+  }
+  function typing(event) {
+    const tag=event.target?.tagName;
+    return tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT';
   }
   function onKey(event) {
-    if(!root.isConnected)return;
-    if(event.key===' '||event.key==='Enter') {
-      const index=cards.indexOf(event.target);
-      event.stopPropagation();
-      if(index>=0){event.preventDefault();if(!event.repeat)select(index,false);}
-      return;
-    }
+    if(!root.isConnected||disposed)return;
     if(event.key==='Tab') {
       const items=[...root.querySelectorAll('button:not(:disabled),input:not(:disabled)')].filter(el=>!el.hidden&&el.offsetParent!==null);
       if(!items.length)return;
       const first=items[0],last=items[items.length-1];
-      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
-      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+      const inside=root.contains(document.activeElement);
+      if(!inside||(event.shiftKey&&document.activeElement===first)||(!event.shiftKey&&document.activeElement===last)){
+        event.preventDefault();event.stopPropagation();
+        (event.shiftKey?last:first).focus();
+      }
       return;
     }
-    if(event.altKey||event.ctrlKey||event.metaKey)return;
-    if(!cards.includes(event.target))return;
-    if(['ArrowRight','ArrowDown'].includes(event.key)) {
-      event.preventDefault();event.stopPropagation();cards[(focusedIndex+1)%cards.length].focus();
-    } else if(['ArrowLeft','ArrowUp'].includes(event.key)) {
-      event.preventDefault();event.stopPropagation();cards[(focusedIndex-1+cards.length)%cards.length].focus();
+    if(typing(event)||event.altKey||event.ctrlKey||event.metaKey)return;
+    if(event.key===' '||event.key==='Enter') {
+      const host=event.target?.closest?.('.cast-card')||event.target;
+      const index=cards.indexOf(host);
+      if(index<0&&root.contains(event.target)&&event.target?.tagName==='BUTTON')return;
+      event.preventDefault();event.stopPropagation();
+      if(!event.repeat)select(index>=0?index:focusedIndex,false);
+      return;
+    }
+    if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(event.key)) {
+      event.preventDefault();event.stopPropagation();
+      focusTicket++;
+      const delta=event.key==='ArrowRight'||event.key==='ArrowDown'?1:-1;
+      cards[(focusedIndex+delta+cards.length)%cards.length].focus();
     }
   }
-  root.addEventListener('keydown',onKey);
-  const onKeyUp = event => { if([' ','Enter','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) event.stopPropagation(); };
-  root.addEventListener('keyup',onKeyUp);
+  const keyHost=globalThis.window||globalThis;
+  keyHost.addEventListener('keydown',onKey,true);
+  const onKeyUp = event => {
+    if(!root.isConnected)return;
+    if([' ','Enter','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)&&!typing(event)) event.stopPropagation();
+  };
+  keyHost.addEventListener('keyup',onKeyUp,true);
   const first=cards[0]; if(first)first.focus();
-  let last=performance.now(),raf=0,disposed=false;
+  let last=performance.now(),raf=0;
   function tick(now) {
     if(disposed)return;
     const dt=Math.min(.05,(now-last)/1000||0);last=now;
@@ -199,5 +229,5 @@ export function mountCharacterSelect(parent, options) {
     raf=requestAnimationFrame(tick);
   }
   raf=requestAnimationFrame(tick);
-  return ()=>{disposed=true;cancelAnimationFrame(raf);root.removeEventListener('keydown',onKey);root.removeEventListener('keyup',onKeyUp);root.remove();};
+  return ()=>{disposed=true;cancelAnimationFrame(raf);keyHost.removeEventListener('keydown',onKey,true);keyHost.removeEventListener('keyup',onKeyUp,true);if(language&&languageHome)languageHome.prepend(language);root.remove();};
 }

@@ -6,10 +6,11 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dismissStory } from './dismiss-story.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const outDir = join(root, 'docs/coordination/screenshots');
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 
 function serve() {
   return new Promise((resolve) => {
@@ -40,7 +41,7 @@ async function boot(page, path, soundLabel) {
   page.on('pageerror', (error) => errors.push(String(error)));
   await page.goto(path, { waitUntil: 'domcontentloaded' });
   const soundChoice = soundLabel;
-  await page.getByRole('button', { name: soundChoice }).click();
+  await page.getByRole('button', { name: soundChoice, exact: true }).click();
   await page.locator('button.gsb-play').click();
   return errors;
 }
@@ -62,6 +63,7 @@ async function chooseCharacter(page, index, name, method = 'keyboard') {
   if (method === 'mouse') await page.locator('#cast-start').click();
   else await page.keyboard.press('Enter');
   await page.locator('.cast-select-overlay').waitFor({ state: 'detached' });
+  await dismissStory(page);
 }
 
 async function walkToward(page, read) {
@@ -124,11 +126,11 @@ try {
     await dialogue.isVisible() && await streetCanvas.getAttribute('data-audit-outside-pointer') === null,
     'dialogue stays open and the street receives no pointerdown');
   await desktop.getByRole('button', { name: 'Ask what happened' }).click();
-  const asked = await desktop.evaluate(() => document.querySelector('#scene p').textContent);
+  const asked = await desktop.locator('#scene [aria-live="polite"]').last().textContent();
   record('tunis ask dialogue', /cafe card/i.test(asked), asked);
   const saved = await desktop.evaluate(() => JSON.parse(localStorage.getItem('girvinia.tunis.v1')).urban);
   record('tunis save remembers the ask', saved.asked >= 1 && saved.quests.id === 'open', JSON.stringify(saved.quests));
-  await desktop.locator('header').getByRole('button', { name: 'Leave your trace' }).focus();
+  await desktop.locator('#leave-your-trace').focus();
   await desktop.keyboard.press('Enter');
   await desktop.locator('dialog[open]').waitFor();
   record('Tunis opens Leave your trace by keyboard without pausing', await desktop.locator('#shell-pause').isHidden());
@@ -170,7 +172,7 @@ try {
   await tablet.waitForFunction(() => window.__girviniaStreet && window.__girviniaStreet().miki);
   record('belgrade miki provisional', true, await tablet.evaluate(() => window.__girviniaStreet().staff));
   record('belgrade tablet console', tabletErrors.length === 0, tabletErrors.join(' | '));
-  await tablet.locator('header').getByRole('button', { name: 'Leave your trace' }).tap();
+  await tablet.locator('#leave-your-trace').tap();
   await tablet.locator('dialog[open]').waitFor();
   record('Belgrade opens Leave your trace by touch without pausing', await tablet.locator('#shell-pause').isHidden());
   await tablet.locator('dialog').getByRole('button', { name: 'Back' }).tap();
@@ -237,6 +239,7 @@ try {
   await approachHamma();
   await desktop.keyboard.press('Space');
   await desktop.getByRole('button', { name: 'Help Hamma' }).click();
+  await desktop.locator('dialog.gf-brief').getByRole('button', { name: 'OK', exact: true }).click();
   const hammaChase = desktop.getByRole('dialog', { name: 'Run, Hamma, Run' });
   const centered = await hammaChase.evaluate(dialog => {
     const bounds = dialog.getBoundingClientRect();
@@ -301,7 +304,8 @@ try {
   });
   await boot(bikePhone, base + '/tunis/index.html', 'SOUND ON');
   await bikePhone.getByRole('button', { name: /Continue as/ }).tap();
-  await bikePhone.getByRole('button', { name: 'La Marsa', exact: true }).tap();
+  await dismissStory(bikePhone);
+  await bikePhone.getByRole('button', { name: /La Marsa/ }).tap();
   await walkToward(bikePhone, () => {
     const { x, y } = document.querySelector('#scene canvas[data-x]').dataset;
     const dx = 146 - Number(x);
@@ -368,6 +372,7 @@ try {
   await performance.getByRole('button', { name: 'Back to the street' }).tap();
   await coast.getByRole('button', { name: 'Interact', exact: true }).tap();
   await coast.getByRole('button', { name: 'Help them escape with the drums' }).tap();
+  await coast.locator('dialog.gf-brief').getByRole('button', { name: 'OK', exact: true }).click();
   const escort = coast.getByRole('dialog', { name: 'Save the Drums' });
   await escort.getByRole('button', { name: 'Start chase' }).tap();
   for (const obstacle of chaseRoute('GLT', 'duo').obstacles) {
