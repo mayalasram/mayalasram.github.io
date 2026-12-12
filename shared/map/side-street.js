@@ -1,5 +1,5 @@
-import {badge} from '../walk/network.js?v=hood1';
-import {stopsFor} from './overview.js?v=hood1';
+import {badge} from '../walk/network.js?v=duet1';
+import {stopsFor} from './overview.js?v=duet1';
 import {gfLabel} from '../locale/lang.mjs';
 import {panorama} from '../render/district-art.js';
 import { playerMarker } from '../characters/visibility.js';

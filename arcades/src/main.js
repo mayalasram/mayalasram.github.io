@@ -1,16 +1,16 @@
 import {brief} from '../../shared/shell/brief.mjs';
-import {gfLabel} from '../../shared/locale/lang.mjs?v=hood1';
-import {tr} from '../../shared/locale/lang.mjs?v=hood1';
+import {gfLabel} from '../../shared/locale/lang.mjs?v=duet1';
+import {tr} from '../../shared/locale/lang.mjs?v=duet1';
 import {cities as walkCities} from '../../shared/walk/routes.js';
 import {placeCard} from '../../shared/places/card.js';
 import {vignette} from '../../shared/render/vignettes.js';
-import {atlasButton} from '../../shared/walk/atlas.js?v=hood1';
+import {atlasButton} from '../../shared/walk/atlas.js?v=duet1';
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
 import { keycap } from '../../shared/shell/keycap.js';
 import { updateSoundToggles } from '../../shared/shell/sound-toggle.js';
 import { belgradeCast, belgradeTakes, createVoicePlayer } from '../../shared/audio/voices.js?v=flow1';
 import { openMapRun } from '../../shared/encounters/map-run.js?v=flow1';
-import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=hood1';
+import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=duet1';
 import { direction } from '../../assets/controls.js';
 import { finishQuest, remember } from '../../shared/encounters/model.js';
 import { deliverRecord } from './lost-record.js';
@@ -32,7 +32,7 @@ import { mountCharacterSelect } from '../../shared/characters/select.js';
 import { installModalGuard } from '../../shared/shell/modal-guard.js?v=exit1';
 import { cleanName, shownName } from '../../shared/characters/names.js';
 import { start, objectives, completeTask, advance, dialogue, choose, rename } from './studio-reunion.js';
-import { mountSideStreet } from '../../shared/map/side-street.js?v=hood1';
+import { mountSideStreet } from '../../shared/map/side-street.js?v=duet1';
 import { CONTROL_LINE, mountPlatform } from '../../shared/gameplay/platform.js?v=field1';
 import { towerLevel } from '../../shared/gameplay/lots-01c.js';
 
@@ -1493,7 +1493,7 @@ boot().catch((error) => {
   say(error.message || 'The game data did not load.');
 });
 
-import {bindCampaign} from '../../shared/shell/travel.mjs?v=hood2';
+import {bindCampaign} from '../../shared/shell/travel.mjs?v=duet1';
 bindCampaign({
  demo,session:activePlayer(),key:STORY_KEY,
  snapshot:()=>!demo&&state?.character?storySnapshot(state):null,

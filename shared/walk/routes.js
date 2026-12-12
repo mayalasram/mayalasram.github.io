@@ -40,6 +40,7 @@ market|Marché central|market
 gaulle|Rue Charles de Gaulle|avenue
 france`],
  ['04  ·  From the park to the station',`
+manar|El Manar|avenue
 park|Parc du Belvédère|park
 laf|Lafayette|avenue
 liberte|Avenue de la Liberté|avenue

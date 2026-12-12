@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Love Tunis · El Manar / Tezdayin</title>
+<link rel="stylesheet" href="../zou/studio.css?v=duet1">
+<link rel="stylesheet" href="../../shared/locale/ui.css">
+<style>
+body{margin:0;background:repeating-linear-gradient(170deg,#181c22,#181c22 5px,#1a1e23 5px,#1a1e23 6px);color:#fff3da;font:16px/1.5 monospace}
+main{max-width:960px;margin:auto;padding:18px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+article{background:#292933;border-top:3px solid #32c96a;padding:12px}
+article canvas{width:100%;image-rendering:pixelated}
+article button{width:100%;background:#00ff68;color:#151822;padding:12px;font:bold 16px monospace;cursor:pointer;border:none}
+a{color:#00ff68}
+</style>
+<script type="module" src="../../shared/locale/ui.mjs?v=duet1"></script>
+<script type="module" src="../../shared/shell/travel.mjs?v=duet1"></script></head>
+<body><main><small>GIRVINIA’S ARCADES / 01</small><h1>Love Tunis</h1>
+<p>Practice · no permanent save</p><section>
+<article id="padre"><h2>El Manar</h2><canvas></canvas></article>
+<article id="gigi"><h2>Coté Bamboo · Tezdayin</h2><canvas></canvas></article></section>
+<p><a href="../../gf-core-preview/lab/?v=duet1&amp;city=tunis">Play Tunis</a></p></main>
+<script type="module">
+import {encounter} from './room.mjs';
+import {scene} from './art.mjs';
+const session={state:{items:[]},volume:()=>document.querySelector(".gf-mix")?.getAttribute("aria-pressed")==="true" ? 0.5 : 0};
+const draws=Array.from(document.querySelectorAll('article'),el=>{
+ el.append(encounter(el.id,session));return scene(el.querySelector('canvas'),el.id);
+});
+function show(){if(!document.hidden&&!document.querySelector('dialog[open]'))draws.forEach(draw=>draw(performance.now(),'talk'))}
+show();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(show,210);
+</script></body></html>

@@ -1,17 +1,17 @@
-import {atlasButton} from '../../shared/walk/atlas.js?v=hood1';
+import {atlasButton} from '../../shared/walk/atlas.js?v=duet1';
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
-import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=hood1';
+import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=duet1';
 import { districts, playable } from './data.js';
 import { shownName } from '../../shared/characters/names.js';
 import { direction } from '../../assets/controls.js';
-import { mountSideStreet } from '../../shared/map/side-street.js?v=hood1';
+import { mountSideStreet } from '../../shared/map/side-street.js?v=duet1';
 
 export function mountMap(scene, state, hooks, view = 'overview', startId = state.focus) {
   const side = view === 'side';
   const title = document.createElement('h2');
   title.textContent = 'WORLD MAP';
   const views=mapViewControls(view, next => hooks.changeView(next, street.nearest()?.id));
-  const launchStreetStatus=p=>p.id==='hafsia'?state.items.includes('zou-windscreen'):Boolean(p.game&&missions.find(m=>m.id===p.game)?.mark==='done');
+  const launchStreetStatus=p=>p.id==='manar'?state.items.includes('manar-vinyl'):p.id==='hafsia'?state.items.includes('zou-windscreen'):Boolean(p.game&&missions.find(m=>m.id===p.game)?.mark==='done');
   const launchStreet=start=>atlasButton('tunis',state.character,id=>enterPlace({id}),start,{
     won:launchStreetStatus,
     state,save:hooks.save,volume:hooks.voiceVolume,quiet(){hooks.audio.stopMusic();hooks.audio.stopAmbience()}

@@ -123,7 +123,9 @@ function editor(dialog,take){
   closed=true;stop();ctx?.close();document.removeEventListener('gf:exit-open',stop);document.removeEventListener('visibilitychange',quiet);window.removeEventListener('pagehide',stop);
  },{once:true});
 }
+import {encounter} from '../guests/room.mjs';
 export function studioEntry(place,session){
+ if(place==='manar')return encounter('padre',session);
  if(place==='lif')return barberEntry(session);
  const {state,save,quiet}=session;
  if(place==='marsa'&&state.items.includes(item)){

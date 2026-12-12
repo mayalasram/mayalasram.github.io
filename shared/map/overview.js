@@ -1,6 +1,6 @@
 import {blockStops,paintBlock} from './block.js';
-import {network,layouts,badge} from "../walk/network.js?v=hood1";
-import {cities} from "../walk/routes.js";
+import {network,layouts,badge} from "../walk/network.js?v=duet1";
+import {cities} from "../walk/routes.js?v=duet1";
 import {createActor} from "../characters/sprites.js";
 
 export function mapViewControls(view, changeView) {

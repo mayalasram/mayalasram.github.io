@@ -13,3 +13,11 @@ dialog.zou-room{box-sizing:border-box;position:fixed;inset:0;margin:auto;padding
 .zou-room input{display:block;width:100%;accent-color:#32c96a;min-height:30px}
 .zou-room output{float:right;color:#ff9cbc}
 .zou-room [role=status]{color:#ffadcc}
+dialog.duet [hidden]{display:none!important}
+dialog.duet{padding:10px 14px;overflow-wrap:anywhere}
+dialog.duet h2{margin:5px 0}
+dialog.duet canvas{max-height:24dvh;object-fit:contain}
+dialog.duet summary{cursor:pointer;color:#00ff68}
+dialog.duet input{box-sizing:border-box;margin:4px 0;touch-action:pan-y}
+dialog.duet button:focus-visible{outline:3px solid #ff8bb9}
+@media(max-height:590px){dialog.duet canvas{max-height:15dvh}}

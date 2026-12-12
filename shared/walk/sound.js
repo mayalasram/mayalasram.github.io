@@ -40,7 +40,7 @@ export function composeWalk(buffer,city,id,mode){
 }
 export function soundControl(host,city){
  const button=document.createElement('button'),volume=document.querySelector('#gf-volume');
- host.append(button);
+ button.dataset.streetAudio='';host.append(button);
  let ctx,source,gain,enabled=false,mode,id,revision=0;
  function label(){
   button.textContent='Street sound · '+(enabled?'on':'off');

@@ -1,11 +1,11 @@
-import {mountOverview} from '../map/overview.js?v=hood1';
+import {mountOverview} from '../map/overview.js?v=duet1';
 import {direction} from '../../assets/controls.js';
 import {tip} from '../locale/invite.mjs';
 import {openCommunity} from '../shell/community.js?v=fr1';
-import {soundControl} from './sound.js?v=flow1';
+import {soundControl} from './sound.js?v=duet1';
 import {moveFeet,floorAt} from './footpath.js';
-import {cities} from './routes.js?v=locker1';
-import {layouts,colors,network} from './network.js?v=hood1';
+import {cities} from './routes.js?v=duet1';
+import {layouts,colors,network} from './network.js?v=duet1';
 import {wanderer,displayCase} from '../characters/cxstello.js?v=exit2';
 import {placeCard} from '../places/card.js?v=flow1';
 import {paint,width,height} from './scenery.js?v=locker1';
@@ -21,7 +21,7 @@ function canvas(w,h,label){
  const c=el('canvas','');c.width=w;c.height=h;c.setAttribute('aria-label',label);return c;
 }
 const home=city=>city==='tunis'?'bhar':'trg';
-import {studioEntry} from '../../tunis/zou/studio.mjs?v=flow1';
+import {studioEntry} from '../../tunis/zou/studio.mjs?v=duet1';
 export function atlasButton(city,actor,visit,start,studio){
  const launch=button('Neighbourhood',()=>{
   const initial=typeof start==='function'?start():start;
@@ -84,7 +84,7 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
  map.append(tools,invite,board,hint,strip);
  let aerial;
  const aerialBox=el('div','walk-aerial');
- const won=p=>p.id==='hafsia'?session.state?.items.includes('zou-windscreen'):session.won?.(p);
+ const won=p=>p.id==='manar'?session.state?.items.includes('manar-vinyl'):p.id==='hafsia'?session.state?.items.includes('zou-windscreen'):session.won?.(p);
  const tabs=['City map','Neighbourhood','Street view'].map((name,i)=>button(name,()=>show(i)));
  function selected(i){tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}
  function show(i){
@@ -261,7 +261,7 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
   render(now,a,b);frame=requestAnimationFrame(tick);
  }
  function refreshWin(){
-  if(place.id==='hafsia'&&won(place)&&!placeName.textContent.includes('✓')){
+  if(['manar','hafsia'].includes(place.id)&&won(place)&&!placeName.textContent.includes('✓')){
    placeName.textContent+=' ✓';network(chart,city,data,line,place,won);
   }
  }

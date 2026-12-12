@@ -7,14 +7,14 @@ import { openMapRun } from '../../shared/encounters/map-run.js?v=flow1';
 import { guard } from './guard.js';
 import { createAudio } from './audio.js?v=flow1';
 import {SAVE_KEY} from './data.js';
-import { tunisSnapshot, loadState, writeState, clearState } from './save.js?v=exit1';
-import { mountMap } from './worldmap.js?v=hood1';
+import { tunisSnapshot, loadState, writeState, clearState } from './save.js?v=duet1';
+import { mountMap } from './worldmap.js?v=duet1';
 import { mountOverworld } from './overworld.js?v=walk1';
 import { mountDistrict } from './explore.js?v=flow1';
 import { eq } from '../games/eq.js?v=flow1';
 import { drive } from '../games/drive.js?v=walk1';
 import { playable, districts, clips } from './data.js';
-import { mountDjerba } from '../worlds/djerba/play.js?v=flow1';
+import { mountDjerba } from '../worlds/djerba/play.js?v=duet1';
 import { ensureDjerba } from '../worlds/djerba/logic.js';
 import { mountRadio } from './radio.js';
 import { mountBoot } from '../../assets/gsb-boot.js?v=flow1';
@@ -171,6 +171,7 @@ function showDjerba() {
     voice,
     showMap,
     allowSound: () => allowSound,
+    volume:()=>allowSound&&!holdQuiet&&!state.audio.mute.sfx?state.audio.volume.sfx:0,
     openRadio: () => radio.toggle()
   });
 }
@@ -441,6 +442,8 @@ const bagPanel=document.createElement('details');bagPanel.className='inventory-p
 const bagSummary=document.createElement('summary');bagSummary.textContent='Collected objects';bagPanel.append(bagSummary);
 const bagList=document.createElement('div');bagList.className='inventory-grid';bagPanel.append(bagList);nav.after(bagPanel);
 const keptNotes={
+  'manar-vinyl':['El Manar vinyl','El Padre Del Pluma · Listen between tracks.'],
+  'bamboo-swatch':['Bamboo swatch','Gigi · Look beneath the woven seat.'],
   'zou-windscreen':['Microphone windscreen','Zou · Visit La Marsa on the full map. Listen before 00:17.'],
   'hamma-card':['Hamma card','A café card from Hamma. Looking at it does not spend it.'],
   'sea-glass':['sea glass','A piece of sea glass from the La Marsa cellar. It stays in the bag.'],
@@ -617,7 +620,7 @@ window.__girviniaAudio = () => ({
 });
 showWelcome();
 
-import {bindCampaign} from '../../shared/shell/travel.mjs?v=hood2';
+import {bindCampaign} from '../../shared/shell/travel.mjs?v=duet1';
 bindCampaign({
  session:activePlayer(),key:SAVE_KEY,
  snapshot:()=>state.introSeen?JSON.stringify(tunisSnapshot(state)):null,

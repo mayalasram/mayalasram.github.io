@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {stopsFor} from './overview.js';
 import {cityRoutes} from './city-routes.js';
 import {describe} from '../places/directory.js';
-for(const [theme,count] of [['tunis',72],['belgrade',70]]){
+for(const [theme,count] of [['tunis',73],['belgrade',70]]){
  test(theme+' · full map keeps all story entrances and walk destinations',()=>{
   const campaign=Object.keys(cityRoutes[theme].places).map(id=>({id}));
   const stops=stopsFor(theme,campaign);

@@ -1,4 +1,6 @@
 const PALETTE = {
+  'npc:gigi': {hair:'#FF72B7',coat:'#2f695c',trim:'#f7ce72',pants:'#5a3d4b',skin:'#bf8667',style:1},
+  'npc:padre': {hair:'#211d28',coat:'#2c344f',trim:'#00FF68',pants:'#363247',skin:'#bf8059',style:0},
   'npc:psypo': {hair:'#1e1922',coat:'#253349',trim:'#dbb978',pants:'#1a1a26',skin:'#c28a60',style:0},
   'npc:zou': {hair:'#181820',coat:'#394651',trim:'#00ff68',pants:'#22232c',skin:'#cc936a',style:0},
   'npc:cxstello': { hair:'#211c2b',coat:'#272632',trim:'#b8bfcc',pants:'#191924',skin:'#cc9478',style:1 },
@@ -57,6 +59,13 @@ function paint(g, id, pose, frame, x, y, scale, direction = 'front') {
   if(id==='npc:psypo'){
     px(5,y0(5),look.hair,6,1);px(6,y0(6),look.hair,4,1);
     px(5,y0(-1),look.hair,5,1);px(10,y0(3),'#e6bb74');
+  }
+  if(id==='npc:padre'){
+    px(4,y0(-2),'#10443e',8,3);px(3,y0(0),'#32c96a',11,1);
+    px(8,y0(-1),'#fff4d1',2);px(5,y0(5),look.hair,6);px(6,y0(6),look.hair,4);
+  }
+  if(id==='npc:gigi'){
+    px(5,y0(-1),look.hair,6);px(4,y0(1),'#ffbfdb',4);px(11,y0(3),look.trim);
   }
   if (id === 'npc:zou') {px(4,y0(0),'#bcc9cc',8,1);px(3,y0(2),'#11151c',2,4);px(11,y0(2),'#11151c',2,4);px(4,y0(3),look.trim);px(11,y0(3),look.trim);px(6,y0(5),look.hair,4,1);}
   if (id === 'nika') { px(3,y0(1),look.hair,2,5); px(10,y0(0),look.hair,3,4); px(4,y0(5),'#D0D2CC',1,1); }

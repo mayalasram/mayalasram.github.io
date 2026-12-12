@@ -134,6 +134,10 @@ import {audioGate} from '../audio/output.mjs';
 let allowed=true;
 const sound=button(bar,'Sound','Son',()=>{
  const native=source();
+ if(native?.matches('.duet')){
+  if(native.dataset.playing!=='true')gate(true);
+  native.dispatchEvent(new Event('duet-toggle'));renderAudio();return;
+ }
  if(native?.closest('.zou-room')){
   if(native.paused){gate(true);native.closest('section').querySelector('button').click()}
   else native.pause();
@@ -148,7 +152,7 @@ const sound=button(bar,'Sound','Son',()=>{
 });
 sound.className='gf-mix';
 function source(){
- return document.querySelector('.zou-room[open] audio')||document.querySelector('.walk-top [aria-pressed]')||document.querySelector('[data-game-sound-toggle]:not([hidden]),#maze-sound,.walk-top [aria-pressed],#journalToggle,#gf-ambient');
+ return document.querySelector('.duet[open]')||document.querySelector('.zou-room[open] audio')||document.querySelector('[data-street-audio]')||document.querySelector('[data-game-sound-toggle]:not([hidden]),#maze-sound,[data-street-audio],#journalToggle,#gf-ambient');
 }
 function gate(on){
  allowed=on;audioGate(on);
@@ -158,7 +162,7 @@ function gate(on){
 }
 function renderAudio(){
  const target=source();
- const on=allowed&&(target?.tagName==='AUDIO'?!target.paused:target?target.getAttribute('aria-pressed')==='true':true);
+ const on=allowed&&(target?.matches('.duet')?target.dataset.playing==='true':target?.tagName==='AUDIO'?!target.paused:target?target.getAttribute('aria-pressed')==='true':true);
  const text=on?label('Sound on','Son activé'):label('Sound off','Son coupé');
  const mix=document.querySelector('.gf-exit-audio');if(mix&&mix.textContent!==text)mix.textContent=text;
  if(sound.textContent!==text)sound.textContent=text;
@@ -173,7 +177,7 @@ new MutationObserver(changes=>{
  const native=source();
  if(changes.some(c=>c.target===native)&&native?.getAttribute('aria-pressed')==='true'&&!allowed)gate(true);
  renderAudio();
-}).observe(document.body,{attributes:true,subtree:true,attributeFilter:['aria-pressed','hidden','open']});
+}).observe(document.body,{attributes:true,subtree:true,attributeFilter:['aria-pressed','hidden','open','data-playing']});
 renderAudio();
 
 // Whenever help opens, preserve the current objective (including a launch brief).

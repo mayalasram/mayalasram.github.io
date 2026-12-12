@@ -1,8 +1,9 @@
 import {brief} from '../../../shared/shell/brief.mjs';
-import {gfLabel} from '../../../shared/locale/lang.mjs?v=hood1';
+import {gfLabel} from '../../../shared/locale/lang.mjs?v=duet1';
 import {islandGuest} from '../../../shared/characters/cxstello.js?v=locker1';
 import {placeCard} from '../../../shared/places/card.js?v=locker1';
-import {flowerShop,bambooShop} from '../../../shared/places/art.js?v=locker1';
+import {chatter} from '../../../shared/audio/chatter.mjs';
+import {flowerShop} from '../../../shared/places/art.js?v=locker1';
 function islandCard(id,open=false){
   return placeCard('djerba',locations.places.find(p=>p.id===id),open);
 }
@@ -164,6 +165,8 @@ const ISLAND_RUNS = {
   kantara: { title: 'Causeway signals', token: 'signal lamps', color: '#AF785E', seconds: 36, reverse: true }
 };
 
+import {encounter} from '../../guests/room.mjs';
+import {scene as guestScene} from '../../guests/art.mjs';
 export function mountDjerba(scene, state, hooks) {
   const bag = ensureDjerba(state);
   let orderIndex = bag.orders || 0;
@@ -200,7 +203,7 @@ export function mountDjerba(scene, state, hooks) {
         : place.id === 'sidi-mahrez' ? (bag.flags.terrace ? 'Tourist terrace' : 'Tourist terrace (locked)')
           : place.id === 'ajim' ? 'Ajim ferry' : place.name;
       row.append(button(label, actions[place.id] || (() => visit(place))));
-      for(const store of place.shops||[])row.append(button(store.name+' · '+place.name,()=>showShop(place,store)));
+      for(const store of place.shops||[])row.append(button((state.items.includes('bamboo-swatch')?'🔓 ✓ ':'🔓 ')+store.name+' · '+place.name,()=>showShop(place,store)));
     }
     canvas.addEventListener('click', (event) => {
       const bounds = canvas.getBoundingClientRect();
@@ -233,11 +236,22 @@ export function mountDjerba(scene, state, hooks) {
     canvas.width=480;
     canvas.height=200;
     canvas.setAttribute('aria-label','Imagined furniture showroom with woven chairs, a low table and hanging lights.');
-    bambooShop(canvas.getContext('2d'));
+    const gigi=encounter('gigi',{state,save:hooks.save,volume:hooks.volume});
+    const draw=guestScene(canvas,'gigi');
+    draw(0,'talk');
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer;
+    function greet(){
+      if(!canvas.isConnected)return;
+      if(!document.hidden&&!document.querySelector('dialog[open]'))draw(performance.now(),'talk');
+      timer=setTimeout(greet,210);
+    }
+    if(!reduce){timer=setTimeout(greet,210);cleanups.push(()=>clearTimeout(timer))}
+    if(hooks.volume?.())chatter('gigi','Ahla bik! Coté Bamboo!',hooks.volume());
     const back=button('Back to '+place.name,()=>visit(place));
-    scene.replaceChildren(title,canvas,paragraph('Imagined showroom · '+place.name),placeCard('djerba',store,true),back,button('Island map',home));
+    scene.replaceChildren(title,canvas,paragraph('Gigi · Ahla bik! Welcome to Coté Bamboo. Help me arrange the showroom?'),gigi,paragraph('Imagined showroom · '+place.name),placeCard('djerba',store,true),back,button('Island map',home));
     islandGuest(scene);
-    back.focus();
+    gigi.focus();
   }
 
   function visit(place) {

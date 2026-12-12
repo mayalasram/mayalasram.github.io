@@ -5,7 +5,7 @@ export const layouts={
  kasbah:[125,246],kasbarue:[173,237],tribunal:[210,220],arous:[263,234],zitouna:[285,286],jemaa:[325,278],bhar:[375,264],france:[445,264],ind:[505,264],paris:[547,264],theatre:[585,264],bourg:[630,264],clock:[694,264],marine:[752,264],
  pacha:[210,166],hafstreet:[272,166],hafsia:[338,166],swiqa:[293,111],halfa:[267,65],saadoun:[195,64],
  ramdhane:[249,196],chaoua:[217,266],attarine:[217,300],mrabet:[248,306],berka:[258,347],bey:[256,399],jedid:[226,452],jazira:[370,411],market:[446,362],gaulle:[445,309],
- park:[522,30],laf:[553,81],liberte:[547,133],passage:[492,159],thameur:[490,204],marseille:[630,201],carthage:[630,337],barca:[565,396],
+ manar:[407,39],park:[522,30],laf:[553,81],liberte:[547,133],passage:[492,159],thameur:[490,204],marseille:[630,201],carthage:[630,337],barca:[565,396],
  swayka:[363,110],carte:[376,212],zrark:[374,329],dzira:[444,454],
  lake:[788,207],aouina:[828,149],goulette:[879,205],kram:[895,167],car:[907,129],sbs:[918,84],marsa:[874,48],ekcci:[842,72],gam:[806,36],
  jelloud:[640,424],megrine:[691,385],rades:[748,359],meliane:[793,382],zahra:[843,391],bou:[884,413],lif:[901,463],chatt:[864,506],borj:[810,524],grom:[747,524],arg:[692,524],bir:[641,524],ham:[577,524],bay:[521,524],
@@ -22,7 +22,7 @@ export const layouts={
  }
 };
 const labels={
- tunis:['kasbah','zitouna','bhar','marine','hafsia','swiqa','park','passage','barca','market','gam','sbs','rades','lif','borj','ham','jend','beja','bardo','bourg'],
+ tunis:['kasbah','zitouna','bhar','marine','hafsia','swiqa','manar','park','passage','barca','market','gam','sbs','rades','lif','borj','ham','jend','beja','bardo','bourg'],
  belgrade:['trg','knez','kalemegdan','dorcol','bajloni','savamala','terazije','slavija','ada','blocks','zemun','groc','smed','noviSad','karl','drugstore','studio','zeleni']
 };
 export const colors=['#ffc885','#ff94af','#a9a2ff','#83d7ef','#d2dc91','#65dfc7','#f78664','#32C96A'];
@@ -63,7 +63,7 @@ export function network(g,city,data,line,place,won=()=>false){
   const w=g.measureText(name).width+8,a=Math.max(0,Math.min(960-w,x-w/2)),v=y<33?y+11:y-30;
   g.fillStyle='#12141ded';g.fillRect(a,v,w,18);g.fillStyle=id===place.id?'#00FF68':'#faf1da';gfLabel(g, name,a+4,v+14);
  }
- for(const p of data.places.values())if(p.game||p.id==='hafsia'||p===place){
+ for(const p of data.places.values())if(p.game||p.id==='hafsia'||p.id==='manar'||p===place){
   const [x,y]=points[p.id];badge(g,x>919?x-34:x+9,y>532?y-18:y+3,won(p));
  }
 }
