@@ -1,4 +1,6 @@
 const PALETTE = {
+  'npc:cxstello': { hair:'#211c2b',coat:'#272632',trim:'#b8bfcc',pants:'#191924',skin:'#cc9478',style:1 },
+  'npc:maze-runner': { hair:'#302137',coat:'#32C96A',trim:'#00FF68',pants:'#453354',skin:'#c18970',style:0 },
   Zoufreya: { hair: '#3A2418', coat: '#C6BA9E', trim: '#FF69B4', pants: '#454B47', tool: 'radio' },
   Zoufri: { hair: '#1A120E', coat: '#8A5A3A', trim: '#F4F1EA', pants: '#2C3330', tool: 'camera' },
   nika: { hair: '#241816', coat: '#7EBB89', trim: '#F4F1EA', pants: '#2C3330', tool: 'radio' },

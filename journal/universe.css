@@ -88,3 +88,23 @@ footer .row{color:var(--chalk);padding-bottom:12px}
 #booth{width:min(80%,300px);margin:auto}
 .controls input{width:52px}
 }
+
+/* B1 · Cabinet controls stay mineral. Pink belongs to the playfield. */
+.basement-grid>*{min-width:0}
+#maze-level,.maze-bar button,#maze-menu,#maze-throw{background:#292933;border:1px solid #82818c;color:#fff0dc;padding:10px;font:bold 14px monospace;min-height:44px}
+#maze-level{display:block;width:100%;max-width:325px;margin:6px 0}
+#cabinet{color:#ffa4d8}
+.maze-bar,.maze-deck{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:14px 0}
+.maze-bar strong{color:#ff91c7;font-size:clamp(14px,2vw,19px);margin-right:auto}
+#maze-throw{color:#1b1024;background:#ff83bd;width:135px;min-height:60px;touch-action:manipulation}
+#maze-throw:disabled{background:#ad8b9c}
+#maze-live{min-height:26px;font-size:13px}
+.story-door{display:inline-block;margin:12px 0;color:var(--neon);text-decoration:underline}
+.arcade-dialog{width:min(92%,310px);border-color:#ff81c0;background:#241828;box-shadow:5px 6px #190e22;padding:12px}
+.arcade-dialog-msg{color:#ffacd8;font-weight:bold;margin:6px}
+.arcade-pad.is-on{display:grid;margin:0;gap:4px;grid-template-columns:repeat(3,44px)}
+.arcade-pad.is-on button{background:#262534;border-color:#f787bf}
+.arcade-pad .is-down{color:var(--neon)}
+.arcade-stage[data-state=paused] canvas{opacity:.4}
+.arcade-stage[data-state=paused]:after{content:'PAUSED';position:absolute;inset:45% 0;text-align:center;color:white;font-weight:bold}
+@media(max-width:380px){#maze-throw{width:105px}.maze-bar button{font-size:12px;padding:5px}.maze-bar{gap:4px}}

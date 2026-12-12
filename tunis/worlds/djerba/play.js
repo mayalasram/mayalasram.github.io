@@ -1,3 +1,4 @@
+import {islandGuest} from '../../../shared/characters/cxstello.js';
 import {placeCard} from '../../../shared/places/card.js?v=island2';
 import {flowerShop,bambooShop} from '../../../shared/places/art.js?v=island2';
 function islandCard(id,open=false){
@@ -233,6 +234,7 @@ export function mountDjerba(scene, state, hooks) {
     bambooShop(canvas.getContext('2d'));
     const back=button('Back to '+place.name,()=>visit(place));
     scene.replaceChildren(title,canvas,paragraph('Imagined showroom · '+place.name),placeCard('djerba',store,true),back,button('Island map',home));
+    islandGuest(scene);
     back.focus();
   }
 
@@ -257,6 +259,7 @@ export function mountDjerba(scene, state, hooks) {
     scene.append(title, paragraph(place.note), cleared, play, button('Island map', home));
     for(const store of place.shops||[])scene.append(button('Enter '+store.name,()=>showShop(place,store)));
     scene.append(islandCard(place.id));
+    islandGuest(scene);
     if (place.kind === 'gate') scene.append(button('Mainland map', hooks.showMap));
     play.focus();
   }
@@ -277,6 +280,7 @@ export function mountDjerba(scene, state, hooks) {
     }));
     scene.append(title, stamp, play, button('Island map', home));
     scene.append(islandCard('guellala'));
+    islandGuest(scene);
     play.focus();
   }
 
@@ -325,6 +329,7 @@ export function mountDjerba(scene, state, hooks) {
     );
     scene.append(title, real, canvas, row);
     scene.append(islandCard('bourgo',true));
+    islandGuest(scene);
   }
 
   function talkNour() {
@@ -656,6 +661,7 @@ export function mountDjerba(scene, state, hooks) {
     );
     scene.append(title, say, canvas, row);
     scene.append(islandCard('sidi-mahrez'));
+    islandGuest(scene);
     drawBar(-1);
     cleanups.push(() => cancelAnimationFrame(raf));
   }
@@ -666,6 +672,7 @@ export function mountDjerba(scene, state, hooks) {
     title.textContent = 'Erriadh';
     scene.append(title, paragraph('Djerbahood is a real place. These three walls are invented for the game. They are not copies of the street paintings.'));
     scene.append(islandCard('erriadh'));
+    islandGuest(scene);
     const row = document.createElement('div');
     row.className = 'controls';
     ['blue door', 'olive branch', 'pink heart'].forEach((fragment) => {

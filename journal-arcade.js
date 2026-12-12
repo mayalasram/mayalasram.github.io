@@ -1,3 +1,5 @@
+import {drawPose} from './shared/characters/sprites.js?v=night3';
+import {levels,active,stun,contact,collect,progress} from './journal/maze-rules.mjs';
 (function () {
   const canvas = document.getElementById("journal-arcade");
   const stage = document.getElementById("arcade-stage");
@@ -22,47 +24,13 @@
     ArrowUp: 3, w: 3, W: 3
   };
 
-  const PAL = {
-    g: "#3dcc45",
-    G: "#8ef56a",
-    d: "#178a30",
-    r: "#e02323",
-    w: "#f6f3ec",
-    e: "#1c1b19",
-    b: "#f3d7a4",
-    s: "#1a242c",
-    k: "#102018"
-  };
-
-  const DINO_RIGHT = [
-    ".....ggg......",
-    "....gGGGg.....",
-    "...grrGGGg....",
-    "..gGGGGgww....",
-    ".gGGGGGGgwe...",
-    ".gGGGGGGGgg...",
-    "..gGGbbgggg...",
-    "...gGGGgg.....",
-    "....gg.gg.....",
-    "....kk.kk.....",
-    "...sssssss...."
-  ];
-
-  const DINO_FRONT = [
-    "..rr....rr....",
-    ".rgggggggr....",
-    ".gGGGGGGGGg...",
-    ".gGGwGGwGGGg..",
-    ".gGGeGGeGGGg..",
-    "..gGGGGGGGg...",
-    "..gGGbbGGGg...",
-    "...gGGGGGg....",
-    "...kk..kk.....",
-    "..ssssssss...."
-  ];
-
-  const ENEMY_COLORS = ["#b5473a", "#3d5c7a", "#c47a2c"];
-
+  const get=id=>document.getElementById('maze-'+id);
+  const level=get('level'),fire=get('throw'),pause=get('pause'),sound=get('sound'),score=get('score'),live=get('live');
+  let run,settings,walls,soundOn=false;
+  const pink='#ff4baf',mint='#00FF68';
+  const keyAt=a=>Math.floor(a.x/tile)+','+Math.floor(a.y/tile);
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)/tile;
+  const announce=text=>{live.textContent=text};
   let cols = 21;
   let rows = 19;
   let tile = 26;
@@ -73,8 +41,8 @@
   let state = "idle";
   let raf = 0;
   let last = 0;
-  let enemySpeed = 3.7;
-  let heldDirs = [];
+  let enemySpeed;
+
 
   let audioCtx = null;
   let bus = null;
@@ -255,7 +223,7 @@
       return Math.abs(cell.c - start.c) + Math.abs(cell.r - start.r) > 7;
     });
     const pool = far.length >= 3 ? far : open.slice(1);
-    const count = cols < 20 ? 2 : 3;
+    const count = settings.count;
     enemies = [];
     for (let i = 0; i < count; i += 1) {
       const cell = pool[Math.floor((i + 0.5) * pool.length / count)] || pool[i % pool.length];
@@ -267,10 +235,10 @@
         dir: dir,
         nextDir: dir,
         cell: cell.c + "," + cell.r,
-        color: ENEMY_COLORS[i % ENEMY_COLORS.length]
+        until:0
       });
     }
-    enemySpeed = 3.7;
+    enemySpeed = settings.speed;
     refillPellets();
   }
 
@@ -278,83 +246,98 @@
     const width = stage.clientWidth || 640;
     cols = width < 560 ? 15 : 21;
     rows = width < 560 ? 15 : 15;
-    tile = Math.max(16, Math.floor(width / cols));
+    tile = 40;
     canvas.width = cols * tile;
     canvas.height = rows * tile;
   }
 
-  function newRound() {
+  function newRound(){
+    settings=levels[level.value];
     fitBoard();
-    grid = buildMaze(cols, rows);
+    grid=buildMaze(cols,rows);
     placeActors();
-    heldDirs = [];
-  }
 
-  function spriteScale() {
-    if (tile >= 36) return 3;
-    if (tile >= 22) return 2;
-    return 1;
-  }
-
-  function drawSprite(rowsSprite, x, y, flip) {
-    const scale = spriteScale();
-    const h = rowsSprite.length;
-    const w = rowsSprite[0].length;
-    const left = Math.round(x - (w * scale) / 2);
-    const top = Math.round(y - (h * scale) / 2);
-    for (let r = 0; r < h; r += 1) {
-      for (let c = 0; c < w; c += 1) {
-        const ch = rowsSprite[r][flip ? w - 1 - c : c];
-        if (!PAL[ch]) continue;
-        ctx2d.fillStyle = PAL[ch];
-        ctx2d.fillRect(left + c * scale, top + r * scale, scale, scale);
+    run={time:0,lives:1,safe:0,heart:null,nextHeart:3,shots:[],ready:0,total:pellets.size,face:openDir(player.x,player.y,0)?0:1};
+    spawnHeart();
+    walls=document.createElement('canvas');
+    walls.width=canvas.width;walls.height=canvas.height;
+    const g=walls.getContext('2d');
+    g.fillStyle='#190e22';g.fillRect(0,0,canvas.width,canvas.height);
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+      const x=c*tile,y=r*tile;
+      if(!grid[r][c])continue;
+      g.fillStyle='#41203e';g.fillRect(x,y,tile,tile);
+      g.fillStyle='#54294f';g.fillRect(x+6,y+6,28,28);
+      g.fillStyle='#6e3357';g.fillRect(x+8,y+8,4,4);g.fillRect(x+28,y+28,4,4);
+      for(const {x:dx,y:dy} of DIRS){
+        if(grid[r+dy]?.[c+dx]===1)continue;
+        g.shadowColor='#ff188b';g.shadowBlur=10;g.fillStyle=pink;
+        g.fillRect(x+(dx===1?tile-4:0),y+(dy===1?tile-4:0),dx?4:tile,dy?4:tile);
+        g.shadowBlur=0;
       }
     }
   }
 
-  function drawEnemy(enemy) {
-    const scale = spriteScale();
-    const s = 7 * scale;
-    const left = Math.round(enemy.x - s / 2);
-    const top = Math.round(enemy.y - s / 2);
-    ctx2d.fillStyle = "#1c1b19";
-    ctx2d.fillRect(left - scale, top - scale, s + scale * 2, s + scale * 2);
-    ctx2d.fillStyle = enemy.color;
-    ctx2d.fillRect(left, top, s, s);
-    ctx2d.fillStyle = "#f6f3ec";
-    ctx2d.fillRect(left + scale, top + scale, scale * 2, scale * 2);
-    ctx2d.fillRect(left + scale * 4, top + scale, scale * 2, scale * 2);
-    ctx2d.fillStyle = "#1c1b19";
-    ctx2d.fillRect(left + scale * 2, top + scale * 2, scale, scale);
-    ctx2d.fillRect(left + scale * 5, top + scale * 2, scale, scale);
-  }
-
-  function draw() {
-    ctx2d.fillStyle = "#d7d2ca";
-    ctx2d.fillRect(0, 0, canvas.width, canvas.height);
-    ctx2d.fillStyle = "#1c1b19";
-    for (let r = 0; r < rows; r += 1) {
-      for (let c = 0; c < cols; c += 1) {
-        if (grid[r][c] === 1) ctx2d.fillRect(c * tile, r * tile, tile, tile);
-      }
-    }
-    ctx2d.fillStyle = "#9a8f5c";
-    pellets.forEach(function (key) {
-      const parts = key.split(",");
-      const x = (Number(parts[0]) + 0.5) * tile;
-      const y = (Number(parts[1]) + 0.5) * tile;
-      const dot = spriteScale() === 2 ? 4 : 3;
-      ctx2d.fillRect(x - dot / 2, y - dot / 2, dot, dot);
+  function spawnHeart(){
+    const free=openCells().filter(c=>{
+      const pos=cellCenter(c);
+      return distance(pos,player)>2&&enemies.every(e=>distance(e,pos)>1);
     });
-    enemies.forEach(drawEnemy);
-    if (player) {
-      const sprite = player.dir === 1 || player.dir === 3 ? DINO_FRONT : DINO_RIGHT;
-      drawSprite(sprite, player.x, player.y - 1, player.dir === 2);
+    const cell=free[Math.floor(Math.random()*free.length)];
+    if(cell)run.heart=cell.c+','+cell.r;
+    run.nextHeart=run.time+settings.heart*(.8+.4*Math.random());
+  }
+
+  function draw(){
+    const g=ctx2d;
+    g.drawImage(walls,0,0);
+    g.fillStyle='#ffe8bc';
+    for(const key of pellets){
+      const [c,r]=key.split(',').map(Number);
+      g.fillRect(c*tile+17,r*tile+17,6,6);
     }
-    if (state === "over") {
-      ctx2d.fillStyle = "rgba(28, 27, 25, 0.35)";
-      ctx2d.fillRect(0, 0, canvas.width, canvas.height);
+    if(run.heart){
+      const [c,r]=run.heart.split(',').map(Number);
+      g.fillStyle='#ff4197';g.shadowColor=pink;g.shadowBlur=9;
+      [0,1,2,3,4,5].forEach((i)=>{
+        const y=r*tile+8+i*4;
+        if(!i){for(const dx of [6,22])g.fillRect(c*tile+dx,y,12,4)}
+        else {const k=Math.max(0,i-2)*4;g.fillRect(c*tile+6+k,y,28-k*2,4)}
+      });
+      g.shadowBlur=0;g.fillStyle='#fff';g.fillRect(c*tile+10,r*tile+12,4,4);
     }
+    function actor(a,cop){
+      const frozen=cop&&!active(a,run.time);
+      const x=Math.round(a.x),y=Math.round(a.y);
+      g.save();g.translate(x,y);
+      g.fillStyle=cop?'#658eff':mint;
+      g.fillRect(-14,15,28,3);
+      if(frozen)g.globalAlpha=.45;
+      if(!cop&&run.time<run.safe){g.strokeStyle=mint;g.lineWidth=2;g.strokeRect(-18,-18,36,36)}
+      drawPose(g,cop?'npc:officer':'npc:maze-runner',frozen?'idle':'run',Math.floor(run.time*9)%4,-16,-19,2);
+      if(cop){
+        g.fillStyle='#3c64a4';g.fillRect(-11,-18,22,6);g.fillStyle='#a3d1ff';g.fillRect(-12,-12,24,3);
+        g.fillStyle='#ffda67';g.fillRect(-2,-17,4,5);g.fillRect(4,0,4,4);
+        if(frozen){
+          g.globalAlpha=1;g.fillStyle='#771743';g.fillRect(-16,-16,32,23);
+          g.fillStyle='#fff';g.font='bold 17px monospace';g.textAlign='center';g.fillText(Math.ceil(a.until-run.time)+'s',0,1);
+        }
+      }else{
+        g.fillStyle=mint;g.fillRect(-10,-18,20,4);g.fillRect(-12,-11,4,9);g.fillRect(8,-11,4,9);
+        g.rotate(run.face*Math.PI/2);g.fillRect(16,-4,3,8);g.fillRect(19,-2,3,4);
+      }
+      g.restore();
+    }
+    enemies.forEach(e=>actor(e,true));actor(player,false);
+    for(const {x,y} of run.shots){
+      g.fillStyle='#ff493e';g.fillRect(x-8,y-6,16,13);g.fillStyle=mint;g.fillRect(x-3,y-9,7,4);
+    }
+    const label='♥ '+run.lives+'  ·  '+(run.total-pellets.size)+' / '+run.total;
+    if(score.textContent!==label)score.textContent=label;
+    const reload=Math.ceil((run.ready-run.time)*10)/10;
+    fire.disabled=reload>0;
+    const text=reload>0?'Ready in '+reload.toFixed(1)+'s':'Throw tomato';
+    if(fire.textContent!==text)fire.textContent=text;
   }
 
   function openDir(x, y, dir) {
@@ -419,152 +402,115 @@
     return firstOpenDir(enemy.x, enemy.y);
   }
 
-  function moveActor(actor, dt, speed, isPlayer) {
-    if (isPlayer && actor.dir == null) {
-      if (actor.nextDir == null) return;
-      if (!openDir(actor.x, actor.y, actor.nextDir)) return;
-      actor.dir = actor.nextDir;
+  // Buffered turns are resolved at tile centres, even on a short tap.
+  function moveActor(a,dt,speed,isPlayer){
+    if(!a.target){
+      const dir=isPlayer?(a.nextDir!=null&&openDir(a.x,a.y,a.nextDir)?a.nextDir:a.dir):chooseEnemyDir(a);
+      if(dir==null||!openDir(a.x,a.y,dir))return;
+      if(isPlayer){run.face=dir;if(a.nextDir===dir)a.nextDir=null}
+      a.dir=dir;
+      a.target={x:a.x+DIRS[dir].x*tile,y:a.y+DIRS[dir].y*tile};
     }
-    const startX = actor.x;
-    const startY = actor.y;
-    let remaining = speed * tile * dt;
-    const maxStep = tile * 0.28;
-    while (remaining > 0) {
-      const step = Math.min(remaining, maxStep);
-      remaining -= step;
-      if (actor.nextDir != null && actor.nextDir !== actor.dir && openDir(actor.x, actor.y, actor.nextDir)) {
-        actor.dir = actor.nextDir;
-      }
-      if (actor.dir == null) return;
-      const d = DIRS[actor.dir];
-      const nx = actor.x + d.x * step;
-      const ny = actor.y + d.y * step;
-      if (!blocked(nx, ny)) {
-        actor.x = nx;
-        actor.y = ny;
-      } else {
-        const c = Math.floor(actor.x / tile);
-        const r = Math.floor(actor.y / tile);
-        if (grid[r] && grid[r][c] === 0) {
-          actor.x = (c + 0.5) * tile;
-          actor.y = (r + 0.5) * tile;
-        }
-        if (!isPlayer) {
-          actor.dir = firstOpenDir(actor.x, actor.y);
-          actor.nextDir = actor.dir;
-        }
-      }
-    }
-    if (!isPlayer && actor.x === startX && actor.y === startY) {
-      actor.dir = firstOpenDir(actor.x, actor.y);
-      actor.nextDir = actor.dir;
-    }
+    const step=Math.min(speed*tile*dt,Math.hypot(a.x-a.target.x,a.y-a.target.y));
+    a.x+=DIRS[a.dir].x*step;a.y+=DIRS[a.dir].y*step;
+    if(distance(a,a.target)<.001){Object.assign(a,a.target);a.target=null}
   }
-
-  function caught() {
-    return enemies.some(function (enemy) {
-      const dx = enemy.x - player.x;
-      const dy = enemy.y - player.y;
-      return dx * dx + dy * dy < (tile * 0.52) * (tile * 0.52);
+  function shoot(){
+    if(state!=='playing'||run.time<run.ready)return;
+    run.shots.push({x:player.x,y:player.y,dir:run.face});
+    run.ready=run.time+settings.delay;
+    if(musicOn)tone(330,.08,'triangle',.18);
+  }
+  function advance(dt){
+    run.time+=dt;
+    moveActor(player,dt,4.7,true);
+    run.shots=run.shots.filter(s=>{
+      const d=DIRS[s.dir];
+      s.x+=d.x*tile*dt*11;s.y+=d.y*tile*dt*11;
+      if(blocked(s.x,s.y))return false;
+      const cop=enemies.find(e=>active(e,run.time)&&distance(e,s)<.65);
+      if(!cop)return true;
+      stun(cop,run.time);announce('Cop frozen · 15 seconds');return false;
     });
+    enemies.forEach(e=>{if(active(e,run.time))moveActor(e,dt,enemySpeed,false)});
+    if(run.time>=run.nextHeart)spawnHeart();
+    const key=keyAt(player);
+    if(key===run.heart){announce('Pink heart · extra life');run.nextHeart=run.time+settings.heart*.5}
+    if(collect(run,key,pellets))blip();
+    if(pellets.size&&contact(run,enemies,e=>distance(e,player)<.64))announce('Life lost · brief shield');
+    state=progress(run,pellets);
   }
-
-  function endGame() {
-    if (state !== "playing") return;
-    state = "over";
+  function frame(now){
+    if(state!=='playing')return;
+    let elapsed=Math.min(.25,(now-last)/1000);
+    last=now;
+    while(elapsed>0&&state==='playing'){
+      const dt=Math.min(1/60,elapsed);advance(dt);elapsed-=dt;
+    }
+    publish();draw();
+    if(state==='playing')raf=requestAnimationFrame(frame);
+    else finish();
+  }
+  function finish(){
     stopAudio();
-    player.dir = null;
-    player.nextDir = null;
-    heldDirs = [];
-    window.cancelAnimationFrame(raf);
-    dialog.hidden = false;
-    pad.classList.remove("is-on");
-    publish();
-    draw();
+    pause.hidden=fire.hidden=true;
+    pad.classList.remove('is-on');
+    dialog.hidden=false;
+    dialog.querySelector('p').textContent=(state==='won'?'YOU WON!':'Game over')+' · '+level.value+' · '+(run.total-pellets.size)+'/'+run.total+' dots';
+    restartBtn.focus({preventScroll:true});
   }
-
-  function eatAndClear() {
-    const key = Math.floor(player.x / tile) + "," + Math.floor(player.y / tile);
-    if (!pellets.has(key)) return;
-    pellets.delete(key);
-    blip();
-    if (pellets.size === 0) {
-      enemySpeed = Math.min(5.6, enemySpeed + 0.35);
-      refillPellets();
+  function begin(){
+    dialog.hidden=true;state='playing';level.disabled=true;
+    playBtn.hidden=hint.hidden=true;pause.hidden=fire.hidden=false;
+    pause.textContent='Pause';pad.classList.add('is-on');
+    announce('Space · tomato   /   P · pause');
+    document.dispatchEvent(new Event('gf:journal-play'));
+    if(soundOn)startMusic();
+    canvas.focus({preventScroll:true});
+    last=performance.now();publish();raf=requestAnimationFrame(frame);
+  }
+  function togglePause(){
+    if(state==='paused'){begin();return}
+    if(state!=='playing')return;
+    cancelAnimationFrame(raf);state='paused';stopAudio();publish();
+    pause.textContent='Resume';announce('Paused · press P or Resume');
+  }
+  function restart(){newRound();draw();begin()}
+  function setDir(dir,down){
+    if(state!=='playing'||!down)return;
+    player.nextDir=dir;
+    if(player.target&&Math.abs(dir-player.dir)===2){
+      player.target.x-=DIRS[player.dir].x*tile;
+      player.target.y-=DIRS[player.dir].y*tile;
+      player.dir=run.face=dir;
+    }else if(!player.target)run.face=dir;
+  }
+  window.addEventListener('keydown',event=>{
+    if(!['playing','paused'].includes(state)||event.ctrlKey||event.metaKey||event.altKey||event.target.matches?.('input,select,textarea'))return;
+    if(event.key.toLowerCase()==='p'){if(!event.repeat)togglePause();return}
+    if(state!=='playing')return;
+    if(event.code==='Space'&&!event.target.matches?.('button,a,summary')){
+      event.preventDefault();if(!event.repeat)shoot();
+    }else if(Object.hasOwn(KEY_DIR,event.key)){
+      event.preventDefault();if(!event.repeat)setDir(KEY_DIR[event.key],true);
     }
-  }
-
-  function frame(now) {
-    if (state !== "playing") return;
-    const dt = Math.min(0.032, (now - last) / 1000 || 0.016);
-    last = now;
-    moveActor(player, dt, 4.7, true);
-    enemies.forEach(function (enemy) {
-      const cell = Math.floor(enemy.x / tile) + "," + Math.floor(enemy.y / tile);
-      if (cell !== enemy.cell) {
-        enemy.cell = cell;
-        enemy.nextDir = chooseEnemyDir(enemy);
-      }
-      moveActor(enemy, dt, enemySpeed, false);
-    });
-    if (caught()) {
-      endGame();
-      return;
-    }
-    eatAndClear();
-    publish();
-    draw();
-    raf = window.requestAnimationFrame(frame);
-  }
-
-  function begin() {
-    if (state === "playing") return;
-    dialog.hidden = true;
-    state = "playing";
-    playBtn.hidden = true;
-    hint.hidden = true;
-    pad.classList.add("is-on");
-    last = performance.now();
-    document.dispatchEvent(new Event("gf:journal-play"));
-    startMusic();
-    window.addEventListener("pagehide",stopAudio,{once:true});
-    publish();
-    raf = window.requestAnimationFrame(frame);
-  }
-
-  function restart() {
-    window.cancelAnimationFrame(raf);
-    stopAudio();
-    newRound();
-    draw();
-    begin();
-  }
-
-  function setDir(dir, down) {
-    if (state !== "playing") return;
-    const idx = heldDirs.indexOf(dir);
-    if (down) {
-      if (idx >= 0) heldDirs.splice(idx, 1);
-      heldDirs.push(dir);
-    } else if (idx >= 0) {
-      heldDirs.splice(idx, 1);
-    }
-    player.nextDir = heldDirs.length ? heldDirs[heldDirs.length - 1] : player.dir;
-  }
-
-  window.addEventListener("keydown", function (event) {
-    if (!(event.key in KEY_DIR) || event.target.matches?.("input, select, textarea")) return;
-    if (state === "playing") event.preventDefault();
-    if (event.repeat) return;
-    setDir(KEY_DIR[event.key], true);
   });
-
-  window.addEventListener("keyup", function (event) {
-    if (!(event.key in KEY_DIR) || event.target.matches?.("input, select, textarea")) return;
-    if (state === "playing") event.preventDefault();
-    setDir(KEY_DIR[event.key], false);
-  });
-
+  fire.onclick=()=>{shoot();canvas.focus({preventScroll:true})};
+  pause.onclick=togglePause;
+  sound.onclick=()=>{
+    soundOn=!soundOn;sound.textContent=soundOn?'Sound on':'Sound off';
+    sound.setAttribute('aria-pressed',String(soundOn));
+    if(soundOn&&state==='playing')startMusic();else stopAudio();
+    if(state==='playing')canvas.focus({preventScroll:true});
+  };
+  const suspend=()=>{if(state==='playing')togglePause()};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
+  window.addEventListener('pagehide',suspend);
+  get('menu').onclick=()=>{
+    state='idle';level.disabled=false;playBtn.hidden=hint.hidden=false;dialog.hidden=true;
+    announce('Choose a level');newRound();publish();draw();level.focus();
+  };
+  level.onchange=()=>{newRound();draw();publish()};
   pad.querySelectorAll("[data-dir]").forEach(function (button) {
     const dir = Number(button.dataset.dir);
     function press(event) {
@@ -576,6 +522,7 @@
       button.classList.remove("is-down");
       setDir(dir, false);
     }
+    button.addEventListener("click",e=>{if(e.detail===0)setDir(dir,true)});
     button.addEventListener("pointerdown", press);
     button.addEventListener("pointerup", release);
     button.addEventListener("pointercancel", release);
@@ -583,19 +530,12 @@
   });
 
   playBtn.addEventListener("click", function () {
-    if (state === "idle") begin();
+    if (state === "idle") {begin();stage.scrollIntoView({block:"center"});}
   });
 
   restartBtn.addEventListener("click", restart);
 
-  window.addEventListener("resize", function () {
-    if (state === "playing") return;
-    newRound();
-    state = stage.dataset.state === "over" ? "over" : "idle";
-    draw();
-    publish();
-  });
-
+  window.addEventListener('resize',()=>{if(state==='idle'){newRound();draw();publish()}});
   newRound();
   state = "idle";
   publish();

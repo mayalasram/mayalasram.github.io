@@ -2,6 +2,7 @@ import {soundControl} from './sound.js';
 import {moveFeet,floorAt} from './footpath.js';
 import {cities} from './routes.js';
 import {layouts,colors,network} from './network.js';
+import {wanderer} from '../characters/cxstello.js';
 import {placeCard} from '../places/card.js';
 import {paint,width,height} from './scenery.js?v=places1';
 import {createActor} from '../characters/sprites.js?v=field1';
@@ -58,8 +59,10 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
  placeName.setAttribute('aria-live','polite');
  live.append(placeName,cafe,play);
  const note=el('p','','Walk with arrows or tap the ground. Cross either edge to continue. Choose a turn below.');
+ let guest;
+ const visitor=el('div','walk-visitor');
  const info=el('div','walk-info');
- hero.append(live,stage,links,pad,turns,note,info);
+ hero.append(live,stage,links,pad,turns,visitor,note,info);
  route.setAttribute('aria-label','Walking route');select.setAttribute('aria-label','Jump to a place');
  for(const a of data.lines)route.add(new Option(a.title,a.index));
  for(const p of [...data.places.values()].sort((a,b)=>a.name.localeCompare(b.name)))
@@ -77,6 +80,8 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
   forward.textContent=near(1)?near(1).name+' →':'End of walk';forward.disabled=!near(1)||inside;
   cafe.hidden=place.kind!=='cafe';cafe.textContent=inside?'Outside':'Enter café';
   play.hidden=!visit||!place.game;
+  guest=wanderer(city,new URLSearchParams(location.search).get('guest')==='cx');
+  visitor.replaceChildren(...(guest?[guest.button]:[]));
   info.replaceChildren(placeCard(city,place,inside||!!info.firstChild?.open));
   placeName.textContent=place.name+(inside?' · Inside':'');
   route.value=line.index;select.value=id;
@@ -125,11 +130,12 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
   if(key)jump(key);
  };
  stage.onclick=e=>{
-  const [a,b]=coords(stage,e);target=gap&&Math.abs(a-gap.x)<22&&b<123?[gap.x,103]:[a,Math.min(173,Math.max(floorAt(place,inside,gap,a),b))];stage.focus({preventScroll:true});
+  const [a,b]=coords(stage,e);if(guest?.hit(a,b)){stop();guest.button.click();return}target=gap&&Math.abs(a-gap.x)<22&&b<123?[gap.x,103]:[a,Math.min(173,Math.max(floorAt(place,inside,gap,a),b))];stage.focus({preventScroll:true});
  };
  function stop(){dx=dy=0;target=null}
  function key(e){
   if(e.target!==stage)return;
+  if(guest&&e.key.toLowerCase()==='t'&&e.type==='keydown'&&!e.repeat){stop();guest.button.click();return}
   const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
   if(!dir)return;
   e.preventDefault();e.stopPropagation();target=null;
@@ -169,6 +175,7 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
    g.fillStyle='#ffecbe9c';
    for(let i=0;i<12;i++)g.fillRect((i*71+Math.round(4*Math.sin(time/780+i)))%475,84+i%5*4,5,1);
   }
+  guest?.draw(g,time,width,inside?165:145);
   g.save();g.translate(Math.round(x),Math.round(y));if(a<0)g.scale(-1,1);
   g.fillStyle='#1f183d75';g.fillRect(-13,-2,26,4);g.fillStyle='#00FF68';g.fillRect(-7,1,14,1);
   person.draw(g,-16,-43,2);g.restore();

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Room tone · Girvinia’s Arcades</title>
+<link rel="stylesheet" href="../universe.css?v=maze2">
+<style>
+p{margin:12px 0}main{max-width:1050px;margin:32px auto;padding:0 5%}a,em{color:#00ff68}h1{font:bold clamp(34px,7vw,76px)/1 monospace;letter-spacing:-.05em;margin:26px 0}h2{font:bold 24px/1.2 monospace;color:#ffadd2;margin:28px 0 12px}summary{color:#fff0ce;font-weight:bold}details{border-top:1px solid #555d63;padding:4px 0}details[open]{background:#222831;padding:12px}button,select,textarea{background:#272f36;color:#fff0ce;font:inherit;border:1px solid #727980;padding:10px;max-width:100%;margin:5px 0;min-height:44px}label{display:block}textarea{width:100%}button:hover,button:focus-visible{border-color:#00ff68}#act{padding:20px;border:2px solid #32C96A;background:#1b2026;margin:20px 0}.branches{display:grid;gap:14px;grid-template-columns:1fr 1fr}.branches p{margin:4px 0}b{color:#9ed7ff}#map{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#map button{padding:6px;text-align:left;font-size:13px;overflow-wrap:anywhere}#map [aria-current]{border-color:#ff7ab8;background:#512544}#ending{border-left:4px solid #ff7ab8;padding:0 12px}small{color:#bec7c7}@media(max-width:650px){.branches{grid-template-columns:1fr}#map{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><main>
+<a href="../../journal.html#cabinet">← Journal</a>
+<p class="eyebrow">STORY ROOM / 01 · SPOILERS · WORKING DRAFT</p>
+<h1>Room tone</h1>
+<p>Someone has cut seventeen seconds out of a recording. You remember sitting beside someone you love. You cannot remember what they said before they left. By morning you intend to have their answer.</p>
+<p>Two independent routes through twenty chapters. Each city can reach dawn on its own. The radio hears what the camera catches in reflections. Whether these are two lives, two edits or two separate nights stays unanswered.</p>
+<small>This is an interactive reading draft. Chapters, clues and outcomes include proposed material. You can jump anywhere. The choices below stay on this page and never change a game save.</small>
+<p><a href="#overview">Compare both routes</a> · <a href="#quests">Side quests</a> · <a href="#dawn">Try an ending</a></p>
+<label>Read as <select id="who"><option>Nika</option><option>Vuk</option><option>Zoufreya</option><option>Zoufri</option></select></label>
+<div id="map"></div>
+<section id="act" tabindex="-1"><div id="scene"></div><button id="previous">← Previous</button> <button id="next">Next →</button></section>
+<h2 id="dawn">Dawn · the last question</h2>
+<label>At the studio or theatre, what did you do? <select id="call"></select></label>
+<label id="petal">The spare flower <select id="flower"><option>Keep it</option><option>Offer it to Nour</option><option selected>Skip this Echo</option></select></label>
+<label>“What can you give someone you love that they never have to give back?”<textarea id="answer" rows="2" maxlength="180" placeholder="An act, a sentence, or silence…"></textarea></label>
+<p>There is no password. Your answer becomes the last line of your notebook. Nothing is sent.</p>
+<div id="options"></div><div id="ending" tabindex="-1" aria-live="polite"></div>
+<h2 id="overview">Both sides of the tape</h2>
+<p>Every blue errand is optional. An unsuccessful round returns to its checkpoint. The next clue can also be recovered from the Echo. Collecting everything changes details, never the right to choose.</p>
+<button id="expand">Open all chapters</button>
+<div id="both"></div>
+<h2 id="quests">Side quests and clues</h2>
+<p>Each number leads to the chapter where the detail comes back. The DJ Miki is provisional. All business encounters are optional and fictionalised.</p>
+<div id="side"></div>
+<p><a href="#map">↑ Return to the chapter board</a></p>
+</main><script type="module" src="reader.mjs"></script></body></html>

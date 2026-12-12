@@ -1,3 +1,4 @@
+import {wanderer} from '../../shared/characters/cxstello.js';
 import {cities as walkCities} from '../../shared/walk/routes.js';
 import {placeCard} from '../../shared/places/card.js';
 import { keycap } from '../../shared/shell/keycap.js';
@@ -36,6 +37,14 @@ export function mountDistrict(scene, district, state, hooks) {
   canvas.draggable = false;
   canvas.setAttribute('aria-label', district.name + '. Arrows, WASD, or ZQSD to walk. Space or Enter to talk, take, or use a door. The buttons below do the same.');
   scene.append(canvas);
+  const guest=wanderer('tunis');
+  if(guest){
+    scene.append(guest.button);
+    canvas.addEventListener('click',e=>{
+      const box=canvas.getBoundingClientRect();
+      if(guest.hit((e.clientX-box.left)*320/box.width,(e.clientY-box.top)*180/box.height))guest.button.click();
+    });
+  }
   const gfx = canvas.getContext('2d');
   gfx.imageSmoothingEnabled = false;
 
@@ -310,6 +319,8 @@ export function mountDistrict(scene, district, state, hooks) {
   control(tool, useTool);
   function onKey(event) {
     if (document.body.dataset.paused==='yes' || document.querySelector('dialog[open]') || event.target?.closest?.('.place-card') || typingTarget(event)) return;
+    if(guest && event.target===guest.button)return;
+    if(guest && event.key.toLowerCase()==='t'&&!event.repeat){clearHeld();guest.button.click();return}
     const line = scene.querySelector('.lcd-dialogue button');
     if (line && isConfirm(event.key)) {
       if (event.repeat) return;
@@ -366,6 +377,7 @@ export function mountDistrict(scene, district, state, hooks) {
     npcActor.set(near(district.npc,36) ? 'talk' : 'idle');
     npcActor.step(dt); draw();
     paintDistrictFront(gfx, district, now);
+    guest?.draw(gfx,now,320,161,1.5);
     if (hooks.audio) syncWeatherBed(hooks.audio, sampleClimate(now, district.id, 'tunis'), !hooks.allowSound || hooks.allowSound());
     raf = requestAnimationFrame(frame);
   }
