@@ -12,8 +12,9 @@ for(const [city,entries] of Object.entries(records)){
   for(const p of list){
    const r=describe(city,p);
    assert.ok(r.name&&r.intro);
-   if(!r.fiction&&!r.pending)assert.equal(new URL(r.maps).host,'www.google.com');
-   if(r.placeId)assert.equal(new URL(r.maps).searchParams.get('query_place_id'),r.placeId);
+   if(r.pin){assert.equal(new URL(r.maps).hostname,'maps.app.goo.gl');assert.equal(r.maps,r.pin)}
+   else if(!r.fiction&&!r.pending)assert.equal(new URL(r.maps).host,'www.google.com');
+   if(r.placeId&&!r.pin)assert.equal(new URL(r.maps).searchParams.get('query_place_id'),r.placeId);
    for(const link of [r.source,r.site,r.guide,r.host])if(link)assert.equal(new URL(link).protocol,'https:');
    if(r.phone)assert.match(r.phone.replaceAll(' ',''),/^\+\d{8,15}$/);
    if(!entries[p.id])assert.equal(r.intro,'Welcome to '+p.name+'.');

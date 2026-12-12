@@ -14,6 +14,11 @@ export const records={
   'sidi-mahrez':{note:'The sunset terrace and its concert are fictional. The map shows the coast.'}
  },
  tunis:{
+  ekcci:{name:'EKCCI · La Marsa',address:'1 Rue Ali Kallel, La Marsa, Tunisia',placeId:'ChIJKZ0EXPq14hIRtIiMxgxBNWg',
+   query:'EKCCI 1 Rue Ali Kallel La Marsa Tunisia',pin:'https://maps.app.goo.gl/3qB3y49qPnxZUdzM8',
+   source:'https://www.goafricaonline.com/tn/764290-ekcci',listed:true,
+   intro:'Welcome to EKCCI. Step into a La Marsa concept store and discover Tunisian design, accessories and jewellery.',
+   note:'Ask about SpineCorteks pieces. Stock changes. Public listings disagree about hours and phone numbers. The showroom is an original game interpretation.'},
   mrabet:{name:'Café El M’Rabet',query:'El Mrabet 27 Rue Souk Ettrok Tunis Tunisia',address:'27 Rue Souk Ettrok, Medina of Tunis',
    site:'https://elmrabet.tn/',source:'https://elmrabet.tn/contacts/',phone:'+216 93 420 895',email:'lmrabet@topnet.tn',
    hours:'Daily 07:00–23:00 · Ramadan 17:00–04:00',intro:'Stop for mint tea in a lantern-lit café among the columns of the Medina, or look across the rooftops toward the Zitouna minaret.'},
@@ -71,5 +76,5 @@ export function describe(city,p){
   if(city==='belgrade'&&!regional)guide='https://www.tob.rs/en';
   if(city==='djerba')guide='https://www.discovertunisia.com/contact/commissariats-regionaux-au-tourisme';
  }
- return {...r,name,area,guide,maps:r.fiction&&!r.query?null:maps.href,intro:r.intro||'Welcome to '+name+'.'};
+ return {...r,name,area,guide,maps:r.fiction&&!r.query?null:r.pin||maps.href,intro:r.intro||'Welcome to '+name+'.'};
 }

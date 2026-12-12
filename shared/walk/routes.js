@@ -69,6 +69,7 @@ kram|Le Kram|rail|KRM
 car|Carthage|ruins|CAR
 sbs|Sidi Bou Saïd|hill|SBS
 marsa|La Marsa|water|LMS
+ekcci|EKCCI · La Marsa|shop
 gam|Gammarth|pine|T01`],
  ['07  ·  Radès → Hammamet',`
 barca

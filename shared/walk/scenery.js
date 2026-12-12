@@ -217,6 +217,39 @@ export function paint(g,city,place,inside=false){
   }
  }
  accents({box:b,disc:d,line:l,rand:r},city,place);
+ if(tn&&place.id==='ekcci'){
+  if(inside){
+   b(0,0,480,180,'#282535');b(0,115,480,65,'#836051');
+   for(let j=0;j<480;j+=21)b(j,115,1,65,'#593f43');
+   for(const x of [58,180,300,420]){
+    b(x-47,34,94,76,'#c48970');b(x-44,37,88,70,ink);
+    b(x-3,0,5,40,gold);d(x,39,7,cream);
+    b(x-10,55,20,18,'#56465a');b(x-22,67,44,23,'#56465a');
+    for(let i=-17;i<=17;i+=2){
+     b(x+i,83-Math.round(Math.abs(i)*.95),2,3,'#dfe9f6');
+     b(x+i,77-Math.round(Math.abs(i)*.75),1,2,'#b8b4ce');
+    }
+    if(x===58){
+     for(const side of [-1,1]){d(x+side*6,77,5,pink);d(x+side*6,77,3,ink);l(x,78,x+side*4,88,cream)}
+    }else if(x===180){
+     d(x,84,6,cream);d(x-2,82,3,ink);d(x+2,82,3,ink);b(x-2,83,5,4,ink);b(x,87,1,2,ink);
+    }else if(x===300){
+     for(const i of [-8,0,8]){const y=82-Math.abs(i);b(x+i-1,y,3,6,cream);b(x+i,y+6,1,3,cream)}
+    }else{d(x,82,6,cream);d(x,82,4,ink)}
+    sign(x,113,String(Math.round((x+60)/120)),cream);
+    b(x-39,94,78,13,'#ac6654');
+    for(let j=-30;j<=30;j+=15){b(x+j-5,95,10,6,ink);b(x+j-2,96,4,3,cream)}
+    b(x-29,110,58,23,'#3b3142');b(x-31,109,62,4,gold);
+   }
+   sign(240,16,'EKCCI   /   LA MARSA',mint);
+  }else{
+   b(25,30,164,92,'#eed4b1');b(33,38,148,29,ink);sign(107,52,'EKCCI',cream);
+   b(48,71,69,40,'#354152');b(130,70,39,52,'#476866');
+   for(let j=0;j<3;j++){d(61+j*21,88,8,cream);d(61+j*21,86,7,'#354152')}
+   for(const x of [28,182]){b(x-7,108,14,15,'#ba6045');for(let i=0;i<15;i++)d(x+r(22)-11,106-r(27),6,i%2?'#457665':'#72a060')}
+  }
+  return inside?null:passage;
+ }
  if(inside){
   b(0,0,width,130,'#24172c66');
   for(const x of [0,120,240,360,477])b(x,0,5,126,ink);

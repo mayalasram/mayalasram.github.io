@@ -1,4 +1,4 @@
-import {describe} from './directory.js?v=island2';
+import {describe} from './directory.js?v=night4';
 
 function element(tag,text){
  const el=document.createElement(tag);
@@ -27,6 +27,10 @@ export function placeCard(city,place,open=false){
  link('Official website',info.site);
  if(info.instagram)link(info.listed&&!info.profileConfirmed?'Listed Instagram':'Instagram','https://www.instagram.com/'+info.instagram+'/');
  link(info.fiction?'Nearby area on Google Maps':info.site||info.placeId||info.phone?'Google Maps & reviews':'Find on Google Maps',info.maps);
+ if(city==='tunis'&&place.id==='ekcci'){
+  link('SpineCorteks · designer','https://spinecorteks.github.io/');
+  link('Designer Instagram','https://www.instagram.com/spinecorteks/');
+ }
  link('Visitor guide',info.guide);link('Bourgo Mall',info.host);
  link(info.listed?'Business listing':'Contact page',info.source);
  if(links.childElementCount)body.append(links);

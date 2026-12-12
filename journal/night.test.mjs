@@ -35,3 +35,17 @@ test('36 combinations retain perspective, call choice and notebook answer',()=>{
  }
  assert.equal(paths.size,36);
 });
+import {artist,collection} from '../shared/characters/cxstello.js';
+import {cities} from '../shared/walk/routes.js';
+import {describe} from '../shared/places/directory.js';
+import {paint} from '../shared/walk/scenery.js';
+test('EKCCI walk, direct pin, four displays and artist stay together',()=>{
+ const place=cities.tunis.places.get('ekcci');
+ assert.ok(!cities.belgrade.places.has('ekcci'));
+ assert.equal(describe('tunis',place).maps,artist.pin);
+ assert.equal(collection.length,4);
+ const counts=new Set();
+ const g=new Proxy({createLinearGradient:()=>({addColorStop(){}})},{get:(obj,k)=>obj[k]||((...a)=>{if(k==='fillText')counts.add(a[0])})});
+ paint(g,'tunis',place,true);
+ for(const n of ['1','2','3','4'])assert.ok(counts.has(n));
+});

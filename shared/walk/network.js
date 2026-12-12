@@ -6,7 +6,7 @@ export const layouts={
  ramdhane:[249,196],chaoua:[217,266],attarine:[217,300],mrabet:[248,306],berka:[258,347],bey:[256,399],jedid:[226,452],jazira:[370,411],market:[446,362],gaulle:[445,309],
  park:[522,30],laf:[553,81],liberte:[547,133],passage:[492,159],thameur:[490,204],marseille:[630,201],carthage:[630,337],barca:[565,396],
  swayka:[363,110],carte:[376,212],zrark:[374,329],dzira:[444,454],
- lake:[788,207],aouina:[828,149],goulette:[879,205],kram:[895,167],car:[907,129],sbs:[918,84],marsa:[874,48],gam:[818,36],
+ lake:[788,207],aouina:[828,149],goulette:[879,205],kram:[895,167],car:[907,129],sbs:[918,84],marsa:[874,48],ekcci:[842,72],gam:[806,36],
  jelloud:[640,424],megrine:[691,385],rades:[748,359],meliane:[793,382],zahra:[843,391],bou:[884,413],lif:[901,463],chatt:[864,506],borj:[810,524],grom:[747,524],arg:[692,524],bir:[641,524],ham:[577,524],bay:[521,524],
  bardo:[140,65],manouba:[88,83],morn:[53,153],mejez:[53,221],beja:[53,307],salem:[53,396],jend:[53,501]
  },

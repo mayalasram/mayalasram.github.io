@@ -1,10 +1,10 @@
 import {soundControl} from './sound.js';
 import {moveFeet,floorAt} from './footpath.js';
-import {cities} from './routes.js';
-import {layouts,colors,network} from './network.js';
-import {wanderer} from '../characters/cxstello.js';
-import {placeCard} from '../places/card.js';
-import {paint,width,height} from './scenery.js?v=places1';
+import {cities} from './routes.js?v=night4';
+import {layouts,colors,network} from './network.js?v=night4';
+import {wanderer,displayCase} from '../characters/cxstello.js?v=night4';
+import {placeCard} from '../places/card.js?v=night4';
+import {paint,width,height} from './scenery.js?v=night4';
 import {createActor} from '../characters/sprites.js?v=field1';
 
 const el=(tag,cls,text='')=>{
@@ -47,7 +47,7 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
  heading.append(el('strong','',tn?'01 / TUNIS':'02 / BELGRADE'),el('span','',data.places.size+' STOPS'));
  if(close)heading.append(button('Back to game ×',close));
  else{
-  const swap=el('a','',tn?'Belgrade ↗':'Tunis ↗');swap.href='?v=places1&city='+(tn?'belgrade':'tunis');heading.append(swap);
+  const swap=el('a','',tn?'Belgrade ↗':'Tunis ↗');swap.href='?v=night4&city='+(tn?'belgrade':'tunis');heading.append(swap);
  }
  const sound=close?null:soundControl(heading,city);
  let gap;
@@ -59,7 +59,7 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
  placeName.setAttribute('aria-live','polite');
  live.append(placeName,cafe,play);
  const note=el('p','','Walk with arrows or tap the ground. Cross either edge to continue. Choose a turn below.');
- let guest;
+ let guest,display;
  const visitor=el('div','walk-visitor');
  const info=el('div','walk-info');
  hero.append(live,stage,links,pad,turns,visitor,note,info);
@@ -78,10 +78,11 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
   const near=n=>data.places.get(line.stops[i+n]);
   back.textContent=near(-1)?'← '+near(-1).name:'Start of walk';back.disabled=!near(-1)||inside;
   forward.textContent=near(1)?near(1).name+' →':'End of walk';forward.disabled=!near(1)||inside;
-  cafe.hidden=place.kind!=='cafe';cafe.textContent=inside?'Outside':'Enter café';
+  cafe.hidden=!['cafe','shop'].includes(place.kind);cafe.textContent=inside?'Outside':place.kind==='shop'?'Enter shop':'Enter café';
   play.hidden=!visit||!place.game;
   guest=wanderer(city,new URLSearchParams(location.search).get('guest')==='cx');
-  visitor.replaceChildren(...(guest?[guest.button]:[]));
+  display=tn&&inside&&place.id==='ekcci'?displayCase():null;
+  visitor.replaceChildren(...(guest?[guest.button]:[]),...(display?[display.box]:[]));
   info.replaceChildren(placeCard(city,place,inside||!!info.firstChild?.open));
   placeName.textContent=place.name+(inside?' · Inside':'');
   route.value=line.index;select.value=id;
@@ -96,7 +97,7 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
   }));
   gap=paint(bg,city,place,inside);
   sound?.change(place,inside);
-  note.textContent=inside?'Walk between the tables. Choose Outside to return.':
+  note.textContent=inside?(place.kind==='shop'?'Browse the displays. Choose Outside to return.':'Walk between the tables. Choose Outside to return.'):
    'Arrows or tap to walk. Cross either edge to continue.'+(gap?' Walk up the marked steps to '+(place.lines.length>1?'turn onto another route.':'reach the next street.'):'');
   if(gap){
    bg.fillStyle='#171b28';bg.fillRect(gap.x-7,95,15,14);
@@ -130,7 +131,7 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
   if(key)jump(key);
  };
  stage.onclick=e=>{
-  const [a,b]=coords(stage,e);if(guest?.hit(a,b)){stop();guest.button.click();return}target=gap&&Math.abs(a-gap.x)<22&&b<123?[gap.x,103]:[a,Math.min(173,Math.max(floorAt(place,inside,gap,a),b))];stage.focus({preventScroll:true});
+  const [a,b]=coords(stage,e);if(display&&b<110){display.pick(a);return}if(guest?.hit(a,b)){stop();guest.button.click();return}target=gap&&Math.abs(a-gap.x)<22&&b<123?[gap.x,103]:[a,Math.min(173,Math.max(floorAt(place,inside,gap,a),b))];stage.focus({preventScroll:true});
  };
  function stop(){dx=dy=0;target=null}
  function key(e){

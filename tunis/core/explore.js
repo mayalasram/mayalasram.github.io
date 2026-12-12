@@ -1,6 +1,6 @@
-import {wanderer} from '../../shared/characters/cxstello.js';
-import {cities as walkCities} from '../../shared/walk/routes.js';
-import {placeCard} from '../../shared/places/card.js';
+import {wanderer} from '../../shared/characters/cxstello.js?v=night4';
+import {cities as walkCities} from '../../shared/walk/routes.js?v=night4';
+import {placeCard} from '../../shared/places/card.js?v=night4';
 import { keycap } from '../../shared/shell/keycap.js';
 import { tunisCast } from '../../shared/audio/voices.js';
 import { namePlate, playerMarker } from '../../shared/characters/visibility.js?v=walk1';
