@@ -1271,6 +1271,7 @@ function showMenu(message) {
       if (!demo) openMap('overview', state.room, true);
     },
     onPlay({ id, displayName }) {
+      if (location.hash === "#gf" && state.character && !confirm("Start over in this Belgrade slot? Choose Cancel and Continue to keep your journey.")) return;
       selectStop();
       clearPanel();
       begin(id, displayName);

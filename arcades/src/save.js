@@ -1,3 +1,4 @@
+import {storage} from '../../gf-core-preview/storage.mjs';
 import { readNames } from '../../shared/characters/names.js';
 import { readStudio } from './studio-reunion.js';
 import { readPlatform } from '../../shared/gameplay/records.js';
@@ -134,11 +135,11 @@ function fromCore(raw, balance) {
 
 export function loadStory(balance) {
   try {
-    const raw = localStorage.getItem(STORY_KEY);
+    const raw = storage().getItem(STORY_KEY);
     if (raw) return validate(JSON.parse(raw), balance);
   } catch { /* unreadable story save */ }
   try {
-    const core = localStorage.getItem(CORE_KEY);
+    const core = storage().getItem(CORE_KEY);
     if (core) {
       const migrated = fromCore(JSON.parse(core), balance);
       if (migrated && migrated.character) return migrated;
@@ -148,7 +149,7 @@ export function loadStory(balance) {
 }
 
 export function writeStory(state) {
-  localStorage.setItem(STORY_KEY, JSON.stringify({
+  storage().setItem(STORY_KEY, JSON.stringify({
     schema: 1,
     character: state.character,
     room: state.room,
@@ -179,7 +180,7 @@ export function writeStory(state) {
 }
 
 export function clearStory() {
-  localStorage.removeItem(STORY_KEY);
+  storage().removeItem(STORY_KEY);
 }
 
 export function note(state, line) {

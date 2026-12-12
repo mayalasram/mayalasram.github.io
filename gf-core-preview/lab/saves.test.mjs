@@ -1,0 +1,6 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {saveEngine} from './saves.mjs';
+const p={id:'player',characterId:'character',locked:true,mode:'local'},d={progress:25,inventory:['key']};
+function setup(){const m=new Map();return {m,s:{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)}}}
+test('game, world, slot and character isolation; recovery',()=>{const {s}=setup(),e=saveEngine(s);e.save(p,'belgrade','one','a',d);for(const [q,w,g,t] of [[p,'tunis','one','a'],[p,'belgrade','two','a'],[p,'belgrade','one','b'],[{...p,characterId:'other'},'belgrade','one','a']])assert.equal(e.load(q,w,g,t),null);assert.deepEqual(saveEngine(s).load(p,'belgrade','one','a'),{...d,revision:1})});
+test('guest no persistent writes',()=>{const {s,m}=setup(),e=saveEngine(s),q={...p,mode:'ephemeral'};e.save(q,'tunis','one','a',d);assert.equal(m.size,0);assert.equal(saveEngine(s).load(q,'tunis','one','a'),null);e.clearGuest();assert.equal(e.load(q,'tunis','one','a'),null)});
+test('reject stale revision, invalid data and unlocked identity',()=>{const {s}=setup(),e=saveEngine(s);e.save(p,'tunis','one','a',d);assert.throws(()=>e.save(p,'tunis','one','a',d));assert.throws(()=>e.save(p,'tunis','one','a',{progress:101,inventory:[]},1));assert.throws(()=>e.load({...p,locked:false},'tunis','one','a'));assert.equal(e.save(p,'tunis','one','a',d,1).revision,2)});

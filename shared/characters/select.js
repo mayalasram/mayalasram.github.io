@@ -20,8 +20,8 @@ style.textContent = `
 .cast-select-intro { max-width:70ch; line-height:1.55; color:#D9E2D6; }
 .cast-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:16px 0; }
 .cast-card { display:grid; grid-template-columns:92px minmax(0,1fr); gap:4px 12px; align-items:start; width:100%; min-width:0; text-align:left; color:#102416; background:#B7B9B3; border:3px solid #454B47; border-top-color:#F4F1EA; border-left-color:#F4F1EA; padding:10px; cursor:pointer; }
-.cast-card[aria-pressed="true"] { outline:3px solid var(--cast-accent,#39FF14); outline-offset:2px; border-color:var(--cast-accent,#39FF14); }
-.cast-card:focus-visible,.cast-select-overlay button:focus-visible,.cast-select-overlay input:focus-visible { outline:3px solid #39FF14; outline-offset:3px; }
+.cast-card[aria-pressed="true"] { outline:3px solid var(--cast-accent,#00FF68); outline-offset:2px; border-color:var(--cast-accent,#00FF68); }
+.cast-card:focus-visible,.cast-select-overlay button:focus-visible,.cast-select-overlay input:focus-visible { outline:3px solid #00FF68; outline-offset:3px; }
 .cast-card canvas { grid-row:span 4; width:92px; height:112px; image-rendering:pixelated; background:#D0D2CC; border:2px solid var(--cast-accent,#777D77); }
 .cast-name { font-size:1.05rem; font-weight:800; margin:0; }
 .cast-role,.cast-copy,.cast-traits,.cast-bio { margin:0; font-size:.82rem; line-height:1.45; overflow-wrap:anywhere; }
@@ -82,7 +82,7 @@ export function mountCharacterSelect(parent, options) {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'cast-card';
-    card.style.setProperty('--cast-accent',person.accent || '#39FF14');
+    card.style.setProperty('--cast-accent',person.accent || '#00FF68');
     card.setAttribute('aria-pressed','false');
     card.setAttribute('aria-label',person.name + '. ' + person.title + '. Select this character.');
     card.tabIndex = index === 0 ? 0 : -1;

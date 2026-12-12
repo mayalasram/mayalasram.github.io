@@ -1,3 +1,4 @@
+import {storage} from '../../gf-core-preview/storage.mjs';
 import { SAVE_KEY, characters, districts, playable, defaultState, defaultAudio } from './data.js';
 import { readNames } from '../../shared/characters/names.js';
 import { readPlatform } from '../../shared/gameplay/records.js';
@@ -60,7 +61,7 @@ export function loadState() {
   state.djerba = readDjerba(null);
   state.urban = readUrban(null, 'tunis');
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
+    const raw = storage().getItem(SAVE_KEY);
     if (!raw) return state;
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return state;
@@ -125,12 +126,12 @@ export function writeState(state) {
   }
   clean.djerba = state.djerba;
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(clean));
+    storage().setItem(SAVE_KEY, JSON.stringify(clean));
   } catch {
     /* Private mode or a full disk: play continues without persistence. */
   }
 }
 
 export function clearState() {
-  try { localStorage.removeItem(SAVE_KEY); } catch { /* ignore */ }
+  try { storage().removeItem(SAVE_KEY); } catch { /* ignore */ }
 }

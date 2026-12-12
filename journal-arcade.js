@@ -525,7 +525,9 @@
     hint.hidden = true;
     pad.classList.add("is-on");
     last = performance.now();
+    document.dispatchEvent(new Event("gf:journal-play"));
     startMusic();
+    window.addEventListener("pagehide",stopAudio,{once:true});
     publish();
     raf = window.requestAnimationFrame(frame);
   }
