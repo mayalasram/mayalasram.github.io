@@ -8,7 +8,7 @@ import { guard } from './guard.js';
 import { createAudio } from './audio.js?v=flow1';
 import {SAVE_KEY} from './data.js?v=crate1';
 import { tunisSnapshot, loadState, writeState, clearState } from './save.js?v=crate1';
-import { mountMap } from './worldmap.js?v=say2';
+import { mountMap } from './worldmap.js?v=film1';
 import { mountOverworld } from './overworld.js?v=walk1';
 import { mountDistrict } from './explore.js?v=say2';
 import { eq } from '../games/eq.js?v=crate1';
@@ -567,6 +567,14 @@ function make(label, action) {
   return el;
 }
 
+let openedStory=false;
+function startStory(){
+ const travel=islandStops.has(islandArrival);
+ showMap();
+ if(!travel&&!openedStory){
+  openedStory=true;scene.querySelector('[data-story]')?.click();
+ }
+}
 function showSelect() {
   const profile=activePlayer();
   if(profile){
@@ -575,7 +583,7 @@ function showSelect() {
     state.names[profile.role] ||= 'Player';
     state.introSeen=true;
     save();
-    showMap();
+    startStory();
     return;
   }
   clearScene();
@@ -585,14 +593,14 @@ function showSelect() {
     names: state.names,
     continueId: state.introSeen ? state.character : '',
     continueLabel: state.introSeen ? shownName(state) : '',
-    onContinue: showMap,
+    onContinue: startStory,
     onPlay({ id, displayName }) {
       state.character = id;
       state.names = state.names || {};
       state.names[id] = cleanName(displayName, id);
       state.introSeen = true;
       save();
-      showMap();
+      startStory();
     }
   });
 }

@@ -1,4 +1,4 @@
-import {translate} from './lang.mjs?v=easy2';
+import {translate} from './lang.mjs?v=film1';
 const root=document.documentElement,cache=new WeakMap();
 let lang=root.lang==='fr'?'fr':'en';
 try{const saved=localStorage.getItem('maja-lang');if(saved==='fr'||saved==='en')lang=saved}catch{}

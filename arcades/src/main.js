@@ -1,7 +1,7 @@
 import '../../shared/characters/speech.js?v=say2';
 import {brief} from '../../shared/shell/brief.mjs';
-import {gfLabel} from '../../shared/locale/lang.mjs?v=crate1';
-import {tr} from '../../shared/locale/lang.mjs?v=crate1';
+import {gfLabel} from '../../shared/locale/lang.mjs?v=film1';
+import {tr} from '../../shared/locale/lang.mjs?v=film1';
 import {cities as walkCities} from '../../shared/walk/routes.js?v=crate1';
 import {placeCard} from '../../shared/places/card.js';
 import {vignette} from '../../shared/render/vignettes.js';
@@ -975,7 +975,7 @@ function requestMap() {
   openMap();
 }
 
-import {storyButton} from '../../journal/story/player.mjs?v=crate1';
+import {storyButton} from '../../journal/story/player.mjs?v=film1';
 function openMap(view = 'overview', preferredId, resumeSaved = false) {
   const side = view === 'side';
   clearMapKeys();
@@ -1296,7 +1296,7 @@ function showMenu(message) {
     state.names[profile.role] ||= 'Player';
     state.seenIntro={nika:true,vuk:true};
     enterWorld();
-    openMap('overview',state.room,true);
+    startStory();
     return;
   }
   setMode('menu');
@@ -1324,7 +1324,7 @@ function showMenu(message) {
       selectStop();
       clearPanel();
       enterWorld();
-      if (!demo) openMap('overview', state.room, true);
+      if (!demo) startStory();
     },
     onPlay({ id, displayName }) {
       if (location.hash === "#gf" && state.character && !confirm(tr("Start over in this Belgrade slot? Choose Cancel and Continue to keep your journey."))) return;
@@ -1359,9 +1359,17 @@ function begin(character, displayName) {
   state.settings = settings;
   state.names = names;
   enterWorld();
-  if (!demo) openMap('overview', state.room, true);
+  if (!demo) startStory();
 }
 
+
+let openedStory=false;
+function startStory(){
+ openMap('overview',state.room,true);
+ if(!openedStory&&!demo){
+  openedStory=true;document.querySelector('[data-story]')?.click();
+ }
+}
 function bind() {
   byId('leave-your-trace')?.addEventListener('click', () => {
     input.clear();

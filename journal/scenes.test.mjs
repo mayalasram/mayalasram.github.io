@@ -7,7 +7,11 @@ test('Journal retains original saves, both demos and all local resources',()=>{
  for(const [,ref] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
   if(!/^(https?:|mailto:|data:|#)/.test(ref))assert.ok(existsSync(ref.split('?')[0]),ref);
  }
- for(const path of ['arcades/index.html','tunis/index.html','arcades/demo/','tunis/demo/','city=tunis','city=belgrade'])assert.ok(html.includes(path));
+ for(const path of ['arcades/index.html','tunis/index.html','journal/story/play.html','city=tunis','city=belgrade'])assert.ok(html.includes(path));
+ for(const demo of ['arcades/demo/','tunis/demo/']){
+  assert.ok(existsSync(demo+'index.html'));
+  assert.ok(!html.includes(demo));
+ }
 });
 test('all cast controls, static render and paused motion',async()=>{
  const nodes={},controls=[];

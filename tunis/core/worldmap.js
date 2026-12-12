@@ -1,5 +1,5 @@
 import {stamped} from '../../shared/walk/island.js';
-import {storyButton} from '../../journal/story/player.mjs?v=crate1';
+import {storyButton} from '../../journal/story/player.mjs?v=film1';
 import {atlasButton} from '../../shared/walk/atlas.js?v=say2';
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
 import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=crate1';

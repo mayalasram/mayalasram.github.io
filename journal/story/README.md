@@ -14,3 +14,11 @@ The Journal Story Room is an independent branching script reader. It has no stor
 Open play.html from the Journal or Main story on either campaign map. The reader remains a separate spoiler view. score.mjs adapts the original book into required scenes without making artists or businesses mandatory. round.mjs contains short interactive adaptations, independent of the legacy free-roam challenges. The 20 chapters share mechanics across cities. Chapter 11 changes the fold in 12 and the callback in 20. Every confirmed win adds one story token. Chapter 20 asks for the original strip. Echoes are optional text and synthesized motifs, with three additional Tunis lines if the active map inventory contains the associated side rewards.
 
 Local progress uses versioned gf.roomtone.1 keys, separate from old saves. The direct local route shares its perspective with the direct map. Integrated profiles use their own campaign slot. Guest progress lives only in the current document. The final typed line is never saved. The story is not part of passport export. Run node --test journal/story/play.test.mjs to exercise the round handlers and story transitions. Hédi’s SoundCloud player is external and opt-in. No audio is copied.
+
+## QA25 · Room Tone
+
+The Journal opens the standalone story. The two campaigns open it after character setup, except direct island arrivals and test builds. Return to the map to explore optional encounters. Demo files remain available by URL and are not private.
+
+The 20 scenes use takes.mjs for bilingual lines and film.mjs for animated staging. The locations, speaker, clue and character intent guide each shot. Chapter 11 preserves the branching decision. Chapters 12 and 20 recall it. The final answer stays in memory. Action and calm share the existing chapter checkpoint, item list and endings. Changing mode restarts only the current take.
+
+Use arrows, Space, X or the on-screen controls. P pauses. Input and visibility listeners are released on exit. Run node --test journal/story/*.test.mjs to exercise progression, motion and choices. Simulations do not establish device compatibility or subjective difficulty.
