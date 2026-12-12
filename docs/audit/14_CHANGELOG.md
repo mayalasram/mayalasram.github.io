@@ -20,7 +20,7 @@ The remote tip matched the known baseline. No newer commits were on `gf-world-in
 | `28358c7` | Baseline note only |
 | `bdf13c3` | Keyboard character selection. Arrows work when focus is off the portrait. The name field waits until Space or Enter has finished. World input ignores keys while the chooser is open. Continuity tests lock 87/13/70/157, the four tools, the 36 endings, and the chapter 11 consequences |
 | `89e6434` | Travel-bar Sound follows the label instead of a stale `aria-pressed`, so Journal ambient can turn on and off. Language control moves into the chooser panel. Top padding leaves more room under the travel bar. Browser script, JSON, and screenshots |
-| browser-audit CI | The audit server now serves `.mjs` as JavaScript, so the module graph boots. The travel bar no longer covers the game sound button. A patrol or chase goal is the only modal until OK, then the game dialog opens. Spoken chatter reuses the page AudioContext. The browser scripts follow the current labels, briefs, and Journal quit |
+| `d57b8c5` | The audit server now serves `.mjs` as JavaScript, so the module graph boots. The travel bar no longer covers the game sound button. A patrol or chase goal is the only modal until OK, then the game dialog opens. Spoken chatter reuses the page AudioContext. The browser scripts follow the current labels, briefs, and Journal quit |
 
 ## Tests run after the fixes
 
