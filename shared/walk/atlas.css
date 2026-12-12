@@ -40,3 +40,5 @@ body[data-world] .walk-launch:not(:disabled){background:#32c96a;color:#141b21}
 .walk-modal .walk .walk-tools select{width:0}
 @media(max-width:950px){.walk-modal .walk .walk-tools select{width:100%}}
 .walk-page #gf-volume{min-height:44px;max-width:100%;margin:0}
+.walk-top button[aria-pressed=true]{background:#00FF68;color:#151822}
+.walk-aerial canvas{max-width:calc(104dvh - 104px)!important}

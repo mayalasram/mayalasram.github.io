@@ -1,5 +1,5 @@
 import {brief} from '../../../shared/shell/brief.mjs';
-import {gfLabel} from '../../../shared/locale/lang.mjs?v=flow1';
+import {gfLabel} from '../../../shared/locale/lang.mjs?v=hood1';
 import {islandGuest} from '../../../shared/characters/cxstello.js?v=locker1';
 import {placeCard} from '../../../shared/places/card.js?v=locker1';
 import {flowerShop,bambooShop} from '../../../shared/places/art.js?v=locker1';

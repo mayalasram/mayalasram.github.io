@@ -26,7 +26,7 @@ const labels={
  belgrade:['trg','knez','kalemegdan','dorcol','bajloni','savamala','terazije','slavija','ada','blocks','zemun','groc','smed','noviSad','karl','drugstore','studio','zeleni']
 };
 export const colors=['#ffc885','#ff94af','#a9a2ff','#83d7ef','#d2dc91','#65dfc7','#f78664','#32C96A'];
-export function network(g,city,data,line,place){
+export function network(g,city,data,line,place,won=()=>false){
  const points=layouts[city];
  g.fillStyle='#191e2b';g.fillRect(0,0,960,560);
  g.fillStyle='#303646';
@@ -63,4 +63,19 @@ export function network(g,city,data,line,place){
   const w=g.measureText(name).width+8,a=Math.max(0,Math.min(960-w,x-w/2)),v=y<33?y+11:y-30;
   g.fillStyle='#12141ded';g.fillRect(a,v,w,18);g.fillStyle=id===place.id?'#00FF68':'#faf1da';gfLabel(g, name,a+4,v+14);
  }
+ for(const p of data.places.values())if(p.game||p.id==='hafsia'||p===place){
+  const [x,y]=points[p.id];badge(g,x>919?x-34:x+9,y>532?y-18:y+3,won(p));
+ }
+}
+
+// Open shackle = accessible. The tick is reserved for a recorded win.
+export function badge(g,x,y,done){
+ g.save();g.translate(x,y);g.fillStyle='#141721';g.fillRect(-2,-2,done?30:18,20);
+ g.fillStyle=done?'#00FF68':'#fff1d2';
+ for(const rect of [[0,7,11,8],[5,1,2,7],[6,0,8,2],[12,1,2,4]])g.fillRect(...rect);
+ g.fillStyle='#141721';g.fillRect(4,9,3,4);
+ if(done){
+  g.strokeStyle='#00FF68';g.lineWidth=3;g.beginPath();g.moveTo(14,10);g.lineTo(18,14);g.lineTo(26,5);g.stroke();
+ }
+ g.restore();
 }

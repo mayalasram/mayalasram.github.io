@@ -1,20 +1,22 @@
-import {atlasButton} from '../../shared/walk/atlas.js?v=flow3';
+import {atlasButton} from '../../shared/walk/atlas.js?v=hood1';
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
-import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=flow3';
+import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=hood1';
 import { districts, playable } from './data.js';
 import { shownName } from '../../shared/characters/names.js';
 import { direction } from '../../assets/controls.js';
-import { mountSideStreet } from '../../shared/map/side-street.js?v=flow1';
+import { mountSideStreet } from '../../shared/map/side-street.js?v=hood1';
 
 export function mountMap(scene, state, hooks, view = 'overview', startId = state.focus) {
   const side = view === 'side';
   const title = document.createElement('h2');
   title.textContent = 'WORLD MAP';
   const views=mapViewControls(view, next => hooks.changeView(next, street.nearest()?.id));
+  const launchStreetStatus=p=>p.id==='hafsia'?state.items.includes('zou-windscreen'):Boolean(p.game&&missions.find(m=>m.id===p.game)?.mark==='done');
   const launchStreet=start=>atlasButton('tunis',state.character,id=>enterPlace({id}),start,{
+    won:launchStreetStatus,
     state,save:hooks.save,volume:hooks.voiceVolume,quiet(){hooks.audio.stopMusic();hooks.audio.stopAmbience()}
   });
-  views.prepend(launchStreet('bhar'));
+  views.prepend(launchStreet(()=>street.nearest()?.street||street.nearest()?.id||startId||'bhar'));
   scene.append(title,views);
   const canvas = document.createElement('canvas');
   canvas.width = 320;
@@ -28,19 +30,20 @@ export function mountMap(scene, state, hooks, view = 'overview', startId = state
   location.setAttribute('role', 'status');
   const index = Math.max(0, districts.findIndex((district) => district.id === startId));
   const sideOpen = state.urban && state.urban.quests && state.urban.quests.run !== 'done';
-  const street = (side ? mountSideStreet : mountOverview)(canvas, {
-    theme: 'tunis',openStreet:id=>launchStreet(id).click(),
-    actorId: state.character || 'Zoufri',
-    startId: districts[index].id,
-    onNear(_place, description) { location.textContent = description; },
-    places: districts.map((district) => {
+  const missions = districts.map((district) => {
       const lot = district.platform && state.platform ? state.platform[district.platform] : null;
       const done = district.platform ? Boolean(lot && lot.done) : state.done.includes(district.id);
       return { id: district.id, label: district.short, ...district.map,
         mark: done ? 'done' : district.id === 'LMS' && sideOpen ? 'side' : '',
         terrain: district.id === 'GLT' || district.id === 'KRM' ? 'harbour'
           : district.id === 'T01' ? 'pine' : district.id === 'SBS' ? 'medina' : 'coast' };
-    })
+    });
+  const street = (side ? mountSideStreet : mountOverview)(canvas, {
+    theme: 'tunis',won:launchStreetStatus,openStreet:id=>launchStreet(id).click(),
+    actorId: state.character || 'Zoufri',
+    startId: districts[index].id,
+    onNear(_place, description) { location.textContent = description; },
+    places: missions
   });
 
   function enterPlace(place) {
@@ -139,7 +142,7 @@ export function mountMap(scene, state, hooks, view = 'overview', startId = state
     const button = document.createElement('button');
     button.type = 'button';
     const markDone = (district.platform ? harbourFinished : state.done.includes(district.id)) ? ' ✓' : '';
-    button.textContent = district.short + markDone;
+    button.textContent = '🔓 '+district.short + markDone;
     button.addEventListener('click', () => enterPlace(district));
     list.append(button);
   });

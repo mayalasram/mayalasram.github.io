@@ -8,7 +8,7 @@ import { guard } from './guard.js';
 import { createAudio } from './audio.js?v=flow1';
 import {SAVE_KEY} from './data.js';
 import { tunisSnapshot, loadState, writeState, clearState } from './save.js?v=exit1';
-import { mountMap } from './worldmap.js?v=flow3';
+import { mountMap } from './worldmap.js?v=hood1';
 import { mountOverworld } from './overworld.js?v=walk1';
 import { mountDistrict } from './explore.js?v=flow1';
 import { eq } from '../games/eq.js?v=flow1';
@@ -617,7 +617,7 @@ window.__girviniaAudio = () => ({
 });
 showWelcome();
 
-import {bindCampaign} from '../../shared/shell/travel.mjs?v=flow1';
+import {bindCampaign} from '../../shared/shell/travel.mjs?v=hood1';
 bindCampaign({
  session:activePlayer(),key:SAVE_KEY,
  snapshot:()=>state.introSeen?JSON.stringify(tunisSnapshot(state)):null,

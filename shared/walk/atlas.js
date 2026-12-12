@@ -1,11 +1,11 @@
-import {mountOverview} from '../map/overview.js?v=flow3';
+import {mountOverview} from '../map/overview.js?v=hood1';
 import {direction} from '../../assets/controls.js';
 import {tip} from '../locale/invite.mjs';
 import {openCommunity} from '../shell/community.js?v=fr1';
 import {soundControl} from './sound.js?v=flow1';
 import {moveFeet,floorAt} from './footpath.js';
 import {cities} from './routes.js?v=locker1';
-import {layouts,colors,network} from './network.js?v=locker1';
+import {layouts,colors,network} from './network.js?v=hood1';
 import {wanderer,displayCase} from '../characters/cxstello.js?v=exit2';
 import {placeCard} from '../places/card.js?v=flow1';
 import {paint,width,height} from './scenery.js?v=locker1';
@@ -23,12 +23,14 @@ function canvas(w,h,label){
 const home=city=>city==='tunis'?'bhar':'trg';
 import {studioEntry} from '../../tunis/zou/studio.mjs?v=flow1';
 export function atlasButton(city,actor,visit,start,studio){
- const launch=button('Explore the full map ↗',()=>{
+ const launch=button('Neighbourhood',()=>{
+  const initial=typeof start==='function'?start():start;
+  const street=[...cities[city].places.values()].find(p=>p.game===initial)?.id||initial;
   const modal=el('dialog','walk-modal');modal.setAttribute('aria-label','City walks');
   document.body.append(modal);
-  const dispose=mountAtlas(modal,{city,actor,visit,start,studio,close:()=>modal.close()});
+  const dispose=mountAtlas(modal,{city,actor,visit,start:street,studio,close:()=>modal.close()});
   modal.addEventListener('close',()=>{dispose();modal.remove();if(launch.isConnected)launch.focus()},{once:true});
-  modal.showModal();modal.querySelector('canvas').focus({preventScroll:true});
+  modal.showModal();modal.querySelector('.walk-aerial canvas').focus({preventScroll:true});
  });
  launch.className='walk-launch';return launch;
 }
@@ -82,15 +84,23 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
  map.append(tools,invite,board,hint,strip);
  let aerial;
  const aerialBox=el('div','walk-aerial');
- const switchView=button('Top-down map',()=>{
-  if(aerial){streetView();stage.focus();return}
+ const won=p=>p.id==='hafsia'?session.state?.items.includes('zou-windscreen'):session.won?.(p);
+ const tabs=['City map','Neighbourhood','Street view'].map((name,i)=>button(name,()=>show(i)));
+ function selected(i){tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}
+ function show(i){
+  const dest=aerial?.nearest()?.street;
+  streetView();
+  if(dest&&dest!==place.id)jump(dest);
+  if(i===2){stage.focus();return}
+  const local=i===1;
+  selected(i);
   stop();
-  const c=canvas(960,560,'Top-down map'),status=el('p','');
+  const c=canvas(960,560,local?'Neighbourhood':'Top-down map'),status=el('p','');
   status.setAttribute('aria-live','polite');c.tabIndex=0;
-  aerialBox.replaceChildren(c,status,el('p','','Tap a stop or use the arrows. Press Enter nearby to visit.'));
-  aerial=mountOverview(c,{theme:city,places:[],startId:place.id,actorId:actor||(tn?'Zoufreya':'nika'),
+  aerialBox.replaceChildren(c,status,el('p','',local?'Tap a building to walk there. Tap again to enter its street.':'Tap a stop or use the arrows. Press Enter nearby to visit.'));
+  aerial=mountOverview(c,{theme:city,local,won,places:[],startId:place.id,actorId:actor||(tn?'Zoufreya':'nika'),
     onNear:(p,text)=>{status.textContent=text}});
-  const visitStop=p=>{if(p){streetView();jump(p.street)}};
+  const visitStop=p=>{if(p){streetView();jump(p.street);if(!local)show(1)}};
   c.onclick=e=>visitStop(aerial.placeAt(e));
   c.onkeydown=e=>{
    const dir=direction(e.key);
@@ -100,15 +110,15 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
   c.onkeyup=e=>aerial?.release(e.code||e.key);
   c.onblur=()=>aerial?.reset();
   aerialBox.append(aerial.controls(()=>visitStop(aerial.nearest())));
-  switchView.textContent='Side view';hero.hidden=true;map.hidden=true;aerialBox.hidden=false;
+  hero.hidden=true;map.hidden=true;aerialBox.hidden=false;
   c.focus({preventScroll:true});
- });
+ }
  function streetView(){
   aerial?.stop();aerial=null;aerialBox.hidden=true;hero.hidden=false;map.hidden=false;
-  switchView.textContent='Top-down map';
+  selected(2);
  }
  aerialBox.style.gridColumn='1 / -1';aerialBox.hidden=true;
- heading.append(switchView);
+ heading.append(...tabs);selected(2);
  const reminder=tip(map,tn?'Tunis':'Belgrade');
  let visits=0;
  shell.append(heading,hero,map,aerialBox);root.append(shell);
@@ -127,7 +137,7 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
   display=tn&&inside&&place.id==='ekcci'?displayCase():null;
   visitor.replaceChildren(...(guest?[guest.button]:[]),...(display?[display.box]:[]));
   info.replaceChildren(placeCard(city,place,inside||!!info.firstChild?.open));
-  placeName.textContent=place.name+(inside?' · Inside':'');
+  placeName.textContent="🔓 "+place.name+(won(place)?" ✓":"")+(inside?' · Inside':'');
   route.value=line.index;select.value=id;
   turns.replaceChildren();
   if(!inside)for(const other of place.lines.filter(a=>a!==line)){
@@ -147,7 +157,7 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
    bg.fillStyle='#00ff68';bg.fillRect(gap.x,99,2,8);
    for(let j=0;j<5;j++)bg.fillRect(gap.x-j,98+j,2*j+2,1);
   }
-  network(chart,city,data,line,place);
+  network(chart,city,data,line,place,won);
   render(0,0,0);
  }
  function go(id,next){
@@ -226,7 +236,7 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
  }
  function tick(now){
   const dt=Math.min(.05,(now-previous)/1000);previous=now;
-  if(aerial){frame=requestAnimationFrame(tick);return}
+  if(aerial||document.querySelector('dialog[open]:not(.walk-modal)')){stop();frame=requestAnimationFrame(tick);return}
   let a=dx,b=dy;
   if(target){
    a=Math.abs(target[0]-x)>4?Math.sign(target[0]-x):0;
@@ -250,7 +260,17 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
   person.set(a||b?'walk':'idle');person.face(a,b);if(!reduced.matches||a||b)person.step(dt);
   render(now,a,b);frame=requestAnimationFrame(tick);
  }
+ function refreshWin(){
+  if(place.id==='hafsia'&&won(place)&&!placeName.textContent.includes('✓')){
+   placeName.textContent+=' ✓';network(chart,city,data,line,place,won);
+  }
+ }
+ document.addEventListener('close',refreshWin,true);
  window.addEventListener('blur',stop);
- arrive(place.id,line);if(!close)stage.focus({preventScroll:true});frame=requestAnimationFrame(tick);
- return ()=>{aerial?.stop();sound?.dispose();cancelAnimationFrame(frame);window.removeEventListener('blur',stop);shell.remove()};
+ arrive(place.id,line);
+ const view=new URLSearchParams(location.search).get('view');
+ if(close||view==='neighbourhood'||view==='city')show(view==='city'?0:1);
+ else stage.focus({preventScroll:true});
+ frame=requestAnimationFrame(tick);
+ return ()=>{document.removeEventListener('close',refreshWin,true);aerial?.stop();sound?.dispose();cancelAnimationFrame(frame);window.removeEventListener('blur',stop);shell.remove()};
 }

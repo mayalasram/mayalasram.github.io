@@ -1,4 +1,5 @@
-import {stopsFor} from './overview.js?v=flow1';
+import {badge} from '../walk/network.js?v=hood1';
+import {stopsFor} from './overview.js?v=hood1';
 import {gfLabel} from '../locale/lang.mjs';
 import {panorama} from '../render/district-art.js';
 import { playerMarker } from '../characters/visibility.js';
@@ -144,7 +145,8 @@ export function mountSideStreet(canvas, options) {
       g.fillRect(left - labelWidth / 2 - 4, ground - 49, labelWidth + 8, 13);
       g.fillStyle = '#102416';
       gfLabel(g, place.label, left - labelWidth / 2, ground - 39);
-      if (place.mark) {
+      badge(g,left-35,ground-30,place.mark==='done');
+      if (place.mark==='side') {
         g.fillStyle = place.mark === 'done' ? '#00FF68' : '#42A5FF';
         g.fillRect(left + 10, ground - 35, 5, 6);
       }
@@ -177,7 +179,7 @@ export function mountSideStreet(canvas, options) {
     gfLabel(g, stretch.name, 8, 13, canvas.width - 16);
     canvas.dataset.x = String(Math.round(x));
     if (enterButton) enterButton.disabled = !here;
-    const current = stretch.name + (here ? '. Enter ' + here.label + '.' : '. Walk to a marked entrance.');
+    const current = stretch.name + (here ? '. 🔓 ' + here.label + (here.mark==='done'?' ✓':'') + '.' : '. Walk to a marked entrance.');
     if (current !== location) {
       location = current;
       options.onNear?.(here, current);

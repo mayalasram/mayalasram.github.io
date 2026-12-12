@@ -30,7 +30,7 @@ for(const [city,data] of Object.entries(cities)){
   const hashes=new Set();
   let h=0;
   function mark(...args){for(const n of args){assert.ok(Number.isFinite(n));h=Math.imul(31,h)+Math.round(n)|0}}
-  const ctx={fillRect:mark,moveTo:mark,lineTo:mark,arc:mark,beginPath(){},stroke(){},fill(){},measureText:t=>({width:t.length*8}),fillText(t,x,y){mark(x,y)},createLinearGradient:()=>({addColorStop(){}})};
+  const ctx={save(){},restore(){},translate:mark,fillRect:mark,moveTo:mark,lineTo:mark,arc:mark,beginPath(){},stroke(){},fill(){},measureText:t=>({width:t.length*8}),fillText(t,x,y){mark(x,y)},createLinearGradient:()=>({addColorStop(){}})};
   for(const p of places.values()){
    h=0;paint(ctx,city,p);assert.ok(!hashes.has(h),p.name);hashes.add(h);
    if(p.kind==='cafe')paint(ctx,city,p,true);
@@ -42,4 +42,24 @@ test('Approved regional corridors in travel order',()=>{
  for(const [city,index,keys] of [['tunis',6,['rades','lif','borj','ham']],['tunis',7,['beja','salem','jend']],['belgrade',6,['groc','smed']],['belgrade',7,['zemun','karl','noviSad']]]){
   assert.deepEqual(cities[city].lines[index].stops.filter(id=>keys.includes(id)),keys);
  }
+});
+
+import {blockStops} from '../map/block.js';
+import {badge} from './network.js';
+for(const [city,data] of Object.entries(cities)){
+ test(city+' · every neighbourhood starts at its own door with distinct reachable stops',()=>{
+  for(const key of data.places.keys()){
+   const stops=blockStops(data,key);
+   assert.equal(stops[0].street,key);
+   assert.equal(new Set(stops.map(p=>p.street)).size,stops.length);
+   assert.ok(stops.length>1&&stops.length<=6);
+   for(const p of stops)assert.ok(data.places.has(p.street));
+  }
+ });
+}
+test('Open lock is always drawn and only wins earn a tick',()=>{
+ let locks=0,ticks=0;
+ const ctx={save(){},restore(){},translate(){},fillRect(x,y,w,h){if(w===11&&h===8)locks++},beginPath(){},moveTo(){},lineTo(){},stroke(){ticks++}};
+ badge(ctx,0,0,false);assert.deepEqual([locks,ticks],[1,0]);
+ badge(ctx,0,0,true);assert.deepEqual([locks,ticks],[2,1]);
 });

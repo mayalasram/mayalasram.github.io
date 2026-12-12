@@ -1,16 +1,16 @@
 import {brief} from '../../shared/shell/brief.mjs';
-import {gfLabel} from '../../shared/locale/lang.mjs?v=flow1';
-import {tr} from '../../shared/locale/lang.mjs?v=flow1';
+import {gfLabel} from '../../shared/locale/lang.mjs?v=hood1';
+import {tr} from '../../shared/locale/lang.mjs?v=hood1';
 import {cities as walkCities} from '../../shared/walk/routes.js';
 import {placeCard} from '../../shared/places/card.js';
 import {vignette} from '../../shared/render/vignettes.js';
-import {atlasButton} from '../../shared/walk/atlas.js?v=flow3';
+import {atlasButton} from '../../shared/walk/atlas.js?v=hood1';
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
 import { keycap } from '../../shared/shell/keycap.js';
 import { updateSoundToggles } from '../../shared/shell/sound-toggle.js';
 import { belgradeCast, belgradeTakes, createVoicePlayer } from '../../shared/audio/voices.js?v=flow1';
 import { openMapRun } from '../../shared/encounters/map-run.js?v=flow1';
-import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=flow3';
+import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=hood1';
 import { direction } from '../../assets/controls.js';
 import { finishQuest, remember } from '../../shared/encounters/model.js';
 import { deliverRecord } from './lost-record.js';
@@ -32,7 +32,7 @@ import { mountCharacterSelect } from '../../shared/characters/select.js';
 import { installModalGuard } from '../../shared/shell/modal-guard.js?v=exit1';
 import { cleanName, shownName } from '../../shared/characters/names.js';
 import { start, objectives, completeTask, advance, dialogue, choose, rename } from './studio-reunion.js';
-import { mountSideStreet } from '../../shared/map/side-street.js?v=flow1';
+import { mountSideStreet } from '../../shared/map/side-street.js?v=hood1';
 import { CONTROL_LINE, mountPlatform } from '../../shared/gameplay/platform.js?v=field1';
 import { towerLevel } from '../../shared/gameplay/lots-01c.js';
 
@@ -1001,11 +1001,12 @@ function openMap(view = 'overview', preferredId, resumeSaved = false) {
     }
     else travel(id);
   }
-  const buttons = openPlaces.map((loc) => control(loc.name, () => visit(loc.id)));
+  const walkAt=id=>atlasButton('belgrade',state.character,visit,id,{volume:()=>0,won:p=>donePlace[p.game]});
+  const buttons = openPlaces.map((loc) => control('🔓 '+loc.name+(donePlace[loc.id]?' ✓':''), () => visit(loc.id)));
   const selection = document.createElement('p');
   selection.setAttribute('aria-live', 'polite');
   mapStreet = (side ? mountSideStreet : mountOverview)(board, {
-    theme: 'belgrade',openStreet:id=>atlasButton('belgrade',state.character,visit,id).click(),
+    theme: 'belgrade',openStreet:id=>walkAt(id).click(),
     actorId: state.character || 'nika',
     startId,
     landmarks: later.map(position),
@@ -1019,15 +1020,15 @@ function openMap(view = 'overview', preferredId, resumeSaved = false) {
 
   function enterNearby() {
     const place = mapStreet?.nearest();
-    if(place?.walk)atlasButton('belgrade',state.character,visit,place.street).click();
+    if(place?.walk)walkAt(place.street).click();
     else if (place) visit(place.id);
   }
   const views = mapViewControls(view, next => openMap(next, mapStreet.nearest()?.id, resumeSaved));
-  views.prepend(atlasButton('belgrade',state.character,visit,'trg'));
+  views.prepend(walkAt(()=>mapStreet.nearest()?.street||mapStreet.nearest()?.id||startId||'trg'));
   const mapControls = [mapStreet.controls(enterNearby)];
   board.addEventListener('click', (event) => {
     const hit = mapStreet.placeAt(event);
-    if(hit?.walk)atlasButton('belgrade',state.character,visit,hit.street).click();
+    if(hit?.walk)walkAt(hit.street).click();
     else if (hit) visit(hit.id);
   });
   mapKey = (event) => {
@@ -1057,7 +1058,7 @@ function openMap(view = 'overview', preferredId, resumeSaved = false) {
   summary.textContent = 'Walk more districts · story missions in development';
   details.append(summary);
   later.forEach((loc) => {
-    const el = atlasButton('belgrade',state.character,visit,loc.id);
+    const el = walkAt(loc.id);
     el.textContent='Walk · '+loc.name;
     details.append(el);
   });
@@ -1492,7 +1493,7 @@ boot().catch((error) => {
   say(error.message || 'The game data did not load.');
 });
 
-import {bindCampaign} from '../../shared/shell/travel.mjs?v=flow1';
+import {bindCampaign} from '../../shared/shell/travel.mjs?v=hood1';
 bindCampaign({
  demo,session:activePlayer(),key:STORY_KEY,
  snapshot:()=>!demo&&state?.character?storySnapshot(state):null,

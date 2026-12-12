@@ -175,3 +175,36 @@ new MutationObserver(changes=>{
  renderAudio();
 }).observe(document.body,{attributes:true,subtree:true,attributeFilter:['aria-pressed','hidden','open']});
 renderAudio();
+
+// Whenever help opens, preserve the current objective (including a launch brief).
+let guide,goal='';
+document.addEventListener('click',e=>{
+ const brief=e.target.closest?.('.gf-brief');
+ if(brief)goal=brief.querySelector('p')?.textContent||'';
+},true);
+button(bar,'? Help','? Aide',()=>{
+ if(guide?.open){guide.close();return}
+ const d=guide=document.createElement('dialog');
+ d.translate=false;d.className='gf-guide';d.onkeydown=e=>e.stopPropagation();
+ d.style.cssText='width:min(90vw,430px);max-height:80dvh;box-sizing:border-box;padding:14px;background:#161a22;color:#fff1d2;border:2px solid #32C96A;font:15px/1.5 monospace;text-align:left';
+ const title=document.createElement('h2');
+ title.textContent=label('Field notes','Carnet de bord');d.setAttribute('aria-label',title.textContent);d.append(title);
+ function note(name,text,open=false){
+  const group=document.createElement('details'),summary=document.createElement('summary'),p=document.createElement('p');
+  group.open=open;summary.textContent=name;summary.style.cssText='cursor:pointer;padding:9px 0;color:#00FF68';
+  p.textContent=text;group.append(summary,p);d.append(group);
+ }
+ if(maze){
+  const pause=document.getElementById('maze-pause');
+  if(!pause.hidden&&pause.textContent.trim()==='Pause')pause.click();
+  note('Midnight Maze',label('Collect every dot. Space throws a tomato. Walk through stunned cops for 15 seconds. Pink hearts give an extra life.','Ramasse tous les points. Espace lance une tomate. Traverse les policiers immobilisés pendant 15 secondes. Les cœurs roses donnent une vie.'),true);
+ }
+ const hint=document.querySelector('.gf-brief p')?.textContent||goal;
+ if(hint)note(label('Last mission brief','Dernière consigne'),hint,true);
+ note(label('Where do I go?','Où aller ?'),label('Choose a stop on City map. In Neighbourhood, tap a building to approach it, then tap again for Street view. With a keyboard, use arrows and Enter. Look for café, shop or game buttons.','Choisis un arrêt sur le plan. Dans Quartier, touche un bâtiment pour approcher, puis une seconde fois pour entrer dans la rue. Au clavier, utilise les flèches et Entrée. Cherche les boutons de café, boutique ou jeu.'),!hint&&!maze);
+ note(label('🔓 Access and wins','🔓 Accès et victoires'),label('An open lock means you can visit now. A green tick marks a completed mission. Free walks do not load campaign wins.','Un cadenas ouvert indique un lieu accessible. Une coche verte signale une mission réussie. La balade libre ne charge pas les victoires de campagne.'));
+ note(label('Keep progress','Garder ta progression'),label('Play with a local profile to keep progress. Guest runs and free walks are temporary. Use Journal to leave.','Joue avec un profil local pour garder ta progression. Les parties invité et les balades libres sont temporaires. Utilise Journal pour quitter.'));
+ button(d,'Back','Retour',()=>d.close()).style.cssText='background:#00FF68;color:#131722;padding:10px 20px;font:bold 15px monospace';
+ d.onclose=()=>{home.append(bar);d.remove();mount()};
+ document.body.append(d);d.showModal();mount();
+});
