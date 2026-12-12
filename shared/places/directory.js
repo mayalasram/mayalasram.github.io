@@ -1,9 +1,11 @@
 // Public venue facts only. IDs are local to their own world. See README.md.
 export const records={
  djerba:{
-  bourgo:{name:'Hands and Plants',address:'Bourgo Mall · RX8W+36, Midoun, Djerba',phone:'+216 27 950 171',
-   intro:'A florist and plant shop in Bourgo Mall. Look for fresh bouquets, indoor plants and gift wrapping.',
-   placeId:'ChIJ-4hTdciXqhMRLswgWSGWrNo',instagram:'handsandplants',listed:true,
+  'cote-bamboo':{name:'Coté Bamboo',pending:true,area:'Tezdayin · Djerba',intro:'Welcome to Coté Bamboo.',note:'Furniture shop',
+   site:'',instagram:'',email:'',phone:'',hours:'',address:'',placeId:'',source:''},
+  bourgo:{name:'Hands & Plants',address:'Bourgo Mall · RX8W+36, Midoun, Djerba',phone:'+216 27 950 171',
+   intro:'Welcome to Hands & Plants. Discover roses, bouquets, indoor plants and garden care at Bourgo Mall. Delivery is available across Tunisia.',
+   placeId:'ChIJ-4hTdciXqhMRLswgWSGWrNo',instagram:'handsandplants',profileConfirmed:true,listed:true,
    source:'https://monasabaty.com/vendor.html?id=hands-and-plants-sgwrno',host:'https://www.bourgo-mall.com/contact/',
    note:'The shop is real. Nour and the game interior are fictional. Confirm hours and orders directly.'},
   erriadh:{name:'Djerbahood · Erriadh',address:'Erriadh, Djerba',query:'Djerbahood Erriadh Tunisia',site:'https://djerbahood.com/',
@@ -55,6 +57,7 @@ export const records={
 export function describe(city,p){
  const r=records[city]?.[p.id]||{};
  const name=r.name||p.name;
+ if(r.pending)return {...r,name,maps:null,guide:null};
  const regional=p.lines?.[0]?.index>=6;
  const area=city==='djerba'?'Djerba, Tunisia':city==='tunis'?(regional?'Tunisia':'Tunis, Tunisia'):(regional?'Serbia':'Belgrade, Serbia');
  const query=r.query||[name,r.address||area].join(', ');

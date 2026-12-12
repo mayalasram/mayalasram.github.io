@@ -19,16 +19,16 @@ canvas{width:100%;image-rendering:pixelated}small{color:#cec8c1}nav{display:flex
 <script type="module">
 import {cities} from '../walk/routes.js';
 import {paint} from '../walk/scenery.js?v=places1';
-import {flowerShop} from './art.js';
-import {placeCard} from './card.js';
-import {describe} from './directory.js';
+import {flowerShop,bambooShop} from './art.js?v=island2';
+import {placeCard} from './card.js?v=island2';
+import {describe} from './directory.js?v=island2';
 const select=document.querySelector('select'),canvas=document.querySelector('canvas'),walk=document.querySelector('#walk');
 const params=new URLSearchParams(location.search);
 const places=new Map();
 async function start(){
  const island=await (await fetch('../../tunis/worlds/djerba/locations.json')).json();
  for(const city of ['djerba','tunis','belgrade']){
-  const list=city==='djerba'?island.places:[...cities[city].places.values()];
+  const list=city==='djerba'?island.places.flatMap(p=>[p,...(p.shops||[])]):[...cities[city].places.values()];
   const group=document.createElement('optgroup');
   group.label={tunis:'Tunis & routes',belgrade:'Belgrade & routes',djerba:'Djerba'}[city];
   for(const p of list){
@@ -48,11 +48,12 @@ function show(){
  const query=new URLSearchParams({city,stop:p.id});
  history.replaceState(null,'','?'+query);
  document.querySelector('section').replaceChildren(placeCard(city,p,true));
- canvas.parentElement.hidden=island&&p.id!=='bourgo';
+ canvas.parentElement.hidden=island&&!['bourgo','cote-bamboo'].includes(p.id);
  canvas.height=island?200:180;
  const ctx=canvas.getContext('2d');
  if(!island)paint(ctx,city,p,p.kind==='cafe');
  else if(p.id==='bourgo')flowerShop(ctx);
+ else if(p.id==='cote-bamboo')bambooShop(ctx);
  walk.href=island?'../../gf-core-preview/lab/?v=places1&city=tunis':'../walk/?v=places1&'+query;
  walk.textContent=island?'Open Love Tunis · choose Djerba on the map →':'Walk here →';
 }

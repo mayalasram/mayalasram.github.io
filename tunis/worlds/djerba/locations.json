@@ -10,7 +10,7 @@
     { "id": "midoun", "name": "Midoun", "kind": "town", "real": true, "lat": 33.8084487, "lon": 10.9911449, "note": "Town centre." },
     { "id": "sidi-mahrez", "name": "Sidi Mahrez", "kind": "coast", "real": true, "lat": 33.8434584, "lon": 10.999528, "note": "Northeast beach. The tourist terrace in the story is fictional and sits on this coast." },
     { "id": "temlel", "name": "Temlel", "kind": "town", "real": true, "lat": 33.8014256, "lon": 11.0073878, "note": "Village east of Midoun." },
-    { "id": "tezdaine", "name": "Tezdaine", "kind": "town", "real": true, "lat": 33.8008771, "lon": 11.032161, "note": "Also written Tezdayn. East of Temlel." },
+    { "id": "tezdaine", "name": "Tezdayin", "shops": [{"id":"cote-bamboo","name":"Coté Bamboo","kind":"furniture"}], "kind": "town", "real": true, "lat": 33.8008771, "lon": 11.032161, "note": "Also written Tezdaine or Tezdayn. East of Temlel." },
     { "id": "aghir", "name": "Aghir", "kind": "town", "real": true, "lat": 33.7652032, "lon": 11.0173648, "note": "East coast." },
     { "id": "guellala", "name": "Guellala", "kind": "town", "real": true, "lat": 33.7286958, "lon": 10.8557577, "note": "South. Pottery in the story is fictional." },
     { "id": "ajim", "name": "Ajim", "kind": "gate", "real": true, "lat": 33.7248466, "lon": 10.7485015, "note": "Southwest ferry, in the story, toward the mainland." },

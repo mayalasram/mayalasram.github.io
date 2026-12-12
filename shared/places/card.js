@@ -1,4 +1,4 @@
-import {describe} from './directory.js';
+import {describe} from './directory.js?v=island2';
 
 function element(tag,text){
  const el=document.createElement(tag);
@@ -8,7 +8,7 @@ function element(tag,text){
 export function placeCard(city,place,open=false){
  const info=describe(city,place);
  const card=element('details');card.className='place-card';card.open=open;
- card.append(element('summary',(info.fiction?'Story setting':'Visit in real life')+' · '+info.name));
+ card.append(element('summary',(info.pending?'Shop':info.fiction?'Story setting':'Visit in real life')+' · '+info.name));
  const body=element('div');
  body.append(element('strong',info.intro));
  if(!info.fiction)body.append(element('p',info.address||info.area));
@@ -25,11 +25,11 @@ export function placeCard(city,place,open=false){
  }
  if(info.email){const a=element('a',info.email);a.href='mailto:'+info.email;links.append(a)}
  link('Official website',info.site);
- if(info.instagram)link(info.listed?'Listed Instagram':'Instagram','https://www.instagram.com/'+info.instagram+'/');
+ if(info.instagram)link(info.listed&&!info.profileConfirmed?'Listed Instagram':'Instagram','https://www.instagram.com/'+info.instagram+'/');
  link(info.fiction?'Nearby area on Google Maps':info.site||info.placeId||info.phone?'Google Maps & reviews':'Find on Google Maps',info.maps);
  link('Visitor guide',info.guide);link('Bourgo Mall',info.host);
  link(info.listed?'Business listing':'Contact page',info.source);
- body.append(links);
+ if(links.childElementCount)body.append(links);
  if(info.note)body.append(element('p',info.note));
  if(info.maps)body.append(element('small','For photos and current reviews, open the matching Google listing. Some areas have no review page.'));
  if(info.phone||info.site||info.source)body.append(element('small','Checked 12 Dec 2026 · Independent game reference.'));

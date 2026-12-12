@@ -1,5 +1,5 @@
-import {placeCard} from '../../../shared/places/card.js';
-import {flowerShop} from '../../../shared/places/art.js';
+import {placeCard} from '../../../shared/places/card.js?v=island2';
+import {flowerShop,bambooShop} from '../../../shared/places/art.js?v=island2';
 function islandCard(id,open=false){
   return placeCard('djerba',locations.places.find(p=>p.id===id),open);
 }
@@ -7,7 +7,7 @@ import {vignette} from '../../../shared/render/vignettes.js';
 import { openWeddingBouquet } from './wedding.js';
 import { openPottery } from './pottery.js';
 import { openMapRun } from '../../../shared/encounters/map-run.js';
-import locations from './locations.json' with { type: 'json' };
+import locations from './locations.json?v=island2' with { type: 'json' };
 import references from '../../data/references.json' with { type: 'json' };
 import { speechBubble } from '../../../assets/speech.js';
 import { ORDERS, TERRACE_BEATS, ensureDjerba, judgeTap, orderMatches, project, remember, terraceBeat } from './logic.js';
@@ -120,7 +120,14 @@ function drawIsland(canvas, state) {
     }
     g.fillStyle = '#303934';
     g.font = '10px monospace';
-    g.fillText(place.name, spot.x + 8, spot.y - 6);
+    if(place.shops){
+      g.fillStyle='#263b31';
+      g.fillRect(307,124,146,17);
+      g.fillStyle='#fff0cf';
+      g.fillText(place.name+' · '+place.shops[0].name,312,136);
+      g.fillStyle='#32C96A';
+      g.fillRect(spot.x-4,spot.y-4,8,8);
+    }else g.fillText(place.name, spot.x + 8, spot.y - 6);
   }
 }
 
@@ -186,10 +193,11 @@ export function mountDjerba(scene, state, hooks) {
 
     const actions = { bourgo: shop, erriadh: murals, guellala, 'sidi-mahrez': terrace };
     for (const place of locations.places) {
-      const label = place.id === 'bourgo' ? 'Hands and Plants'
+      const label = place.id === 'bourgo' ? 'Hands & Plants'
         : place.id === 'sidi-mahrez' ? (bag.flags.terrace ? 'Tourist terrace' : 'Tourist terrace (locked)')
           : place.id === 'ajim' ? 'Ajim ferry' : place.name;
       row.append(button(label, actions[place.id] || (() => visit(place))));
+      for(const store of place.shops||[])row.append(button(store.name+' · '+place.name,()=>showShop(place,store)));
     }
     canvas.addEventListener('click', (event) => {
       const bounds = canvas.getBoundingClientRect();
@@ -199,6 +207,7 @@ export function mountDjerba(scene, state, hooks) {
       let distance = 16;
       for (const place of locations.places) {
         const spot = project(place.lat, place.lon, locations.bounds, canvas.width, canvas.height);
+        if(place.shops && x>=307 && x<453 && y>=124 && y<141)return showShop(place,place.shops[0]);
         const gap = Math.hypot(x - spot.x, y - spot.y);
         if (gap < distance) { distance = gap; nearest = place; }
       }
@@ -212,6 +221,19 @@ export function mountDjerba(scene, state, hooks) {
       button('Journal', journal),
       button('Mainland map', hooks.showMap)
     );
+  }
+
+  function showShop(place,store){
+    const title=document.createElement('h2');
+    title.textContent=store.name;
+    const canvas=document.createElement('canvas');
+    canvas.width=480;
+    canvas.height=200;
+    canvas.setAttribute('aria-label','Imagined furniture showroom with woven chairs, a low table and hanging lights.');
+    bambooShop(canvas.getContext('2d'));
+    const back=button('Back to '+place.name,()=>visit(place));
+    scene.replaceChildren(title,canvas,paragraph('Imagined showroom · '+place.name),placeCard('djerba',store,true),back,button('Island map',home));
+    back.focus();
   }
 
   function visit(place) {
@@ -233,6 +255,7 @@ export function mountDjerba(scene, state, hooks) {
       onClose: () => play.focus()
     }));
     scene.append(title, paragraph(place.note), cleared, play, button('Island map', home));
+    for(const store of place.shops||[])scene.append(button('Enter '+store.name,()=>showShop(place,store)));
     scene.append(islandCard(place.id));
     if (place.kind === 'gate') scene.append(button('Mainland map', hooks.showMap));
     play.focus();
@@ -260,7 +283,7 @@ export function mountDjerba(scene, state, hooks) {
   function shop() {
     scene.replaceChildren();
     const title = document.createElement('h2');
-    title.textContent = 'Hands and Plants';
+    title.textContent = 'Hands & Plants';
     const real = paragraph('Real shop: Hands and Plants, Bourgo Mall, Midoun. The person at the counter is fictional. Her name here is Nour. This is not a portrait of the florist.');
     const canvas = document.createElement('canvas');
     canvas.width = 480;

@@ -12,7 +12,7 @@ import { mountDistrict } from './explore.js?v=places1';
 import { eq } from '../games/eq.js?v=places1';
 import { drive } from '../games/drive.js?v=walk1';
 import { playable, districts, clips } from './data.js';
-import { mountDjerba } from '../worlds/djerba/play.js?v=places1';
+import { mountDjerba } from '../worlds/djerba/play.js?v=island2';
 import { ensureDjerba } from '../worlds/djerba/logic.js';
 import { mountRadio } from './radio.js';
 import { mountBoot } from '../../assets/gsb-boot.js?v=field1';

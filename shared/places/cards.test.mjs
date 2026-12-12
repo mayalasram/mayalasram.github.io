@@ -3,16 +3,16 @@ import assert from 'node:assert/strict';
 import {cities} from '../walk/routes.js';
 import island from '../../tunis/worlds/djerba/locations.json' with {type:'json'};
 import {describe,records} from './directory.js';
-import {flowerShop,venueInterior} from './art.js';
+import {flowerShop,bambooShop,venueInterior} from './art.js';
 
 for(const [city,entries] of Object.entries(records)){
  test(city+' directory and route coverage',()=>{
-  const list=city==='djerba'?island.places:[...cities[city].places.values()];
+  const list=city==='djerba'?island.places.flatMap(p=>[p,...(p.shops||[])]):[...cities[city].places.values()];
   for(const id of Object.keys(entries))assert.ok(list.some(p=>p.id===id),id);
   for(const p of list){
    const r=describe(city,p);
    assert.ok(r.name&&r.intro);
-   if(!r.fiction)assert.equal(new URL(r.maps).host,'www.google.com');
+   if(!r.fiction&&!r.pending)assert.equal(new URL(r.maps).host,'www.google.com');
    if(r.placeId)assert.equal(new URL(r.maps).searchParams.get('query_place_id'),r.placeId);
    for(const link of [r.source,r.site,r.guide,r.host])if(link)assert.equal(new URL(link).protocol,'https:');
    if(r.phone)assert.match(r.phone.replaceAll(' ',''),/^\+\d{8,15}$/);
@@ -28,6 +28,13 @@ test('IDs stay local and fictional studio has no listing',()=>{
 test('venue art draws finite rectangles',()=>{
  let count=0;
  const g={fillRect(...args){assert.ok(args.every(Number.isFinite));count++},fillText(){}};
- flowerShop(g);venueInterior(g,'tunis','mrabet');venueInterior(g,'belgrade','moskva');
+ flowerShop(g);bambooShop(g);venueInterior(g,'tunis','mrabet');venueInterior(g,'belgrade','moskva');
  assert.ok(count>1000);
+});
+test('Tezdayin shop keeps unpublished details empty and shares no town reviews',()=>{
+ const town=island.places.find(p=>p.id==='tezdaine');
+ const shop=describe('djerba',town.shops.find(p=>p.id==='cote-bamboo'));
+ assert.equal(shop.name,'Coté Bamboo');
+ for(const key of ['site','phone','email','hours','instagram','maps','address','guide','placeId'])assert.ok(!shop[key]);
+ assert.ok(describe('djerba',town).maps);
 });

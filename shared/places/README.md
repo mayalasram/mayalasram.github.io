@@ -13,3 +13,7 @@ The Journal guide reads both walking routes and Djerba locations. It works witho
 ## Changes and limits
 
 Added the shared guide, contact links, review links and three interpretive interiors. Retained the existing Djerba shop character, quests and saves. The florist uses a public listing and has no confirmed storefront image. Streets, districts and many regional stops use area searches. The guide does not verify business changes automatically.
+
+## QA10 · Djerba shops
+
+Coté Bamboo shares Tezdayin’s town marker. Its showroom is fictional. Keep the existing tezdaine save key. Add verified details in the cote-bamboo record and remove pending when ready to enable external searches. The Hands & Plants profile was confirmed from a supplied screenshot. Its palette, plant varieties and wrapping inform the illustration. No screenshot or follower information is published.
