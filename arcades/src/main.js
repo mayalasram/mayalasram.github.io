@@ -7,7 +7,7 @@ import {atlasButton} from '../../shared/walk/atlas.js?v=fr1';
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
 import { keycap } from '../../shared/shell/keycap.js';
 import { updateSoundToggles } from '../../shared/shell/sound-toggle.js';
-import { belgradeCast, belgradeTakes, createVoicePlayer } from '../../shared/audio/voices.js';
+import { belgradeCast, belgradeTakes, createVoicePlayer } from '../../shared/audio/voices.js?v=exit1';
 import { openMapRun } from '../../shared/encounters/map-run.js?v=field1';
 import { mapViewControls, mountOverview } from '../../shared/map/overview.js?v=field1';
 import { direction } from '../../assets/controls.js';
@@ -19,16 +19,16 @@ import { createAudio } from './audio.js';
 import { loadContent } from './content.js';
 import { createInput } from './input.js?v=places1';
 import { openEscape, openFrequency, openShopping } from './minigames.js?v=places1';
-import { clearStory, emptyState, give, loadStory, note, qty, take, writeStory } from './save.js';
+import { STORY_KEY, storySnapshot, clearStory, emptyState, give, loadStory, note, qty, take, writeStory } from './save.js?v=exit1';
 import { mountWorld } from './world.js?v=walk1';
 import { mountBoot } from '../../assets/gsb-boot.js?v=field1';
 import { mountStage } from '../../shared/gameplay/stage.js';
 import { belgradeLevels } from '../../shared/gameplay/levels.js';
 import { openCommunity } from '../../shared/shell/community.js?v=fr1';
-import { bindPauseKey, configurePause, openPause as openShellPause } from '../../shared/shell/pause.js';
+import { bindPauseKey, configurePause, openPause as openShellPause } from '../../shared/shell/pause.js?v=exit1';
 import { BELGRADE_CAST } from '../../shared/characters/cast.js';
 import { mountCharacterSelect } from '../../shared/characters/select.js';
-import { installModalGuard } from '../../shared/shell/modal-guard.js';
+import { installModalGuard } from '../../shared/shell/modal-guard.js?v=exit1';
 import { cleanName, shownName } from '../../shared/characters/names.js';
 import { start, objectives, completeTask, advance, dialogue, choose, rename } from './studio-reunion.js';
 import { mountSideStreet } from '../../shared/map/side-street.js?v=field1';
@@ -1471,4 +1471,16 @@ async function boot() {
 
 boot().catch((error) => {
   say(error.message || 'The game data did not load.');
+});
+
+import {bindCampaign} from '../../shared/shell/travel.mjs';
+bindCampaign({
+ demo,session:activePlayer(),key:STORY_KEY,
+ snapshot:()=>!demo&&state?.character?storySnapshot(state):null,
+ current:()=>(activePlayer()||localStorage).getItem(STORY_KEY),
+ commit(raw){
+  const target=activePlayer()||localStorage;
+  target.setItem(STORY_KEY,raw);
+  if(target.getItem(STORY_KEY)!==raw)throw Error('Save failed');
+ }
 });

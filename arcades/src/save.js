@@ -149,7 +149,10 @@ export function loadStory(balance) {
 }
 
 export function writeStory(state) {
-  storage().setItem(STORY_KEY, JSON.stringify({
+  storage().setItem(STORY_KEY, storySnapshot(state));
+}
+export function storySnapshot(state) {
+  return JSON.stringify({
     schema: 1,
     character: state.character,
     room: state.room,
@@ -176,7 +179,7 @@ export function writeStory(state) {
     urban: readUrban(state.urban, 'belgrade'),
     settings: state.settings,
     framework: state.framework && state.framework.version === 1 ? state.framework : emptyState().framework
-  }));
+  });
 }
 
 export function clearStory() {

@@ -24,6 +24,7 @@ function portrait(g,x,y,s,frame){
  g.restore();
 }
 export function talk(){
+ document.dispatchEvent(new CustomEvent('gf:talk',{detail:{actor:'cxstello',line:'My jewellery. My city.',volume:document.body.dataset.sound==='on'?.45:0}}));
  const d=document.createElement('dialog');
  d.setAttribute('aria-label',artist.name);
  d.style.cssText='background:#201e28;color:#fff3dd;border:3px solid #fc91cf;width:min(92vw,410px);padding:18px;font:15px/1.45 monospace;overflow-wrap:anywhere';

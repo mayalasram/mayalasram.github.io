@@ -91,8 +91,8 @@ export function loadState() {
   return state;
 }
 
-export function writeState(state) {
-  const clean = {
+export function tunisSnapshot(state) {
+  return {
     character: NAMES.includes(state.character) ? state.character : 'Zoufri',
     focus: typeof state.focus === 'string' && districts.some((d) => d.id === state.focus) ? state.focus : 'T01',
     worldPosition: state.worldPosition && Number.isFinite(state.worldPosition.x) && Number.isFinite(state.worldPosition.y)
@@ -108,6 +108,9 @@ export function writeState(state) {
     platform: readPlatform(state.platform),
     urban: readUrban(state.urban, 'tunis')
   };
+}
+export function writeState(state) {
+  const clean=tunisSnapshot(state);
   state.character = clean.character;
   state.focus = clean.focus;
   state.worldPosition = clean.worldPosition;

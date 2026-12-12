@@ -1,12 +1,13 @@
 import {activePlayer} from '../../gf-core-preview/storage.mjs?v=field1';
 import { updateSoundToggles } from '../../shared/shell/sound-toggle.js';
-import { createVoicePlayer, tunisTakes } from '../../shared/audio/voices.js';
+import { createVoicePlayer, tunisTakes } from '../../shared/audio/voices.js?v=exit1';
 import { finishQuest } from '../../shared/encounters/model.js';
 import { openMapRun } from '../../shared/encounters/map-run.js?v=field1';
 import { guard } from './guard.js';
 import { createAudio } from './audio.js';
-import { loadState, writeState, clearState } from './save.js?v=zou2';
-import { mountMap } from './worldmap.js?v=zou2';
+import {SAVE_KEY} from './data.js';
+import { tunisSnapshot, loadState, writeState, clearState } from './save.js?v=exit1';
+import { mountMap } from './worldmap.js?v=exit1';
 import { mountOverworld } from './overworld.js?v=walk1';
 import { mountDistrict } from './explore.js?v=fr1';
 import { eq } from '../games/eq.js?v=fr1';
@@ -19,10 +20,10 @@ import { mountBoot } from '../../assets/gsb-boot.js?v=field1';
 import { mountStage } from '../../shared/gameplay/stage.js';
 import { tunisLevels } from '../../shared/gameplay/levels.js';
 import { openCommunity } from '../../shared/shell/community.js?v=fr1';
-import { bindPauseKey, configurePause } from '../../shared/shell/pause.js';
+import { bindPauseKey, configurePause } from '../../shared/shell/pause.js?v=exit1';
 import { TUNIS_CAST } from '../../shared/characters/cast.js';
 import { mountCharacterSelect } from '../../shared/characters/select.js';
-import { installModalGuard } from '../../shared/shell/modal-guard.js';
+import { installModalGuard } from '../../shared/shell/modal-guard.js?v=exit1';
 import { cleanName, shownName } from '../../shared/characters/names.js';
 import { CONTROL_LINE, mountPlatform } from '../../shared/gameplay/platform.js?v=field1';
 import { harbourLevel } from '../../shared/gameplay/lots-01c.js';
@@ -133,6 +134,7 @@ function showMap(view = 'overview', startId = state.focus) {
   guideControls(view === 'side' ? 'Walk with the arrows or pad. Space enters a nearby door.'
     : 'Tap a district or select it with the arrows, then press Enter.');
   cleanup = mountMap(scene, state, {
+    voiceVolume:()=>allowSound&&!holdQuiet&&!state.audio.mute.sfx?state.audio.volume.sfx:0,
     save,
     audio,
     showMap: () => showMap(view),
@@ -604,3 +606,15 @@ window.__girviniaAudio = () => ({
   platform: Boolean(liveRun)
 });
 showWelcome();
+
+import {bindCampaign} from '../../shared/shell/travel.mjs';
+bindCampaign({
+ session:activePlayer(),key:SAVE_KEY,
+ snapshot:()=>state.introSeen?JSON.stringify(tunisSnapshot(state)):null,
+ current:()=>(activePlayer()||localStorage).getItem(SAVE_KEY),
+ commit(raw){
+  const target=activePlayer()||localStorage;
+  target.setItem(SAVE_KEY,raw);
+  if(target.getItem(SAVE_KEY)!==raw)throw Error('Save failed');
+ }
+});

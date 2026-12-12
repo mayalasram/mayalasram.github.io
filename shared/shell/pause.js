@@ -63,6 +63,7 @@ export function openPause() {
     }),
     button('Return to map', () => { confirmLeave.hidden = false; }),
     confirmLeave,
+    button('← Journal',()=>document.dispatchEvent(new Event('gf:exit-request'))),
     button('Save & exit', () => {
       if (handlers.onSave) handlers.onSave();
       closePause();

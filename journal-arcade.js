@@ -1,3 +1,5 @@
+import {bindCampaign} from './shared/shell/travel.mjs';
+import {recovery} from './shared/shell/recovery.mjs';
 import {drawPose} from './shared/characters/sprites.js?v=night3';
 import {levels,active,stun,contact,collect,progress} from './journal/maze-rules.mjs';
 (function () {
@@ -259,6 +261,9 @@ import {levels,active,stun,contact,collect,progress} from './journal/maze-rules.
 
     run={time:0,lives:1,safe:0,heart:null,nextHeart:3,shots:[],ready:0,total:pellets.size,face:openDir(player.x,player.y,0)?0:1};
     spawnHeart();
+    renderWalls();
+  }
+  function renderWalls(){
     walls=document.createElement('canvas');
     walls.width=canvas.width;walls.height=canvas.height;
     const g=walls.getContext('2d');
@@ -460,7 +465,7 @@ import {levels,active,stun,contact,collect,progress} from './journal/maze-rules.
     restartBtn.focus({preventScroll:true});
   }
   function begin(){
-    dialog.hidden=true;state='playing';level.disabled=true;
+    resume.hidden=true;dialog.hidden=true;state='playing';level.disabled=true;
     playBtn.hidden=hint.hidden=true;pause.hidden=fire.hidden=false;
     pause.textContent='Pause';pad.classList.add('is-on');
     announce('Space · tomato   /   P · pause');
@@ -486,7 +491,7 @@ import {levels,active,stun,contact,collect,progress} from './journal/maze-rules.
     }else if(!player.target)run.face=dir;
   }
   window.addEventListener('keydown',event=>{
-    if(!['playing','paused'].includes(state)||event.ctrlKey||event.metaKey||event.altKey||event.target.matches?.('input,select,textarea'))return;
+    if(document.querySelector('.gf-exit')||!['playing','paused'].includes(state)||event.ctrlKey||event.metaKey||event.altKey||event.target.matches?.('input,select,textarea'))return;
     if(event.key.toLowerCase()==='p'){if(!event.repeat)togglePause();return}
     if(state!=='playing')return;
     if(event.code==='Space'&&!event.target.matches?.('button,a,summary')){
@@ -506,6 +511,7 @@ import {levels,active,stun,contact,collect,progress} from './journal/maze-rules.
   const suspend=()=>{if(state==='playing')togglePause()};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
   window.addEventListener('pagehide',suspend);
+  document.addEventListener('gf:exit-open',suspend);
   get('menu').onclick=()=>{
     state='idle';level.disabled=false;playBtn.hidden=hint.hidden=false;dialog.hidden=true;
     announce('Choose a level');newRound();publish();draw();level.focus();
@@ -538,6 +544,38 @@ import {levels,active,stun,contact,collect,progress} from './journal/maze-rules.
   window.addEventListener('resize',()=>{if(state==='idle'){newRound();draw();publish()}});
   newRound();
   state = "idle";
+  const key='gf:maze:v1';
+  function savedRound(){
+    const raw=localStorage.getItem(key);
+    const record=recovery(localStorage,key).read();
+    return record?.base===raw?record.snapshot:raw;
+  }
+  const resume=document.createElement('button');
+  resume.className='start';resume.type='button';resume.hidden=true;
+  resume.textContent='Resume saved maze';playBtn.after(resume);
+  try{resume.hidden=!savedRound()}catch{}
+  resume.onclick=()=>{
+    if(state==='playing')return;
+    try{
+      const v=JSON.parse(savedRound());
+      if(!Object.hasOwn(levels,v.level)||![15,21].includes(v.cols)||v.grid.length!==15||
+       !v.grid.every(row=>Array.isArray(row)&&row.length===v.cols&&row.every(n=>n===0||n===1))||
+       !Array.isArray(v.pellets)||v.enemies.length!==levels[v.level].count||!Array.isArray(v.run.shots)||
+       ![v.player,...v.enemies,...v.run.shots].every(a=>Number.isFinite(a.x)&&Number.isFinite(a.y)&&
+         (a.dir===null||[0,1,2,3].includes(a.dir))))throw Error();
+      level.value=v.level;settings=levels[v.level];enemySpeed=settings.speed;
+      cols=v.cols;rows=15;grid=v.grid;canvas.width=cols*tile;canvas.height=rows*tile;
+      player=v.player;enemies=v.enemies;run=v.run;pellets=new Set(v.pellets);
+      renderWalls();draw();begin();
+    }catch{announce('Maze recovery unavailable.')}
+  };
+  bindCampaign({
+    key,maze:true,current:()=>localStorage.getItem(key),
+    snapshot:()=>['playing','paused'].includes(state)?JSON.stringify({
+      items:[],level:level.value,cols,grid,player,enemies,run,pellets:[...pellets]
+    }):null,
+    commit(raw){localStorage.setItem(key,raw);if(localStorage.getItem(key)!==raw)throw Error()}
+  });
   publish();
   draw();
 })();

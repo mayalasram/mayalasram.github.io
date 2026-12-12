@@ -19,7 +19,7 @@ function activeModal() {
 
 export function installModalGuard() {
   const blockOutside = (event) => {
-    if (event.target?.closest?.('[data-game-sound-toggle]')) return;
+    if (event.target?.closest?.('[data-game-sound-toggle],.gf-travel,.gf-exit')) return;
     const modal = activeModal();
     if (!modal || modal.contains(event.target)) return;
     event.preventDefault();

@@ -1,3 +1,4 @@
+import {chatter,hush} from '../../shared/audio/chatter.mjs';
 import {drawPose} from '../../shared/characters/sprites.js?v=zou1';
 import {takes,item,award,verdict} from './logic.mjs';
 
@@ -37,7 +38,7 @@ function editor(dialog,take){
  let ctx,bell,bypass=false,closed=false;
  const transport=add(dialog,'div');
  const listen=button(transport,'▶ Listen',async()=>{
-  if(!audio.paused){stop();return}
+  hush();if(!audio.paused){stop();return}
   try{
    if(!ctx){
     ctx=new AudioContext();
@@ -90,9 +91,9 @@ function editor(dialog,take){
  });
  button(dialog,'Zou’s hint',()=>{message.replaceChildren();add(message,'span','Match the pink peak.');add(message,'strong',' '+take.hz+' Hz / −'+take.db+' dB')});
  function quiet(){if(document.hidden)stop()}
- document.addEventListener('visibilitychange',quiet);window.addEventListener('pagehide',stop);
+ document.addEventListener('gf:exit-open',stop);document.addEventListener('visibilitychange',quiet);window.addEventListener('pagehide',stop);
  dialog.addEventListener('close',()=>{
-  closed=true;stop();ctx?.close();document.removeEventListener('visibilitychange',quiet);window.removeEventListener('pagehide',stop);
+  closed=true;stop();ctx?.close();document.removeEventListener('gf:exit-open',stop);document.removeEventListener('visibilitychange',quiet);window.removeEventListener('pagehide',stop);
  },{once:true});
 }
 export function studioEntry(place,session){
@@ -106,11 +107,12 @@ export function studioEntry(place,session){
  if(place!=='hafsia')return null;
  const box=document.createElement('div');
  const enter=button(box,'The Good Tone Studio · Zou',()=>{
-  document.dispatchEvent(new Event('gf:journal-play'));quiet?.();
+  const volume=session.volume?.()||0;document.dispatchEvent(new Event('gf:journal-play'));quiet?.();
   const dialog=add(document.body,'dialog');dialog.className='zou-room';
   dialog.setAttribute('aria-label','The Good Tone Studio');
   dialog.onkeydown=e=>e.stopPropagation();
   const take=takes[Math.floor(Math.random()*takes.length)];
+  chatter('zou',take.hello,volume);
   room(dialog);add(dialog,'h2','Zou · Film dialogue editor');
   add(dialog,'p',take.hello).translate=false;
   const work=add(dialog,'section');
@@ -119,7 +121,7 @@ export function studioEntry(place,session){
   add(work,'small','DX 01 · Synthetic dialogue · Q 8');
   const consolePanel=add(work,'div');
   editor(consolePanel,take);
-  dialog.addEventListener('close',()=>{consolePanel.dispatchEvent(new Event('close'));dialog.remove();enter.focus()},{once:true});
+  dialog.addEventListener('close',()=>{hush();consolePanel.dispatchEvent(new Event('close'));dialog.remove();enter.focus()},{once:true});
   consolePanel.addEventListener('repaired',()=>{
    if(award(state))save?.();
    consolePanel.dispatchEvent(new Event('close'));

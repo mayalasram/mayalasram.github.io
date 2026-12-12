@@ -36,7 +36,10 @@ export function connect(identity,quiet){
  }
  dialog.oncancel=e=>{e.preventDefault();leave()};
  byId('return').onclick=leave;
- window.addEventListener('pagehide',leave);
+ window.addEventListener('pagehide',()=>{
+   dialog.querySelector('iframe')?.contentWindow?.document.dispatchEvent(new Event('gf:protect'));
+   leave();
+ });
  const rows=byId('safeRows');
  // Never show a previous profile's collection after switching identities.
  document.addEventListener('click',e=>{if(e.target.closest('[data-go]')){rows.replaceChildren();refresh()}});
@@ -87,12 +90,12 @@ export function connect(identity,quiet){
        else sessions.set(key,record={...data,games:checkpoints(world,state)});
      }catch{warning.textContent='Save failed. Check storage or reopen this slot before continuing.'}
    }
-   const adapter={world,leave,role,
+   const adapter={world,leave,role,guest:!local,exitKey:local?key:null,
      drawPlayer:(ctx,...args)=>drawPlayer(ctx,appearance,palette[p.color].analog,...args),
      getItem:k=>k.includes('.core.')?null:record?.snapshot??null,
      setItem:(_,v)=>write(v),removeItem:()=>{warning.textContent='Original checkpoint retained until the next autosave.'}};
    attach(adapter,p);
-   frame.src='../../'+(world==='tunis'?'tunis':'arcades')+'/index.html?v=fr1#gf';
+   frame.src='../../'+(world==='tunis'?'tunis':'arcades')+'/index.html?v=exit1#gf';
    dialog.append(frame);dialog.showModal();frame.focus();
  }
  byId('shopVisit').onclick=()=>{
@@ -104,7 +107,7 @@ export function connect(identity,quiet){
    byId('label').textContent=p.mode==='local'?'La Marsa · Local locker':'La Marsa · Guest locker';
    byId('warning').textContent='';
    drawAvatar(byId('profile').getContext('2d'),p.appearance,palette[p.color].analog);
-   attach({world:'tunis',leave},p);
+   attach({world:'tunis',leave,guest:p.mode!=='local'},p);
    frame.src='../../shared/walk/?city=tunis&stop=ekcci&v=fr1&shop=1#gf';
    dialog.append(frame);dialog.showModal();frame.focus();
  };

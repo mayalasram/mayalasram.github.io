@@ -1,10 +1,10 @@
 import {tip} from '../locale/invite.mjs';
 import {openCommunity} from '../shell/community.js?v=fr1';
-import {soundControl} from './sound.js?v=zou2';
+import {soundControl} from './sound.js?v=exit1';
 import {moveFeet,floorAt} from './footpath.js';
 import {cities} from './routes.js?v=locker1';
 import {layouts,colors,network} from './network.js?v=locker1';
-import {wanderer,displayCase} from '../characters/cxstello.js?v=locker1';
+import {wanderer,displayCase} from '../characters/cxstello.js?v=exit1';
 import {placeCard} from '../places/card.js?v=locker1';
 import {paint,width,height} from './scenery.js?v=locker1';
 import {createActor} from '../characters/sprites.js?v=field1';
@@ -19,7 +19,7 @@ function canvas(w,h,label){
  const c=el('canvas','');c.width=w;c.height=h;c.setAttribute('aria-label',label);return c;
 }
 const home=city=>city==='tunis'?'bhar':'trg';
-import {studioEntry} from '../../tunis/zou/studio.mjs';
+import {studioEntry} from '../../tunis/zou/studio.mjs?v=exit1';
 export function atlasButton(city,actor,visit,start,studio){
  const launch=button('Explore the full map ↗',()=>{
   const modal=el('dialog','walk-modal');modal.setAttribute('aria-label','City walks');
@@ -53,7 +53,7 @@ export function mountAtlas(root,{city,actor,visit,start,studio,close}){
   const swap=el('a','',tn?'Belgrade ↗':'Tunis ↗');swap.href='?v=locker1&city='+(tn?'belgrade':'tunis');heading.append(swap);
  }
  const sound=close?null:soundControl(heading,city);
- const session=studio||{state:{items:[]},quiet:()=>sound?.mute?.()};
+ const session=studio||{state:{items:[]},volume:()=>sound?.volume()||0,quiet:()=>sound?.mute?.()};
  const venue=el('div','walk-studio');
  let gap;
  const back=button('',()=>step(-1)),forward=button('',()=>step(1));

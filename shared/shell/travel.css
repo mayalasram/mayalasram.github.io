@@ -1,0 +1,19 @@
+nav.gf-travel:not([hidden]){display:flex!important;position:sticky;top:0;z-index:2147483600;margin:0 auto 4px;padding:4px;box-sizing:border-box;width:100%;max-width:100%;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;background:#171a20f7;border-bottom:1px solid #59645e}
+.gf-travel[hidden]{display:none!important}
+nav.gf-travel button,dialog.gf-exit button{margin:0;padding:7px 10px;width:auto;min-height:38px;border:1px solid #777e82;background:#20242b;color:#f6eddc;font:700 13px/1.2 monospace;cursor:pointer;white-space:normal}
+nav.gf-travel button:first-child,nav.gf-travel button[aria-pressed=true],dialog.gf-exit button:first-of-type{color:#00ff68;border-color:#32c96a}
+.gf-travel button:focus-visible,.gf-exit button:focus-visible{outline:3px solid #ff8abd}
+dialog.gf-exit[open]{display:grid;gap:10px;box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:20px;width:min(94vw,400px);height:fit-content;max-height:94dvh;overflow:auto;background:#1c2128;color:#fff1df;border:2px solid #32c96a;font:15px/1.45 monospace}
+dialog.gf-exit::backdrop{background:#0c1017df}
+dialog.gf-exit h2,dialog.gf-exit p{margin:0;font-family:inherit}
+html[data-gf-size=medium] body:not(:has(.maze-bar)),html[data-gf-size=medium] .basement-grid,html[data-gf-size=medium] #stage{max-width:min(840px,100%)!important;margin-inline:auto!important}
+html[data-gf-size=full] body:not(:has(.maze-bar)),html[data-gf-size=full] body[data-world] main,html[data-gf-size=full] .walk,html[data-gf-size=full] .basement-grid{width:100%!important;max-width:none!important;box-sizing:border-box}
+html:fullscreen{overflow:auto;background:#161922}
+.maze-bar{flex-wrap:wrap}
+.maze-bar .gf-travel{flex-basis:100%}
+@media(max-width:480px){nav.gf-travel button{padding:6px;font-size:12px}}
+html[data-gf-size=full] body[data-world] :is(#screen,#scene>canvas[width="320"]){max-width:min(100%,145vh)!important;margin-inline:auto}
+body[data-world]>.gf-travel{position:sticky!important;top:0;isolation:isolate}
+body[data-world]>.back[href*="journal"]:not(.back-worlds){display:none}
+body[data-world]>.back.back-worlds{display:inline-block}
+dialog.zou-room nav.gf-travel button{min-height:34px;margin:0}

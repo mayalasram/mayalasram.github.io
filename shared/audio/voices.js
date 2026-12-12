@@ -1,3 +1,4 @@
+import {chatter,hush} from './chatter.mjs';
 export const tunisCast = {
   Zoufri: 'zoufri', Zoufreya: 'zoufreya', Emine: 'emine', Neighbor: 'neighbor',
   Driver: 'driver', 'Hamma Guediri': 'hamma', Officer: 'officer', RAMBO: 'rambo',
@@ -26,6 +27,7 @@ export function createVoicePlayer(takes, getVolume) {
   let playing = null;
 
   function stop() {
+    hush();
     if (!playing) return;
     playing.pause();
     playing = null;
@@ -34,10 +36,10 @@ export function createVoicePlayer(takes, getVolume) {
   function play(actor, cue) {
     stop();
     const cues = takes[actor];
-    if (!cues || !Object.hasOwn(cues, cue)) return;
-    const path = cues[cue];
+    const path = cues && Object.hasOwn(cues,cue) ? cues[cue] : null;
     const volume = getVolume();
-    if (!path || volume <= 0) return;
+    if (volume <= 0) return;
+    if (!path) return chatter(actor,cue,volume);
     const take = new Audio(new URL(path, import.meta.url).href);
     playing = take;
     take.volume = Math.min(1, volume);
