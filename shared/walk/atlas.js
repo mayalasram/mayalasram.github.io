@@ -43,7 +43,7 @@ export function mountAtlas(root,{city,actor,visit,start,close}){
  heading.append(el('strong','',tn?'01 / TUNIS':'02 / BELGRADE'),el('span','',data.places.size+' STOPS'));
  if(close)heading.append(button('Back to game ×',close));
  else{
-  const swap=el('a','',tn?'Belgrade ↗':'Tunis ↗');swap.href='?city='+(tn?'belgrade':'tunis');heading.append(swap);
+  const swap=el('a','',tn?'Belgrade ↗':'Tunis ↗');swap.href='?v=book2&city='+(tn?'belgrade':'tunis');heading.append(swap);
  }
  const back=button('',()=>step(-1)),forward=button('',()=>step(1));
  const cafe=button('Enter café',()=>{inside=!inside;arrive(place.id,line,240)});

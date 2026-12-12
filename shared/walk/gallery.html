@@ -22,7 +22,7 @@ strong,span{display:block;padding:8px 12px}span{color:#a5ebcc;font-size:12px;pad
 .tunis span{color:#ffacbe}
 </style></head>
 <body class="walk-page">
-<nav><a href="../../journal.html">← Journal</a> / <a href="./?city=tunis">Walk Tunis</a> / <a href="./?city=belgrade">Walk Belgrade</a></nav>
+<nav><a href="../../journal.html">← Journal</a> / <a href="./?v=book2&amp;city=tunis">Walk Tunis</a> / <a href="./?v=book2&amp;city=belgrade">Walk Belgrade</a></nav>
 <header><small>GIRVINIA_FLOOW &nbsp; / &nbsp; CITY WALKS</small><h1>Location book</h1>
 Pick a scene to start walking. Each preview uses the game's own scenery.</header>
 <form>
@@ -50,7 +50,7 @@ for(let i=0;i<8;i++)for(const [key,data] of Object.entries(cities)){
   const link=document.createElement('a'),c=document.createElement('canvas');
   const label=document.createElement('strong'),tag=document.createElement('span');
   c.width=width;c.height=height;c.dataset.address=key+'/'+p.id;c.setAttribute('aria-hidden','true');
-  link.href='./?city='+key+'&stop='+p.id;link.className=key;
+  link.href='./?v=book2&city='+key+'&stop='+p.id;link.className=key;
   tag.textContent=key.toUpperCase()+' / 0'+(i+1)+' · '+p.kind.toUpperCase()+(p.game?' / GAME':'');
   label.textContent=p.name+' ↗';link.append(c,tag,label);grid.append(link);
   cards.push({link,key,p,i});observer.observe(c);
