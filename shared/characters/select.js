@@ -159,7 +159,12 @@ export function mountCharacterSelect(parent, options) {
   }
   function onKey(event) {
     if(!root.isConnected)return;
-    if(event.key===' '||event.key==='Enter') { event.stopPropagation(); return; }
+    if(event.key===' '||event.key==='Enter') {
+      const index=cards.indexOf(event.target);
+      event.stopPropagation();
+      if(index>=0){event.preventDefault();if(!event.repeat)select(index,false);}
+      return;
+    }
     if(event.key==='Tab') {
       const items=[...root.querySelectorAll('button:not(:disabled),input:not(:disabled)')].filter(el=>!el.hidden&&el.offsetParent!==null);
       if(!items.length)return;
